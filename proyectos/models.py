@@ -1,0 +1,197 @@
+"""Proyectos DIY: sin fechas límite, con objetivos, tareas y materiales (PRD §5.4, D-022)."""
+
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
+from django.db import models
+from django.urls import reverse
+
+from core.models import CampoURL, ModeloBase
+
+
+class EstadoProyecto(models.TextChoices):
+    """PRY-2: sin plazos. Solo se registra cuándo cambió (CambioEstado)."""
+
+    IDEA = 'idea', 'Idea'
+    PLANIFICACION = 'planificacion', 'En planificación'
+    EN_CURSO = 'en_curso', 'En curso'
+    EN_PAUSA = 'en_pausa', 'En pausa'
+    FUNCIONANDO = 'funcionando', 'Funcionando'
+    ABANDONADO = 'abandonado', 'Abandonado'
+
+
+# D-022: lo asignado a estos proyectos deja de reservar.
+ESTADOS_QUE_NO_RESERVAN = (EstadoProyecto.ABANDONADO,)
+
+
+class Proyecto(ModeloBase):
+    nombre = models.CharField('nombre', max_length=120, unique=True)
+    resumen = models.CharField(
+        'resumen', max_length=200, blank=True, help_text='Una línea: qué hace y para qué.'
+    )
+    descripcion = models.TextField(
+        'descripción', blank=True, help_text='En Markdown: la idea, cómo funciona, decisiones.'
+    )
+    estado = models.CharField(
+        'estado', max_length=14, choices=EstadoProyecto, default=EstadoProyecto.IDEA
+    )
+    repositorio = CampoURL('repositorio', blank=True, help_text='Dónde está su código.')
+    etiquetas = models.ManyToManyField(
+        'core.Etiqueta', verbose_name='etiquetas', blank=True, related_name='proyectos'
+    )
+    # D-023: una de sus fotos adjuntas. Si se quita la foto, queda sin portada.
+    portada = models.ForeignKey(
+        'archivos.Adjunto',
+        verbose_name='portada',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='+',
+    )
+
+    class Meta:
+        verbose_name = 'proyecto'
+        verbose_name_plural = 'proyectos'
+        ordering = ['nombre']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Desde __dict__: si el estado vino diferido, no se dispara una consulta por proyecto.
+        self._estado_guardado = self.__dict__.get('estado') if self.pk else None
+
+    def __str__(self):
+        return self.nombre
+
+    def get_absolute_url(self):
+        return reverse('proyectos:proyecto', args=[self.pk])
+
+    def migas(self):
+        """Ruta de navegación hasta este proyecto: [(texto, url)]."""
+        return [('Proyectos', reverse('proyectos:lista')), (self.nombre, self.get_absolute_url())]
+
+    def clean(self):
+        super().clean()
+        if self.portada_id and (self.portada.proyecto_id != self.pk or not self.portada.es_imagen):
+            raise ValidationError({'portada': 'La portada debe ser una foto de este proyecto.'})
+
+    def save(self, *args, **kwargs):
+        """PRY-2: cada cambio de estado queda registrado, con su fecha."""
+        anterior = self._estado_guardado
+        super().save(*args, **kwargs)
+        if anterior != self.estado and 'estado' in self.__dict__:
+            CambioEstado.objects.create(proyecto=self, anterior=anterior or '', nuevo=self.estado)
+            self._estado_guardado = self.estado
+
+
+class CambioEstado(ModeloBase):
+    proyecto = models.ForeignKey(
+        Proyecto, on_delete=models.CASCADE, related_name='cambios_de_estado'
+    )
+    anterior = models.CharField(
+        'estado anterior', max_length=14, choices=EstadoProyecto, blank=True
+    )
+    nuevo = models.CharField('estado nuevo', max_length=14, choices=EstadoProyecto)
+
+    class Meta:
+        verbose_name = 'cambio de estado'
+        verbose_name_plural = 'cambios de estado'
+        ordering = ['-creado', '-pk']
+
+    def __str__(self):
+        return f'{self.proyecto}: {self.get_anterior_display() or "—"} → {self.get_nuevo_display()}'
+
+
+class EstadoObjetivo(models.TextChoices):
+    PENDIENTE = 'pendiente', 'Pendiente'
+    CUMPLIDO = 'cumplido', 'Cumplido'
+    DESCARTADO = 'descartado', 'Descartado'
+
+
+class Objetivo(ModeloBase):
+    proyecto = models.ForeignKey(Proyecto, on_delete=models.CASCADE, related_name='objetivos')
+    texto = models.CharField('objetivo', max_length=250)
+    estado = models.CharField(
+        'estado', max_length=10, choices=EstadoObjetivo, default=EstadoObjetivo.PENDIENTE
+    )
+    nota_resultado = models.TextField(
+        'cómo resultó', blank=True, help_text='Cómo se logró o por qué se descartó.'
+    )
+    orden = models.PositiveSmallIntegerField('orden', default=0)
+
+    class Meta:
+        verbose_name = 'objetivo'
+        verbose_name_plural = 'objetivos'
+        ordering = ['orden', 'pk']
+
+    def __str__(self):
+        return self.texto
+
+
+class EstadoTarea(models.TextChoices):
+    PENDIENTE = 'pendiente', 'Pendiente'
+    EN_CURSO = 'en_curso', 'En curso'
+    HECHA = 'hecha', 'Hecha'
+    DESCARTADA = 'descartada', 'Descartada'
+
+
+class Tarea(ModeloBase):
+    proyecto = models.ForeignKey(Proyecto, on_delete=models.CASCADE, related_name='tareas')
+    objetivo = models.ForeignKey(
+        Objetivo,
+        verbose_name='objetivo',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='tareas',
+    )
+    titulo = models.CharField('tarea', max_length=200)
+    detalle = models.TextField('detalle', blank=True)
+    estado = models.CharField(
+        'estado', max_length=10, choices=EstadoTarea, default=EstadoTarea.PENDIENTE
+    )
+    orden = models.PositiveSmallIntegerField('orden', default=0)
+
+    class Meta:
+        verbose_name = 'tarea'
+        verbose_name_plural = 'tareas'
+        ordering = ['orden', 'pk']
+
+    def __str__(self):
+        return self.titulo
+
+    def clean(self):
+        super().clean()
+        if self.objetivo_id and self.objetivo.proyecto_id != self.proyecto_id:
+            raise ValidationError({'objetivo': 'El objetivo debe ser de este proyecto.'})
+
+
+class Situacion(models.TextChoices):
+    """D-022."""
+
+    CONSIDERADO = 'considerado', 'Considerado'
+    ASIGNADO = 'asignado', 'Asignado (reservado)'
+    INSTALADO = 'instalado', 'Instalado'
+
+
+class Material(ModeloBase):
+    """PRY-5: lista de materiales. Asignado reserva; instalado ya salió del inventario."""
+
+    proyecto = models.ForeignKey(Proyecto, on_delete=models.CASCADE, related_name='materiales')
+    componente = models.ForeignKey(
+        'inventario.Componente', on_delete=models.PROTECT, related_name='materiales'
+    )
+    cantidad = models.PositiveIntegerField('cantidad', validators=[MinValueValidator(1)])
+    rol = models.CharField(
+        'rol', max_length=120, blank=True, help_text='Ej.: sensor de temperatura, alimentación.'
+    )
+    situacion = models.CharField(
+        'situación', max_length=12, choices=Situacion, default=Situacion.CONSIDERADO
+    )
+    nota = models.CharField('nota', max_length=250, blank=True)
+
+    class Meta:
+        verbose_name = 'material'
+        verbose_name_plural = 'materiales'
+        ordering = ['pk']
+
+    def __str__(self):
+        return f'{self.cantidad} × {self.componente} en {self.proyecto}'

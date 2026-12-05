@@ -4,6 +4,7 @@ propio (D-016); aquí siguen disponibles para correcciones esporádicas."""
 from django.contrib import admin
 
 from inventario.models import (
+    AjusteInventario,
     Categoria,
     Componente,
     Enlace,
@@ -83,3 +84,21 @@ class ExistenciaAdmin(admin.ModelAdmin):
     search_fields = ['componente__nombre', 'componente__modelo', 'ubicacion__nombre']
     autocomplete_fields = ['componente', 'ubicacion']
     list_select_related = ['componente', 'ubicacion__padre__padre']
+
+
+@admin.register(AjusteInventario)
+class AjusteInventarioAdmin(admin.ModelAdmin):
+    """Solo lectura: los ajustes son el rastro de lo que salió o entró (INV-5, D-022)."""
+
+    list_display = ['creado', 'componente', 'ubicacion', 'diferencia', 'motivo']
+    list_select_related = ['componente', 'ubicacion__padre__padre']
+    search_fields = ['componente__nombre', 'motivo']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

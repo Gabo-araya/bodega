@@ -1,0 +1,70 @@
+# Iteración 4 — Proyectos, factibilidad y lista de compras
+
+| | |
+|---|---|
+| **Estado** | En curso desde el 2026-12-05 |
+| **Decisiones** | D-022, D-023, D-024, D-025 |
+
+## Objetivo
+
+Registrar los **proyectos** DIY (sin fechas límite) con sus objetivos, tareas y materiales; saber **qué se puede armar con lo que hay** y, si no, **qué falta**; y juntar en una **lista de compras calculada** lo que falta para los proyectos, lo que está bajo su cantidad mínima y la lista "por comprar".
+
+## Pedido y evaluación
+
+| N° | Pedido | Qué había | Dificultad |
+|---|---|---|---|
+| P1 | Ficha de proyecto en pestañas, estado sin plazos con su historial, etiquetas, portada (PRY-1, PRY-2, PRY-7) | "Proyectos" era una sección provisional | Media |
+| P2 | Objetivos y tareas ordenables (PRY-3, PRY-4) | Nada | Media: formularios con filas (`core/filas.py`) |
+| P3 | Lista de materiales con considerado, asignado e instalado (PRY-5, D-022) | Disponible = nuevas + usadas | Alta: reservas, descuento con ajuste, sumas sin duplicar |
+| P4 | Factibilidad y "en qué proyectos se usa" (FAC-1, FAC-5) | Nada | Media |
+| P5 | Cantidad mínima y lista de compras calculada, exportable (INV-7, FAC-6, D-024) | Lista "por comprar" manual (D-019) | Media |
+
+## Decisiones del usuario
+
+Respuestas a las preguntas del cierre de la iteración 3 (elegidas entre opciones):
+
+1. **Asignado e instalado:** asignado reserva; instalado descuenta → D-022 (con tres precisiones propuestas: un proyecto abandonado no reserva, solo se asigna lo disponible, instalar deja un ajuste).
+2. **Portada:** una de las fotos adjuntas del proyecto → D-023.
+3. **Exportación:** CSV para Excel → D-024.
+4. **Proyectos de ejemplo:** solo en la base de la revisión en navegador; la base real queda limpia.
+
+## Diseño
+
+### Modelos
+
+| Modelo | App | Campos | Notas |
+|---|---|---|---|
+| `Etiqueta` | `core` | nombre (único, sin distinguir mayúsculas) | D-025 |
+| `Proyecto` | `proyectos` | nombre, resumen, descripción (Markdown), estado, repositorio, etiquetas, portada | Estados: idea, en planificación, en curso, en pausa, funcionando, abandonado. **Sin fechas límite** |
+| `CambioEstado` | `proyectos` | proyecto, estado anterior, estado nuevo | Lo crea el proyecto al guardar un cambio de estado; la fecha es `creado` (PRY-2) |
+| `Objetivo` | `proyectos` | proyecto, texto, estado, nota del resultado, orden | Pendiente, cumplido, descartado |
+| `Tarea` | `proyectos` | proyecto, objetivo (opcional, del mismo proyecto), título, detalle, estado, orden | Pendiente, en curso, hecha, descartada |
+| `Material` | `proyectos` | proyecto, componente, cantidad, rol, situación, nota | Considerado, asignado, instalado (D-022) |
+| `AjusteInventario` | `inventario` | componente, ubicación, estado, diferencia, motivo, material (opcional) | INV-5; lo crea la instalación |
+| `Componente.cantidad_minima` | `inventario` | opcional | INV-7 |
+| `Adjunto.proyecto` | `archivos` | tercer dueño posible | D-005 |
+
+### Lo que no cambia
+
+Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora resta lo asignado (D-022).
+
+## Plan por pasos
+
+| Paso | Contenido | Estado |
+|---|---|---|
+| 1 | Modelos (proyectos, etiquetas, ajustes, cantidad mínima, adjuntos de proyecto), disponible con reservas, admin | Hecho |
+| 2 | Lista de proyectos y ficha en pestañas (resumen y archivos), formulario del proyecto | Pendiente |
+| 3 | Objetivos y tareas | Pendiente |
+| 4 | Materiales: asignar, instalar (con ajuste), factibilidad, "en qué proyectos se usa" | Pendiente |
+| 5 | Cantidad mínima y lista de compras calculada, con exportación CSV | Pendiente |
+| 6 | Revisión en navegador, documentación y cierre | Pendiente |
+
+## Resultado de cada paso
+
+### Paso 1 — Modelos
+
+- **Archivos:** `proyectos/` (app nueva: `models.py`, `admin.py`, migración `0001`), `core/models.py` y `core/admin.py` (`Etiqueta`, migración `core.0001`), `inventario/models.py` (`con_cantidades()`, `cantidad_minima`, `AjusteInventario`; migraciones `0004` y `0005`), `inventario/admin.py`, `inventario/filtros.py`, `archivos/models.py`, `archivos/views.py`, `archivos/admin.py` (tercer dueño; migraciones `0003` y `0004`), `core/settings.py` (app y auditoría); `test_files/test_iteracion_4_modelos.py`.
+- **Disponible con reservas (D-022):** `con_cantidades()` pasó de sumas con join a una subconsulta por suma: al cruzar existencias con materiales, cada suma se habría multiplicado por la cantidad de filas de la otra. Anota `total`, `en_buen_estado`, `asignado` y `disponible`. El filtro "sin disponible" incluye los negativos (una pieza asignada que después se dañó).
+- **Historial de estados:** el proyecto recuerda su estado al cargarse y, al guardar un cambio, crea el `CambioEstado`, también desde el admin.
+- **Migraciones:** Django partió en dos las de `inventario` y `archivos` por las referencias cruzadas con `proyectos`; se aplicaron en la base real sin problemas.
+- **Tests:** 304 pasan (10 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (sin pantallas nuevas en este paso).

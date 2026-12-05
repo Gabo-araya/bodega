@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-021) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-025) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -335,7 +335,6 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | N° | Decisión |
 |---|---|
 | D-001 | Inventario **por cantidad**, no por unidad individual |
-| D-002 | Un material descuenta del inventario solo al quedar **instalado** |
 | D-003 | Montos en la **moneda original** y el **CLP pagado**, ingresado a mano |
 | D-004 | Diagramas como adjuntos; **Mermaid** en una iteración posterior |
 | D-005 | `Adjunto` con **cuatro claves foráneas** opcionales y restricción "exactamente una" |
@@ -352,6 +351,10 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-019 | Lista **"por comprar"** manual, adelantada a la iteración 3; la lista calculada (FAC-6) la incluirá |
 | D-020 | Pedidos en CLP o USD, con el total pagado en CLP; tiendas iniciales AliExpress, Amazon y Mercado Libre |
 | D-021 | Solo "Recibir pedido" deja un pedido recibido y suma al inventario, línea por línea |
+| D-022 | Asignado reserva, instalado descuenta (con ajuste); un proyecto abandonado no reserva. Reemplaza a D-002 |
+| D-023 | La portada de un proyecto es una de sus fotos adjuntas |
+| D-024 | Lista de compras exportable en CSV para Excel, a salvo de inyección de fórmulas |
+| D-025 | Etiquetas en `core`, compartidas |
 
 ---
 

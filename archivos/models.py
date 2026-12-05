@@ -46,7 +46,7 @@ class FormaAdjunto(models.TextChoices):
 
 class Adjunto(ModeloBase):
     # D-005: una clave foránea por cada dueño posible y una restricción "exactamente uno".
-    # Hoy son componentes y pedidos; proyectos y bitácora se suman al existir.
+    # Hoy son componentes, pedidos y proyectos; la bitácora se suma al existir.
     componente = models.ForeignKey(
         'inventario.Componente',
         on_delete=models.PROTECT,
@@ -56,6 +56,13 @@ class Adjunto(ModeloBase):
     )
     pedido = models.ForeignKey(
         'compras.Pedido',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='adjuntos',
+    )
+    proyecto = models.ForeignKey(
+        'proyectos.Proyecto',
         on_delete=models.PROTECT,
         null=True,
         blank=True,
@@ -85,13 +92,15 @@ class Adjunto(ModeloBase):
         ordering = ['tipo', 'titulo']
         constraints = [
             models.CheckConstraint(
+                # Exactamente uno de los dueños (D-005).
                 condition=(
-                    models.Q(componente__isnull=False, pedido__isnull=True)
-                    | models.Q(componente__isnull=True, pedido__isnull=False)
+                    models.Q(componente__isnull=False, pedido__isnull=True, proyecto__isnull=True)
+                    | models.Q(componente__isnull=True, pedido__isnull=False, proyecto__isnull=True)
+                    | models.Q(componente__isnull=True, pedido__isnull=True, proyecto__isnull=False)
                 ),
                 name='adjunto_con_un_solo_dueno',
                 violation_error_message=(
-                    'Un adjunto pertenece a un solo dueño: un componente o un pedido.'
+                    'Un adjunto pertenece a un solo dueño: un componente, un pedido o un proyecto.'
                 ),
             )
         ]
@@ -102,7 +111,7 @@ class Adjunto(ModeloBase):
     @property
     def dueno(self):
         """El objeto al que pertenece. Cada dueño ofrece get_absolute_url() y migas()."""
-        return self.componente or self.pedido
+        return self.componente or self.pedido or self.proyecto
 
     def url_dueno(self):
         return f'{self.dueno.get_absolute_url()}#adjuntos'

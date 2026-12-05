@@ -29,13 +29,13 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 
 | App | Contenido |
 |---|---|
-| `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, formularios comunes, formularios con filas (`filas.py`), formatos chilenos (`formatos/es/formats.py`: separador de miles `.`, porque Django no trae `es_CL`) |
+| `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, `Etiqueta` (compartida, D-025), formularios comunes, formularios con filas (`filas.py`), formatos chilenos (`formatos/es/formats.py`: separador de miles `.`, porque Django no trae `es_CL`) |
 | `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin |
-| `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. `subidas.LimiteDeTamano` corta un archivo excesivo mientras llega. El admin no sube archivos. **Para dar adjuntos a un dueño nuevo** (proyecto, bitácora): su clave foránea en `Adjunto` (y en la restricción y en `Adjunto.dueno`), `migas()` en el modelo dueño, una ruta que llame a `archivos.views.subir(request, proyecto=…)` y la parcial `archivos/parciales/adjuntos.html` en su ficha con `contexto_adjuntos()` |
+| `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. `subidas.LimiteDeTamano` corta un archivo excesivo mientras llega. El admin no sube archivos. **Para dar adjuntos a un dueño nuevo** (bitácora): su clave foránea en `Adjunto` (y en la restricción y en `Adjunto.dueno`), `migas()` en el modelo dueño, una ruta que llame a `archivos.views.subir(request, proyecto=…)` y la parcial `archivos/parciales/adjuntos.html` en su ficha con `contexto_adjuntos()` |
 
 | `compras` | Tiendas, pedidos con sus líneas y la lista "por comprar" (D-019…D-021). Las tiendas se editan en el admin; el estado "recibido" solo lo pone `servicios.recibir()`: en una transacción y con el pedido bloqueado (`select_for_update`), suma a las existencias "nuevo" y anota lo recibido en cada línea, así que una segunda recepción no suma nada |
 
-La app `proyectos` llega con sus iteraciones (PRD §12).
+| `proyectos` | Proyectos sin fechas límite, su historial de estados, objetivos, tareas y materiales (D-022, D-023). `proyectos` depende de `inventario`; la única referencia al revés es un import local en `con_cantidades()` y la clave foránea por nombre de `AjusteInventario.material` |
 
 ### `core`
 
@@ -46,7 +46,7 @@ La app `proyectos` llega con sus iteraciones (PRD §12).
 | `menu.py` | Única definición del menú: una `dataclass` `Seccion` por sección. Una sección con `iteracion` es provisional y muestra en qué iteración llega |
 | `context_processors.py` | Entrega el menú a `base.html`, con la sección actual marcada |
 | `views.py` | Inicio, sección provisional, `/salud/` y la redirección del login del admin |
-| `models.py` | `ModeloBase` abstracto (`creado`, `modificado`) y `CampoURL` (solo `http`/`https`; completa `https://`) |
+| `models.py` | `ModeloBase` abstracto (`creado`, `modificado`), `CampoURL` (solo `http`/`https`; completa `https://`) y `Etiqueta` (única sin distinguir mayúsculas) |
 | `formularios.py` | `EstiloBootstrap`: clase de Bootstrap por control y errores ligados al campo (`is-invalid`, `aria-describedby`); con `marcar_errores = False` (filtros) un valor inválido se ignora. `FormularioEntrar` para el login |
 | `htmx.py` | `render_htmx`: página completa o fragmento según `HX-Request`, con `Vary: HX-Request`; la restauración del historial recibe la página completa |
 | `textos.py` y `templatetags/textos.py` | `markdown_a_html` y el filtro `markdown_seguro`: Markdown convertido y sanitizado con `nh3` (SEG-2). Títulos desde `<h3>`, sin `id`, sin imágenes, enlaces solo http, https o mailto |
@@ -194,23 +194,40 @@ erDiagram
     Componente ||--o{ LineaPedido : "se compra en"
     Componente ||--o| PorComprar : "se quiere"
     Pedido ||--o{ Adjunto : "tiene"
+    Proyecto ||--o{ Adjunto : "tiene"
+    Proyecto |o--o| Adjunto : "portada"
+    Proyecto }o--o{ Etiqueta : "lleva"
+    Proyecto ||--o{ CambioEstado : "historial"
+    Proyecto ||--o{ Objetivo : "busca"
+    Proyecto ||--o{ Tarea : "requiere"
+    Objetivo |o--o{ Tarea : "agrupa"
+    Proyecto ||--o{ Material : "necesita"
+    Componente ||--o{ Material : "se usa en"
+    Componente ||--o{ AjusteInventario : "cambia"
+    Material |o--o{ AjusteInventario : "instalación"
 ```
 
 | Modelo | Notas |
 |---|---|
 | `Categoria`, `Ubicacion` | Heredan de `Jerarquia` (abstracta): nombre, padre, orden; `ruta` ("Estante A › Caja 1"); sin ciclos; nombre único entre hermanas, también en el primer nivel. `en_orden_de_arbol()` y `con_descendientes(pk)`, con una sola consulta. Las categorías iniciales vienen de la migración `0002` |
-| `Componente` | Ficha de catálogo; `activo` para desactivar sin borrar. `Componente.objects.activos()` y `.con_cantidades()` (anota `total` y `disponible`) |
+| `Componente` | Ficha de catálogo; `activo` para desactivar sin borrar; `cantidad_minima` opcional (INV-7). `Componente.objects.activos()` y `.con_cantidades()` (anota `total`, `en_buen_estado`, `asignado` y `disponible`) |
 | `Especificacion` | Nombre, valor y unidad; se borra con su componente |
 | `Enlace` | Título y `CampoURL`; se borra con su componente |
 | `Existencia` | Componente, ubicación, estado (nuevo, usado, dañado, para repuesto) y cantidad. Única por componente + ubicación + estado |
-| `Adjunto` | Título, tipo (foto, diagrama, datasheet, comprobante, captura…), texto alternativo, publicable, archivo y miniatura. `forma` (imagen, PDF o solo descarga), extensión, tipo MIME y tamaño los decide la revisión, no el usuario. Su dueño es un componente o un pedido, nunca los dos (restricción `adjunto_con_un_solo_dueno`, D-005). Al borrarlo se borran sus archivos, solo si la transacción se confirma |
+| `Adjunto` | Título, tipo (foto, diagrama, datasheet, comprobante, captura…), texto alternativo, publicable, archivo y miniatura. `forma` (imagen, PDF o solo descarga), extensión, tipo MIME y tamaño los decide la revisión, no el usuario. Su dueño es un componente, un pedido o un proyecto, solo uno (restricción `adjunto_con_un_solo_dueno`, D-005). Al borrarlo se borran sus archivos, solo si la transacción se confirma |
 
 | `Tienda` | Nombre único y sitio web. AliExpress, Amazon y Mercado Libre vienen de la migración `compras.0002` |
 | `Pedido` | Tienda, vendedor, número de orden, fechas, estado, moneda (CLP o USD), envío, impuestos (2 decimales, en la moneda del pedido) y total pagado en CLP (entero, D-003). `subtotal()` y `total()` se calculan desde las líneas |
 | `LineaPedido` | Componente, cantidad, precio unitario, enlace del producto, variante y nota. `cantidad_recibida` y `ubicacion_recibida` las llena la recepción (D-021) |
 | `PorComprar` | Una fila por componente: cantidad y nota (D-019) |
+| `AjusteInventario` | Componente, ubicación, estado, diferencia (nunca 0) y motivo; opcionalmente el material que lo causó. Solo lectura en el admin (INV-5, D-022) |
+| `Etiqueta` | Nombre, único sin distinguir mayúsculas (D-025) |
+| `Proyecto` | Nombre único, resumen, descripción (Markdown), estado (idea, en planificación, en curso, en pausa, funcionando, abandonado), repositorio, etiquetas y portada (una foto adjunta del mismo proyecto, D-023). **Sin fechas límite**: al guardar un cambio de estado crea un `CambioEstado` |
+| `CambioEstado` | Estado anterior y nuevo; la fecha es `creado` (PRY-2) |
+| `Objetivo`, `Tarea` | Texto o título, estado y orden; una tarea puede ligarse a un objetivo del mismo proyecto |
+| `Material` | Componente, cantidad, rol, situación (considerado, asignado, instalado) y nota (D-022). En el admin la situación es de solo lectura: instalar descuenta con un ajuste |
 
-**Cantidades (calculadas, no guardadas):** `total` suma todas las existencias; `disponible` solo las nuevas y usadas (D-015).
+**Cantidades (calculadas, no guardadas):** `total` suma todas las existencias; `en_buen_estado`, las nuevas y usadas (D-015); `asignado`, lo reservado en proyectos no abandonados; `disponible` = en buen estado − asignado (D-022), y puede quedar bajo 0 si se daña una pieza ya asignada. Cada suma es una subconsulta: con joins, existencias y materiales se multiplicarían.
 
 **Borrado:** `PROTECT` impide borrar una categoría con componentes, una ubicación con existencias un componente con existencias, adjuntos, compras o en "por comprar", y una tienda con pedidos. Borrar un pedido borra sus líneas. Lo normal es desactivar el componente.
 

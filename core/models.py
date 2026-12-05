@@ -2,6 +2,7 @@
 
 from django.core.validators import URLValidator
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class ModeloBase(models.Model):
@@ -28,3 +29,24 @@ class CampoURL(models.URLField):
 
     def formfield(self, **kwargs):
         return super().formfield(**{'assume_scheme': 'https', **kwargs})
+
+
+class Etiqueta(ModeloBase):
+    """D-006, D-025: etiquetas libres, compartidas por proyectos y, más adelante, componentes."""
+
+    nombre = models.CharField('nombre', max_length=40)
+
+    class Meta:
+        verbose_name = 'etiqueta'
+        verbose_name_plural = 'etiquetas'
+        ordering = ['nombre']
+        constraints = [
+            models.UniqueConstraint(
+                Lower('nombre'),
+                name='etiqueta_unica_sin_mayusculas',
+                violation_error_message='Ya existe esa etiqueta.',
+            )
+        ]
+
+    def __str__(self):
+        return self.nombre

@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Q, Sum
+from django.db.models import F, IntegerField, OuterRef, Subquery, Sum
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 
@@ -139,17 +139,38 @@ class ComponenteQuerySet(models.QuerySet):
         return self.filter(activo=True)
 
     def con_cantidades(self):
-        """Agrega `total` (todas las existencias) y `disponible` (D-015)."""
-        return self.annotate(
-            total=Coalesce(Sum('existencias__cantidad'), 0),
-            disponible=Coalesce(
-                Sum(
-                    'existencias__cantidad',
-                    filter=Q(existencias__estado__in=ESTADOS_DISPONIBLES),
+        """Agrega `total` (todas las existencias), `en_buen_estado` (nuevas y usadas, D-015),
+        `asignado` (reservado en proyectos no abandonados) y `disponible` = en buen estado −
+        asignado (D-022).
+
+        Cada suma es una subconsulta aparte: con joins, las existencias y los materiales se
+        multiplicarían entre sí y las sumas saldrían infladas.
+        """
+        # Import local: proyectos depende de inventario, no al revés.
+        from proyectos.models import ESTADOS_QUE_NO_RESERVAN, Material, Situacion
+
+        def suma(consulta, campo='cantidad'):
+            return Coalesce(
+                Subquery(
+                    consulta.filter(componente=OuterRef('pk'))
+                    .order_by()
+                    .values('componente')
+                    .annotate(s=Sum(campo))
+                    .values('s'),
+                    output_field=IntegerField(),
                 ),
                 0,
-            ),
+            )
+
+        existencias = Existencia.objects.all()
+        asignados = Material.objects.filter(situacion=Situacion.ASIGNADO).exclude(
+            proyecto__estado__in=ESTADOS_QUE_NO_RESERVAN
         )
+        return self.annotate(
+            total=suma(existencias),
+            en_buen_estado=suma(existencias.filter(estado__in=ESTADOS_DISPONIBLES)),
+            asignado=suma(asignados),
+        ).annotate(disponible=F('en_buen_estado') - F('asignado'))
 
 
 class Componente(ModeloBase):
@@ -176,6 +197,12 @@ class Componente(ModeloBase):
     )
     activo = models.BooleanField(
         'activo', default=True, help_text='Desmarcar para ocultarlo sin perder su historial.'
+    )
+    cantidad_minima = models.PositiveIntegerField(
+        'cantidad mínima',
+        null=True,
+        blank=True,
+        help_text='Si quedan menos disponibles, entra a la lista de compras. Vacío: sin mínimo.',
     )
 
     objects = ComponenteQuerySet.as_manager()
@@ -259,3 +286,34 @@ class Existencia(ModeloBase):
 
     def __str__(self):
         return f'{self.cantidad} × {self.componente} en {self.ubicacion}'
+
+
+class AjusteInventario(ModeloBase):
+    """INV-5: un cambio de cantidad con su motivo. Hoy lo crea la instalación de un material
+    en un proyecto (D-022); la fecha es `creado`."""
+
+    componente = models.ForeignKey(Componente, on_delete=models.PROTECT, related_name='ajustes')
+    ubicacion = models.ForeignKey(
+        Ubicacion, verbose_name='ubicación', on_delete=models.PROTECT, related_name='ajustes'
+    )
+    estado = models.CharField('estado', max_length=10, choices=EstadoExistencia)
+    diferencia = models.IntegerField('diferencia', help_text='Negativa si salieron unidades.')
+    motivo = models.CharField('motivo', max_length=200)
+    material = models.ForeignKey(
+        'proyectos.Material',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='ajustes',
+    )
+
+    class Meta:
+        verbose_name = 'ajuste de inventario'
+        verbose_name_plural = 'ajustes de inventario'
+        ordering = ['-creado']
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(diferencia=0), name='ajuste_con_diferencia')
+        ]
+
+    def __str__(self):
+        return f'{self.diferencia:+} × {self.componente} ({self.motivo})'

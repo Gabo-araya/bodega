@@ -55,7 +55,11 @@ def miniatura(request, pk):
 
 # --- Gestión desde la ficha del dueño ---
 
-DUENOS = ['componente', 'pedido__tienda']  # Lo que se trae para Adjunto.dueno y sus migas
+DUENOS = [
+    'componente',
+    'pedido__tienda',
+    'proyecto',
+]  # Lo que se trae para Adjunto.dueno y sus migas
 
 
 def contexto_adjuntos(adjuntos, url_agregar):

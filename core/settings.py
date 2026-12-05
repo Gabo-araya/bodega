@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'inventario',
     'archivos',
     'compras',
+    'proyectos',
 ]
 
 MIDDLEWARE = [
@@ -178,6 +179,13 @@ AUDITLOG_INCLUDE_TRACKING_MODELS = (
     'compras.pedido',
     'compras.lineapedido',
     'compras.porcomprar',
+    'core.etiqueta',
+    'inventario.ajusteinventario',
+    'proyectos.proyecto',
+    'proyectos.cambioestado',
+    'proyectos.objetivo',
+    'proyectos.tarea',
+    'proyectos.material',
 )
 
 # --- Idioma y zona horaria ---

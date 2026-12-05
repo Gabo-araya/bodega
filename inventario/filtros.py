@@ -60,7 +60,8 @@ def filtrar_componentes(valores):
     if valores['stock'] == STOCK_CON:
         consulta = consulta.filter(disponible__gt=0)
     elif valores['stock'] == STOCK_SIN:
-        consulta = consulta.filter(disponible=0)
+        # Puede quedar bajo 0 si se dañó una pieza ya asignada a un proyecto (D-022).
+        consulta = consulta.filter(disponible__lte=0)
 
     existencias = Existencia.objects.select_related('ubicacion__padre__padre')
     return (
