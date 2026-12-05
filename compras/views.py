@@ -1,6 +1,8 @@
 """Pantallas de pedidos (COM-2, COM-3, COM-9)."""
 
 from django.contrib import messages
+from django.db import transaction
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
@@ -10,15 +12,16 @@ from compras.filtros import FiltrosPedidos, filtrar_pedidos
 from compras.formularios import (
     LINEAS,
     FormularioPedido,
+    FormularioPorComprar,
     FormularioRecepcion,
     filas_de_recepcion,
 )
-from compras.models import Pedido
+from compras.models import LineaPedido, Pedido, PorComprar
 from compras.servicios import NoSePuedeRecibir, Recepcion, recibir
 from core import filas
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
-from inventario.models import Ubicacion
+from inventario.models import Componente, Ubicacion
 
 LINEAS_CON_COMPONENTE = 'lineas__componente'
 
@@ -121,10 +124,22 @@ def editar(request, pk=None):
     )
     datos = request.POST if request.method == 'POST' else None
     formulario = FormularioPedido(datos, instance=pedido)
-    secciones = [] if pedido.recibido else filas.formsets_de([LINEAS], pedido, datos)
+    # D-019: un pedido nuevo puede armarse desde "por comprar" (?por_comprar=1&por_comprar=5).
+    elegidos = [] if pedido.pk else _por_comprar_elegidos(datos or request.GET)
+    iniciales = {LINEAS.prefijo: [_linea_propuesta(p) for p in elegidos]}
+    secciones = (
+        [] if pedido.recibido else filas.formsets_de([LINEAS], pedido, datos, iniciales=iniciales)
+    )
 
-    if datos is not None and (guardado := filas.guardar(formulario, secciones)):
-        messages.success(request, f'Se guardó el pedido «{guardado}».')
+    if datos is not None:
+        with transaction.atomic():  # El pedido y la salida de "por comprar", juntos
+            guardado = filas.guardar(formulario, secciones)
+            salieron = _sacar_de_por_comprar(guardado, elegidos) if guardado else 0
+    if datos is not None and guardado:
+        texto = f'Se guardó el pedido «{guardado}».'
+        if salieron:
+            texto += f' Salieron de «por comprar»: {salieron}.'
+        messages.success(request, texto)
         if filas.seguir_editando(request):
             return redirect('compras:editar', pk=guardado.pk)
         return redirect(guardado)
@@ -135,5 +150,87 @@ def editar(request, pk=None):
         'migas': pedido.migas() if pedido.pk else [('Pedidos', reverse('compras:lista'))],
         'actual': 'Editar' if pedido.pk else 'Nuevo pedido',
         'volver': pedido.get_absolute_url() if pedido.pk else reverse('compras:lista'),
+        'por_comprar': elegidos,
     }
     return render(request, 'compras/editar.html', contexto)
+
+
+def _por_comprar_elegidos(parametros):
+    """Los PorComprar pedidos por id (valores inválidos se ignoran; como máximo 50)."""
+    ids = [int(v) for v in parametros.getlist('por_comprar')[: filas.MAXIMO_FILAS] if v.isdigit()]
+    if not ids:
+        return []
+    ultimas = LineaPedido.objects.exclude(url_producto='').order_by('-pedido__fecha_compra', '-pk')
+    return list(
+        PorComprar.objects.filter(pk__in=ids)
+        .select_related('componente')
+        .prefetch_related(Prefetch('componente__compras', queryset=ultimas))
+    )
+
+
+def _linea_propuesta(por_comprar):
+    """La línea que se propone: el componente, la cantidad y el enlace de su última compra.
+
+    El precio va vacío, no en 0: es obligatorio, así que el formulario lo pide si se olvida.
+    """
+    ultima = next(iter(por_comprar.componente.compras.all()), None)
+    return {
+        'componente': por_comprar.componente_id,
+        'cantidad': por_comprar.cantidad,
+        'precio_unitario': '',
+        'url_producto': ultima.url_producto if ultima else '',
+        'variante': ultima.variante if ultima else '',
+    }
+
+
+def _sacar_de_por_comprar(pedido, elegidos):
+    """Saca de "por comprar" los elegidos cuyo componente quedó en el pedido."""
+    en_el_pedido = set(pedido.lineas.values_list('componente_id', flat=True))
+    sacar = [p.pk for p in elegidos if p.componente_id in en_el_pedido]
+    PorComprar.objects.filter(pk__in=sacar).delete()
+    return len(sacar)
+
+
+# --- Por comprar (D-019) ---
+
+
+@require_GET
+def por_comprar(request):
+    """Lo que falta comprar, con lo disponible hoy y el enlace de la última compra."""
+    ultimas = LineaPedido.objects.exclude(url_producto='').select_related('pedido__tienda')
+    items = PorComprar.objects.prefetch_related(
+        Prefetch('componente', queryset=Componente.objects.con_cantidades()),
+        Prefetch(
+            'componente__compras',
+            queryset=ultimas.order_by('-pedido__fecha_compra', '-pk'),
+        ),
+    )
+    return render(request, 'compras/por_comprar.html', {'items': items})
+
+
+@require_http_methods(['GET', 'POST'])
+def anotar_por_comprar(request, componente_pk):
+    """Anotar un componente en "por comprar", o cambiar su cantidad y nota si ya está."""
+    componente = get_object_or_404(Componente, pk=componente_pk)
+    item = PorComprar.objects.filter(componente=componente).first() or PorComprar(
+        componente=componente
+    )
+    formulario = FormularioPorComprar(request.POST or None, instance=item)
+    if request.method == 'POST' and formulario.is_valid():
+        formulario.save()
+        messages.success(request, f'«{componente.nombre}» está en «por comprar».')
+        return redirect(componente)
+    contexto = {
+        'formulario': formulario,
+        'componente': componente,
+        'item': item,
+    }
+    return render(request, 'compras/anotar_por_comprar.html', contexto)
+
+
+@require_http_methods(['POST'])
+def quitar_por_comprar(request, pk):
+    item = get_object_or_404(PorComprar.objects.select_related('componente'), pk=pk)
+    item.delete()
+    messages.success(request, f'«{item.componente.nombre}» salió de «por comprar».')
+    return redirect('por_comprar:lista')

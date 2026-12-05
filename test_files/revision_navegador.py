@@ -88,6 +88,10 @@ PAGINAS_CON_SESION = (
     ('editar', '/inventario/1/editar/'),
     # Pedidos: 1 en USD con dos líneas y un comprobante; 2 en CLP en camino; 3 recibido.
     ('pedido-recibir', '/pedidos/1/recibir/'),
+    # Por comprar: 1 = ESP32-C3, 2 = Resistencia 05 kΩ.
+    ('por-comprar', '/por-comprar/'),
+    ('por-comprar-anotar', '/por-comprar/anotar/1/'),
+    ('pedido-armado', '/pedidos/nuevo/?por_comprar=1&por_comprar=2'),
     ('pedido-recibido', '/pedidos/3/'),
     ('pedido', '/pedidos/1/'),
     ('pedido-nuevo', '/pedidos/nuevo/'),
@@ -174,7 +178,7 @@ def cargar_pedidos_de_prueba(c3):
     from django.core.files.uploadedfile import SimpleUploadedFile
 
     from archivos.servicios import crear_adjunto
-    from compras.models import EstadoPedido, LineaPedido, Moneda, Pedido, Tienda
+    from compras.models import EstadoPedido, LineaPedido, Moneda, Pedido, PorComprar, Tienda
     from compras.servicios import Recepcion, recibir
     from inventario.models import Componente, Ubicacion
 
@@ -227,6 +231,8 @@ def cargar_pedidos_de_prueba(c3):
     recibir(
         recibido, date(2026, 10, 30), [Recepcion(linea, 1, Ubicacion.objects.get(nombre='Cajón 3'))]
     )
+    PorComprar.objects.create(componente=c3, cantidad=5, nota='Para el riego automático')
+    PorComprar.objects.create(componente=Componente.objects.get(nombre='Resistencia 05 kΩ'))
     crear_adjunto(
         SimpleUploadedFile('boleta.pdf', b'%PDF-1.4\n%%EOF'),
         pedido=usd,
@@ -543,6 +549,16 @@ def revisar_sin_javascript(navegador, revisor, clave):
     page.click('button:has-text("Recibir y sumar al inventario")')
     if 'Al inventario: 50 unidades' not in page.content():
         revisor.anotar('sin-js', 'pedido-recibir', 'funcional', 'no se pudo recibir un pedido')
+
+    # Armar un pedido desde "por comprar" sin JavaScript: los marcados salen de la lista.
+    page.goto(f'{URL}/por-comprar/')
+    page.click('button:has-text("Armar pedido con los marcados")')
+    page.select_option('#id_tienda', label='AliExpress')
+    page.fill('#id_lineas-0-precio_unitario', '2.10')
+    page.fill('#id_lineas-1-precio_unitario', '0.02')
+    page.click('button:has-text("Guardar")')
+    if 'Salieron de «por comprar»: 2.' not in page.content():
+        revisor.anotar('sin-js', 'por-comprar', 'funcional', 'no se pudo armar un pedido')
 
     # Subir una foto sin JavaScript: llega a la ficha y se ve su miniatura.
     page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')

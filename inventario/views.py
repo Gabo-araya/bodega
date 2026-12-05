@@ -42,7 +42,7 @@ def componente(request, pk):
     existencias = Existencia.objects.select_related('ubicacion__padre__padre')
     componente = get_object_or_404(
         Componente.objects.con_cantidades()
-        .select_related('categoria__padre__padre')
+        .select_related('categoria__padre__padre', 'por_comprar')
         .prefetch_related(
             'especificaciones',
             'enlaces',

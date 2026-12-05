@@ -7,6 +7,10 @@
 
 <form method="post" novalidate>
   {% csrf_token %}
+  {% if por_comprar %}
+  <p class="alert alert-info">Pedido armado desde «por comprar» con {{ por_comprar|length }} componente{{ por_comprar|length|pluralize }}. Complete la tienda y los precios; al guardar, los que queden en el pedido salen de la lista.</p>
+  {% for p in por_comprar %}<input type="hidden" name="por_comprar" value="{{ p.pk }}">{% endfor %}
+  {% endif %}
   {% include 'parciales/resumen_errores.html' with formulario=formulario secciones=secciones_con_errores %}
 
   <fieldset class="mb-4">

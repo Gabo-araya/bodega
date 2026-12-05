@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load compras %}
+{% block titulo %}Por comprar{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-2"><i class="bi bi-bag" aria-hidden="true"></i> Por comprar</h1>
+<p class="text-body-secondary">Lo que falta comprar. Se anota desde la ficha de cada componente. Marque lo que va a pedir y use «Armar pedido»: el pedido se abre con esas líneas, y al guardarlo salen de esta lista.</p>
+
+{% if items %}
+{# Casillas con form="armar": así cada fila puede tener su propio formulario para quitar. #}
+<form id="armar" method="get" action="{% url 'compras:nuevo' %}"></form>
+<table class="table align-middle tabla-inventario">
+  <caption>{{ items|length }} componente{{ items|length|pluralize }} por comprar, los más antiguos primero.</caption>
+  <thead>
+    <tr>
+      <th scope="col"><span class="visually-hidden">Incluir en el pedido</span></th>
+      <th scope="col">Componente</th>
+      <th scope="col">Cantidad</th>
+      <th scope="col" class="d-none d-md-table-cell">Disponible hoy</th>
+      <th scope="col" class="d-none d-md-table-cell">Última compra</th>
+      <th scope="col">Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    {% with c=item.componente ultima=item.componente.compras.all|first %}
+    <tr>
+      <td>
+        <input class="form-check-input" type="checkbox" form="armar" name="por_comprar" value="{{ item.pk }}" id="incluir-{{ item.pk }}" checked>
+        <label class="visually-hidden" for="incluir-{{ item.pk }}">Incluir {{ c.nombre }} en el pedido</label>
+      </td>
+      <th scope="row" class="fw-normal">
+        <a class="enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>
+        {% if item.nota %}<div class="small text-body-secondary">{{ item.nota }}</div>{% endif %}
+      </th>
+      <td>{{ item.cantidad }}</td>
+      <td class="d-none d-md-table-cell">{{ c.disponible }}</td>
+      <td class="d-none d-md-table-cell">{% if ultima %}<a class="enlace-tactil" href="{{ ultima.url_producto }}" target="_blank" rel="noopener noreferrer">{{ ultima.pedido.tienda }}, {{ ultima.precio_unitario|dinero:ultima.pedido.moneda }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (última compra de {{ c.nombre }}, se abre en otra pestaña)</span></a>{% else %}<span class="text-body-secondary">—</span>{% endif %}</td>
+      <td>
+        <ul class="list-unstyled d-flex flex-wrap column-gap-2 small mb-0">
+          <li><a class="enlace-tactil" href="{% url 'por_comprar:anotar' c.pk %}">Editar<span class="visually-hidden"> {{ c.nombre }}</span></a></li>
+          <li>
+            <form method="post" action="{% url 'por_comprar:quitar' item.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-link btn-sm p-0 border-0 align-baseline enlace-tactil">Quitar<span class="visually-hidden"> {{ c.nombre }}</span></button>
+            </form>
+          </li>
+        </ul>
+      </td>
+    </tr>
+    {% endwith %}
+    {% endfor %}
+  </tbody>
+</table>
+<button type="submit" form="armar" class="btn btn-primary"><i class="bi bi-cart-plus" aria-hidden="true"></i> Armar pedido con los marcados</button>
+{% else %}
+<p>No hay nada por comprar. Para anotar algo, use «Anotar por comprar» en la ficha del componente; si todavía no está en el inventario, <a href="{% url 'inventario:nuevo' %}">créelo primero</a>.</p>
+{% endif %}
+{% endblock %}

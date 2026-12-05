@@ -52,7 +52,7 @@ El inventario y su formulario. Las existencias que suma una recepción son filas
 | 1 | App `compras`: modelos, tiendas iniciales, admin, auditoría | Hecho |
 | 2 | Pedidos: lista con filtros, ficha y formulario con líneas | Hecho |
 | 3 | Recibir pedido; compras en la ficha del componente; adjuntos en pedidos | Hecho |
-| 4 | Lista "por comprar": agregar desde la ficha, verla y armar un pedido con ella | Pendiente |
+| 4 | Lista "por comprar": agregar desde la ficha, verla y armar un pedido con ella | Hecho |
 | 5 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -86,3 +86,12 @@ El inventario y su formulario. Las existencias que suma una recepción son filas
 - **Lo que encontró la revisión:** la ubicación propuesta para el ESP32-C3 era la de su unidad **dañada** (la primera del árbol), no la de las nuevas: ahora se prefieren las disponibles y, entre ellas, la que tiene más. En el celular, la columna "Recibidas" apretaba la tabla y cortaba las palabras; lo recibido pasó bajo el nombre del componente.
 - **Base real:** migración `archivos.0002` aplicada.
 - **Tests:** 278 pasan (20 nuevos), entre ellos que una segunda recepción, con una copia vieja del pedido, no suma; `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (81 páginas en tres modos y un pedido recibido sin JavaScript).
+
+### Paso 4 — Lista "por comprar"
+
+- **Archivos:** `compras/views.py` (`por_comprar`, `anotar_por_comprar`, `quitar_por_comprar`; `editar` arma pedidos desde la lista), `compras/urls_por_comprar.py` (nuevo), `compras/formularios.py` (`FormularioPorComprar`), `core/filas.py` (filas iniciales), `core/urls.py`, `core/menu.py` ("Por comprar", antes de "Pedidos"), `inventario/views.py`; plantillas `compras/por_comprar.html`, `compras/anotar_por_comprar.html`, `compras/editar.html`, `inventario/componente.html`; `test_files/test_iteracion_3_por_comprar.py` y `revision_navegador.py`.
+- **Anotar:** en la ficha del componente, "Anotar por comprar" (o "Por comprar: N" si ya está, que la cambia): cantidad y nota. Una fila por componente.
+- **Lista** en `/por-comprar/`, con su entrada en el menú: componente, nota, cantidad, disponible hoy y la última compra con enlace (tienda y precio). Editar y quitar por fila.
+- **Armar pedido:** se marcan las filas (vienen marcadas) y el pedido nuevo se abre con una línea por cada una: componente, cantidad, y el enlace y la variante de su última compra. El precio va **vacío**: es obligatorio, así que no se guarda un pedido con precio 0 por olvido. Al guardar, los que quedaron en el pedido salen de la lista en la misma transacción; si se quitó una línea, ese componente sigue en la lista. Un pedido con errores no saca nada y conserva lo elegido.
+- **Lo que encontró la revisión:** las líneas propuestas traían precio 0, válido, y un olvido daba un pedido con total 0: ahora va vacío. En el celular, "Quitar" (un botón) quedaba corrido respecto de "Editar" (un enlace).
+- **Tests:** 294 pasan (16 nuevos); `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (90 páginas en tres modos y un pedido armado desde la lista sin JavaScript).

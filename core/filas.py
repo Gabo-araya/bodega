@@ -56,15 +56,22 @@ class SeccionEnUso:
     aviso: str = ''  # HTML ya escapado (format_html): p. ej., "no hay ubicaciones"
 
 
-def formsets_de(secciones, instancia, datos=None, avisos=None):
-    """Las secciones con sus formsets, vacíos (GET) o con los datos enviados (POST)."""
-    avisos = avisos or {}
-    return [
-        SeccionEnUso(
-            s, s.formset(datos, instance=instancia, prefix=s.prefijo), avisos.get(s.prefijo, '')
-        )
-        for s in secciones
-    ]
+def formsets_de(secciones, instancia, datos=None, avisos=None, iniciales=None):
+    """Las secciones con sus formsets, vacíos (GET) o con los datos enviados (POST).
+
+    `iniciales`: {prefijo: [valores de cada fila nueva]}, solo en GET (p. ej., un pedido armado
+    desde "por comprar"). En POST no se pasan: Django compara lo enviado con lo inicial para
+    saber si una fila cambió, y una fila propuesta y no tocada se ignoraría.
+    """
+    avisos, iniciales = avisos or {}, iniciales or {}
+    en_uso = []
+    for s in secciones:
+        inicial = iniciales.get(s.prefijo) if datos is None else None
+        formset = s.formset(datos, instance=instancia, prefix=s.prefijo, initial=inicial)
+        if inicial:
+            formset.extra = max(formset.extra, len(inicial) + 1)  # Las propuestas y una vacía
+        en_uso.append(SeccionEnUso(s, formset, avisos.get(s.prefijo, '')))
+    return en_uso
 
 
 def guardar(formulario, secciones):

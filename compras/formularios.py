@@ -4,7 +4,7 @@ from django import forms
 from django.core.validators import MaxValueValidator
 from django.utils import timezone
 
-from compras.models import ESTADOS_ELEGIBLES, LineaPedido, Pedido
+from compras.models import ESTADOS_ELEGIBLES, LineaPedido, Pedido, PorComprar
 from core.filas import Seccion, filas
 from core.formularios import EstiloBootstrap
 from inventario.models import ESTADOS_DISPONIBLES, Componente, Ubicacion
@@ -145,3 +145,13 @@ def filas_de_recepcion(pedido, datos=None):
             )
         )
     return filas
+
+
+# --- Por comprar (D-019) ---
+
+
+class FormularioPorComprar(EstiloBootstrap, forms.ModelForm):
+    class Meta:
+        model = PorComprar
+        fields = ['cantidad', 'nota']
+        widgets = {'cantidad': forms.NumberInput(attrs={'min': '1'})}

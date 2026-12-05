@@ -69,6 +69,10 @@ La app `proyectos` llega con sus iteraciones (PRD §12).
 | `/pedidos/` | `compras.views.lista` | Con sesión | GET (HTMX) |
 | `/pedidos/<id>/` | `compras.views.pedido` (ficha) | Con sesión | GET |
 | `/pedidos/nuevo/`, `/pedidos/<id>/editar/` | `compras.views.editar` | Con sesión | GET, POST |
+| `/por-comprar/` | `compras.views.por_comprar` (lista, D-019) | Con sesión | GET |
+| `/por-comprar/anotar/<id del componente>/` | `compras.views.anotar_por_comprar` (crea o cambia la fila de ese componente) | Con sesión | GET, POST |
+| `/por-comprar/<id>/quitar/` | `compras.views.quitar_por_comprar` | Con sesión | POST |
+| `/pedidos/nuevo/?por_comprar=…` | `compras.views.editar`: pedido armado desde "por comprar"; al guardarlo, los que quedaron en el pedido salen de la lista, en la misma transacción | Con sesión | GET, POST |
 | `/pedidos/<id>/recibir/` | `compras.views.recibir_pedido` → `compras.servicios.recibir` | Con sesión | GET, POST |
 | `/pedidos/<id>/adjuntos/nuevo/` | `compras.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/<id>/adjuntos/nuevo/` | `inventario.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
@@ -127,9 +131,10 @@ sequenceDiagram
 | `parciales/paginacion.html` | Paginación común: enlaces normales que HTMX acelera, conservando los filtros (`{% querystring %}`) |
 | `inventario/lista.html` y `inventario/parciales/` | La lista de inventario y sus fragmentos HTMX (`resultados`, `total`, `lista`) |
 | `inventario/editar.html` | Formulario del componente (D-016): datos y tres secciones de filas (`inventario/formularios.py`: `SECCIONES`) |
-| `parciales/filas.html`, `botones_guardar.html` | Secciones de filas y botones de un formulario con filas. La lógica está en `core/filas.py`: `filas()` crea el *formset*, `formsets_de()` los arma con avisos opcionales por sección, `guardar()` valida todo y guarda en una transacción (todo o nada), `contexto()` entrega lo que piden las parciales. La usan componentes y pedidos |
+| `parciales/filas.html`, `botones_guardar.html` | Secciones de filas y botones de un formulario con filas. La lógica está en `core/filas.py`: `filas()` crea el *formset*, `formsets_de()` los arma con avisos opcionales por sección y filas iniciales propuestas (solo en GET), `guardar()` valida todo y guarda en una transacción (todo o nada), `contexto()` entrega lo que piden las parciales. La usan componentes y pedidos |
 | `parciales/total.html`, `lista_htmx.html` | Total de una lista (`sustantivo`) y respuesta HTMX de una lista (`plantilla_resultados` + total fuera de banda). La usan inventario y pedidos |
 | `compras/lista.html`, `pedido.html`, `editar.html`, `recibir.html`, `parciales/resultados.html`, `parciales/lineas.html` | Pedidos: lista con filtros, ficha con totales y adjuntos, formulario, recepción. Un pedido recibido muestra sus líneas fijas, con lo que llegó y dónde se guardó (D-021) |
+| `compras/por_comprar.html`, `anotar_por_comprar.html` | Lista "por comprar" (casillas con `form="armar"` para no anidar formularios) y el formulario para anotar desde la ficha |
 | `compras/parciales/compras_de_componente.html` | "Compras" en la ficha del componente (COM-5): pedido, cantidad, precio y enlace para volver a comprar |
 | `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |
 

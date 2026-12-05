@@ -12,9 +12,15 @@
     </p>
     {% if not componente.activo %}<p class="mb-1"><span class="badge text-bg-secondary">Desactivado</span> No aparece en la lista del inventario.</p>{% endif %}
   </div>
-  <a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:editar' componente.pk %}">
-    <i class="bi bi-pencil" aria-hidden="true"></i> Editar
-  </a>
+  <div class="d-flex flex-wrap gap-2">
+    {# D-019. Si ya está en la lista, el mismo botón la cambia. #}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'por_comprar:anotar' componente.pk %}">
+      <i class="bi bi-bag" aria-hidden="true"></i> {% if componente.por_comprar %}Por comprar: {{ componente.por_comprar.cantidad }}{% else %}Anotar por comprar{% endif %}
+    </a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:editar' componente.pk %}">
+      <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+    </a>
+  </div>
 </div>
 
 {% if componente.resumen %}<p class="lead">{{ componente.resumen }}</p>{% endif %}

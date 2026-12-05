@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block titulo %}Por comprar: {{ componente.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with migas=componente.migas actual='Por comprar' %}
+
+<h1 class="h3 mb-3">{% if item.pk %}Cambiar «{{ componente.nombre }}» en por comprar{% else %}Anotar «{{ componente.nombre }}» por comprar{% endif %}</h1>
+
+<form method="post" novalidate class="contenido-simple">
+  {% csrf_token %}
+  {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+  {% for campo in formulario.visible_fields %}{% include 'parciales/campo.html' with campo=campo %}{% endfor %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+    <a class="btn btn-link" href="{{ componente.get_absolute_url }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

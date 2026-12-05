@@ -30,8 +30,9 @@ class Seccion:
 SECCIONES = (
     Seccion('Inicio', 'inicio', 'house', '/'),
     Seccion('Inventario', 'inventario:lista', 'box-seam', '/inventario/'),
-    Seccion('Proyectos', 'proyectos', 'tools', '/proyectos/', iteracion=4),
+    Seccion('Por comprar', 'por_comprar:lista', 'bag', '/por-comprar/'),
     Seccion('Pedidos', 'compras:lista', 'cart', '/pedidos/'),
+    Seccion('Proyectos', 'proyectos', 'tools', '/proyectos/', iteracion=4),
     Seccion('Admin', 'admin:index', 'gear', '/admin/', solo_admin=True),
 )
 
