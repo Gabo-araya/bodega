@@ -368,7 +368,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **1** ✔ | Catálogo e inventario: categorías, componentes, especificaciones, ubicaciones, existencias; lista y ficha. Adelantó SEG-2 y SEG-3 | CAT-1…3, CAT-6, CAT-7, CAT-9, INV-1…4, INV-6, SEG-2, SEG-3 |
 | **2** ✔ | Formulario propio de componentes (D-016); adjuntos seguros e imágenes sin EXIF | DOC-1…3, DOC-5, DOC-6, SEG-4, ACC-3, CAT-5 |
 | **3** ✔ | Compras: tiendas, pedidos, líneas, recibir pedido; lista "por comprar" (D-019); adjuntos en pedidos | COM-1…5, COM-7, COM-9 |
-| **4** | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras** | PRY-1…5, PRY-7, FAC-1, FAC-5, FAC-6, INV-7 |
+| **4** ✔ | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras**; además, descargar la base en SQLite (D-027) | PRY-1…5, PRY-7, FAC-1, FAC-3, FAC-5, FAC-6, INV-4, INV-7 |
 | **5** | Bitácora con entrada rápida | BIT-1…3, BIT-7, BIT-9 |
 | **6** | Exportación al blog, búsqueda global, inicio, exportación de inventario | BLG-1…3, BUS-1, BUS-2, INV-8, SEG-5 |
 | Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock, vista previa del artículo | D |
@@ -379,7 +379,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-05, tras la iteración 3. Los que no aparecen están **pendientes**.
+Al 2026-12-05, tras la iteración 4. Los que no aparecen están **pendientes**.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
@@ -389,12 +389,12 @@ Al 2026-12-05, tras la iteración 3. Los que no aparecen están **pendientes**.
 | SEG-2 | Hecho | 1 | `core/textos.py` con `nh3` |
 | SEG-3 | Hecho | 1 | `CampoURL`; enlaces externos con `rel="noopener noreferrer"` |
 | SEG-4 | Hecho | 2 | `archivos/revision.py`; además, corte por tamaño mientras el archivo llega |
-| SEG-6 | Hecho | 0–3 | Usuarios, grupos, inventario, adjuntos y compras |
-| ACC-1 | Hecho | 0–3 | Se revisa en cada iteración |
-| ACC-2 | Hecho | 0–3 | Se revisa en cada iteración |
+| SEG-6 | Hecho | 0–4 | Usuarios, grupos, inventario, adjuntos, compras y proyectos |
+| ACC-1 | Hecho | 0–4 | Se revisa en cada iteración |
+| ACC-2 | Hecho | 0–4 | Se revisa en cada iteración |
 | ACC-3 | Hecho | 2 | Al subir y al editar |
 | UI-1 | Hecho | 0 | |
-| UI-2 | Hecho | 0–3 | |
+| UI-2 | Hecho | 0–4 | |
 | OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; falta automatizarlo y elegir el disco de destino |
 | OPE-2 | Hecho | 0 | |
 | CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
@@ -407,10 +407,20 @@ Al 2026-12-05, tras la iteración 3. Los que no aparecen están **pendientes**.
 | INV-1 | Hecho | 1 | |
 | INV-2 | Hecho | 1 | Sin ubicaciones de partida: las crea el usuario |
 | INV-3 | Hecho | 1 | |
-| INV-4 | Parcial | 1 | Disponible = nuevas + usadas (D-015); falta restar lo asignado a proyectos |
+| INV-4 | Hecho | 1, 4 | Disponible = nuevas + usadas − asignado en proyectos no abandonados (D-015, D-022) |
+| INV-5 | Parcial | 4 | `AjusteInventario` con motivo; hoy lo crea solo la instalación de un material. Falta el ajuste a mano (se perdió, se quemó) |
+| INV-7 | Hecho | 4 | Aviso "Quedan pocos" y filtro "Bajo su mínimo" |
 | INV-6 | Hecho | 1 | Sin búsqueda por especificación (BUS-3) |
-| FAC-5 | Parcial | 1 | La ficha existe; "en qué proyectos se usó" llega con los proyectos |
-| DOC-1 | Parcial | 2, 3 | En componentes y pedidos; proyectos y bitácora se suman al existir (el camino está en ARQUITECTURA.md) |
+| FAC-5 | Parcial | 1, 4 | "En proyectos" en la ficha; falta "en qué ideas se podría usar" (sugerencias) |
+| FAC-1 | Hecho | 4 | En la pestaña Materiales, con lo que falta y cuánto |
+| FAC-3 | Hecho | 4 | Enlace de la última compra en lo que falta y en la lista de compras |
+| DOC-1 | Parcial | 2–4 | En componentes, pedidos y proyectos; la bitácora se suma al existir (el camino está en ARQUITECTURA.md) |
+| PRY-1 | Hecho | 4 | Etiquetas separadas por comas; portada entre las fotos del proyecto (D-023) |
+| PRY-2 | Hecho | 4 | Historial de estados con su fecha, también desde el admin |
+| PRY-3 | Hecho | 4 | Orden opcional: sin número, al final |
+| PRY-4 | Hecho | 4 | |
+| PRY-5 | Hecho | 4 | Asignar reserva, instalar descuenta con un ajuste (D-022). Instalar saca de una sola ubicación |
+| PRY-7 | Hecho | 4 | Resumen · Objetivos y tareas · Materiales · Archivos; Bitácora llega con la iteración 5 |
 | COM-1 | Hecho | 3 | En el admin; AliExpress, Amazon y Mercado Libre iniciales |
 | COM-2 | Hecho | 3 | Sin calificación (COM-6) |
 | COM-3 | Hecho | 3 | |
@@ -418,7 +428,7 @@ Al 2026-12-05, tras la iteración 3. Los que no aparecen están **pendientes**.
 | COM-5 | Hecho | 3 | Sección "Compras" en la ficha |
 | COM-7 | Hecho | 3 | Adjuntos en el pedido; tipos "comprobante" y "captura del producto" |
 | COM-9 | Hecho | 3 | CLP y USD (D-020) |
-| FAC-6 | Parcial | 3 | Lista "por comprar" manual (D-019); la calculada desde proyectos y cantidades mínimas llega en la iteración 4 |
+| FAC-6 | Hecho | 3, 4 | Lista anotada (D-019) y calculada (D-026), con CSV para Excel (D-024) |
 | DOC-2 | Hecho | 2 | Más `.svg` y `.kicad_*`; 50 MB (`ADJUNTOS_TAMANO_MAXIMO`, D-017) |
 | DOC-3 | Hecho | 2 | Además, máximo 4096 px |
 | DOC-5 | Hecho | 2 | |

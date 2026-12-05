@@ -6,7 +6,7 @@ Responde cuatro preguntas: **¿qué tengo y dónde está?**, **¿qué me falta c
 
 Corre en un equipo de la casa (el M720q) y se usa desde la red de la casa en **`http://192.168.1.4:8001/`**.
 
-> **Estado:** iteración 3 cerrada. Funcionan el inventario (con fotos y documentos), los pedidos (recibirlos suma al inventario) y la lista "por comprar", desde la que se arman pedidos. Siguen los proyectos (iteración 4); ver el [historial](docs/HISTORIAL.md) y el [estado de los requisitos](docs/PRD-bodega.md#13-estado-de-los-requisitos).
+> **Estado:** iteración 4 cerrada. Funcionan el inventario (con fotos y documentos), los pedidos (recibirlos suma al inventario), los proyectos (objetivos, tareas y materiales que reservan o se descuentan del inventario) y la lista de compras calculada. La base se puede descargar en SQLite para consultarla. Sigue la bitácora (iteración 5); ver el [historial](docs/HISTORIAL.md) y el [estado de los requisitos](docs/PRD-bodega.md#13-estado-de-los-requisitos).
 
 ## Stack
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-05 |
+| **Estado** | Cerrada (2026-12-05 – 2026-12-05) |
 | **Decisiones** | D-022, D-023, D-024, D-025, D-026, D-027 |
 
 ## Objetivo
@@ -61,7 +61,7 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
 | 4 | Materiales: asignar, instalar (con ajuste), factibilidad, "en qué proyectos se usa" | Hecho |
 | 5 | Cantidad mínima y lista de compras calculada, con exportación CSV | Hecho |
 | 6 | Descargar la base en SQLite (pedido nuevo del usuario, D-027) | Hecho |
-| 7 | Revisión en navegador, documentación y cierre | Pendiente |
+| 7 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -129,3 +129,35 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
   - `create_model()` ya crea las tablas de los ManyToMany: crearlas aparte fallaba.
 - **Prueba en el contenedor** (solo lectura, `/tmp` en tmpfs, la base real): 245 KB, 21 tablas, ninguna prohibida, nada sobrante en `/tmp`. Sin sesión, `POST /descargar-base/` responde 403.
 - **Tests:** 401 pasan (8 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas, con la descarga verificada en el recorrido sin JavaScript (abre el archivo con `sqlite3`).
+
+### Paso 7 — Cierre
+
+- **Verificación de punta a punta** con la imagen tal como queda: 401 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes, `check --deploy` sin avisos, contenedores sanos. Desde la IP del WiFi, `/proyectos/`, `/por-comprar/lista/` y su CSV piden sesión; `/media/` no existe. Revisión en navegador sin problemas (141 páginas en tres modos y el recorrido sin JavaScript: pedidos, "por comprar", objetivos, instalar un material y descargar la base).
+- **Documentos:** PRD (§12 y §13: PRY-1…5, PRY-7, FAC-1, FAC-3, FAC-6, INV-4 e INV-7 hechos; INV-5 y FAC-5 parciales), HISTORIAL, README y este documento.
+
+## Resultado de la iteración
+
+Bodega ya responde **"¿se puede armar este proyecto con lo que tengo? y si no, ¿qué falta?"** y **"¿qué tengo que comprar?"**, juntando los proyectos, los mínimos y lo anotado. Lo asignado a un proyecto deja de estar disponible para otro, y lo instalado sale del inventario con un ajuste que lo explica. Quedaron como piezas comunes `elegir_componente()`, `ultimas_compras()`, el CSV para Excel a salvo de fórmulas y la página de filas de un proyecto (`editar_filas.html`). Además, el Markdown ya no salta niveles de título y la revisión en navegador espera las imágenes antes de cada captura.
+
+Quedó pendiente y conviene saberlo: **instalar saca de una sola ubicación**, **desmontar un proyecto y devolver lo instalado (PRY-8)** no existe todavía, y los **ajustes a mano** (INV-5: se perdió, se quemó) tampoco.
+
+## Propuesta para la iteración siguiente
+
+**Iteración 5 — Bitácora** (PRD §12): la pestaña que falta en los proyectos, para registrar avances, **errores y aciertos** que después serán artículos del blog. Requisitos BIT-1…3, BIT-7 y BIT-9, y se propone sumar BIT-5 (síntoma, causa y solución en los errores), porque es lo que más sirve para escribir "lo que salió mal".
+
+- **Entrada rápida** desde el celular: tipo (avance, error, acierto, aprendizaje, decisión, nota), texto y foto en un solo formulario corto.
+- Entradas con fecha, título y Markdown; ícono **y** texto por tipo, nunca solo color.
+- Fotos y archivos en cada entrada (la bitácora como cuarto dueño de adjuntos, D-005).
+- Marca **publicable** por entrada (por defecto, no), preparando la exportación al blog de la iteración 6.
+
+Preguntas para el usuario antes de empezar:
+
+1. **¿La bitácora es solo de proyectos,** o también quieres entradas sueltas (por ejemplo, "probé este sensor y no sirve") ligadas a un componente?
+2. **Bloques de código con resaltado (BIT-6):** se propone dejarlo para la iteración del blog; en la bitácora el código se ve como bloque, sin colores. ¿Bien?
+3. **Una vista con todas las bitácoras** (BIT-8, "todos mis errores"): ¿la quieres ya, o basta la pestaña de cada proyecto?
+
+Ideas para más adelante, sin iteración asignada:
+
+- **Ajustes a mano** del inventario con motivo (INV-5) y **desmontar** un proyecto (PRY-8): usan el mismo `AjusteInventario`.
+- **Instalar desde varias ubicaciones**, como al recibir un pedido.
+- **Respaldo automático** semanal (OPE-1), ahora con más datos que perder.
