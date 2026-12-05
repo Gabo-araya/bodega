@@ -362,7 +362,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **0** ✔ | Esqueleto según la metodología: Docker, settings seguros, login, menú, `/salud/`, errores, front-end en `static/vendor/`, tests de reglas, documentación base | AUT, SEG-1, SEG-6, UI, OPE-2 |
 | **1** ✔ | Catálogo e inventario: categorías, componentes, especificaciones, ubicaciones, existencias; lista y ficha. Adelantó SEG-2 y SEG-3 | CAT-1…3, CAT-6, CAT-7, CAT-9, INV-1…4, INV-6, SEG-2, SEG-3 |
 | **2** ✔ | Formulario propio de componentes (D-016); adjuntos seguros e imágenes sin EXIF | DOC-1…3, DOC-5, DOC-6, SEG-4, ACC-3, CAT-5 |
-| **3** | Compras: tiendas, pedidos, líneas, recibir pedido; lista "por comprar" (D-019); adjuntos en pedidos | COM-1…5, COM-7, COM-9 |
+| **3** ✔ | Compras: tiendas, pedidos, líneas, recibir pedido; lista "por comprar" (D-019); adjuntos en pedidos | COM-1…5, COM-7, COM-9 |
 | **4** | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras** | PRY-1…5, PRY-7, FAC-1, FAC-5, FAC-6, INV-7 |
 | **5** | Bitácora con entrada rápida | BIT-1…3, BIT-7, BIT-9 |
 | **6** | Exportación al blog, búsqueda global, inicio, exportación de inventario | BLG-1…3, BUS-1, BUS-2, INV-8, SEG-5 |
@@ -374,7 +374,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-05, tras la iteración 2. Los que no aparecen están **pendientes**.
+Al 2026-12-05, tras la iteración 3. Los que no aparecen están **pendientes**.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
@@ -384,12 +384,12 @@ Al 2026-12-05, tras la iteración 2. Los que no aparecen están **pendientes**.
 | SEG-2 | Hecho | 1 | `core/textos.py` con `nh3` |
 | SEG-3 | Hecho | 1 | `CampoURL`; enlaces externos con `rel="noopener noreferrer"` |
 | SEG-4 | Hecho | 2 | `archivos/revision.py`; además, corte por tamaño mientras el archivo llega |
-| SEG-6 | Hecho | 0, 1, 2 | Usuarios, grupos, los modelos de inventario y los adjuntos |
-| ACC-1 | Hecho | 0, 1, 2 | Se revisa en cada iteración |
-| ACC-2 | Hecho | 0, 1, 2 | Se revisa en cada iteración |
+| SEG-6 | Hecho | 0–3 | Usuarios, grupos, inventario, adjuntos y compras |
+| ACC-1 | Hecho | 0–3 | Se revisa en cada iteración |
+| ACC-2 | Hecho | 0–3 | Se revisa en cada iteración |
 | ACC-3 | Hecho | 2 | Al subir y al editar |
 | UI-1 | Hecho | 0 | |
-| UI-2 | Hecho | 0, 1, 2 | |
+| UI-2 | Hecho | 0–3 | |
 | OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; falta automatizarlo y elegir el disco de destino |
 | OPE-2 | Hecho | 0 | |
 | CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
@@ -405,7 +405,15 @@ Al 2026-12-05, tras la iteración 2. Los que no aparecen están **pendientes**.
 | INV-4 | Parcial | 1 | Disponible = nuevas + usadas (D-015); falta restar lo asignado a proyectos |
 | INV-6 | Hecho | 1 | Sin búsqueda por especificación (BUS-3) |
 | FAC-5 | Parcial | 1 | La ficha existe; "en qué proyectos se usó" llega con los proyectos |
-| DOC-1 | Parcial | 2 | En componentes; proyectos, bitácora y pedidos se suman al existir (el camino está en ARQUITECTURA.md) |
+| DOC-1 | Parcial | 2, 3 | En componentes y pedidos; proyectos y bitácora se suman al existir (el camino está en ARQUITECTURA.md) |
+| COM-1 | Hecho | 3 | En el admin; AliExpress, Amazon y Mercado Libre iniciales |
+| COM-2 | Hecho | 3 | Sin calificación (COM-6) |
+| COM-3 | Hecho | 3 | |
+| COM-4 | Hecho | 3 | Por línea: cuántas llegaron y dónde (D-021) |
+| COM-5 | Hecho | 3 | Sección "Compras" en la ficha |
+| COM-7 | Hecho | 3 | Adjuntos en el pedido; tipos "comprobante" y "captura del producto" |
+| COM-9 | Hecho | 3 | CLP y USD (D-020) |
+| FAC-6 | Parcial | 3 | Lista "por comprar" manual (D-019); la calculada desde proyectos y cantidades mínimas llega en la iteración 4 |
 | DOC-2 | Hecho | 2 | Más `.svg` y `.kicad_*`; 50 MB (`ADJUNTOS_TAMANO_MAXIMO`, D-017) |
 | DOC-3 | Hecho | 2 | Además, máximo 4096 px |
 | DOC-5 | Hecho | 2 | |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-05 |
+| **Estado** | Cerrada (2026-12-05 – 2026-12-05) |
 | **Decisiones** | D-019, D-020, D-021 |
 
 ## Objetivo
@@ -53,7 +53,7 @@ El inventario y su formulario. Las existencias que suma una recepción son filas
 | 2 | Pedidos: lista con filtros, ficha y formulario con líneas | Hecho |
 | 3 | Recibir pedido; compras en la ficha del componente; adjuntos en pedidos | Hecho |
 | 4 | Lista "por comprar": agregar desde la ficha, verla y armar un pedido con ella | Hecho |
-| 5 | Revisión en navegador, documentación y cierre | Pendiente |
+| 5 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -95,3 +95,31 @@ El inventario y su formulario. Las existencias que suma una recepción son filas
 - **Armar pedido:** se marcan las filas (vienen marcadas) y el pedido nuevo se abre con una línea por cada una: componente, cantidad, y el enlace y la variante de su última compra. El precio va **vacío**: es obligatorio, así que no se guarda un pedido con precio 0 por olvido. Al guardar, los que quedaron en el pedido salen de la lista en la misma transacción; si se quitó una línea, ese componente sigue en la lista. Un pedido con errores no saca nada y conserva lo elegido.
 - **Lo que encontró la revisión:** las líneas propuestas traían precio 0, válido, y un olvido daba un pedido con total 0: ahora va vacío. En el celular, "Quitar" (un botón) quedaba corrido respecto de "Editar" (un enlace).
 - **Tests:** 294 pasan (16 nuevos); `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (90 páginas en tres modos y un pedido armado desde la lista sin JavaScript).
+
+### Paso 5 — Cierre
+
+- **Verificación de punta a punta** con la imagen tal como queda: 294 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes, `check --deploy` sin avisos, contenedores sanos. Desde la IP del WiFi, `/pedidos/`, `/por-comprar/` y los adjuntos piden sesión; `/media/` no existe. Revisión en navegador sin problemas (90 páginas en tres modos y el recorrido sin JavaScript: crear un pedido, recibirlo, armar uno desde "por comprar").
+- **Documentos:** PRD (§12 y §13: COM-1…5, COM-7 y COM-9 hechos; FAC-6 parcial con la lista manual; DOC-1 suma pedidos), HISTORIAL, README y este documento.
+
+## Resultado de la iteración
+
+Bodega ya responde **"¿qué me falta comprar?"** (la lista "por comprar") y **"¿dónde lo compré y a qué precio?"** (pedidos y la sección "Compras" de cada componente). Recibir un pedido suma al inventario línea por línea, sin contar dos veces, y propone guardar lo nuevo junto a lo que ya hay. Quedaron como piezas comunes los formularios con filas (`core/filas.py`, con filas propuestas), las parciales de listas y el formato chileno de montos.
+
+## Propuesta para la iteración siguiente
+
+**Iteración 4 — Proyectos** (PRD §12): ficha del proyecto en pestañas (resumen, objetivos y tareas, materiales, archivos), estado **sin fechas límite** (solo se registra cuándo cambió), objetivos y tareas ordenables, **lista de materiales** (considerado, asignado, instalado), **factibilidad** ("¿se puede armar con lo que tengo? si no, ¿qué falta?"), en qué proyectos se usa cada componente, **cantidad mínima** por componente y la **lista de compras calculada**, que junta lo que falta para los proyectos, lo que está bajo su mínimo y la lista "por comprar". Requisitos PRY-1…5, PRY-7, FAC-1, FAC-5, FAC-6, INV-7.
+
+Es la iteración más grande; se propone hacerla en este orden, para que lo más útil llegue antes: (1) modelos; (2) lista y ficha con pestañas; (3) objetivos y tareas; (4) materiales, factibilidad y "en qué proyectos se usa"; (5) cantidad mínima y lista de compras calculada con exportación; (6) cierre.
+
+Preguntas para el usuario antes de empezar:
+
+1. **Asignado e instalado** (D-002 dice que solo *instalado* descuenta del inventario). Se propone: *asignado* **reserva**: sigue en su caja, pero deja de contar como disponible (así no se "presta" a otro proyecto); *instalado* **descuenta**: se resta de las existencias, eligiendo de qué ubicación sale. ¿Te sirve?
+2. **Portada del proyecto:** se propone elegir una de las fotos adjuntas del proyecto, en vez de un campo aparte. ¿Bien?
+3. **Exportar la lista de compras** (FAC-6): se propone **CSV** que Excel abre directo (con `;` y tildes correctas), sin dependencias nuevas. ¿O necesitas un `.xlsx` de verdad?
+4. **¿Tienes proyectos en mente para probar?** Uno o dos reales (por ejemplo, "riego automático con ESP32") sirven para revisar las pantallas con datos de verdad.
+
+Ideas para más adelante, sin iteración asignada:
+
+- **Respaldo automático** semanal con un `systemd timer` (OPE-1 está parcial). Con pedidos y comprobantes, los datos valen cada vez más.
+- **Calificar compras** (COM-6) y **costo unitario efectivo** (COM-8), que reparte el envío y los impuestos entre las líneas.
+- **Etiquetas QR** para las cajas (INV-9).
