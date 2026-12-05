@@ -32,3 +32,4 @@ python-dateutil==4.0.0          # Dependencia de django-auditlog
 # --- Contenidos ---
 Markdown==3.11.4                # Explicaciones y notas en Markdown
 nh3==0.3.8                      # Sanitiza el HTML generado: lista blanca de etiquetas (SEG-2)
+pillow==13.0.0                  # Revisa y reprocesa las imágenes subidas: sin EXIF, con miniatura

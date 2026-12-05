@@ -2,7 +2,9 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def _ajustes_de_prueba(settings):
+def _ajustes_de_prueba(settings, tmp_path):
+    # Los adjuntos de los tests van a una carpeta temporal, nunca a data/media.
+    settings.MEDIA_ROOT = tmp_path / 'media'
     # Hash rápido: los tests crean usuarios a cada rato. Solo en tests.
     settings.PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
     # Sin manifiesto: los tests no dependen de haber corrido collectstatic.

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'auditlog',
     'core',
     'inventario',
+    'archivos',
 ]
 
 MIDDLEWARE = [
@@ -171,6 +172,7 @@ AUDITLOG_INCLUDE_TRACKING_MODELS = (
     'inventario.especificacion',
     'inventario.enlace',
     'inventario.existencia',
+    'archivos.adjunto',
 )
 
 # --- Idioma y zona horaria ---
@@ -188,8 +190,17 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # DOC-5: los archivos subidos no se publican en una URL; los entregará una vista con sesión.
 MEDIA_ROOT = BASE_DIR / 'data' / 'media'
 
+# D-017: tamaño máximo de un adjunto. Las subidas de más de 2,5 MB pasan por /tmp (tmpfs en
+# el contenedor).
+ADJUNTOS_TAMANO_MAXIMO = 50 * 1024 * 1024
+
 STORAGES = {
-    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    # Adjuntos legibles solo por el usuario del contenedor y su grupo. Solo aquí y no con
+    # FILE_UPLOAD_PERMISSIONS: eso también alcanza a collectstatic, que corre como root.
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'OPTIONS': {'file_permissions_mode': 0o640, 'directory_permissions_mode': 0o750},
+    },
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
 

@@ -31,8 +31,9 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 |---|---|
 | `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, formularios comunes |
 | `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin |
+| `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. El admin no sube archivos |
 
-Las apps `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §12).
+Las apps `compras` y `proyectos` llegan con sus iteraciones (PRD §12).
 
 ### `core`
 
@@ -61,6 +62,7 @@ Las apps `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §1
 | `/admin/` | Admin de Django | Staff | — |
 | `/inventario/` | `inventario.views.lista` | Con sesión | GET |
 | `/inventario/<id>/` | `inventario.views.componente` (ficha) | Con sesión | GET |
+| `/archivos/<id>/`, `/archivos/<id>/descargar/`, `/archivos/<id>/miniatura/` | `archivos.views.ver`, `descargar`, `miniatura` | Con sesión | GET |
 | `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente` | Con sesión | GET, POST |
 | `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
 
@@ -140,6 +142,11 @@ sequenceDiagram
 | No arranca con una clave de ejemplo o corta (salvo `DEBUG=True`) | `settings.py` |
 | `Host` permitido solo si está en `DJANGO_ALLOWED_HOSTS` | `settings.py`, `.env` |
 | Auditoría de usuarios y grupos, sin contraseña ni último acceso; de solo lectura en el admin | `django-auditlog` |
+| Adjuntos revisados por su **contenido** y no solo por la extensión; hasta 50 MB | `archivos/revision.py` |
+| Imágenes **reprocesadas** desde cero: sin EXIF (ni GPS), orientación aplicada, como máximo 4096 px; bombas de descompresión rechazadas (80 MP) | `archivos/revision.py` (Pillow) |
+| Nombre en disco generado (`adjuntos/AAAA/MM/<uuid>.<ext>`); el del usuario nunca toca el disco | `archivos/models.py` |
+| Adjuntos sin URL pública: solo por vistas con sesión, `Cache-Control: no-store`; SVG y código siempre como descarga | `archivos/views.py`, D-017 |
+| Archivos con permisos 640 y carpetas 750 | `STORAGES['default']` |
 | PostgreSQL solo en `127.0.0.1` | `compose.yaml` |
 | Sin HTTPS: riesgo aceptado en la red de la casa | [DECISIONES.md](DECISIONES.md#riesgos-aceptados) |
 
@@ -158,6 +165,7 @@ erDiagram
     Componente ||--o{ Existencia : "se guarda en"
     Ubicacion ||--o{ Ubicacion : "contiene"
     Ubicacion ||--o{ Existencia : "guarda"
+    Componente ||--o{ Adjunto : "tiene"
 ```
 
 | Modelo | Notas |
@@ -167,10 +175,11 @@ erDiagram
 | `Especificacion` | Nombre, valor y unidad; se borra con su componente |
 | `Enlace` | Título y `CampoURL`; se borra con su componente |
 | `Existencia` | Componente, ubicación, estado (nuevo, usado, dañado, para repuesto) y cantidad. Única por componente + ubicación + estado |
+| `Adjunto` | Título, tipo (foto, diagrama, datasheet…), texto alternativo, publicable, archivo y miniatura. `forma` (imagen, PDF o solo descarga), extensión, tipo MIME y tamaño los decide la revisión, no el usuario. Hoy su único dueño es un componente (restricción `adjunto_con_un_solo_dueno`, D-005). Al borrarlo se borran sus archivos, solo si la transacción se confirma |
 
 **Cantidades (calculadas, no guardadas):** `total` suma todas las existencias; `disponible` solo las nuevas y usadas (D-015).
 
-**Borrado:** `PROTECT` impide borrar una categoría con componentes, y una ubicación o un componente con existencias. Lo normal es desactivar el componente.
+**Borrado:** `PROTECT` impide borrar una categoría con componentes, una ubicación con existencias y un componente con existencias o adjuntos. Lo normal es desactivar el componente.
 
 Además están los modelos de Django (usuarios, sesiones), de `django-axes` (intentos de acceso) y de `django-auditlog` (auditoría).
 

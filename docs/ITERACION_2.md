@@ -48,7 +48,7 @@ La lista y la ficha del inventario; el admin sigue disponible para todo.
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Formulario propio de componentes, con especificaciones, existencias y enlaces | Hecho |
-| 2 | App `archivos`: modelo `Adjunto`, validación por contenido, imágenes sin EXIF y miniaturas, entrega con sesión | Pendiente |
+| 2 | App `archivos`: modelo `Adjunto`, validación por contenido, imágenes sin EXIF y miniaturas, entrega con sesión | Hecho |
 | 3 | Adjuntos en la ficha y en el formulario: subir, ver, descargar y quitar | Pendiente |
 | 4 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -63,3 +63,15 @@ La lista y la ficha del inventario; el admin sigue disponible para todo.
 - **Auditoría:** cada cambio queda con su autor.
 - **Lo que encontró la revisión:** axe marcó contraste bajo en los enlaces del resumen de errores sobre el fondo rojo claro de la alerta: ahora usan `alert-link`. En las capturas, la ayuda repetida en cada fila alargaba mucho el formulario: pasó a una línea por sección.
 - **Tests:** 142 pasan (17 nuevos); `ruff check .` limpio; revisión en navegador sin problemas (48 páginas en tres modos, incluido el formulario con errores, y la creación de un componente sin JavaScript).
+
+### Paso 2 — Base de los adjuntos
+
+- **Archivos:** app `archivos` (`revision.py`, `servicios.py`, `models.py`, `views.py`, `urls.py`, `admin.py`, migración `0001`); `requirements.txt` (Pillow 13.0.0); `core/settings.py` (`ADJUNTOS_TAMANO_MAXIMO`, permisos en `STORAGES['default']`, auditoría de `archivos.adjunto`); `core/urls.py`; `Dockerfile` (`--timeout 120`); `test_files/conftest.py` (adjuntos de los tests en una carpeta temporal) y `test_files/test_iteracion_2_adjuntos.py`.
+- **Revisión por contenido** (`archivos/revision.py`, Python puro): imágenes JPG, PNG y WebP abiertas y vueltas a guardar con Pillow (sin EXIF ni GPS, orientación aplicada, máximo 4096 px, miniatura WebP de 480 px; la extensión guardada es la del contenido real); PDF por su firma `%PDF-`; `.zip` y `.fzz` por la firma ZIP; `.ino`, `.py`, `.txt`, `.kicad_*` y `.svg` como texto UTF-8 sin bytes nulos (el SVG además debe contener `<svg`). Rechazados: otras extensiones, contenido que no coincide, GIF con nombre de PNG, archivos vacíos, más de 50 MB e imágenes de más de 80 MP.
+- **Guardado** (`crear_adjunto`): valida los datos antes de escribir en el disco y, si algo falla después, borra lo escrito: no quedan archivos huérfanos. Nombre en disco generado, permisos 640/750.
+- **Entrega:** `/archivos/<id>/` muestra imágenes y PDF y descarga todo lo demás (SVG incluido); `/descargar/` siempre descarga; `/miniatura/`. Siempre con sesión y `no-store`; el nombre de descarga se arma desde el título.
+- **Admin:** lista y corrige los datos de los adjuntos; no sube archivos (no pasaría por la revisión) y enlaza al archivo por la vista con sesión.
+- **Gunicorn:** `--timeout 120`, para que una subida de 50 MB por WiFi no se corte. Las subidas grandes pasan por `/tmp` (tmpfs del contenedor).
+- **Lo que encontró la verificación:** con `FILE_UPLOAD_PERMISSIONS` en `settings.py`, el contenedor no arrancaba: `collectstatic` (como root, al construir la imagen) dejaba `staticfiles/` sin permiso de lectura para el usuario `app`. Los permisos pasaron a `STORAGES['default']`, que solo alcanza a los adjuntos; quedó en los problemas comunes de OPERACION.md. Una prueba real dentro del contenedor guardó y borró un adjunto: permisos 640/750, dueño `gabo` en el equipo (el respaldo de `data/media` no necesita `sudo`).
+- **Todavía no se ve en pantalla:** subir, ver y quitar adjuntos desde la ficha es el paso 3.
+- **Tests:** 182 pasan (40 nuevos); `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (sin pantallas nuevas en este paso).
