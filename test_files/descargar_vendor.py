@@ -26,7 +26,7 @@ REGISTRO = 'https://registry.npmjs.org'
 RAIZ = Path(__file__).resolve().parent.parent
 FRONT_END = RAIZ / 'static' / 'vendor'
 PRUEBAS = RAIZ / 'test_files' / 'vendor'
-LIMITE_BYTES = 20 * 1024 * 1024  # Ningún paquete de la lista se acerca a esto
+LIMITE_BYTES = 40 * 1024 * 1024  # El más grande, mermaid, pesa 28 MB comprimido
 
 # paquete: (versión, licencia, carpeta, {ruta dentro de package/: ruta dentro de la carpeta})
 PAQUETES = {
@@ -62,6 +62,16 @@ PAQUETES = {
         {
             'dist/htmx.min.js': 'htmx/htmx.min.js',
             'LICENSE': 'htmx/LICENSE',
+        },
+    ),
+    # DOC-4, D-041: solo el archivo minificado autónomo; se carga en un marco aparte.
+    'mermaid': (
+        '12.4.1',
+        'MIT',
+        FRONT_END,
+        {
+            'dist/mermaid.min.js': 'mermaid/mermaid.min.js',
+            'LICENSE': 'mermaid/LICENSE',
         },
     ),
     'axe-core': (

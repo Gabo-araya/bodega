@@ -1,6 +1,6 @@
 {% extends 'base_comun.html' %}
 {% block cuerpo %}
-<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' data-marco-diagramas="{% url 'marco_diagramas' %}">
   <a class="visually-hidden-focusable saltar-contenido" href="#contenido">Saltar al contenido principal</a>
 
   <header class="border-bottom bg-body-tertiary">

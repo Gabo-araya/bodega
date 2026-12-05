@@ -188,3 +188,41 @@ main:focus {
   font-size: 0.875em;
   color: var(--bs-secondary-color);
 }
+
+/* Diagramas Mermaid (D-041). El marco que los dibuja queda fuera de la pantalla, pero con
+   tamaño: Mermaid mide el texto, y en un marco oculto (display:none) no podría. */
+.marco-diagramas {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 1024px;
+  height: 768px;
+  border: 0;
+}
+
+.diagrama-figura {
+  margin-bottom: 1rem;
+}
+
+/* A su tamaño (la letra de Mermaid es de 16 px): si no cabe, se desplaza de lado. */
+.diagrama-desplazable {
+  overflow-x: auto;
+  margin-bottom: 0.5rem;
+  border-radius: var(--bs-border-radius);
+}
+
+.diagrama-desplazable:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.diagrama-imagen {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+.diagrama-figura summary {
+  font-size: 0.875em;
+  color: var(--bs-secondary-color);
+}

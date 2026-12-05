@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-05 |
-| **Decisiones** | D-036, D-037, D-038, D-039, D-040 |
+| **Decisiones** | D-036, D-037, D-038, D-039, D-040, D-041 |
 
 ## Objetivo
 
@@ -29,7 +29,7 @@ Que lo registrado **siga siendo cierto** (ajustes a mano con su motivo) y comple
 5. **Costo de un proyecto:** con la última compra de cada componente, todo incluido (envío e impuestos repartidos según lo pagado en pesos); todos los materiales, desglosados por situación; en la pestaña Materiales, y el total en el Resumen. **Sin lidiar con la inflación:** cada precio queda asociado al semestre de su compra; y que sea lo más genérico posible → D-039.
 
 6. **Citas en la bitácora:** se eligen en el formulario de la entrada completa (componentes de los materiales, tareas y objetivos), se ven como enlaces en la entrada, y lo citado muestra las entradas que lo citan → D-040.
-7. **Diagramas Mermaid en el navegador:** la biblioteca servida desde Bodega, solo en las páginas con un diagrama y con el tema claro u oscuro; sin JavaScript se ve el código; el artículo exportado conserva el bloque para el blog → se registra en el paso 6.
+7. **Diagramas Mermaid en el navegador:** la biblioteca servida desde Bodega, solo en las páginas con un diagrama y con el tema claro u oscuro; sin JavaScript se ve el código; el artículo exportado conserva el bloque para el blog → D-041.
 
 ## Plan por pasos
 
@@ -40,7 +40,7 @@ Que lo registrado **siga siendo cierto** (ajustes a mano con su motivo) y comple
 | 3 | Etiquetas en los componentes (CAT-4) | Hecho |
 | 4 | Costo estimado de un proyecto (PRY-6) | Hecho |
 | 5 | Citas en la bitácora (BIT-4) | Hecho |
-| 6 | Diagramas Mermaid (DOC-4) | Pendiente |
+| 6 | Diagramas Mermaid (DOC-4) | Hecho |
 | 7 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -90,3 +90,13 @@ Que lo registrado **siga siendo cierto** (ajustes a mano con su motivo) y comple
 - **Accesibilidad:** cada grupo de casillas es un `fieldset` con su leyenda dentro del grupo «Lo que cita»; cada tarea tiene un `id` para llegar a ella desde la cita.
 - **Revisión en navegador:** 199 páginas, 0 problemas; capturas revisadas (el formulario en oscuro, la entrada en claro).
 - **Tests:** 577 pasan (7 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.
+
+### Paso 6 — Diagramas Mermaid
+
+- **Archivos:** `core/textos.py` (extensión `Diagramas`: aparta los bloques ```mermaid antes de colorear el código; nh3 solo acepta la clase `diagrama` en `pre`), `core/views.py` y `core/urls.py` (`marco_diagramas`, con su propia CSP), `templates/core/marco_diagramas.html`, `static/js/diagramas.js` (página) y `static/js/diagramas_marco.js` (marco), `static/css/bodega.css`, `templates/base_comun.html` y `templates/base.html`; `static/vendor/mermaid/` (12.4.1, verificado por SHA-512 con `test_files/descargar_vendor.py`, cuyo límite de tamaño sube a 40 MB) y `static/vendor/VERSIONES.md`; `test_files/test_iteracion_8_diagramas.py`; `test_files/revision_navegador.py` (la entrada «Primer riego automático» trae un diagrama, y la revisión espera a que se dibuje).
+- **Qué hace:** un bloque ```mermaid en cualquier Markdown (descripciones, explicaciones, bitácora) se ve como diagrama, en el tema claro u oscuro, con su código debajo en «Código del diagrama». Si tiene `accTitle:`, ese es su texto alternativo.
+- **Seguridad:** las páginas siguen sin estilos en línea; solo el marco los permite, y solo lo puede contener Bodega. El marco acepta mensajes solo de su página y responde solo a ella. Mermaid dibuja con `securityLevel: 'strict'` y el SVG se muestra como imagen, que no ejecuta scripts. El código llega escapado: `<script>` dentro de un diagrama es texto (test).
+- **Accesibilidad:** el diagrama se muestra a su tamaño, con letra de 16 px; si es más ancho que la columna, el recuadro se desplaza de lado y recibe el foco (tiene nombre: el texto alternativo). Sin JavaScript se lee el código.
+- **Problemas encontrados:** codehilite perdía el lenguaje (Pygments no conoce Mermaid), y la marca del bloque apartado se borraba si la extensión corría antes de `normalize_whitespace`. Achicado a la columna, el diagrama quedaba con letra de unos 10 px.
+- **Revisión en navegador:** 204 páginas, 0 problemas; capturas revisadas (claro, oscuro, celular). En una pasada apareció una vez «no aparece el resumen de errores» en el pedido con errores, sin relación con este paso; en la siguiente, no.
+- **Tests:** 588 pasan (10 nuevos); `ruff` limpio; `check --deploy` sin avisos.

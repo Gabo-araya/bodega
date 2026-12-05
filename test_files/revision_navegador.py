@@ -129,6 +129,7 @@ PAGINAS_CON_SESION = (
     ('proyecto-bitacora', '/proyectos/1/bitacora/'),
     ('proyecto-entrada', '/proyectos/1/bitacora/1/'),
     ('proyecto-entrada-sin-titulo', '/proyectos/1/bitacora/3/'),
+    ('proyecto-entrada-diagrama', '/proyectos/1/bitacora/2/'),  # D-041: Mermaid
     ('proyecto-entrada-nueva', '/proyectos/1/bitacora/nueva/'),
     ('proyecto-entrada-editar', '/proyectos/1/bitacora/1/editar/'),
     ('proyecto-entrada-quitar', '/proyectos/1/bitacora/1/quitar/'),
@@ -423,7 +424,13 @@ def cargar_proyectos_de_prueba():
         fecha=ahora - timedelta(days=1),
         tipo='avance',
         titulo='Primer riego automático',
-        texto='Regó **20 segundos** cuando la humedad bajó del 35 %.',
+        texto=(
+            'Regó **20 segundos** cuando la humedad bajó del 35 %.\n\n'
+            '```mermaid\nflowchart LR\n  accTitle: Ciclo de riego\n'
+            '  S[Sensor de humedad] --> E{¿Bajo 35 %?}\n'
+            '  E -- Sí --> V[Abrir la válvula 20 s]\n  E -- No --> D[Dormir 10 min]\n'
+            '  V --> D\n  D --> S\n```'
+        ),
         publicable=True,
     )
     EntradaBitacora.objects.create(
@@ -514,6 +521,15 @@ class Revisor:
 
     def revisar(self, page, modo, nombre, errores_consola):
         self.revisadas += 1
+        # D-041: los diagramas Mermaid se dibujan en un marco aparte; se esperan antes de revisar
+        # (las imágenes de abajo incluyen el SVG). Uno que no se dibuja es un problema. El
+        # artículo exportado no tiene JavaScript: ahí queda como código, para el blog.
+        sin_dibujar = (
+            "!!document.body && document.body.hasAttribute('data-marco-diagramas') && "
+            "document.querySelectorAll('pre.diagrama:not(figure pre)').length"
+        )
+        if page.evaluate(sin_dibujar) and not esperar(page, f'!({sin_dibujar})', 15):
+            self.anotar(modo, nombre, 'diagrama', 'Mermaid no dibujó el diagrama')
         # Las imágenes diferidas (loading="lazy") se cargan antes de la captura; una que no
         # carga es un problema, no un recuadro vacío que pasa inadvertido.
         rotas = page.evaluate(

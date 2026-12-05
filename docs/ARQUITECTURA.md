@@ -175,7 +175,7 @@ sequenceDiagram
 
 ## Front-end
 
-- Bootstrap 5.3.9, Bootstrap Icons 1.13.2 y HTMX 2.0.11 en `static/vendor/`, sin CDN, verificados por SHA-512 y con huellas SHA-256 en [VERSIONES.md](../static/vendor/VERSIONES.md).
+- Bootstrap 5.3.9, Bootstrap Icons 1.13.2, HTMX 2.0.11 y Mermaid 12.4.1 (D-041) en `static/vendor/`, sin CDN, verificados por SHA-512 y con huellas SHA-256 en [VERSIONES.md](../static/vendor/VERSIONES.md).
 - `static/css/paleta.css`: las paletas de los temas claro y oscuro (D-034), con variables de Bootstrap; se carga antes de `bodega.css`. El claro vale también sin JavaScript (`:root:not([data-bs-theme=dark])`).
 - `static/css/codigo.css`: los colores del código, generado por `core.textos.css_del_codigo()`.
 - `static/css/bodega.css`: estilos propios, incluidos los ajustes de contraste de Bootstrap.
@@ -190,7 +190,7 @@ sequenceDiagram
 | Una sola puerta de entrada: `/admin/login/` lleva a `/entrar/` con `next` validado | `core.views.admin_entrar` |
 | Fuerza bruta: 5 intentos bloquean usuario + IP por 1 hora | `django-axes` |
 | Contraseñas de 12 caracteres o más | `AUTH_PASSWORD_VALIDATORS` |
-| CSP estricta, sin `unsafe-inline` ni `unsafe-eval`; HTMX sin `eval` ni scripts | `django-csp`, `htmx-config` |
+| CSP estricta, sin `unsafe-inline` ni `unsafe-eval`; HTMX sin `eval` ni scripts. Única excepción: el marco de los diagramas (`/diagramas/marco/`) permite estilos en línea, que Mermaid necesita, y solo lo puede contener una página de Bodega (D-041) | `django-csp`, `htmx-config`, `core.views.marco_diagramas` |
 | Markdown del usuario sanitizado con lista blanca; nunca `\|safe` sobre texto del usuario | `core/textos.py` (`nh3`) |
 | Enlaces solo `http`/`https` | `CampoURL` |
 | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: same-origin`, COOP | `settings.py` |

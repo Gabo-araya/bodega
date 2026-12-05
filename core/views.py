@@ -1,6 +1,8 @@
 import logging
 from urllib.parse import urlencode
 
+from csp.constants import SELF, UNSAFE_INLINE
+from csp.decorators import csp_replace
 from django.contrib.auth.decorators import login_not_required
 from django.db import DatabaseError, connection
 from django.http import HttpResponse, JsonResponse
@@ -9,6 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_POST
 
 from core import busqueda, exportar_sqlite
@@ -38,6 +41,16 @@ def buscar(request):
         'largo_busqueda': LARGO_BUSQUEDA,
     }
     return render(request, 'core/buscar.html', contexto)
+
+
+@require_GET
+@xframe_options_sameorigin
+@csp_replace({'style-src': [SELF, UNSAFE_INLINE], 'frame-ancestors': [SELF]})
+def marco_diagramas(request):
+    """DOC-4, D-041: el marco oculto que dibuja los diagramas Mermaid de la página que lo
+    contiene (static/js/diagramas.js). Es la única página con estilos en línea, que Mermaid
+    necesita; no muestra contenido propio y solo la puede contener una página de Bodega."""
+    return render(request, 'core/marco_diagramas.html')
 
 
 @require_POST  # D-027: un enlace o una imagen ajena no la disparan (con CSRF)

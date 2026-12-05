@@ -11,6 +11,7 @@ Descargadas el 2026-12-05.
 | `bootstrap` | 5.3.9 | MIT | `bootstrap/css/bootstrap.min.css`, `bootstrap/css/bootstrap.min.css.map`, `bootstrap/js/bootstrap.bundle.min.js`, `bootstrap/js/bootstrap.bundle.min.js.map` | `sha512-20cU0rcfw8WdxtVbmfU+xT2EjvVTw9Ror/h1Qvd7DXCujRg8OO9mdBCsmTHdJFf3BuadmBNJtgIuUXsBqSkk/w==` |
 | `bootstrap-icons` | 1.13.2 | MIT | `bootstrap-icons/bootstrap-icons.min.css`, `bootstrap-icons/fonts/bootstrap-icons.woff2`, `bootstrap-icons/fonts/bootstrap-icons.woff` | `sha512-fAU1Ly3dH7hwRg+CB8EZ0Vl0fF80zgXHeUVJyfUOKzoURr+TbwISbCW5tKUoQLERaWYG2emTCybcPbD96hdD1A==` |
 | `htmx.org` | 2.0.11 | 0BSD | `htmx/htmx.min.js` | `sha512-Thx/WtpeOQqSrqBCw/A1cwGJGg4UrVa3+sW0GmrM3p4gJgO89ecH4qtbnyzDDWFvBTqjnIMCgELTNt636dtamA==` |
+| `mermaid` | 12.4.1 | MIT | `mermaid/mermaid.min.js` | `sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==` |
 
 Cada carpeta incluye el `LICENSE` del paquete.
 
@@ -31,6 +32,8 @@ Un test compara estas huellas con los archivos: si alguien modifica un archivo d
 | `bootstrap/LICENSE` | `bc0cd18d94c028f1c0b62ec9fdaddcb9921c1e07c29cf52dc7df8cca9daf2488` |
 | `htmx/htmx.min.js` | `d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717` |
 | `htmx/LICENSE` | `d3d2456f76414f2456104660ebd65aff1c04cd7966b942bdabd63f3cdb316a38` |
+| `mermaid/mermaid.min.js` | `9b5293fd4b93ee841010d1089147c585d2a29a7f9605070d2a0d8d3c32f90820` |
+| `mermaid/LICENSE` | `ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80` |
 
 ## Cómo actualizar
 

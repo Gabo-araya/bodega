@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-040) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-041) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -368,6 +368,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-038 | Etiquetas en los componentes, las mismas de los proyectos |
 | D-039 | Costo de un proyecto con la última compra, todo incluido, por semestre y sin inflación |
 | D-040 | Citas en la bitácora con casillas, con enlaces de ida y vuelta |
+| D-041 | Diagramas Mermaid dibujados en un marco aparte, el único con estilos en línea |
 
 ---
 
@@ -460,6 +461,7 @@ Al 2026-12-05, tras la iteración 7 y los primeros pasos de la 8. Los que no apa
 | FAC-6 | Hecho | 3, 4 | Lista anotada (D-019) y calculada (D-026), con CSV para Excel (D-024) |
 | DOC-2 | Hecho | 2 | Más `.svg` y `.kicad_*`; 50 MB (`ADJUNTOS_TAMANO_MAXIMO`, D-017) |
 | DOC-3 | Hecho | 2 | Además, máximo 4096 px |
+| DOC-4 | Hecho | 8 | En un marco aparte con su propia CSP; sin JavaScript se ve el código (D-041) |
 | DOC-5 | Hecho | 2 | |
 | DOC-6 | Hecho | 2 | También el código y los archivos de Fritzing y KiCad |
 | BUS-1 | Hecho | 7 | `/buscar/`, sin tildes (D-033): componentes, proyectos, bitácora, pedidos y también títulos de archivos |

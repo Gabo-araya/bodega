@@ -8,12 +8,18 @@ sin `id` (podrían chocar con los de la página) y enlaces solo http, https o ma
 Los bloques de código con lenguaje (```arduino) se colorean en el servidor con Pygments (BIT-6,
 D-034). nh3 solo deja pasar las clases que genera Pygments: nunca una clase cualquiera (por
 ejemplo, de Bootstrap) escrita a mano en el texto.
+
+Los bloques ```mermaid (DOC-4, D-041) salen como <pre class="diagrama">, con el código escapado:
+static/js/diagramas.js los dibuja en el navegador; sin JavaScript se ven como código.
 """
 
+import html as html_
 import re
 
 import markdown
 import nh3
+from markdown.extensions import Extension
+from markdown.preprocessors import Preprocessor
 from pygments.formatters import HtmlFormatter
 from pygments.style import Style
 from pygments.token import (
@@ -47,8 +53,59 @@ ESQUEMAS = {'http', 'https', 'mailto'}
 
 # BIT-6: el bloque coloreado es <div class="codigo"><pre><code><span class="k">…
 CLASE_CODIGO = 'codigo'
-CLASES = {'div': {CLASE_CODIGO}, 'span': {c for c in STANDARD_TYPES.values() if c}}
-EXTENSIONES = ['extra', 'sane_lists', 'codehilite']
+CLASE_DIAGRAMA = 'diagrama'
+CLASES = {
+    'div': {CLASE_CODIGO},
+    'span': {c for c in STANDARD_TYPES.values() if c},
+    'pre': {CLASE_DIAGRAMA},
+}
+LENGUAJE_DIAGRAMA = 'mermaid'
+
+
+class _Diagramas(Preprocessor):
+    """Aparta los bloques ```mermaid antes de fenced_code y codehilite (que no conocen el
+    lenguaje y lo perderían). No toca los que están dentro de otro bloque de código."""
+
+    def run(self, lineas):
+        salida, cerca, diagrama = [], None, None
+        for linea in lineas:
+            m = CERCA_MD.match(linea)
+            if diagrama is not None:
+                if (
+                    m
+                    and m[1][0] == cerca[0]
+                    and len(m[1]) >= len(cerca)
+                    and not linea.strip()[len(m[1]) :].strip()
+                ):
+                    codigo = html_.escape('\n'.join(diagrama))
+                    marca = self.md.htmlStash.store(
+                        f'<pre class="{CLASE_DIAGRAMA}"><code>{codigo}</code></pre>'
+                    )
+                    salida += ['', marca, '']
+                    cerca, diagrama = None, None
+                else:
+                    diagrama.append(linea)
+                continue
+            if m and cerca is None:
+                cerca = m[1]
+                if linea.strip()[len(cerca) :].strip().lower() == LENGUAJE_DIAGRAMA:
+                    diagrama = []
+                    continue
+            elif m and m[1][0] == cerca[0] and len(m[1]) >= len(cerca):
+                cerca = None
+            salida.append(linea)
+        if diagrama is not None:  # Sin cerrar: queda como lo escribió el usuario
+            salida += [cerca + LENGUAJE_DIAGRAMA, *diagrama]
+        return salida
+
+
+class Diagramas(Extension):
+    def extendMarkdown(self, md):  # noqa: N802 (nombre de Python-Markdown)
+        # Después de normalize_whitespace (30), que borraría la marca, y antes de fenced_code (25).
+        md.preprocessors.register(_Diagramas(md), 'diagramas', 28)
+
+
+EXTENSIONES = [Diagramas(), 'extra', 'sane_lists', 'codehilite']
 CONFIGURACION = {
     # Sin adivinar: un bloque sin lenguaje queda sin colores, como lo escribió el usuario.
     'codehilite': {'css_class': CLASE_CODIGO, 'guess_lang': False},
