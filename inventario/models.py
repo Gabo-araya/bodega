@@ -1,5 +1,7 @@
 """Catálogo de componentes y existencias (PRD §5.1 y §5.2)."""
 
+from collections import defaultdict
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q, Sum
@@ -49,6 +51,37 @@ class Jerarquia(ModeloBase):
     @property
     def ruta(self):
         return SEPARADOR_RUTA.join([n.nombre for n in self.ancestros()] + [self.nombre])
+
+    @classmethod
+    def en_orden_de_arbol(cls):
+        """[(id, ruta)] de todos los nodos: cada padre seguido de sus hijas. Una sola consulta."""
+        hijas = defaultdict(list)
+        for nodo in cls.objects.only('pk', 'nombre', 'padre_id', 'orden'):
+            hijas[nodo.padre_id].append(nodo)
+        resultado = []
+
+        def recorrer(padre_id, prefijo):
+            for nodo in hijas[padre_id]:
+                ruta = f'{prefijo}{nodo.nombre}'
+                resultado.append((nodo.pk, ruta))
+                recorrer(nodo.pk, f'{ruta}{SEPARADOR_RUTA}')
+
+        recorrer(None, '')
+        return resultado
+
+    @classmethod
+    def con_descendientes(cls, pk):
+        """El id dado y los de todos los nodos que están dentro de él."""
+        hijas = defaultdict(list)
+        for nodo_id, padre_id in cls.objects.values_list('pk', 'padre_id'):
+            hijas[padre_id].append(nodo_id)
+        ids, pendientes = set(), [pk]
+        while pendientes:
+            actual = pendientes.pop()
+            if actual not in ids:
+                ids.add(actual)
+                pendientes.extend(hijas[actual])
+        return ids
 
     def clean(self):
         super().clean()

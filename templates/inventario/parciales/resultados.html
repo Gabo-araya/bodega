@@ -1,0 +1,42 @@
+<h2 id="resultados-titulo" class="h5" tabindex="-1">Resultados</h2>
+{% if pagina.object_list %}
+<table class="table table-hover align-middle tabla-inventario">
+  <caption>Componentes ordenados por nombre: cuántos hay disponibles y dónde están.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Componente</th>
+      <th scope="col" class="d-none d-lg-table-cell">Categoría</th>
+      <th scope="col">Disponible</th>
+      <th scope="col">Dónde</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in pagina.object_list %}
+    <tr>
+      <th scope="row" class="fw-normal">
+        <span class="fw-semibold">{{ c.nombre }}</span>{% if c.modelo %} <span class="text-body-secondary">{{ c.modelo }}</span>{% endif %}
+        {% if c.resumen %}<div class="small text-body-secondary">{{ c.resumen }}</div>{% endif %}
+        <div class="small"><a href="{% url 'admin:inventario_componente_change' c.pk %}">Editar<span class="visually-hidden"> {{ c.nombre }}</span></a></div>
+      </th>
+      <td class="d-none d-lg-table-cell">{{ c.categoria.ruta }}</td>
+      <td>
+        {{ c.disponible }}{% if not c.disponible %} <span class="badge text-bg-warning">Sin disponible</span>{% endif %}
+        {% if c.total != c.disponible %}<div class="small text-body-secondary">{{ c.total }} en total</div>{% endif %}
+      </td>
+      <td>
+        {% for e in c.existencias.all %}
+        <div>{{ e.ubicacion.ruta }}: {{ e.cantidad }}{% if e.estado != 'nuevo' %} ({{ e.get_estado_display|lower }}){% endif %}</div>
+        {% empty %}
+        <span class="text-body-secondary">Sin existencias</span>
+        {% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include 'parciales/paginacion.html' with objetivo='#resultados' enfocar='#resultados-titulo' %}
+{% elif inventario_vacio %}
+<p>Todavía no hay componentes. <a href="{% url 'admin:inventario_componente_add' %}">Agregue el primero</a>.</p>
+{% else %}
+<p>Ningún componente coincide con los filtros. <a href="{% url 'inventario:lista' %}">Ver todo el inventario</a>.</p>
+{% endif %}

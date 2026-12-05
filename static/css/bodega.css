@@ -34,3 +34,11 @@ main:focus {
 .btn-outline-secondary {
   --bs-btn-color: var(--bs-secondary-text-emphasis);
 }
+
+/* Nombres largos de componentes o ubicaciones: a 390 px, cortar con guion (según el idioma de la
+   página) antes que desbordar. */
+.tabla-inventario th,
+.tabla-inventario td {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}

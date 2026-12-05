@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.urls import include, path
 
 from core import views
 from core.formularios import FormularioEntrar
@@ -27,6 +27,7 @@ urlpatterns = [
     # Antes que admin.site.urls, para que /admin/login/ lleve al login propio.
     path('admin/login/', views.admin_entrar),
     path('admin/', admin.site.urls),
+    path('inventario/', include('inventario.urls')),
 ]
 
 # Secciones del menú que todavía no existen (core/menu.py).

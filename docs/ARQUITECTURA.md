@@ -44,7 +44,9 @@ Las apps `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §1
 | `context_processors.py` | Entrega el menú a `base.html`, con la sección actual marcada |
 | `views.py` | Inicio, sección provisional, `/salud/` y la redirección del login del admin |
 | `models.py` | `ModeloBase` abstracto (`creado`, `modificado`) y `CampoURL` (solo `http`/`https`; completa `https://`) |
-| `formularios.py` | `EstiloBootstrap`: clase de Bootstrap por control y errores ligados al campo (`is-invalid`, `aria-describedby`). `FormularioEntrar` para el login |
+| `formularios.py` | `EstiloBootstrap`: clase de Bootstrap por control y errores ligados al campo (`is-invalid`, `aria-describedby`); con `marcar_errores = False` (filtros) un valor inválido se ignora. `FormularioEntrar` para el login |
+| `htmx.py` | `render_htmx`: página completa o fragmento según `HX-Request`, con `Vary: HX-Request`; la restauración del historial recibe la página completa |
+| `listas.py` | `valores_de_filtros` (lo inválido vale `None`), `paginar` (`?pagina=`, 25 por página, con `pagina.rango` abreviado) y `LARGO_BUSQUEDA` |
 
 ## Rutas
 
@@ -56,7 +58,8 @@ Las apps `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §1
 | `/salud/` | `core.views.salud` | Pública, sin caché | GET |
 | `/admin/login/` | `core.views.admin_entrar` → `/entrar/?next=…` | Pública | GET |
 | `/admin/` | Admin de Django | Staff | — |
-| `/inventario/`, `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
+| `/inventario/` | `inventario.views.lista` | Con sesión | GET |
+| `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
 
 ## Flujo de una petición
 
@@ -72,6 +75,28 @@ flowchart TD
     H --> I[Plantilla + context processor del menú]
 ```
 
+## Patrón de listas
+
+La lista de inventario es el modelo para todas las listas (metodología §6):
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant N as Navegador + HTMX
+    participant V as inventario.views.lista
+    U->>N: Escribe en "Buscar" (o cambia un filtro)
+    N->>V: GET /inventario/?q=…  (HX-Request)
+    V->>V: FiltrosInventario → valores_de_filtros → filtrar_componentes → paginar
+    V-->>N: parciales/lista.html: resultados + total fuera de banda
+    N->>N: Reemplaza #resultados, cambia el texto de #total-resultados (role=status) y la URL
+    N-->>U: El lector de pantalla anuncia el total; el foco sigue en "Buscar"
+```
+
+- **Sin JavaScript** es un formulario GET y enlaces normales: funciona igual, recargando la página.
+- **`filtrar_componentes(valores)`** (`inventario/filtros.py`) es la única función de filtrado; la exportación (INV-8) la usará tal cual.
+- Filtros: texto (nombre, modelo, fabricante, resumen), categoría y ubicación (incluyen lo que está dentro) y disponible (con o sin). Un valor inválido se ignora.
+- **Consultas acotadas:** cantidades anotadas, categoría y ubicaciones con `select_related`, existencias con `Prefetch`. Un test vigila que el número de consultas no crezca con las filas.
+
 ## Plantillas
 
 | Plantilla | Uso |
@@ -82,6 +107,8 @@ flowchart TD
 | `entrar.html`, `bloqueado.html` | Login y bloqueo de `django-axes` |
 | `400`, `403`, `403_csrf`, `404`, `500` | Errores en español, sin detalles internos |
 | `parciales/campo.html`, `resumen_errores.html`, `mensajes.html` | Un campo con su error, el resumen de errores y los mensajes |
+| `parciales/paginacion.html` | Paginación común: enlaces normales que HTMX acelera, conservando los filtros (`{% querystring %}`) |
+| `inventario/lista.html` y `inventario/parciales/` | La lista de inventario y sus fragmentos HTMX (`resultados`, `total`, `lista`) |
 
 **Menú sin JavaScript:** no usa el menú colapsable de Bootstrap; en un celular las secciones se acomodan en dos líneas. El botón de tema aparece solo si hay JavaScript.
 
@@ -90,6 +117,7 @@ flowchart TD
 - Bootstrap 5.3.9, Bootstrap Icons 1.13.2 y HTMX 2.0.11 en `static/vendor/`, sin CDN, verificados por SHA-512 y con huellas SHA-256 en [VERSIONES.md](../static/vendor/VERSIONES.md).
 - `static/css/bodega.css`: estilos propios, incluidos los ajustes de contraste de Bootstrap.
 - `static/js/tema.js`: tema claro, oscuro o automático, guardado en `localStorage`.
+- `static/js/listas.js`: después de un cambio de página con HTMX, el foco va al elemento que indica `data-enfocar` (el título "Resultados").
 
 ## Seguridad
 
@@ -127,7 +155,7 @@ erDiagram
 
 | Modelo | Notas |
 |---|---|
-| `Categoria`, `Ubicacion` | Heredan de `Jerarquia` (abstracta): nombre, padre, orden; `ruta` ("Estante A › Caja 1"); sin ciclos; nombre único entre hermanas, también en el primer nivel. Las categorías iniciales vienen de la migración `0002` |
+| `Categoria`, `Ubicacion` | Heredan de `Jerarquia` (abstracta): nombre, padre, orden; `ruta` ("Estante A › Caja 1"); sin ciclos; nombre único entre hermanas, también en el primer nivel. `en_orden_de_arbol()` y `con_descendientes(pk)`, con una sola consulta. Las categorías iniciales vienen de la migración `0002` |
 | `Componente` | Ficha de catálogo; `activo` para desactivar sin borrar. `Componente.objects.activos()` y `.con_cantidades()` (anota `total` y `disponible`) |
 | `Especificacion` | Nombre, valor y unidad; se borra con su componente |
 | `Enlace` | Título y `CampoURL`; se borra con su componente |

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-box-seam" aria-hidden="true"></i> Inventario</h1>
+  {# D-014: por ahora se agrega en el admin. #}
+  <a class="btn btn-primary btn-sm" href="{% url 'admin:inventario_componente_add' %}">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar componente
+  </a>
+</div>
+
+{# Sin JavaScript es un formulario GET normal; con HTMX pide solo los resultados. #}
+<form method="get" action="{% url 'inventario:lista' %}" role="search" aria-label="Filtrar el inventario"
+      hx-get="{% url 'inventario:lista' %}" hx-target="#resultados" hx-push-url="true"
+      hx-trigger="input changed delay:400ms from:#id_q, change from:select, submit">
+  <div class="row g-2">
+    <div class="col-12 col-md-4">{% include 'parciales/campo.html' with campo=filtros.q %}</div>
+    <div class="col-12 col-sm-6 col-md-3">{% include 'parciales/campo.html' with campo=filtros.categoria %}</div>
+    <div class="col-12 col-sm-6 col-md-3">{% include 'parciales/campo.html' with campo=filtros.ubicacion %}</div>
+    <div class="col-12 col-md-2">{% include 'parciales/campo.html' with campo=filtros.stock %}</div>
+  </div>
+  <div class="d-flex gap-2 mb-3">
+    <button type="submit" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar
+    </button>
+    <a class="btn btn-link btn-sm" href="{% url 'inventario:lista' %}">Limpiar filtros</a>
+  </div>
+</form>
+
+{# Región viva fuera de #resultados: HTMX cambia solo su texto, así el total se anuncia. #}
+<p id="total-resultados" role="status" class="text-body-secondary">{% include 'inventario/parciales/total.html' %}</p>
+
+<div id="resultados">
+  {% include 'inventario/parciales/resultados.html' %}
+</div>
+{% endblock %}

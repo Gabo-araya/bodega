@@ -18,7 +18,10 @@ class EstiloBootstrap:
     Con errores, el campo queda con `is-invalid` y `aria-describedby` apunta al texto del
     error (y a la ayuda, si tiene), para que un lector de pantalla lo lea al llegar al campo.
     Django ya agrega `aria-invalid`. Los ids coinciden con templates/parciales/campo.html.
+    Los formularios de filtros ponen `marcar_errores = False`: ahí un valor inválido se ignora.
     """
+
+    marcar_errores = True
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -28,6 +31,8 @@ class EstiloBootstrap:
 
     def full_clean(self):
         super().full_clean()
+        if not self.marcar_errores:
+            return
         for nombre in self.errors:
             if nombre not in self.fields:
                 continue  # Errores generales del formulario, sin campo

@@ -1,0 +1,3 @@
+{# Respuesta a HTMX: los resultados y, fuera de banda, el texto del total. #}
+{% include 'inventario/parciales/resultados.html' %}
+<div hx-swap-oob="innerHTML:#total-resultados">{% include 'inventario/parciales/total.html' %}</div>

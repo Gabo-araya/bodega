@@ -51,7 +51,7 @@ El login, el menú y la seguridad de la iteración 0. Las demás secciones sigue
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | App `inventario`: modelos, admin, auditoría y categorías iniciales | Hecho |
-| 2 | `core/htmx.py` y `core/listas.py`; lista de inventario con búsqueda, filtros y paginación (HTMX) | Pendiente |
+| 2 | `core/htmx.py` y `core/listas.py`; lista de inventario con búsqueda, filtros y paginación (HTMX) | Hecho |
 | 3 | Ficha del componente, con su explicación en Markdown sanitizado (adelanta SEG-2) | Pendiente |
 | 4 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -67,3 +67,12 @@ El login, el menú y la seguridad de la iteración 0. Las demás secciones sigue
 - **Auditoría:** los seis modelos.
 - **Base real:** migraciones aplicadas dentro del contenedor.
 - **Tests:** 70 pasan (22 nuevos); `ruff check .` limpio; `check --deploy` sin avisos nuevos; revisión en navegador sin problemas.
+
+### Paso 2 — Lista de inventario
+
+- **Archivos:** `core/htmx.py`, `core/listas.py`, `core/formularios.py` (`marcar_errores`), `core/menu.py` e `core/urls.py` (Inventario deja de ser provisional); `inventario/filtros.py`, `inventario/views.py`, `inventario/urls.py`, `inventario/models.py` (`en_orden_de_arbol`, `con_descendientes`); `templates/inventario/lista.html` y `parciales/` (`resultados`, `total`, `lista`); `templates/parciales/paginacion.html`; `static/js/listas.js`; `static/css/bodega.css`; `test_files/test_iteracion_1_lista.py` y `revision_navegador.py`.
+- **La lista responde "¿qué hay y dónde?":** cada componente muestra el disponible, el total si hay dañados o de repuesto, "Sin disponible" con texto y cada ubicación con su ruta, cantidad y estado.
+- **Filtros en la URL:** búsqueda, categoría y ubicación (con lo que está dentro), disponible y página. Funciona sin JavaScript; con HTMX pide solo los resultados, actualiza la URL y anuncia el total en una región `role="status"` que no se reemplaza. El foco se queda en la búsqueda mientras se escribe y va a "Resultados" al cambiar de página.
+- **Revisión en navegador:** ahora carga 31 componentes de prueba y revisa además la búsqueda con HTMX (URL, total y foco), la paginación (foco, URL y botón Atrás) y dos páginas más con axe. Las capturas mostraron cortes de palabra en cualquier letra a 390 px: el enlace "Editar" pasó bajo el nombre del componente y los cortes ahora llevan guion (`hyphens: auto`).
+- `wait_for_function` de Playwright usa `eval`, que la CSP bloquea: el script espera con `page.evaluate`.
+- **Tests:** 100 pasan (26 nuevos), entre ellos que el número de consultas no crece con las filas; `ruff check .` limpio; revisión en navegador sin problemas (33 páginas).

@@ -1,0 +1,70 @@
+"""Filtros del inventario: la lista y, más adelante, su exportación (INV-8) usan los mismos."""
+
+from django import forms
+from django.db.models import Prefetch, Q
+
+from core.formularios import EstiloBootstrap
+from core.listas import LARGO_BUSQUEDA
+from inventario.models import Categoria, Componente, Existencia, Ubicacion
+
+STOCK_CON = 'con'
+STOCK_SIN = 'sin'
+OPCIONES_STOCK = [
+    ('', 'Todos'),
+    (STOCK_CON, 'Con disponible'),
+    (STOCK_SIN, 'Sin disponible'),
+]
+
+
+class FiltrosInventario(EstiloBootstrap, forms.Form):
+    marcar_errores = False
+
+    q = forms.CharField(
+        label='Buscar',
+        required=False,
+        max_length=LARGO_BUSQUEDA,
+        help_text='Nombre, modelo, fabricante o resumen.',
+        widget=forms.TextInput(attrs={'type': 'search', 'autocomplete': 'off'}),
+    )
+    categoria = forms.TypedChoiceField(label='Categoría', required=False, coerce=int)
+    ubicacion = forms.TypedChoiceField(label='Ubicación', required=False, coerce=int)
+    stock = forms.ChoiceField(label='Disponible', required=False, choices=OPCIONES_STOCK)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['categoria'].choices = [('', 'Todas')] + Categoria.en_orden_de_arbol()
+        self.fields['ubicacion'].choices = [('', 'Todas')] + Ubicacion.en_orden_de_arbol()
+
+
+def filtrar_componentes(valores):
+    """Componentes activos según los filtros, con sus cantidades y existencias precargadas."""
+    consulta = Componente.objects.activos()
+
+    if texto := valores['q']:
+        consulta = consulta.filter(
+            Q(nombre__icontains=texto)
+            | Q(modelo__icontains=texto)
+            | Q(fabricante__icontains=texto)
+            | Q(resumen__icontains=texto)
+        )
+    if categoria := valores['categoria']:
+        consulta = consulta.filter(categoria__in=Categoria.con_descendientes(categoria))
+    if ubicacion := valores['ubicacion']:
+        # Subconsulta: un join directo duplicaría filas y alteraría las sumas de cantidades.
+        en_ubicacion = Existencia.objects.filter(
+            ubicacion__in=Ubicacion.con_descendientes(ubicacion)
+        ).values('componente')
+        consulta = consulta.filter(pk__in=en_ubicacion)
+
+    consulta = consulta.con_cantidades()
+    if valores['stock'] == STOCK_CON:
+        consulta = consulta.filter(disponible__gt=0)
+    elif valores['stock'] == STOCK_SIN:
+        consulta = consulta.filter(disponible=0)
+
+    existencias = Existencia.objects.select_related('ubicacion__padre__padre')
+    return (
+        consulta.select_related('categoria__padre__padre')
+        .prefetch_related(Prefetch('existencias', queryset=existencias))
+        .order_by('nombre', 'pk')
+    )

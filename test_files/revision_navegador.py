@@ -77,6 +77,8 @@ PAGINAS_CON_SESION = (
     ('proyectos', '/proyectos/'),
     ('pedidos', '/pedidos/'),
     ('404', '/no-existe/'),
+    ('inventario-pagina-2', '/inventario/?q=resistencia&pagina=2'),
+    ('inventario-sin-resultados', '/inventario/?q=nada-parecido'),
 )
 
 
@@ -103,8 +105,33 @@ def preparar_base():
     call_command('migrate', verbosity=0)
     clave = secrets.token_urlsafe(24)
     get_user_model().objects.create_superuser('admin', password=clave)
+    cargar_inventario_de_prueba()
     connections.close_all()
     return clave
+
+
+def cargar_inventario_de_prueba():
+    """Componentes suficientes para ver la lista con ubicaciones, estados y dos páginas."""
+    from inventario.models import Categoria, Componente, EstadoExistencia, Existencia, Ubicacion
+
+    estante = Ubicacion.objects.create(nombre='Estante A')
+    caja = Ubicacion.objects.create(nombre='Caja de microcontroladores', padre=estante)
+    cajon = Ubicacion.objects.create(nombre='Cajón 3', padre=caja)
+    c3 = Componente.objects.create(
+        nombre='ESP32-C3 SuperMini',
+        modelo='ESP32-C3',
+        resumen='Microcontrolador RISC-V con WiFi y Bluetooth LE',
+        categoria=Categoria.objects.get(nombre='ESP32'),
+    )
+    Existencia.objects.create(componente=c3, ubicacion=cajon, cantidad=3)
+    Existencia.objects.create(
+        componente=c3, ubicacion=caja, estado=EstadoExistencia.DANADO, cantidad=1
+    )
+    resistencias = Categoria.objects.get(nombre='Resistencias')
+    for i in range(30):
+        r = Componente.objects.create(nombre=f'Resistencia {i + 1:02} kΩ', categoria=resistencias)
+        if i % 3:
+            Existencia.objects.create(componente=r, ubicacion=caja, cantidad=10)
 
 
 def levantar_servidor():
@@ -238,7 +265,52 @@ def revisar_modo(navegador, revisor, modo, clave):
         revisor.revisar(page, m, nombre, errores)
 
     revisar_teclado_y_tema(page, revisor, m)
+    revisar_lista_con_htmx(page, revisor, m)
     contexto.close()
+
+
+def esperar(page, expresion, segundos=5):
+    """Espera hasta que la expresión sea verdadera. page.wait_for_function usa eval, que la CSP
+    de la aplicación bloquea (bien hecho); page.evaluate no pasa por la CSP."""
+    limite = time.monotonic() + segundos
+    while time.monotonic() < limite:
+        if page.evaluate(expresion):
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def revisar_lista_con_htmx(page, revisor, modo):
+    """Búsqueda y paginación con HTMX: URL, total anunciado y foco."""
+    page.goto(f'{URL}/inventario/')
+    with page.expect_response(lambda r: 'q=esp32' in r.url):
+        page.fill('#id_q', 'esp32')
+    if not esperar(
+        page, 'document.querySelector("#total-resultados").textContent.includes("1 componente")'
+    ):
+        revisor.anotar(
+            modo, 'inventario', 'htmx', 'el total no anunció el resultado de la búsqueda'
+        )
+    if 'q=esp32' not in page.url:
+        revisor.anotar(modo, 'inventario', 'htmx', f'la búsqueda no cambió la URL: {page.url}')
+    if page.evaluate('document.activeElement.id') != 'id_q':
+        revisor.anotar(modo, 'inventario', 'foco', 'la búsqueda sacó el foco del campo')
+    if page.locator('#resultados tbody tr').count() != 1:
+        revisor.anotar(modo, 'inventario', 'htmx', 'los resultados no se actualizaron')
+
+    page.goto(f'{URL}/inventario/?q=resistencia')
+    with page.expect_response(lambda r: 'pagina=2' in r.url):
+        page.click('nav[aria-label="Páginas de resultados"] >> text=Siguiente')
+    if not esperar(page, 'document.activeElement.id === "resultados-titulo"'):
+        revisor.anotar(
+            modo, 'inventario', 'foco', 'tras cambiar de página el foco no fue a Resultados'
+        )
+    if 'pagina=2' not in page.url:
+        revisor.anotar(modo, 'inventario', 'htmx', 'la paginación no cambió la URL')
+    page.go_back()
+    page.wait_for_url(lambda u: 'pagina=2' not in u)
+    if page.locator('#total-resultados').inner_text().find('página 1 de 2') < 0:
+        revisor.anotar(modo, 'inventario', 'htmx', 'Atrás no volvió a la página 1')
 
 
 def revisar_teclado_y_tema(page, revisor, modo):
