@@ -2,14 +2,13 @@
 {% load compras %}
 {% if pedido.lineas.all %}
 <table class="table table-sm align-middle tabla-inventario">
-  <caption>Montos en {{ pedido.moneda|nombre_moneda }}.{% if pedido.recibido %} «Recibidas» dice cuántas llegaron y dónde se guardaron.{% endif %}</caption>
+  <caption>Montos en {{ pedido.moneda|nombre_moneda }}.</caption>
   <thead>
     <tr>
       <th scope="col">Componente</th>
       <th scope="col">Cantidad</th>
       <th scope="col">Precio unitario</th>
       <th scope="col">Subtotal</th>
-      {% if pedido.recibido %}<th scope="col">Recibidas</th>{% endif %}
     </tr>
   </thead>
   <tbody>
@@ -19,22 +18,22 @@
         <a class="enlace-tactil" href="{{ l.componente.get_absolute_url }}">{{ l.componente.nombre }}</a>
         {% if l.variante %}<div class="small text-body-secondary">{{ l.variante }}</div>{% endif %}
         {% if l.nota %}<div class="small text-body-secondary">{{ l.nota }}</div>{% endif %}
+        {% if pedido.recibido %}<div class="small">Llegaron {{ l.cantidad_recibida|default:0 }}{% if l.ubicacion_recibida %}, guardadas en {{ l.ubicacion_recibida.ruta }}{% endif %}.</div>{% endif %}
         {# CampoURL ya garantiza http o https. #}
         {% if l.url_producto %}<div class="small"><a class="enlace-tactil" href="{{ l.url_producto }}" target="_blank" rel="noopener noreferrer">Ver en la tienda <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> {{ l.componente.nombre }} (se abre en otra pestaña)</span></a></div>{% endif %}
       </th>
       <td>{{ l.cantidad }}</td>
       <td>{{ l.precio_unitario|dinero:pedido.moneda }}</td>
       <td>{{ l.subtotal|dinero:pedido.moneda }}</td>
-      {% if pedido.recibido %}<td>{{ l.cantidad_recibida|default:0 }}{% if l.ubicacion_recibida %} <span class="small text-body-secondary">en {{ l.ubicacion_recibida.ruta }}</span>{% endif %}</td>{% endif %}
     </tr>
     {% endfor %}
   </tbody>
   <tfoot>
-    <tr><th scope="row" colspan="3" class="fw-normal text-end">Subtotal</th><td>{{ pedido.subtotal|dinero:pedido.moneda }}</td>{% if pedido.recibido %}<td></td>{% endif %}</tr>
-    {% if pedido.envio %}<tr><th scope="row" colspan="3" class="fw-normal text-end">Envío</th><td>{{ pedido.envio|dinero:pedido.moneda }}</td>{% if pedido.recibido %}<td></td>{% endif %}</tr>{% endif %}
-    {% if pedido.impuestos %}<tr><th scope="row" colspan="3" class="fw-normal text-end">Impuestos y cargos</th><td>{{ pedido.impuestos|dinero:pedido.moneda }}</td>{% if pedido.recibido %}<td></td>{% endif %}</tr>{% endif %}
-    <tr><th scope="row" colspan="3" class="text-end">Total</th><td class="fw-bold">{{ pedido.total|dinero:pedido.moneda }}</td>{% if pedido.recibido %}<td></td>{% endif %}</tr>
-    {% if pedido.total_clp is not None %}<tr><th scope="row" colspan="3" class="fw-normal text-end">Pagado en pesos</th><td>{{ pedido.total_clp|dinero:'CLP' }}</td>{% if pedido.recibido %}<td></td>{% endif %}</tr>{% endif %}
+    <tr><th scope="row" colspan="3" class="fw-normal text-end">Subtotal</th><td>{{ pedido.subtotal|dinero:pedido.moneda }}</td></tr>
+    {% if pedido.envio %}<tr><th scope="row" colspan="3" class="fw-normal text-end">Envío</th><td>{{ pedido.envio|dinero:pedido.moneda }}</td></tr>{% endif %}
+    {% if pedido.impuestos %}<tr><th scope="row" colspan="3" class="fw-normal text-end">Impuestos y cargos</th><td>{{ pedido.impuestos|dinero:pedido.moneda }}</td></tr>{% endif %}
+    <tr><th scope="row" colspan="3" class="text-end">Total</th><td class="fw-bold">{{ pedido.total|dinero:pedido.moneda }}</td></tr>
+    {% if pedido.total_clp is not None %}<tr><th scope="row" colspan="3" class="fw-normal text-end">Pagado en pesos</th><td>{{ pedido.total_clp|dinero:'CLP' }}</td></tr>{% endif %}
   </tfoot>
 </table>
 {% else %}

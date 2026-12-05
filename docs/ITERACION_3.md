@@ -51,7 +51,7 @@ El inventario y su formulario. Las existencias que suma una recepción son filas
 |---|---|---|
 | 1 | App `compras`: modelos, tiendas iniciales, admin, auditoría | Hecho |
 | 2 | Pedidos: lista con filtros, ficha y formulario con líneas | Hecho |
-| 3 | Recibir pedido; compras en la ficha del componente; adjuntos en pedidos | Pendiente |
+| 3 | Recibir pedido; compras en la ficha del componente; adjuntos en pedidos | Hecho |
 | 4 | Lista "por comprar": agregar desde la ficha, verla y armar un pedido con ella | Pendiente |
 | 5 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -76,3 +76,13 @@ El inventario y su formulario. Las existencias que suma una recepción son filas
 - **Montos:** filtro `dinero`: «$ 6.700», «US$ 6,70». Los dólares siempre llevan centavos; los pesos, solo si el monto los tiene. Separador de miles chileno.
 - **Lo que encontró la verificación:** `ESTADOS_ELEGIBLES` tenía valores sueltos y no pares (valor, nombre): el formulario fallaba. Con `LANGUAGE_CODE = 'es'`, Django separa los miles con un espacio: se agregó el formato chileno. En las capturas: «US$ 1» en vez de «US$ 1,00», «dólares (usd)» en minúsculas, y en el celular el símbolo y la cifra quedaban en líneas distintas (ahora van con un espacio sin corte).
 - **Tests:** 258 pasan (40 nuevos, incluido el de las rutas que quedó del paso 1); `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (75 páginas en tres modos, el pedido con errores y un pedido creado sin JavaScript).
+
+### Paso 3 — Recibir pedidos, compras en la ficha y adjuntos de pedidos
+
+- **Archivos:** `compras/servicios.py` (nuevo), `compras/formularios.py` (recepción), `compras/views.py` (`recibir_pedido`, `agregar_adjunto`; la ficha trae los adjuntos), `compras/urls.py`; `archivos/models.py` (dueño `pedido`, tipos "comprobante" y "captura del producto"), `archivos/views.py`, `archivos/admin.py`, migración `archivos.0002`; `inventario/views.py` (la ficha trae las compras); plantillas `compras/recibir.html`, `compras/pedido.html`, `compras/parciales/lineas.html`, `compras/parciales/compras_de_componente.html`, `inventario/componente.html`; `test_files/test_iteracion_3_recepcion.py` y `revision_navegador.py`.
+- **Recibir (COM-4, D-021):** fecha de recepción y, por línea, cuántas llegaron (de 0 a lo pedido) y dónde se guardan (obligatorio si llegó alguna). Propone recibir todo y guardar donde ya hay unidades disponibles de ese componente, la ubicación con más. Todo o nada; el resumen de errores enlaza a cada línea. `servicios.recibir()` bloquea el pedido, vuelve a revisar su estado, suma a la existencia "nuevo" de esa ubicación (o la crea), anota lo recibido en la línea y deja el pedido "recibido". Un pedido sin líneas, cancelado o ya recibido no se recibe.
+- **Compras en la ficha del componente (COM-5):** pedido (enlazado), variante, vendedor, cantidad, precio unitario en su moneda y enlace "En la tienda" para volver a comprarlo.
+- **Adjuntos en pedidos (COM-7):** siguiendo el camino de ARQUITECTURA.md: clave foránea `pedido` en `Adjunto`, la restricción "exactamente un dueño" con dos dueños, `Pedido.migas()`, la ruta y la parcial en la ficha del pedido. Editar y quitar vuelven al pedido.
+- **Lo que encontró la revisión:** la ubicación propuesta para el ESP32-C3 era la de su unidad **dañada** (la primera del árbol), no la de las nuevas: ahora se prefieren las disponibles y, entre ellas, la que tiene más. En el celular, la columna "Recibidas" apretaba la tabla y cortaba las palabras; lo recibido pasó bajo el nombre del componente.
+- **Base real:** migración `archivos.0002` aplicada.
+- **Tests:** 278 pasan (20 nuevos), entre ellos que una segunda recepción, con una copia vieja del pedido, no suma; `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (81 páginas en tres modos y un pedido recibido sin JavaScript).

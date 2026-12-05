@@ -176,7 +176,7 @@ def test_ficha(cliente_admin, pedido, bme):
     assert 'href="https://ejemplo.cl/bme" target="_blank" rel="noopener noreferrer"' in html
     assert 'US$\xa03,20' in html  # Subtotal de la línea
     assert 'US$\xa04,70' in html  # Total
-    assert 'Recibidas' not in html  # Todavía no se recibe
+    assert 'Llegaron' not in html  # Todavía no se recibe
 
 
 def test_ficha_inexistente(cliente_admin):

@@ -33,7 +33,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin |
 | `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. `subidas.LimiteDeTamano` corta un archivo excesivo mientras llega. El admin no sube archivos. **Para dar adjuntos a un dueño nuevo** (proyecto, bitácora): su clave foránea en `Adjunto` (y en la restricción y en `Adjunto.dueno`), `migas()` en el modelo dueño, una ruta que llame a `archivos.views.subir(request, proyecto=…)` y la parcial `archivos/parciales/adjuntos.html` en su ficha con `contexto_adjuntos()` |
 
-| `compras` | Tiendas, pedidos con sus líneas y la lista "por comprar" (D-019…D-021). Las tiendas se editan en el admin; el estado "recibido" solo lo pone la recepción |
+| `compras` | Tiendas, pedidos con sus líneas y la lista "por comprar" (D-019…D-021). Las tiendas se editan en el admin; el estado "recibido" solo lo pone `servicios.recibir()`: en una transacción y con el pedido bloqueado (`select_for_update`), suma a las existencias "nuevo" y anota lo recibido en cada línea, así que una segunda recepción no suma nada |
 
 La app `proyectos` llega con sus iteraciones (PRD §12).
 
@@ -69,6 +69,8 @@ La app `proyectos` llega con sus iteraciones (PRD §12).
 | `/pedidos/` | `compras.views.lista` | Con sesión | GET (HTMX) |
 | `/pedidos/<id>/` | `compras.views.pedido` (ficha) | Con sesión | GET |
 | `/pedidos/nuevo/`, `/pedidos/<id>/editar/` | `compras.views.editar` | Con sesión | GET, POST |
+| `/pedidos/<id>/recibir/` | `compras.views.recibir_pedido` → `compras.servicios.recibir` | Con sesión | GET, POST |
+| `/pedidos/<id>/adjuntos/nuevo/` | `compras.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/<id>/adjuntos/nuevo/` | `inventario.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente` | Con sesión | GET, POST |
 | `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
@@ -127,7 +129,8 @@ sequenceDiagram
 | `inventario/editar.html` | Formulario del componente (D-016): datos y tres secciones de filas (`inventario/formularios.py`: `SECCIONES`) |
 | `parciales/filas.html`, `botones_guardar.html` | Secciones de filas y botones de un formulario con filas. La lógica está en `core/filas.py`: `filas()` crea el *formset*, `formsets_de()` los arma con avisos opcionales por sección, `guardar()` valida todo y guarda en una transacción (todo o nada), `contexto()` entrega lo que piden las parciales. La usan componentes y pedidos |
 | `parciales/total.html`, `lista_htmx.html` | Total de una lista (`sustantivo`) y respuesta HTMX de una lista (`plantilla_resultados` + total fuera de banda). La usan inventario y pedidos |
-| `compras/lista.html`, `pedido.html`, `editar.html`, `parciales/resultados.html`, `parciales/lineas.html` | Pedidos: lista con filtros, ficha con totales, formulario. Un pedido recibido muestra sus líneas en vez de las filas editables (D-021) |
+| `compras/lista.html`, `pedido.html`, `editar.html`, `recibir.html`, `parciales/resultados.html`, `parciales/lineas.html` | Pedidos: lista con filtros, ficha con totales y adjuntos, formulario, recepción. Un pedido recibido muestra sus líneas fijas, con lo que llegó y dónde se guardó (D-021) |
+| `compras/parciales/compras_de_componente.html` | "Compras" en la ficha del componente (COM-5): pedido, cantidad, precio y enlace para volver a comprar |
 | `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |
 
 **Menú sin JavaScript:** no usa el menú colapsable de Bootstrap; en un celular las secciones se acomodan en dos líneas. El botón de tema aparece solo si hay JavaScript.
@@ -185,6 +188,7 @@ erDiagram
     Pedido ||--|{ LineaPedido : "incluye"
     Componente ||--o{ LineaPedido : "se compra en"
     Componente ||--o| PorComprar : "se quiere"
+    Pedido ||--o{ Adjunto : "tiene"
 ```
 
 | Modelo | Notas |
@@ -194,7 +198,7 @@ erDiagram
 | `Especificacion` | Nombre, valor y unidad; se borra con su componente |
 | `Enlace` | Título y `CampoURL`; se borra con su componente |
 | `Existencia` | Componente, ubicación, estado (nuevo, usado, dañado, para repuesto) y cantidad. Única por componente + ubicación + estado |
-| `Adjunto` | Título, tipo (foto, diagrama, datasheet…), texto alternativo, publicable, archivo y miniatura. `forma` (imagen, PDF o solo descarga), extensión, tipo MIME y tamaño los decide la revisión, no el usuario. Hoy su único dueño es un componente (restricción `adjunto_con_un_solo_dueno`, D-005). Al borrarlo se borran sus archivos, solo si la transacción se confirma |
+| `Adjunto` | Título, tipo (foto, diagrama, datasheet, comprobante, captura…), texto alternativo, publicable, archivo y miniatura. `forma` (imagen, PDF o solo descarga), extensión, tipo MIME y tamaño los decide la revisión, no el usuario. Su dueño es un componente o un pedido, nunca los dos (restricción `adjunto_con_un_solo_dueno`, D-005). Al borrarlo se borran sus archivos, solo si la transacción se confirma |
 
 | `Tienda` | Nombre único y sitio web. AliExpress, Amazon y Mercado Libre vienen de la migración `compras.0002` |
 | `Pedido` | Tienda, vendedor, número de orden, fechas, estado, moneda (CLP o USD), envío, impuestos (2 decimales, en la moneda del pedido) y total pagado en CLP (entero, D-003). `subtotal()` y `total()` se calculan desde las líneas |

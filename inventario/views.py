@@ -6,6 +6,7 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_GET, require_http_methods
 
 from archivos import views as archivos
+from compras.models import LineaPedido
 from core import filas
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
@@ -29,6 +30,12 @@ def lista(request):
     return render_htmx(request, 'inventario/lista.html', 'parciales/lista_htmx.html', contexto)
 
 
+# COM-5: las compras de un componente, la más reciente primero, con su pedido y tienda.
+COMPRAS = LineaPedido.objects.select_related('pedido__tienda').order_by(
+    '-pedido__fecha_compra', '-pk'
+)
+
+
 @require_GET
 def componente(request, pk):
     """Ficha del componente: qué es, cómo es, cuántos hay y dónde. También los desactivados."""
@@ -41,6 +48,7 @@ def componente(request, pk):
             'enlaces',
             'adjuntos',
             Prefetch('existencias', queryset=existencias),
+            Prefetch('compras', queryset=COMPRAS),
         ),
         pk=pk,
     )

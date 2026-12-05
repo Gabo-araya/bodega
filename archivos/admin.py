@@ -9,12 +9,24 @@ from archivos.models import Adjunto
 
 @admin.register(Adjunto)
 class AdjuntoAdmin(admin.ModelAdmin):
-    list_display = ['titulo', 'tipo', 'componente', 'forma', 'tamano', 'publicable']
+    list_display = ['titulo', 'tipo', 'de', 'forma', 'tamano', 'publicable']
     list_filter = ['tipo', 'forma', 'publicable']
-    search_fields = ['titulo', 'componente__nombre']
-    fields = ['titulo', 'tipo', 'texto_alternativo', 'publicable', 'componente', 'ver_archivo']
-    readonly_fields = ['componente', 'ver_archivo']
-    list_select_related = ['componente']
+    search_fields = ['titulo', 'componente__nombre', 'pedido__numero_orden']
+    fields = [
+        'titulo',
+        'tipo',
+        'texto_alternativo',
+        'publicable',
+        'componente',
+        'pedido',
+        'ver_archivo',
+    ]
+    readonly_fields = ['componente', 'pedido', 'ver_archivo']
+    list_select_related = ['componente', 'pedido__tienda']
+
+    @admin.display(description='de')
+    def de(self, obj):
+        return obj.dueno
 
     def has_add_permission(self, request):
         return False

@@ -86,7 +86,9 @@ PAGINAS_CON_SESION = (
     ('ficha-minima', '/inventario/2/'),
     ('nuevo', '/inventario/nuevo/'),
     ('editar', '/inventario/1/editar/'),
-    # Pedidos: 1 en USD con dos líneas, 2 en CLP en camino.
+    # Pedidos: 1 en USD con dos líneas y un comprobante; 2 en CLP en camino; 3 recibido.
+    ('pedido-recibir', '/pedidos/1/recibir/'),
+    ('pedido-recibido', '/pedidos/3/'),
     ('pedido', '/pedidos/1/'),
     ('pedido-nuevo', '/pedidos/nuevo/'),
     ('pedido-editar', '/pedidos/1/editar/'),
@@ -169,8 +171,12 @@ def cargar_pedidos_de_prueba(c3):
     from datetime import date
     from decimal import Decimal
 
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from archivos.servicios import crear_adjunto
     from compras.models import EstadoPedido, LineaPedido, Moneda, Pedido, Tienda
-    from inventario.models import Componente
+    from compras.servicios import Recepcion, recibir
+    from inventario.models import Componente, Ubicacion
 
     usd = Pedido.objects.create(
         tienda=Tienda.objects.get(nombre='AliExpress'),
@@ -197,12 +203,35 @@ def cargar_pedidos_de_prueba(c3):
         cantidad=100,
         precio_unitario=Decimal('0.01'),
     )
-    Pedido.objects.create(
+    clp = Pedido.objects.create(
         tienda=Tienda.objects.get(nombre='Mercado Libre'),
         fecha_compra=date(2026, 12, 1),
         estado=EstadoPedido.EN_CAMINO,
         moneda=Moneda.CLP,
         envio=Decimal('2990'),
+    )
+    LineaPedido.objects.create(
+        pedido=clp,
+        componente=Componente.objects.get(nombre='Resistencia 02 kΩ'),
+        cantidad=50,
+        precio_unitario=Decimal('20'),
+    )
+    recibido = Pedido.objects.create(
+        tienda=Tienda.objects.get(nombre='Amazon'),
+        fecha_compra=date(2026, 10, 15),
+        moneda=Moneda.USD,
+    )
+    linea = LineaPedido.objects.create(
+        pedido=recibido, componente=c3, cantidad=2, precio_unitario=Decimal('6.99')
+    )
+    recibir(
+        recibido, date(2026, 10, 30), [Recepcion(linea, 1, Ubicacion.objects.get(nombre='Cajón 3'))]
+    )
+    crear_adjunto(
+        SimpleUploadedFile('boleta.pdf', b'%PDF-1.4\n%%EOF'),
+        pedido=usd,
+        titulo='Comprobante de AliExpress',
+        tipo='comprobante',
     )
 
 
@@ -507,6 +536,13 @@ def revisar_sin_javascript(navegador, revisor, clave):
     page.click('button:has-text("Guardar")')
     if 'Se guardó el pedido «Amazon' not in page.content():
         revisor.anotar('sin-js', 'pedido-nuevo', 'funcional', 'no se pudo crear un pedido')
+
+    # Recibir un pedido sin JavaScript: la cantidad propuesta y una ubicación elegida.
+    page.goto(f'{URL}/pedidos/2/recibir/')
+    page.select_option('select[name$="-ubicacion"]', label='Estante A › Caja de microcontroladores')
+    page.click('button:has-text("Recibir y sumar al inventario")')
+    if 'Al inventario: 50 unidades' not in page.content():
+        revisor.anotar('sin-js', 'pedido-recibir', 'funcional', 'no se pudo recibir un pedido')
 
     # Subir una foto sin JavaScript: llega a la ficha y se ve su miniatura.
     page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')

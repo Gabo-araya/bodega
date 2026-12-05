@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block titulo %}Recibir pedido {{ pedido }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with migas=pedido.migas actual='Recibir' %}
+
+<h1 class="h3 mb-2">Recibir pedido en {{ pedido }}</h1>
+<p>Indique cuántas unidades llegaron de cada línea y dónde se guardan: se suman al inventario como <strong>nuevas</strong>. Si algo no llegó, ponga 0. Después de recibirlo, las líneas del pedido ya no cambian.</p>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include 'parciales/resumen_errores.html' with formulario=formulario secciones=lineas_con_errores %}
+  {% if not hay_ubicaciones %}
+  <p class="alert alert-warning">Todavía no hay ubicaciones. <a href="{% url 'admin:inventario_ubicacion_add' %}">Cree la primera en el admin</a> y vuelva aquí.</p>
+  {% endif %}
+
+  <div class="contenido-simple">{% include 'parciales/campo.html' with campo=formulario.fecha %}</div>
+
+  {% for fila in filas %}
+  {# tabindex=-1: el resumen de errores enlaza aquí y el foco debe llegar. #}
+  <fieldset id="{{ fila.prefix }}" tabindex="-1" class="border rounded px-3 pt-2 mb-3">
+    <legend class="h6 mb-0">{{ fila.linea.componente.nombre }}</legend>
+    <p class="small text-body-secondary mb-2">Pedidas: {{ fila.linea.cantidad }}{% if fila.linea.variante %} · {{ fila.linea.variante }}{% endif %}</p>
+    {% if fila.non_field_errors %}
+    <div class="alert alert-danger py-2">{% for error in fila.non_field_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    <div class="row g-2">
+      <div class="col-12 col-sm-4 col-md-3">{% include 'parciales/campo.html' with campo=fila.cantidad %}</div>
+      <div class="col-12 col-sm-8 col-md-9">{% include 'parciales/campo.html' with campo=fila.ubicacion %}</div>
+    </div>
+  </fieldset>
+  {% endfor %}
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i> Recibir y sumar al inventario</button>
+    <a class="btn btn-link" href="{{ pedido.get_absolute_url }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

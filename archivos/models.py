@@ -31,6 +31,8 @@ class TipoAdjunto(models.TextChoices):
     DATASHEET = 'datasheet', 'Datasheet'
     MANUAL = 'manual', 'Manual'
     CODIGO = 'codigo', 'Código'
+    COMPROBANTE = 'comprobante', 'Comprobante'
+    CAPTURA = 'captura', 'Captura del producto'
     OTRO = 'otro', 'Otro'
 
 
@@ -44,9 +46,16 @@ class FormaAdjunto(models.TextChoices):
 
 class Adjunto(ModeloBase):
     # D-005: una clave foránea por cada dueño posible y una restricción "exactamente uno".
-    # Hoy el único dueño es el componente; proyectos, bitácora y pedidos se suman al existir.
+    # Hoy son componentes y pedidos; proyectos y bitácora se suman al existir.
     componente = models.ForeignKey(
         'inventario.Componente',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='adjuntos',
+    )
+    pedido = models.ForeignKey(
+        'compras.Pedido',
         on_delete=models.PROTECT,
         null=True,
         blank=True,
@@ -76,9 +85,14 @@ class Adjunto(ModeloBase):
         ordering = ['tipo', 'titulo']
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(componente__isnull=False),
+                condition=(
+                    models.Q(componente__isnull=False, pedido__isnull=True)
+                    | models.Q(componente__isnull=True, pedido__isnull=False)
+                ),
                 name='adjunto_con_un_solo_dueno',
-                violation_error_message='Un adjunto pertenece a un solo componente.',
+                violation_error_message=(
+                    'Un adjunto pertenece a un solo dueño: un componente o un pedido.'
+                ),
             )
         ]
 
@@ -88,7 +102,7 @@ class Adjunto(ModeloBase):
     @property
     def dueno(self):
         """El objeto al que pertenece. Cada dueño ofrece get_absolute_url() y migas()."""
-        return self.componente
+        return self.componente or self.pedido
 
     def url_dueno(self):
         return f'{self.dueno.get_absolute_url()}#adjuntos'
