@@ -380,7 +380,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-05, tras la iteración 4. Los que no aparecen están **pendientes**.
+Al 2026-12-05, tras la iteración 5. Los que no aparecen están **pendientes**.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
@@ -390,12 +390,12 @@ Al 2026-12-05, tras la iteración 4. Los que no aparecen están **pendientes**.
 | SEG-2 | Hecho | 1 | `core/textos.py` con `nh3` |
 | SEG-3 | Hecho | 1 | `CampoURL`; enlaces externos con `rel="noopener noreferrer"` |
 | SEG-4 | Hecho | 2 | `archivos/revision.py`; además, corte por tamaño mientras el archivo llega |
-| SEG-6 | Hecho | 0–4 | Usuarios, grupos, inventario, adjuntos, compras y proyectos |
-| ACC-1 | Hecho | 0–4 | Se revisa en cada iteración |
-| ACC-2 | Hecho | 0–4 | Se revisa en cada iteración |
-| ACC-3 | Hecho | 2 | Al subir y al editar |
+| SEG-6 | Hecho | 0–5 | Usuarios, grupos, inventario, adjuntos, compras, proyectos y bitácora |
+| ACC-1 | Hecho | 0–5 | Se revisa en cada iteración |
+| ACC-2 | Hecho | 0–5 | Se revisa en cada iteración |
+| ACC-3 | Hecho | 2, 5 | Al subir y al editar; también en la foto de la entrada rápida |
 | UI-1 | Hecho | 0 | |
-| UI-2 | Hecho | 0–4 | |
+| UI-2 | Hecho | 0–5 | |
 | OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; falta automatizarlo y elegir el disco de destino |
 | OPE-2 | Hecho | 0 | |
 | CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
@@ -415,13 +415,20 @@ Al 2026-12-05, tras la iteración 4. Los que no aparecen están **pendientes**.
 | FAC-5 | Parcial | 1, 4 | "En proyectos" en la ficha; falta "en qué ideas se podría usar" (sugerencias) |
 | FAC-1 | Hecho | 4 | En la pestaña Materiales, con lo que falta y cuánto |
 | FAC-3 | Hecho | 4 | Enlace de la última compra en lo que falta y en la lista de compras |
-| DOC-1 | Parcial | 2–4 | En componentes, pedidos y proyectos; la bitácora se suma al existir (el camino está en ARQUITECTURA.md) |
+| DOC-1 | Hecho | 2–5 | En componentes, pedidos, proyectos y entradas de bitácora |
 | PRY-1 | Hecho | 4 | Etiquetas separadas por comas; portada entre las fotos del proyecto (D-023) |
 | PRY-2 | Hecho | 4 | Historial de estados con su fecha, también desde el admin |
 | PRY-3 | Hecho | 4 | Orden opcional: sin número, al final |
 | PRY-4 | Hecho | 4 | |
 | PRY-5 | Hecho | 4 | Asignar reserva, instalar descuenta con un ajuste (D-022). Instalar saca de una sola ubicación |
-| PRY-7 | Hecho | 4 | Resumen · Objetivos y tareas · Materiales · Archivos; Bitácora llega con la iteración 5 |
+| PRY-7 | Hecho | 4, 5 | Resumen · Objetivos y tareas · Materiales · Bitácora · Archivos |
+| BIT-1 | Hecho | 5 | Fecha y hora editables; título opcional (si falta, la primera línea del texto) |
+| BIT-2 | Hecho | 5 | Ícono y texto por tipo |
+| BIT-3 | Hecho | 5 | Fotos y archivos en la página de la entrada |
+| BIT-5 | Hecho | 5 | Solo en las entradas de tipo «Error» |
+| BIT-7 | Hecho | 5 | En la entrada y en cada adjunto |
+| BIT-8 | Hecho | 5 | `/bitacora/`, con búsqueda y filtros por tipo, proyecto y publicable (D-028) |
+| BIT-9 | Hecho | 5 | Tipo, texto y foto en la pestaña; la entrada y la foto se guardan juntas o ninguna |
 | COM-1 | Hecho | 3 | En el admin; AliExpress, Amazon y Mercado Libre iniciales |
 | COM-2 | Hecho | 3 | Sin calificación (COM-6) |
 | COM-3 | Hecho | 3 | |

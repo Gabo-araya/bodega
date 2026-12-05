@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-05 |
+| **Estado** | Cerrada (2026-12-05 – 2026-12-05) |
 | **Decisiones** | D-028 |
 
 ## Objetivo
@@ -40,7 +40,7 @@ Respuestas a las preguntas del cierre de la iteración 4:
 | 1 | Modelo de la entrada, adjuntos de bitácora, admin | Hecho |
 | 2 | Pestaña Bitácora: entrada rápida, entrada completa y página de cada entrada con sus archivos | Hecho |
 | 3 | Todas las bitácoras: lista con búsqueda y filtros (tipo, proyecto, publicable), en el menú | Hecho |
-| 4 | Revisión en navegador, documentación y cierre | Pendiente |
+| 4 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -69,3 +69,36 @@ Respuestas a las preguntas del cierre de la iteración 4:
 - **Menú:** con la nueva sección, a 1280 px los botones de tema y salir bajaban a una segunda línea; los enlaces del menú tienen ahora menos relleno a los lados y todo cabe en una línea.
 - **Revisión en navegador:** 174 páginas, 0 problemas; capturas revisadas (claro, oscuro y celular).
 - **Tests:** 452 pasan (12 nuevos); `ruff` limpio; `check --deploy` sin avisos; sin migraciones nuevas.
+
+### Paso 4 — Cierre
+
+- **Verificación de punta a punta** con la imagen tal como queda: 452 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes, `check --deploy` sin avisos, contenedores sanos. Desde la IP del WiFi, `/bitacora/`, la pestaña Bitácora y la página de una entrada piden sesión; la entrada rápida sin sesión se rechaza (403, sin token CSRF). La descarga en SQLite de la base real ya trae la bitácora (22 tablas, con `entrada_id` en los adjuntos). Revisión en navegador sin problemas (174 páginas en tres modos y el recorrido sin JavaScript, que ahora anota una entrada rápida con foto).
+- **Lectura de seguridad de la entrada rápida:** la foto pasa por la misma revisión de contenido que toda subida (`RevisaArchivo` → `archivos.revision`: tipo real, sin EXIF, máximo de píxeles), el servidor exige que sea imagen aunque el navegador ofrezca otra cosa, el tamaño se corta mientras llega y la entrada con su foto se guarda todo o nada. El Markdown de las entradas pasa por `nh3`; el nivel de los títulos lo fija la plantilla, nunca el usuario. Las rutas de una entrada exigen que sea del proyecto de la URL (404 si no). Quitar es solo por POST, después de confirmar.
+- **Documentos:** PRD (§13: BIT-1…3, BIT-5, BIT-7…9, DOC-1 y PRY-7 hechos), ARQUITECTURA, HISTORIAL, README y este documento.
+
+## Resultado de la iteración
+
+Cada proyecto tiene su **bitácora**: avances, errores, aciertos, aprendizajes, decisiones y notas, con fotos y archivos, y la marca publicable que usará el blog. Anotar desde el celular es un formulario de tipo, texto y foto; los errores guardan síntoma, causa y solución, y **"todos mis errores"** está a un filtro en `/bitacora/`. Quedaron como piezas comunes la revisión de un campo de archivo (`RevisaArchivo`), la lista de dueños de adjuntos de la que sale su restricción (`archivos.models.DUENOS`), el nivel de títulos del Markdown y las pestañas que responden a HTMX con un fragmento (`_ficha(parcial=…)`).
+
+Quedó pendiente y conviene saberlo: el código se ve como bloque **sin colores** (BIT-6, D-028) y una entrada **no cita** componentes, tareas ni objetivos (BIT-4).
+
+## Propuesta para la iteración siguiente
+
+**Iteración 6** (PRD §12): exportación al blog, búsqueda global, inicio y exportación del inventario (BLG-1…3, BUS-1, BUS-2, INV-8, SEG-5). Es la más grande hasta ahora: se propone **partirla en dos**.
+
+- **Iteración 6 — Blog:** exportar un proyecto como borrador de artículo en un `.zip` con el Markdown (*front matter* con título, fecha, etiquetas y resumen) y sus imágenes publicables (BLG-1…3). Solo lo publicable: descripción, objetivos y su resultado, materiales sin precios ni enlaces de compra, y la bitácora agrupada en avances, errores (con síntoma, causa y solución) y aciertos. Con una vista previa dentro del sistema (BLG-4), que es lo que permite revisar antes de exportar. Si se quiere, aquí entra el resaltado de código (BIT-6), que sirve en la vista previa y en la bitácora.
+- **Iteración 7 — Encontrar:** búsqueda global desde el menú (BUS-1), un inicio útil (BUS-2: proyectos en curso, últimas entradas, pedidos en camino y proyectos que se pueden armar ahora) y exportar el inventario con los filtros de la pantalla (INV-8, SEG-5 ya resuelto en `proyectos/exportar.py`).
+
+Preguntas para el usuario antes de empezar:
+
+1. **¿Partir la iteración 6 en dos** (blog primero, luego búsqueda e inicio)?
+2. **¿Qué generador usa o usará el blog** (Hugo, Jekyll, Astro u otro)? Cambia dónde van las imágenes y algunos campos del *front matter*; si no está decidido, se arma un Markdown genérico con las imágenes en una carpeta al lado.
+3. **Resaltado de código (BIT-6):** ¿ahora, junto con la vista previa, o sigue para después?
+4. **Exportar el inventario (INV-8):** ¿basta CSV para Excel, como la lista de compras (D-024), o quieres un `.xlsx` de verdad (suma una dependencia)?
+
+Ideas para más adelante, sin iteración asignada:
+
+- **Citar** componentes, tareas u objetivos desde una entrada (BIT-4).
+- **Ajustes a mano** del inventario (INV-5) y **desmontar** un proyecto (PRY-8).
+- **Instalar desde varias ubicaciones**, como al recibir un pedido.
+- **Respaldo automático** semanal (OPE-1): con fotos de la bitácora, hay cada vez más que perder.
