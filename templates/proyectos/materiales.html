@@ -42,10 +42,12 @@
       <th scope="col">Componente</th>
       <th scope="col">Cantidad</th>
       <th scope="col">Situación</th>
+      {# En el celular la tabla no da para más columnas: el total está debajo. #}
+      <th scope="col" class="d-none d-md-table-cell">Costo</th>
     </tr>
   </thead>
   <tbody>
-    {% for m in materiales %}
+    {% for cm in costo.materiales %}{% with m=cm.material %}
     <tr>
       <th scope="row" class="fw-normal">
         <a class="enlace-tactil" href="{{ m.componente.get_absolute_url }}">{{ m.componente.nombre }}</a>
@@ -60,10 +62,28 @@
         <div><a class="enlace-tactil small" href="{% url 'proyectos:instalar_material' proyecto.pk m.pk %}">Instalar<span class="visually-hidden"> {{ m.componente.nombre }}</span></a></div>
         {% endif %}
       </td>
+      <td class="d-none d-md-table-cell">
+        {% if cm.subtotal is not None %}{{ cm.subtotal|dinero:'CLP' }}
+        <div class="small text-body-secondary">{% if m.cantidad > 1 %}{{ cm.unitario|dinero:'CLP' }} c/u · {% endif %}{{ cm.precio.semestre }}</div>
+        {% else %}<span class="text-body-secondary">Sin precio</span>
+        <div class="small text-body-secondary">{{ cm.precio.falta }}</div>{% endif %}
+      </td>
     </tr>
-    {% endfor %}
+    {% endwith %}{% endfor %}
   </tbody>
 </table>
+
+{# PRY-6, D-039: la última compra de cada componente, con envío e impuestos; sin inflación. #}
+<section aria-labelledby="titulo-costo" class="mb-4">
+  <h3 id="titulo-costo" class="h5">Costo estimado</h3>
+  <p class="mb-2"><strong>{% include 'proyectos/parciales/costo_total.html' %}</strong></p>
+  {% if costo.por_situacion|length > 1 %}
+  <ul class="list-unstyled small mb-2">
+    {% for situacion, pesos in costo.por_situacion.items %}<li>{{ situacion }}: {{ pesos|dinero:'CLP' }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p class="small text-body-secondary mb-0">Con el precio de la última compra de cada componente, contando su parte del envío y los impuestos del pedido. Sin ajustar por inflación: cada precio dice de qué semestre es.{% if costo.sin_precio %} No suma los que no tienen precio.{% endif %}</p>
+</section>
 {% else %}
 <p class="text-body-secondary">Todavía no hay materiales. <a href="{% url 'proyectos:editar_materiales' proyecto.pk %}">Agregue los componentes</a> que usa el proyecto: así se sabe si se puede armar con lo que hay.</p>
 {% endif %}

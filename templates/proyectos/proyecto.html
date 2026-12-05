@@ -29,6 +29,8 @@
       <dl class="mb-0">
         <dt>Etiquetas</dt>
         <dd>{% include 'parciales/etiquetas.html' with etiquetas=proyecto.etiquetas.all %}</dd>
+        <dt>Costo estimado</dt>
+        <dd>{% include 'proyectos/parciales/costo_total.html' %} <a class="small" href="{% url 'proyectos:materiales' proyecto.pk %}#titulo-costo">Detalle<span class="visually-hidden"> del costo</span></a></dd>
         <dt>Repositorio</dt>
         <dd>{% if proyecto.repositorio %}<a class="text-break" href="{{ proyecto.repositorio }}" target="_blank" rel="noopener noreferrer">{{ proyecto.repositorio }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (se abre en otra pestaña)</span></a>{% else %}<span class="text-body-secondary">—</span>{% endif %}</dd>
       </dl>

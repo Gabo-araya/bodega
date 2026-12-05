@@ -210,6 +210,7 @@ def test_titulos_del_markdown_sin_saltos(texto, esperado):
 def test_pestanas_en_consultas_acotadas(
     cliente_admin, riego, pestana, django_assert_max_num_queries
 ):
-    # Sesión, usuario, proyecto y sus prefetch: el proyecto se consulta una sola vez.
-    with django_assert_max_num_queries(5):
+    # Sesión, usuario, proyecto y sus prefetch: el proyecto se consulta una sola vez. Desde la
+    # iteración 8, el Resumen trae también los materiales y sus precios (PRY-6).
+    with django_assert_max_num_queries(7):
         cliente_admin.get(f'/proyectos/{riego.pk}/{pestana}')

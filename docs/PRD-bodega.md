@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-038) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-039) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -366,6 +366,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-036 | Sin respaldos automáticos, sin desmontar proyectos y sin calificar compras |
 | D-037 | Ajustes a mano desde la ficha, con un motivo de una lista fija y una nota |
 | D-038 | Etiquetas en los componentes, las mismas de los proyectos |
+| D-039 | Costo de un proyecto con la última compra, todo incluido, por semestre y sin inflación |
 
 ---
 
@@ -433,6 +434,7 @@ Al 2026-12-05, tras la iteración 7 y los primeros pasos de la 8. Los que no apa
 | PRY-3 | Hecho | 4 | Orden opcional: sin número, al final |
 | PRY-4 | Hecho | 4 | |
 | PRY-5 | Hecho | 4 | Asignar reserva, instalar descuenta con un ajuste (D-022). Instalar saca de una sola ubicación |
+| PRY-6 | Hecho | 8 | Última compra con todo incluido, por semestre, sin ajustar por inflación (D-039) |
 | PRY-7 | Hecho | 4, 5 | Resumen · Objetivos y tareas · Materiales · Bitácora · Archivos |
 | BIT-1 | Hecho | 5 | Fecha y hora editables; título opcional (si falta, la primera línea del texto) |
 | BIT-2 | Hecho | 5 | Ícono y texto por tipo |

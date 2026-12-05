@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-05 |
-| **Decisiones** | D-036, D-037, D-038 |
+| **Decisiones** | D-036, D-037, D-038, D-039 |
 
 ## Objetivo
 
@@ -26,9 +26,11 @@ Que lo registrado **siga siendo cierto** (ajustes a mano con su motivo) y comple
 2. **Entran también** etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid.
 3. **Ajustes a mano:** motivo de una lista fija con nota, desde la ficha del componente → D-037.
 4. **Etiquetas en los componentes,** las mismas de los proyectos → D-038.
-5. **Costo de un proyecto:** con la última compra de cada componente, todo incluido (envío e impuestos repartidos según lo pagado en pesos); todos los materiales, desglosados por situación; en la pestaña Materiales, y el total en el Resumen → se registra en el paso 4.
+5. **Costo de un proyecto:** con la última compra de cada componente, todo incluido (envío e impuestos repartidos según lo pagado en pesos); todos los materiales, desglosados por situación; en la pestaña Materiales, y el total en el Resumen. **Sin lidiar con la inflación:** cada precio queda asociado al semestre de su compra; y que sea lo más genérico posible → D-039.
 
-Antes de los pasos 5 y 6 quedan preguntas por hacer: cómo se escribe una cita y cómo se ven los diagramas sin JavaScript.
+6. **Citas en la bitácora:** se eligen en el formulario de la entrada completa (componentes de los materiales, tareas y objetivos), se ven como enlaces en la entrada, y lo citado muestra las entradas que lo citan → se registra en el paso 5.
+
+Antes del paso 6 queda una pregunta: cómo se ven los diagramas sin JavaScript.
 
 ## Plan por pasos
 
@@ -37,7 +39,7 @@ Antes de los pasos 5 y 6 quedan preguntas por hacer: cómo se escribe una cita y
 | 1 | Ajustes a mano con su motivo (INV-5) | Hecho |
 | 2 | Filtro de factibilidad en la lista de proyectos (FAC-2) | Hecho |
 | 3 | Etiquetas en los componentes (CAT-4) | Hecho |
-| 4 | Costo estimado de un proyecto (PRY-6) | Pendiente |
+| 4 | Costo estimado de un proyecto (PRY-6) | Hecho |
 | 5 | Citas en la bitácora (BIT-4) | Pendiente |
 | 6 | Diagramas Mermaid (DOC-4) | Pendiente |
 | 7 | Revisión en navegador, documentación y cierre | Pendiente |
@@ -69,3 +71,14 @@ Antes de los pasos 5 y 6 quedan preguntas por hacer: cómo se escribe una cita y
 - **Búsqueda:** por etiqueta va como subconsulta, para que un componente con «wifi» y «wifi 6» no salga dos veces (test).
 - **Revisión en navegador:** 199 páginas, 0 problemas. Con el quinto filtro, los del inventario quedaban en dos filas con un hueco: en pantallas anchas ahora van en una.
 - **Tests:** 560 pasan (6 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.
+
+### Paso 4 — Costo estimado de un proyecto
+
+- **Archivos:** `proyectos/costos.py` (nuevo: `precios`, `precio_efectivo`, `costo`, `semestre`), `proyectos/views.py` (Materiales y Resumen), plantillas `proyectos/materiales.html`, `proyectos/proyecto.html` y `proyectos/parciales/costo_total.html` (nueva); `test_files/test_iteracion_8_costo.py`, `test_iteracion_4_proyectos.py` (el Resumen hace dos consultas más).
+- **Qué hace:** en Materiales, cada material muestra su costo (y el precio por unidad y su semestre), y debajo de la tabla, «Costo estimado» con el total, el desglose en instalado, reservado y considerado, y de qué semestres son los precios. En el Resumen, el total con un enlace al detalle. En el celular la columna de costo se oculta: el total sigue debajo.
+- **El precio:** la última compra no cancelada del componente. Con lo pagado en pesos anotado, cada línea recibe su parte de ese total (incluye envío, impuestos y el cambio del dólar); sin él, en pesos se reparten el envío y los impuestos del pedido, y en dólares no hay precio («comprado en dólares, sin lo pagado en pesos»). Lo que nunca se compró dice «sin compras registradas». Ninguno de los dos se suma, y el total dice cuántos quedaron sin precio.
+- **Inflación:** no se ajusta. Cada precio dice su semestre («2.º semestre 2026») y el total, el rango («precios del 1.er semestre 2024 al 2.º semestre 2026»). Así se ve qué tan viejo es un precio sin hacer cuentas.
+- **Redondeo:** al peso por unidad, y el subtotal con ese precio: «$ 9 c/u» por 4 da «$ 36», como se lee (la primera versión mostraba «$ 37»).
+- **Consultas:** una sola para los precios de todos los materiales.
+- **Revisión en navegador:** 199 páginas, 0 problemas; capturas revisadas (Materiales en oscuro y en el celular, Resumen en claro).
+- **Tests:** 568 pasan (7 nuevos); `ruff` limpio; `check --deploy` sin avisos.

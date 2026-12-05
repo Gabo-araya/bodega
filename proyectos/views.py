@@ -20,6 +20,7 @@ from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.models import ESTADOS_DISPONIBLES, AjusteInventario
 from proyectos import articulo as blog
+from proyectos.costos import costo
 from proyectos.filtros import (
     FiltrosBitacora,
     FiltrosProyectos,
@@ -105,13 +106,14 @@ def _ficha(request, pk, pestana, plantilla, consulta=None, parcial=None, **conte
 
 @require_GET
 def proyecto(request, pk):
-    """Pestaña Resumen: portada, descripción, repositorio e historial de estados."""
+    """Pestaña Resumen: portada, descripción, repositorio, costo e historial de estados."""
     return _ficha(
         request,
         pk,
         'Resumen',
         'proyectos/proyecto.html',
-        Proyecto.objects.prefetch_related('cambios_de_estado'),
+        Proyecto.objects.prefetch_related('cambios_de_estado', 'materiales'),
+        costo=lambda p: costo(p.materiales.all()),  # PRY-6: aquí, solo el total
     )
 
 
@@ -191,6 +193,7 @@ def materiales(request, pk):
             )
         ),
         faltantes=lambda p: factibilidad(p.materiales.all()),
+        costo=lambda p: costo(p.materiales.all()),  # PRY-6
     )
 
 
