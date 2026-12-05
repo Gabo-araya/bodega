@@ -20,10 +20,11 @@ class AdjuntoAdmin(admin.ModelAdmin):
         'componente',
         'pedido',
         'proyecto',
+        'entrada',
         'ver_archivo',
     ]
-    readonly_fields = ['componente', 'pedido', 'proyecto', 'ver_archivo']
-    list_select_related = ['componente', 'pedido__tienda', 'proyecto']
+    readonly_fields = ['componente', 'pedido', 'proyecto', 'entrada', 'ver_archivo']
+    list_select_related = ['componente', 'pedido__tienda', 'proyecto', 'entrada__proyecto']
 
     @admin.display(description='de')
     def de(self, obj):

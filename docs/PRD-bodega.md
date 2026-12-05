@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-027) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-028) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -357,6 +357,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-025 | Etiquetas en `core`, compartidas |
 | D-026 | Lista de compras: el mayor entre lo calculado y lo anotado |
 | D-027 | Descargar la base en SQLite: solo datos, sin credenciales ni adjuntos |
+| D-028 | Bitácora solo de proyectos, con una página de todas las bitácoras; código sin colores hasta el blog |
 
 ---
 
@@ -369,7 +370,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **2** ✔ | Formulario propio de componentes (D-016); adjuntos seguros e imágenes sin EXIF | DOC-1…3, DOC-5, DOC-6, SEG-4, ACC-3, CAT-5 |
 | **3** ✔ | Compras: tiendas, pedidos, líneas, recibir pedido; lista "por comprar" (D-019); adjuntos en pedidos | COM-1…5, COM-7, COM-9 |
 | **4** ✔ | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras**; además, descargar la base en SQLite (D-027) | PRY-1…5, PRY-7, FAC-1, FAC-3, FAC-5, FAC-6, INV-4, INV-7 |
-| **5** | Bitácora con entrada rápida | BIT-1…3, BIT-7, BIT-9 |
+| **5** | Bitácora con entrada rápida y una página de todas las bitácoras (D-028) | BIT-1…3, BIT-5, BIT-7…9 |
 | **6** | Exportación al blog, búsqueda global, inicio, exportación de inventario | BLG-1…3, BUS-1, BUS-2, INV-8, SEG-5 |
 | Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock, vista previa del artículo | D |
 

@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 from core.models import CampoURL, ModeloBase
 
@@ -198,3 +199,71 @@ class Material(ModeloBase):
 
     def __str__(self):
         return f'{self.cantidad} × {self.componente} en {self.proyecto}'
+
+
+class TipoEntrada(models.TextChoices):
+    """BIT-2. Cada tipo se muestra con ícono y texto, nunca solo con color."""
+
+    AVANCE = 'avance', 'Avance'
+    ERROR = 'error', 'Error'
+    ACIERTO = 'acierto', 'Acierto'
+    APRENDIZAJE = 'aprendizaje', 'Aprendizaje'
+    DECISION = 'decision', 'Decisión'
+    NOTA = 'nota', 'Nota'
+
+
+class EntradaBitacora(ModeloBase):
+    """BIT-1…3, BIT-5, BIT-7: lo que pasó en un proyecto, para escribir después el artículo."""
+
+    proyecto = models.ForeignKey(Proyecto, on_delete=models.CASCADE, related_name='bitacora')
+    fecha = models.DateTimeField(
+        'fecha', default=timezone.now, help_text='Cuándo pasó: se puede anotar después.'
+    )
+    tipo = models.CharField('tipo', max_length=12, choices=TipoEntrada, default=TipoEntrada.AVANCE)
+    titulo = models.CharField(
+        'título', max_length=150, blank=True, help_text='Opcional: si falta, se usa el texto.'
+    )
+    texto = models.TextField('texto', help_text='Qué pasó. En Markdown.')
+    # BIT-5: solo para los errores, para escribir después "lo que salió mal".
+    sintoma = models.TextField('síntoma', blank=True, help_text='Qué se veía.')
+    causa = models.TextField('causa', blank=True, help_text='Por qué pasaba.')
+    solucion = models.TextField('solución', blank=True, help_text='Qué lo arregló.')
+    publicable = models.BooleanField(
+        'publicable', default=False, help_text='Puede salir en un artículo del blog.'
+    )
+
+    class Meta:
+        verbose_name = 'entrada de bitácora'
+        verbose_name_plural = 'entradas de bitácora'
+        ordering = ['-fecha', '-pk']
+
+    def __str__(self):
+        return self.titulo or self.resumen
+
+    @property
+    def resumen(self):
+        """El título, o el comienzo del texto si no tiene."""
+        if self.titulo:
+            return self.titulo
+        linea = next((r.strip(' #>*-') for r in self.texto.splitlines() if r.strip()), '')
+        return linea if len(linea) <= 80 else linea[:79].rstrip() + '…'
+
+    def get_absolute_url(self):
+        return reverse('proyectos:entrada', args=[self.proyecto_id, self.pk])
+
+    def url_adjuntos(self):
+        return self.get_absolute_url()
+
+    def migas(self):
+        return [
+            *self.proyecto.migas(),
+            ('Bitácora', reverse('proyectos:bitacora', args=[self.proyecto_id])),
+            (str(self), self.get_absolute_url()),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.tipo != TipoEntrada.ERROR and (self.sintoma or self.causa or self.solucion):
+            raise ValidationError(
+                'Síntoma, causa y solución son para las entradas de tipo «Error».'
+            )

@@ -55,11 +55,13 @@ def miniatura(request, pk):
 
 # --- Gestión desde la ficha del dueño ---
 
-DUENOS = [
+# Lo que se trae para Adjunto.dueno y sus migas (uno por cada models.CON_DUENO).
+CON_DUENO = [
     'componente',
     'pedido__tienda',
     'proyecto',
-]  # Lo que se trae para Adjunto.dueno y sus migas
+    'entrada__proyecto',
+]
 
 
 def contexto_adjuntos(adjuntos, url_agregar):
@@ -112,7 +114,7 @@ def subir(request, **dueno):
 @require_http_methods(['GET', 'POST'])
 def editar(request, pk):
     """Corregir título, tipo, texto alternativo o "publicable". El archivo no se cambia."""
-    adjunto = get_object_or_404(Adjunto.objects.select_related(*DUENOS), pk=pk)
+    adjunto = get_object_or_404(Adjunto.objects.select_related(*CON_DUENO), pk=pk)
     formulario = FormularioAdjunto(request.POST or None, instance=adjunto)
     if request.method == 'POST' and formulario.is_valid():
         formulario.save()
@@ -124,7 +126,7 @@ def editar(request, pk):
 @require_http_methods(['GET', 'POST'])
 def quitar(request, pk):
     """GET pide confirmación; POST borra el adjunto y sus archivos."""
-    adjunto = get_object_or_404(Adjunto.objects.select_related(*DUENOS), pk=pk)
+    adjunto = get_object_or_404(Adjunto.objects.select_related(*CON_DUENO), pk=pk)
     volver = adjunto.url_dueno()
     if request.method == 'POST':
         titulo = adjunto.titulo

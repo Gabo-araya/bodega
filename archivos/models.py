@@ -1,6 +1,8 @@
 """Adjuntos: fotos, diagramas, datasheets y manuales (PRD §5.7, D-005, D-017)."""
 
 import uuid
+from functools import reduce
+from operator import or_
 
 from django.db import models, transaction
 from django.db.models.signals import post_delete
@@ -44,9 +46,19 @@ class FormaAdjunto(models.TextChoices):
     DESCARGA_ = DESCARGA, 'Solo descarga'
 
 
+# D-005: los dueños posibles de un adjunto, cada uno con su clave foránea en Adjunto.
+DUENOS = ('componente', 'pedido', 'proyecto', 'entrada')
+
+
+def _solo_uno_de(campos):
+    """Q que exige que exactamente uno de los campos tenga valor."""
+    return reduce(
+        or_, (models.Q(**{f'{c}__isnull': c != elegido for c in campos}) for elegido in campos)
+    )
+
+
 class Adjunto(ModeloBase):
-    # D-005: una clave foránea por cada dueño posible y una restricción "exactamente uno".
-    # Hoy son componentes, pedidos y proyectos; la bitácora se suma al existir.
+    # D-005: una clave foránea por cada dueño posible (DUENOS) y una restricción "exactamente uno".
     componente = models.ForeignKey(
         'inventario.Componente',
         on_delete=models.PROTECT,
@@ -63,6 +75,14 @@ class Adjunto(ModeloBase):
     )
     proyecto = models.ForeignKey(
         'proyectos.Proyecto',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='adjuntos',
+    )
+    entrada = models.ForeignKey(
+        'proyectos.EntradaBitacora',
+        verbose_name='entrada de bitácora',
         on_delete=models.PROTECT,
         null=True,
         blank=True,
@@ -92,15 +112,11 @@ class Adjunto(ModeloBase):
         ordering = ['tipo', 'titulo']
         constraints = [
             models.CheckConstraint(
-                # Exactamente uno de los dueños (D-005).
-                condition=(
-                    models.Q(componente__isnull=False, pedido__isnull=True, proyecto__isnull=True)
-                    | models.Q(componente__isnull=True, pedido__isnull=False, proyecto__isnull=True)
-                    | models.Q(componente__isnull=True, pedido__isnull=True, proyecto__isnull=False)
-                ),
+                condition=_solo_uno_de(DUENOS),
                 name='adjunto_con_un_solo_dueno',
                 violation_error_message=(
-                    'Un adjunto pertenece a un solo dueño: un componente, un pedido o un proyecto.'
+                    'Un adjunto pertenece a un solo dueño: un componente, un pedido, un proyecto '
+                    'o una entrada de bitácora.'
                 ),
             )
         ]
@@ -111,7 +127,7 @@ class Adjunto(ModeloBase):
     @property
     def dueno(self):
         """El objeto al que pertenece. Cada dueño ofrece get_absolute_url() y migas()."""
-        return self.componente or self.pedido or self.proyecto
+        return next(filter(None, (getattr(self, d) for d in DUENOS)), None)
 
     def url_dueno(self):
         """Donde se ven los adjuntos del dueño: su ficha, o su pestaña de archivos si la tiene."""

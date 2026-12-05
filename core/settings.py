@@ -186,6 +186,7 @@ AUDITLOG_INCLUDE_TRACKING_MODELS = (
     'proyectos.objetivo',
     'proyectos.tarea',
     'proyectos.material',
+    'proyectos.entradabitacora',
 )
 
 # --- Idioma y zona horaria ---

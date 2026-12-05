@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from proyectos.models import CambioEstado, Material, Objetivo, Proyecto, Tarea
+from proyectos.models import CambioEstado, EntradaBitacora, Material, Objetivo, Proyecto, Tarea
 
 
 class ObjetivoEnLinea(admin.TabularInline):
@@ -45,3 +45,12 @@ class ProyectoAdmin(admin.ModelAdmin):
     filter_horizontal = ['etiquetas']
     fields = ['nombre', 'resumen', 'descripcion', 'estado', 'repositorio', 'etiquetas']
     inlines = [ObjetivoEnLinea, TareaEnLinea, MaterialEnLinea, CambioEstadoEnLinea]
+
+
+@admin.register(EntradaBitacora)
+class EntradaBitacoraAdmin(admin.ModelAdmin):
+    list_display = ['fecha', 'proyecto', 'tipo', '__str__', 'publicable']
+    list_filter = ['tipo', 'publicable', 'proyecto']
+    list_select_related = ['proyecto']
+    search_fields = ['titulo', 'texto', 'sintoma', 'causa', 'solucion']
+    date_hierarchy = 'fecha'
