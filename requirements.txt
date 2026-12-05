@@ -1,0 +1,30 @@
+# Dependencias de producción, con versiones fijas (metodología §2.4).
+# Para actualizar: probar en el venv, correr los tests y anotar el cambio en la iteración.
+
+# --- Framework ---
+Django==5.2.20                  # Framework web, versión LTS
+asgiref==3.13.0                 # Dependencia de Django
+sqlparse==0.6.1                 # Dependencia de Django
+
+# --- Configuración ---
+django-environ==0.14.0          # Lee la configuración y los secretos desde .env
+
+# --- Base de datos ---
+psycopg[binary]==3.3.9          # Conector de PostgreSQL
+psycopg-binary==3.3.9           # Binarios de psycopg (extra [binary])
+typing_extensions==4.16.0       # Dependencia de psycopg
+tzdata==2026.6                  # Zonas horarias para psycopg (America/Santiago)
+
+# --- Servidor ---
+gunicorn==27.0.1                # Servidor de aplicación
+packaging==26.4                 # Dependencia de gunicorn
+whitenoise==6.12.0              # Sirve los estáticos comprimidos y con hash en el nombre
+
+# --- Interactividad ---
+django-htmx==1.29.0             # request.htmx: distingue peticiones HTMX
+
+# --- Seguridad ---
+django-axes==9.1.0              # Bloquea la fuerza bruta en el login
+django-csp==4.0                 # Content Security Policy
+django-auditlog==3.4.2          # Auditoría de cambios en los modelos
+python-dateutil==4.0.0          # Dependencia de django-auditlog

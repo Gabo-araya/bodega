@@ -35,7 +35,7 @@ Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), ca
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | PRD, decisiones, historial y este documento | Hecho |
-| 2 | `requirements*.txt`, `pyproject.toml`, `.gitignore`, `.dockerignore`, `.env.example`, `Dockerfile`, `compose.yaml` | Pendiente |
+| 2 | `requirements*.txt`, `pyproject.toml`, `.gitignore`, `.dockerignore`, `.env.example`, `Dockerfile`, `compose.yaml` | Hecho |
 | 3 | Proyecto Django `core`: `settings.py` seguro, `ModeloBase`, login propio, `/salud/`, páginas de error, `base.html` con menú, tema claro/oscuro | Pendiente |
 | 4 | Bootstrap, Bootstrap Icons y HTMX en `static/vendor/`, verificados por SHA-512, con `VERSIONES.md` | Pendiente |
 | 5 | Tests de las reglas del proyecto (metodología §10) y revisión en navegador con axe-core | Pendiente |
@@ -47,6 +47,16 @@ Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), ca
 
 - Archivos: `docs/PRD-bodega.md`, `docs/DECISIONES.md`, `docs/HISTORIAL.md`, `docs/ITERACION_0.md`.
 - Tests: todavía no hay código.
+
+### Paso 2 — Archivos base y Docker
+
+- Archivos: `requirements.txt`, `requirements-dev.txt`, `pyproject.toml`, `.gitignore`, `.dockerignore`, `.env.example`, `Dockerfile`, `compose.yaml`.
+- **Versiones** consultadas en PyPI el 2026-12-05. Django 5.2.20 (la LTS vigente; Django 6.1 no es LTS). Se fijan también las dependencias indirectas. Verificado en un `venv` limpio: lo instalado es idéntico a los `requirements` y `pip check` no encuentra conflictos.
+- **Puertos y red propios:** en el equipo ya corre otro proyecto (`vigia`) con los puertos 8000 y 5432 y la red `172.30.0.0/24`. Bodega usa **8001** (web), **5433** (base de datos) y **`172.31.0.0/24`**, todo configurable en `.env`. La aplicación queda en `http://127.0.0.1:8001/`.
+- `.env` creado con clave de Django y contraseña de PostgreSQL aleatorias, permisos `600`.
+- `docs/` excluido de `ruff`: la versión 0.17 también formatea los bloques de código de los Markdown, y los ejemplos de la metodología no son código del proyecto.
+- Verificación: `docker compose config` válido; el contenedor `db` arranca sano (`healthy`) y escucha solo en `127.0.0.1:5433`; `ruff check .` limpio. La imagen `web` se construye en el paso 3, cuando exista el proyecto Django (la necesita `collectstatic`).
+- Tests: todavía no hay.
 
 ## Propuesta para la iteración siguiente
 

@@ -1,0 +1,46 @@
+name: bodega
+
+# D-007: corre solo en este equipo; los puertos se publican únicamente en 127.0.0.1.
+# D-010: sin contenedor worker en la primera versión.
+
+services:
+  db:
+    image: postgres:17-trixie
+    restart: ${APP_RESTART:-no}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Falta POSTGRES_DB en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Falta POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    volumes:
+      - ${APP_DATA_DIR:-./data}/postgres:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${APP_PUERTO_DB:-5433}:5432"   # Solo para el venv local, nunca desde la red
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+    security_opt: [no-new-privileges:true]
+    networks: [interna]
+
+  web:
+    build: { context: ., args: { UID: "${UID:-1000}", GID: "${GID:-1000}" } }
+    image: bodega-web:local
+    restart: ${APP_RESTART:-no}
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on: { db: { condition: service_healthy } }
+    volumes:
+      - ${APP_DATA_DIR:-./data}/media:/app/data/media
+    ports:
+      - "127.0.0.1:${APP_PUERTO_WEB:-8001}:8000"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [interna]
+
+networks:
+  interna:
+    ipam:
+      config:
+        - subnet: ${APP_RED_INTERNA:-172.31.0.0/24}

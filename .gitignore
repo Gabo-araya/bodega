@@ -1,0 +1,29 @@
+# Secretos: solo se versiona la plantilla
+.env*
+!.env.example
+
+# Datos persistentes y respaldos
+data/
+respaldos/
+*.dump
+*.sql
+*.sql.gz
+
+# Entorno y archivos generados
+venv/
+staticfiles/
+media/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Capturas y reportes de las revisiones en navegador
+test_files/capturas/
+test_files/reportes/
+
+# Editores y sistema
+.vscode/
+.idea/
+*.swp
+.DS_Store

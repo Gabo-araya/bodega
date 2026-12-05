@@ -1,0 +1,27 @@
+# Ni secretos ni datos dentro de una imagen (metodología §4.3).
+.env*
+data/
+respaldos/
+*.dump
+*.sql
+*.sql.gz
+
+# Lo que no necesita la aplicación en ejecución
+.git/
+.gitignore
+.dockerignore
+docs/
+test_files/
+venv/
+staticfiles/
+media/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+requirements-dev.txt
+pyproject.toml
+Dockerfile
+compose.yaml
+.vscode/
+.idea/

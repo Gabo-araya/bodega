@@ -1,0 +1,12 @@
+# Dependencias de desarrollo: las de producción más las herramientas de calidad.
+-r requirements.txt
+
+# --- Tests ---
+pytest==9.2.0                   # Ejecuta los tests de test_files/
+pytest-django==4.14.0           # Integra pytest con Django
+iniconfig==2.3.1                # Dependencia de pytest
+pluggy==1.7.0                   # Dependencia de pytest
+Pygments==2.21.0                # Dependencia de pytest (colorea los errores)
+
+# --- Estilo ---
+ruff==0.17.6                    # Lint (incluye reglas de seguridad) y formato
