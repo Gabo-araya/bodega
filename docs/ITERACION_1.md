@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-05 |
+| **Estado** | Cerrada (2026-12-05 – 2026-12-05) |
 | **Decisiones** | D-014, D-015 |
 
 ## Objetivo
@@ -53,7 +53,7 @@ El login, el menú y la seguridad de la iteración 0. Las demás secciones sigue
 | 1 | App `inventario`: modelos, admin, auditoría y categorías iniciales | Hecho |
 | 2 | `core/htmx.py` y `core/listas.py`; lista de inventario con búsqueda, filtros y paginación (HTMX) | Hecho |
 | 3 | Ficha del componente, con su explicación en Markdown sanitizado (adelanta SEG-2) | Hecho |
-| 4 | Revisión en navegador, documentación y cierre | Pendiente |
+| 4 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -85,3 +85,30 @@ El login, el menú y la seguridad de la iteración 0. Las demás secciones sigue
 - **Markdown seguro (SEG-2, adelantado de la iteración 2):** `markdown` convierte y `nh3` deja solo una lista blanca de etiquetas y atributos. Los títulos empiezan en `<h3>` para respetar la jerarquía de la página, sin `id` (podrían chocar con los de la página), sin imágenes y con enlaces solo `http`, `https` o `mailto`, con `rel="noopener noreferrer nofollow"`. Un test prueba diez ataques conocidos.
 - **Lo que encontró la revisión:** axe marcó los enlaces apilados de la lista (nombre y "Editar") por medir menos de 24 px de alto (WCAG 2.2, 2.5.8); ahora miden 24 px. En las capturas, los títulos del Markdown se veían más grandes que el de su sección y la columna "Nota", casi siempre vacía, apretaba la tabla en el celular: se ajustó el tamaño y la nota pasó bajo la ubicación.
 - **Tests:** 124 pasan (24 nuevos); `ruff check .` limpio; revisión en navegador sin problemas (39 páginas).
+
+### Paso 4 — Cierre
+
+- **Verificación final:** 124 tests; `ruff check .` limpio; `makemigrations --check` sin cambios; `check --deploy` sin avisos (4 silenciados por D-012); migraciones `0001` a `0003` aplicadas en la base real; revisión en navegador sin problemas (39 páginas en tres modos, más el recorrido sin JavaScript).
+- **PRD:** nueva sección 13 con el estado de cada requisito; la iteración 2 ya no incluye SEG-2 (adelantado).
+- `README.md` e `HISTORIAL.md` al día.
+
+## Resultado de la iteración
+
+Bodega ya responde **"¿qué tengo y dónde está?"**: se cargan componentes en el admin (con especificaciones, existencias por ubicación y enlaces), se buscan y filtran en la lista, y cada uno tiene su ficha con la explicación en Markdown seguro. Quedaron como piezas comunes `render_htmx`, `core/listas.py`, la paginación, `CampoURL` y `markdown_seguro`, que usarán las próximas secciones.
+
+## Propuesta para la iteración siguiente
+
+**Iteración 2 — Adjuntos** (PRD §12): fotos, datasheets, manuales, pinouts y diagramas asociados a cada componente (y más adelante a proyectos, entradas de bitácora y pedidos, D-005). Imágenes reprocesadas al subirlas, sin metadatos EXIF (GPS) y con miniatura; archivos validados por su contenido; entregados solo con sesión; SVG solo como descarga; texto alternativo obligatorio. Requisitos DOC-1…3, DOC-5, DOC-6, SEG-4, ACC-3 y CAT-5. Suma la dependencia `Pillow`.
+
+Preguntas para el usuario antes de empezar:
+
+1. **Tamaño máximo por archivo:** se propone **20 MB** (alcanza para datasheets y manuales en PDF y fotos de celular). ¿Hay archivos más grandes, como proyectos de KiCad comprimidos?
+2. **Formatos:** además de JPG, PNG, WebP y PDF, ¿cuáles usas? Propuesta de "solo descarga": `.fzz` (Fritzing), `.kicad_*`, `.zip`, `.ino`, `.py`, `.txt`, `.svg`.
+3. **Fotos desde el celular:** el celular ya puede entrar a `http://192.168.1.4:8001/` si está en el WiFi de la casa. ¿Se quiere que el formulario abra directo la cámara para sacar la foto del componente?
+4. **¿Cómo fue cargar componentes en el admin?** Si toma más de 2 minutos o resulta incómodo, se reevalúa D-014 y se hace un formulario propio.
+
+Ideas para más adelante, sin iteración asignada:
+
+- **Respaldo automático** semanal con un `systemd timer` (OPE-1 está parcial).
+- **Etiquetas QR** para las cajas (INV-9).
+- **Importar una planilla** de componentes, si existe.

@@ -4,11 +4,11 @@
 |---|---|
 | **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-015) |
 | **Fecha** | 2026-12-05 |
-| **Dueño del producto** | El usuario (único usuario del sistema) |
+| **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
 | **Stack** | Docker + Django 5.2 + PostgreSQL 17 + HTMX 2 + Bootstrap 5 (ver metodología §2) |
 
-> Los requisitos tienen un código (`INV-1`, `PRY-3`…) para citarlos desde las iteraciones, las decisiones y el código. Su estado parte en **Pendiente**. Ante una diferencia con este documento, manda `docs/DECISIONES.md` (metodología §4.2).
+> Los requisitos tienen un código (`INV-1`, `PRY-3`…) para citarlos desde las iteraciones, las decisiones y el código. Su estado está en la [sección 13](#13-estado-de-los-requisitos). Ante una diferencia con este documento, manda `docs/DECISIONES.md` (metodología §4.2).
 
 ---
 
@@ -354,13 +354,46 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 
 | Iteración | Contenido | Requisitos |
 |---|---|---|
-| **0** | Esqueleto según la metodología: Docker, settings seguros, login, menú, `/salud/`, errores, front-end en `static/vendor/`, tests de reglas, documentación base | AUT, SEG-1, SEG-6, UI, OPE-2 |
-| **1** | Catálogo e inventario: categorías, componentes, especificaciones, ubicaciones, existencias; lista y ficha | CAT-1…3, CAT-9, INV-1…4, INV-6, FAC-5 (parcial) |
-| **2** | Adjuntos seguros e imágenes sin EXIF; Markdown sanitizado | DOC-1…3, DOC-5, DOC-6, SEG-2, SEG-4, ACC-3, CAT-5 |
+| **0** ✔ | Esqueleto según la metodología: Docker, settings seguros, login, menú, `/salud/`, errores, front-end en `static/vendor/`, tests de reglas, documentación base | AUT, SEG-1, SEG-6, UI, OPE-2 |
+| **1** ✔ | Catálogo e inventario: categorías, componentes, especificaciones, ubicaciones, existencias; lista y ficha. Adelantó SEG-2 y SEG-3 | CAT-1…3, CAT-6, CAT-7, CAT-9, INV-1…4, INV-6, SEG-2, SEG-3 |
+| **2** | Adjuntos seguros e imágenes sin EXIF | DOC-1…3, DOC-5, DOC-6, SEG-4, ACC-3, CAT-5 |
 | **3** | Compras: tiendas, pedidos, líneas, recibir pedido | COM-1…5, COM-9 |
 | **4** | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras** | PRY-1…5, PRY-7, FAC-1, FAC-5, FAC-6, INV-7 |
 | **5** | Bitácora con entrada rápida | BIT-1…3, BIT-7, BIT-9 |
 | **6** | Exportación al blog, búsqueda global, inicio, exportación de inventario | BLG-1…3, BUS-1, BUS-2, INV-8, SEG-5 |
 | Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock, vista previa del artículo | D |
 
-Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10).
+Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
+
+---
+
+## 13. Estado de los requisitos
+
+Al 2026-12-05, tras la iteración 1. Los que no aparecen están **pendientes**.
+
+| Código | Estado | Iteración | Nota |
+|---|---|---|---|
+| AUT-1 | Hecho | 0 | |
+| AUT-2 | Hecho | 0 | |
+| SEG-1 | Hecho | 0 | Sin HTTPS por D-012 (riesgo aceptado) |
+| SEG-2 | Hecho | 1 | `core/textos.py` con `nh3` |
+| SEG-3 | Hecho | 1 | `CampoURL`; enlaces externos con `rel="noopener noreferrer"` |
+| SEG-6 | Hecho | 0, 1 | Usuarios, grupos y los modelos de inventario |
+| ACC-1 | Hecho | 0, 1 | Se revisa en cada iteración |
+| ACC-2 | Hecho | 0, 1 | Se revisa en cada iteración |
+| UI-1 | Hecho | 0 | |
+| UI-2 | Hecho | 0, 1 | |
+| OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; falta automatizarlo y elegir el disco de destino |
+| OPE-2 | Hecho | 0 | |
+| CAT-1 | Hecho | 1 | Carga en el admin (D-014) |
+| CAT-2 | Hecho | 1 | Con 85 categorías iniciales |
+| CAT-3 | Hecho | 1 | |
+| CAT-6 | Hecho | 1 | |
+| CAT-7 | Hecho | 1 | Un campo de notas en Markdown |
+| CAT-9 | Hecho | 1 | |
+| INV-1 | Hecho | 1 | |
+| INV-2 | Hecho | 1 | Sin ubicaciones de partida: las crea el usuario |
+| INV-3 | Hecho | 1 | |
+| INV-4 | Parcial | 1 | Disponible = nuevas + usadas (D-015); falta restar lo asignado a proyectos |
+| INV-6 | Hecho | 1 | Sin búsqueda por especificación (BUS-3) |
+| FAC-5 | Parcial | 1 | La ficha existe; "en qué proyectos se usó" llega con los proyectos |

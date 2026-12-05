@@ -6,7 +6,7 @@ Responde cuatro preguntas: **¿qué tengo y dónde está?**, **¿qué me falta c
 
 Corre en un equipo de la casa (el M720q) y se usa desde la red de la casa en **`http://192.168.1.4:8001/`**.
 
-> **Estado:** iteración 0. Están el esqueleto, el login, el menú y la seguridad base. El inventario llega en la iteración 1 (ver [historial](docs/HISTORIAL.md)).
+> **Estado:** iteración 1 cerrada. Funcionan el inventario (componentes, ubicaciones y existencias, cargados en el admin), la lista con búsqueda y filtros y la ficha de cada componente. Siguen los adjuntos (iteración 2); ver el [historial](docs/HISTORIAL.md) y el [estado de los requisitos](docs/PRD-bodega.md#13-estado-de-los-requisitos).
 
 ## Stack
 
