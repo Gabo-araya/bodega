@@ -12,4 +12,13 @@
   </li>
   {% endif %}{% endfor %}
 </ul>
+
+<section aria-labelledby="titulo-descargar" class="mt-4">
+  <h2 id="titulo-descargar" class="h5">Descargar la base</h2>
+  <p class="text-body-secondary">Un archivo SQLite con el inventario, los pedidos, los proyectos y la información de los adjuntos, para abrirlo en DB Browser for SQLite, Python o Excel. No trae usuarios, contraseñas, sesiones ni auditoría, ni los archivos adjuntos. No es un respaldo para restaurar Bodega.</p>
+  <form method="post" action="{% url 'descargar_base' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-database-down" aria-hidden="true"></i> Descargar la base (SQLite)</button>
+  </form>
+</section>
 {% endblock %}

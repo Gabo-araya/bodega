@@ -50,6 +50,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `formularios.py` | `EstiloBootstrap`: clase de Bootstrap por control y errores ligados al campo (`is-invalid`, `aria-describedby`); con `marcar_errores = False` (filtros) un valor inválido se ignora. `FormularioEntrar` para el login |
 | `htmx.py` | `render_htmx`: página completa o fragmento según `HX-Request`, con `Vary: HX-Request`; la restauración del historial recibe la página completa |
 | `textos.py` y `templatetags/textos.py` | `markdown_a_html` y el filtro `markdown_seguro`: Markdown convertido y sanitizado con `nh3` (SEG-2). Los títulos se corren para que el más alto del texto quede en `<h3>` (sin saltos de nivel, escriba el usuario `#` o `###`), sin `id`, sin imágenes, enlaces solo http, https o mailto |
+| `exportar_sqlite.py` | D-027: crea las tablas de `core`, `inventario`, `archivos`, `compras` y `proyectos` con el editor de esquemas de SQLite, en una conexión suelta (un `DatabaseWrapper` propio, sin tocar `django.db.connections`) y en un directorio temporal que se borra siempre. Copia valor por valor (sin `save()` ni `bulk_create()`, que reescribirían `creado` y `modificado`) desde una foto `REPEATABLE READ READ ONLY` de PostgreSQL. Agrega la tabla `bodega_exportacion` (fecha y contenido) y, antes de entregar, revisa que no haya tablas `auth_`, `django_`, `axes_` ni `auditlog_` |
 | `listas.py` | `valores_de_filtros` (lo inválido vale `None`), `paginar` (`?pagina=`, 25 por página, con `pagina.rango` abreviado) y `LARGO_BUSQUEDA` |
 
 ## Rutas
@@ -79,6 +80,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/pedidos/<id>/adjuntos/nuevo/` | `compras.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/<id>/adjuntos/nuevo/` | `inventario.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente` | Con sesión | GET, POST |
+| `/descargar-base/` | `core.views.descargar_base` → `core.exportar_sqlite.exportar` (D-027): la base en SQLite, solo datos | Con sesión | POST |
 | `/proyectos/` | `proyectos.views.lista` (búsqueda, estado y etiqueta; HTMX) | Con sesión | GET |
 | `/proyectos/nuevo/`, `/proyectos/<id>/editar/` | `proyectos.views.editar` (etiquetas separadas por comas; portada entre las fotos del proyecto) | Con sesión | GET, POST |
 | `/proyectos/<id>/` | `proyectos.views.proyecto`: pestaña Resumen (portada, descripción, repositorio, historial de estados) | Con sesión | GET |

@@ -24,6 +24,7 @@ urlpatterns = [
     # LogoutView solo acepta POST: un enlace o una imagen no pueden cerrar la sesión.
     path('salir/', auth_views.LogoutView.as_view(), name='salir'),
     path('salud/', views.salud, name='salud'),
+    path('descargar-base/', views.descargar_base, name='descargar_base'),
     # Antes que admin.site.urls, para que /admin/login/ lleve al login propio.
     path('admin/login/', views.admin_entrar),
     path('admin/', admin.site.urls),

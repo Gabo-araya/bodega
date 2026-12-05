@@ -3,12 +3,15 @@ from urllib.parse import urlencode
 
 from django.contrib.auth.decorators import login_not_required
 from django.db import DatabaseError, connection
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
+
+from core import exportar_sqlite
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +19,17 @@ logger = logging.getLogger(__name__)
 @require_GET
 def inicio(request):
     return render(request, 'core/inicio.html')
+
+
+@require_POST  # D-027: un enlace o una imagen ajena no la disparan (con CSRF)
+def descargar_base(request):
+    """D-027: la base en SQLite, solo datos, para consultarla fuera de Bodega."""
+    datos = exportar_sqlite.exportar()
+    respuesta = HttpResponse(datos, content_type='application/vnd.sqlite3')
+    nombre = f'bodega-{timezone.localtime():%Y-%m-%d-%H%M}.sqlite3'
+    respuesta['Content-Disposition'] = f'attachment; filename="{nombre}"'
+    respuesta['Cache-Control'] = 'no-store'
+    return respuesta
 
 
 @require_GET

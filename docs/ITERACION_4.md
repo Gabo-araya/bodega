@@ -60,7 +60,7 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
 | 3 | Objetivos y tareas | Hecho |
 | 4 | Materiales: asignar, instalar (con ajuste), factibilidad, "en qué proyectos se usa" | Hecho |
 | 5 | Cantidad mínima y lista de compras calculada, con exportación CSV | Hecho |
-| 6 | Descargar la base en SQLite (pedido nuevo del usuario, D-027) | Pendiente |
+| 6 | Descargar la base en SQLite (pedido nuevo del usuario, D-027) | Hecho |
 | 7 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -118,3 +118,14 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
 - **CSV para Excel (D-024):** `;`, UTF-8 con BOM, precio con coma decimal y `no-store`. Las celdas de texto que empiezan con `=`, `+`, `-`, `@`, tabulador o retorno van con `'` delante: un nombre como `=HYPERLINK(…)` no se ejecuta al abrir el archivo. Los números no se tocan.
 - **Lo que encontró la revisión:** el test del menú de la iteración 3 contaba un solo `aria-current="page"`; ahora la pestaña "Anotados" también lo tiene, y el test lo comprueba de forma explícita.
 - **Tests:** 393 pasan (21 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (141 páginas en tres modos).
+
+### Paso 6 — Descargar la base en SQLite (D-027)
+
+- **Archivos:** `core/exportar_sqlite.py` (nuevo), `core/views.py` (`descargar_base`), `core/urls.py`, `templates/core/inicio.html`; `test_files/test_iteracion_4_exportar_sqlite.py`, `revision_navegador.py`; OPERACION.md y ARQUITECTURA.md.
+- **Botón** "Descargar la base (SQLite)" en la página de inicio, con lo que trae y lo que no. Por POST con CSRF (un enlace o una imagen ajena no lo disparan), solo con sesión, `no-store`; el nombre lleva la fecha y la hora (`bodega-2026-12-05-1430.sqlite3`). Cada descarga queda en el registro de accesos de Gunicorn (`POST /descargar-base/`, con la hora y la IP); el usuario no, porque Bodega no configura `LOGGING`.
+- **Contenido:** 21 tablas con los mismos nombres y columnas que en Bodega (incluida la de etiquetas de proyectos) y `bodega_exportacion` con la fecha. **Sin** `auth_`, `django_`, `axes_` ni `auditlog_`: se exportan solo las apps de datos, y una revisión final rechaza el archivo si apareciera una de esas tablas. Fechas y montos originales; las claves foráneas, coherentes (`PRAGMA foreign_key_check` vacío).
+- **Lo que encontró la revisión:**
+  - Registrar una conexión extra en `django.db.connections` (el primer intento) cambia una configuración global que comparten las peticiones, y los tests lo rechazaron. Se usa una conexión propia, suelta.
+  - `create_model()` ya crea las tablas de los ManyToMany: crearlas aparte fallaba.
+- **Prueba en el contenedor** (solo lectura, `/tmp` en tmpfs, la base real): 245 KB, 21 tablas, ninguna prohibida, nada sobrante en `/tmp`. Sin sesión, `POST /descargar-base/` responde 403.
+- **Tests:** 401 pasan (8 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas, con la descarga verificada en el recorrido sin JavaScript (abre el archivo con `sqlite3`).

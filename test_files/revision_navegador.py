@@ -22,6 +22,7 @@ import json
 import os
 import secrets
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -675,6 +676,17 @@ def revisar_sin_javascript(navegador, revisor, clave):
     page.click('button:has-text("Guardar")')
     if 'Salieron de «por comprar»: 2.' not in page.content():
         revisor.anotar('sin-js', 'por-comprar', 'funcional', 'no se pudo armar un pedido')
+
+    # Descargar la base en SQLite (D-027): un archivo válido, con datos y sin usuarios.
+    page.goto(f'{URL}/')
+    with page.expect_download() as descarga:
+        page.click('button:has-text("Descargar la base (SQLite)")')
+    ruta = descarga.value.path()
+    with sqlite3.connect(ruta) as base:
+        tablas = {n for (n,) in base.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        componentes = base.execute('SELECT COUNT(*) FROM inventario_componente').fetchone()[0]
+    if componentes < 30 or any(n.startswith(('auth_', 'django_')) for n in tablas):
+        revisor.anotar('sin-js', 'descargar-base', 'funcional', [componentes, sorted(tablas)])
 
     # Instalar un material sin JavaScript: sale del inventario.
     page.goto(f'{URL}/proyectos/1/materiales/2/instalar/')

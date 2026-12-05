@@ -39,6 +39,7 @@ Hay que respaldar **dos cosas**: la base de datos y la carpeta `data/media` (fot
 
 - **Destino: otro disco** (externo o NAS). Un respaldo en el mismo disco no sirve si el disco falla.
 - **Nunca copiar `data/postgres` con la base en uso:** la copia puede quedar corrupta. Se usa `pg_dump`.
+- **"Descargar la base (SQLite)"** (página de inicio, D-027) **no es un respaldo**: no trae usuarios, auditoría ni los archivos adjuntos, y Bodega no la puede restaurar. Sirve para consultar los datos con otras herramientas.
 - **Frecuencia sugerida:** al menos una vez por semana, y siempre antes de actualizar.
 - **Cifrado:** si el disco de respaldo sale de la casa, debe estar cifrado (LUKS) o los archivos cifrados con `gpg`.
 - **El `.env` no va con los respaldos:** guardar su contenido en un gestor de contraseñas. Sin él se puede restaurar igual, creando un `.env` nuevo.
