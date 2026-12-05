@@ -8,6 +8,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from archivos import views as archivos
 from compras.models import LineaPedido
 from core import filas
+from core.csv_excel import respuesta_csv
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.filtros import FiltrosInventario, filtrar_componentes
@@ -28,6 +29,33 @@ def lista(request):
         'plantilla_resultados': 'inventario/parciales/resultados.html',
     }
     return render_htmx(request, 'inventario/lista.html', 'parciales/lista_htmx.html', contexto)
+
+
+@require_GET
+def lista_csv(request):
+    """INV-8: los componentes de la lista, con sus filtros y sin paginar, en CSV para Excel.
+    Una fila por componente; sus ubicaciones, juntas en una columna (D-033)."""
+    filas = [
+        [
+            c.nombre,
+            c.modelo,
+            c.fabricante,
+            c.categoria.ruta,
+            c.resumen,
+            c.disponible,
+            c.asignado,
+            c.total,
+            c.cantidad_minima if c.cantidad_minima is not None else '',
+            '; '.join(e.donde for e in c.existencias.all()),
+            request.build_absolute_uri(c.get_absolute_url()),
+        ]
+        for c in filtrar_componentes(valores_de_filtros(FiltrosInventario(request.GET)))
+    ]
+    encabezados = [
+        'Componente', 'Modelo', 'Fabricante', 'Categoría', 'Resumen', 'Disponible',
+        'Reservado', 'Total', 'Mínimo', 'Ubicaciones', 'Ficha',
+    ]  # fmt: skip
+    return respuesta_csv('inventario', encabezados, filas)
 
 
 # COM-5: las compras de un componente, la más reciente primero, con su pedido y tienda.

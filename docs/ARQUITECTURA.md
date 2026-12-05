@@ -51,6 +51,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `htmx.py` | `render_htmx`: página completa o fragmento según `HX-Request`, con `Vary: HX-Request`; la restauración del historial recibe la página completa |
 | `textos.py` y `templatetags/textos.py` | `markdown_a_html` y el filtro `markdown_seguro`: Markdown convertido y sanitizado con `nh3` (SEG-2). Los títulos se corren para que el más alto del texto quede en `<h3>` (sin saltos de nivel, escriba el usuario `#` o `###`), o en el nivel que se pida (`markdown_seguro:4` bajo un `<h3>` propio, `:2` bajo el `<h1>` de una entrada). Los bloques de código con lenguaje se colorean con Pygments (BIT-6, D-034; `EstiloClaro` y `EstiloOscuro`, con la paleta de cada tema) y nh3 solo deja pasar las clases de Pygments (`allowed_classes`); `css_del_codigo()` genera `static/css/codigo.css` (un test revisa que esté al día y que los colores cumplan AA); sin `id`, sin imágenes, enlaces solo http, https o mailto |
 | `exportar_sqlite.py` | D-027: crea las tablas de `core`, `inventario`, `archivos`, `compras` y `proyectos` con el editor de esquemas de SQLite, en una conexión suelta (un `DatabaseWrapper` propio, sin tocar `django.db.connections`) y en un directorio temporal que se borra siempre. Copia valor por valor (sin `save()` ni `bulk_create()`, que reescribirían `creado` y `modificado`) desde una foto `REPEATABLE READ READ ONLY` de PostgreSQL. Agrega la tabla `bodega_exportacion` (fecha y contenido) y, antes de entregar, revisa que no haya tablas `auth_`, `django_`, `axes_` ni `auditlog_` |
+| `csv_excel.py` | CSV para Excel (D-024, SEG-5): `csv_para_excel`, `celda_segura`, `numero_decimal` y `respuesta_csv`; lo usan la lista de compras y el inventario |
 | `inicio.py` | Pantalla de inicio (BUS-2): `resumen()` con las listas cortas del inicio, hasta `LIMITE` cada una |
 | `busqueda.py` | Búsqueda global (BUS-1, BUS-3): `buscar(texto)` devuelve los grupos con resultados, hasta `LIMITE` por grupo |
 | `listas.py` | `contiene(texto, *campos)` (búsqueda sin mayúsculas ni tildes con `unaccent`, D-033: la usan todas las listas), `valores_de_filtros` (lo inválido vale `None`), `paginar` (`?pagina=`, 25 por página, con `pagina.rango` abreviado) y `LARGO_BUSQUEDA` |
@@ -66,6 +67,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/admin/login/` | `core.views.admin_entrar` → `/entrar/?next=…` | Pública | GET |
 | `/admin/` | Admin de Django | Staff | — |
 | `/inventario/` | `inventario.views.lista` | Con sesión | GET |
+| `/inventario/csv/` | `inventario.views.lista_csv`: el inventario con los filtros de la lista, sin paginar, en CSV para Excel; una fila por componente (INV-8, D-033, `core/csv_excel.py`) | Con sesión | GET |
 | `/inventario/<id>/` | `inventario.views.componente` (ficha) | Con sesión | GET |
 | `/archivos/<id>/`, `/archivos/<id>/descargar/`, `/archivos/<id>/miniatura/` | `archivos.views.ver`, `descargar`, `miniatura` | Con sesión | GET |
 | `/archivos/<id>/editar/`, `/archivos/<id>/quitar/` | `archivos.views.editar`, `quitar` (GET confirma, POST borra) | Con sesión | GET, POST |
@@ -74,7 +76,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/pedidos/nuevo/`, `/pedidos/<id>/editar/` | `compras.views.editar` | Con sesión | GET, POST |
 | `/por-comprar/` | `compras.views.por_comprar` (lista, D-019) | Con sesión | GET |
 | `/por-comprar/lista/` | `proyectos.views.lista_de_compras`: lista calculada (FAC-6, D-026), pestaña junto a lo anotado. Vive en `proyectos` (`urls_lista_de_compras.py`) porque `compras` no depende de `proyectos` | Con sesión | GET |
-| `/por-comprar/lista/csv/` | `proyectos.views.lista_de_compras_csv`: la misma lista en CSV para Excel (`proyectos/exportar.py`, D-024) | Con sesión | GET |
+| `/por-comprar/lista/csv/` | `proyectos.views.lista_de_compras_csv`: la misma lista en CSV para Excel (`core/csv_excel.py`, D-024) | Con sesión | GET |
 | `/por-comprar/anotar/<id del componente>/` | `compras.views.anotar_por_comprar` (crea o cambia la fila de ese componente) | Con sesión | GET, POST |
 | `/por-comprar/<id>/quitar/` | `compras.views.quitar_por_comprar` | Con sesión | POST |
 | `/pedidos/nuevo/?por_comprar=…` | `compras.views.editar`: pedido armado desde "por comprar"; al guardarlo, los que quedaron en el pedido salen de la lista, en la misma transacción | Con sesión | GET, POST |

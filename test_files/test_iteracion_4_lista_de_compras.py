@@ -9,8 +9,8 @@ from decimal import Decimal
 import pytest
 
 from compras.models import LineaPedido, Moneda, Pedido, PorComprar, Tienda
+from core.csv_excel import celda_segura, csv_para_excel
 from inventario.models import Categoria, Componente, Existencia, Ubicacion
-from proyectos.exportar import celda_segura, csv_para_excel
 from proyectos.models import EstadoProyecto, Material, Proyecto, Situacion
 from proyectos.servicios import lista_de_compras
 

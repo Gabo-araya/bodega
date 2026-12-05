@@ -1,5 +1,7 @@
 <h2 id="resultados-titulo" class="h5" tabindex="-1">Resultados</h2>
 {% if pagina.object_list %}
+{# INV-8: dentro de los resultados, para que HTMX lo renueve con cada filtro; sin la página. #}
+<p><a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:csv' %}{% querystring pagina=None %}"><i class="bi bi-filetype-csv" aria-hidden="true"></i> Descargar {% with n=pagina.paginator.count %}{% if n == 1 %}este componente{% else %}estos {{ n }} componentes{% endif %}{% endwith %} (CSV para Excel)</a></p>
 <table class="table table-hover align-middle tabla-inventario">
   <caption>Componentes ordenados por nombre: cuántos hay disponibles y dónde están.</caption>
   <thead>
@@ -26,7 +28,7 @@
       </td>
       <td>
         {% for e in c.existencias.all %}
-        <div>{{ e.ubicacion.ruta }}: {{ e.cantidad }}{% if e.estado != 'nuevo' %} ({{ e.get_estado_display|lower }}){% endif %}</div>
+        <div>{{ e.donde }}</div>
         {% empty %}
         <span class="text-body-secondary">Sin existencias</span>
         {% endfor %}

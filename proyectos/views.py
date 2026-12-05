@@ -7,20 +7,19 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Prefetch
-from django.http import FileResponse, HttpResponse
+from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from archivos import views as archivos
 from archivos.subidas import excedidos
 from core import filas
+from core.csv_excel import numero_decimal, respuesta_csv
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.models import ESTADOS_DISPONIBLES, AjusteInventario
 from proyectos import articulo as blog
-from proyectos.exportar import csv_para_excel
 from proyectos.filtros import (
     FiltrosBitacora,
     FiltrosProyectos,
@@ -480,15 +479,8 @@ def lista_de_compras_csv(request):
             anotacion.nota if anotacion else '',
             c.disponible,
             ultima.pedido.tienda.nombre if ultima else '',
-            # Coma decimal: Excel en español la lee como número.
-            str(ultima.precio_unitario).replace('.', ',') if ultima else '',
+            numero_decimal(ultima.precio_unitario) if ultima else '',
             ultima.pedido.moneda if ultima else '',
             ultima.url_producto if ultima else '',
         ])  # fmt: skip
-    respuesta = HttpResponse(
-        csv_para_excel(encabezados, filas_csv), content_type='text/csv; charset=utf-8'
-    )
-    nombre = f'lista-de-compras-{timezone.localdate():%Y-%m-%d}.csv'
-    respuesta['Content-Disposition'] = f'attachment; filename="{nombre}"'
-    respuesta['Cache-Control'] = 'no-store'
-    return respuesta
+    return respuesta_csv('lista-de-compras', encabezados, filas_csv)

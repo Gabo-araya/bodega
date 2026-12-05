@@ -36,7 +36,7 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 | 2 | Tema oscuro con su paleta; búsqueda sin tildes en las listas | Hecho |
 | 3 | Búsqueda global desde el menú, con adjuntos y especificaciones (BUS-1, BUS-3) | Hecho |
 | 4 | Inicio: proyectos en curso, últimas entradas, pedidos en camino, bajo su mínimo y proyectos que se pueden armar (BUS-2); menú plegable en el celular (D-035) | Hecho |
-| 5 | Inventario en CSV con los filtros de la pantalla (INV-8) | Pendiente |
+| 5 | Inventario en CSV con los filtros de la pantalla (INV-8) | Hecho |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -79,3 +79,12 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 - **«Saltar al contenido»:** con el foco flota sobre el encabezado y en el celular tapa el botón de tema, hasta el siguiente Tab. Se dejó así: aparece solo con el teclado y desaparece al mover el foco.
 - **Revisión en navegador:** 192 páginas, 0 problemas; capturas revisadas (inicio en oscuro, menú abierto en el celular).
 - **Tests:** 521 pasan (8 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 5 — Inventario en CSV
+
+- **Archivos:** `core/csv_excel.py` (antes `proyectos/exportar.py`: ahora lo usan dos apps, y `inventario` no puede depender de `proyectos`; suma `respuesta_csv` y `numero_decimal`), `inventario/views.py` (`lista_csv`), `inventario/urls.py` (`csv/`), `inventario/models.py` (`Existencia.donde`, el mismo texto en la lista y en el CSV), `templates/inventario/parciales/resultados.html`, `proyectos/views.py` (usa `respuesta_csv`); `test_files/test_iteracion_7_csv.py`, `test_iteracion_4_lista_de_compras.py` (importa de `core.csv_excel`); `test_files/revision_navegador.py` (descarga sin JavaScript).
+- **Qué hace:** «Descargar estos N componentes (CSV para Excel)» sobre los resultados del inventario. Lleva los mismos filtros de la pantalla (también la búsqueda sin tildes), sin paginar: todos los que coinciden. Una fila por componente (D-033): componente, modelo, fabricante, categoría, resumen, disponible, reservado, total, mínimo, ubicaciones («Estante A › Caja 1: 2; Estante A: 1 (dañado)») y la dirección de su ficha.
+- **Con HTMX:** el enlace vive dentro del fragmento de resultados, así que se renueva con cada filtro sin JavaScript propio (`{% querystring pagina=None %}`). Sin resultados no se ofrece.
+- **Seguridad (SEG-5):** las celdas que Excel tomaría por fórmula (`=`, `+`, `-`, `@`) llevan un apóstrofo; `Cache-Control: no-store`; solo GET y con sesión. Consultas fijas, no una por fila.
+- **Revisión en navegador:** 192 páginas, 0 problemas; el recorrido sin JavaScript descarga el CSV de «resistencia» y revisa que traiga las 30, no solo una página.
+- **Tests:** 532 pasan (11 nuevos); `ruff` limpio; `check --deploy` sin avisos.

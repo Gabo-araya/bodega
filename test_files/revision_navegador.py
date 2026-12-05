@@ -795,6 +795,14 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
     ).evaluate('img => img.complete && img.naturalWidth > 0'):
         revisor.anotar('sin-js', 'bitacora', 'funcional', 'no se pudo anotar con foto')
 
+    # Inventario en CSV con los filtros de la pantalla (INV-8): las 30 resistencias, sin paginar.
+    page.goto(f'{URL}/inventario/?q=resistencia')
+    with page.expect_download() as descarga:
+        page.click('a:has-text("(CSV para Excel)")')
+    lineas = Path(descarga.value.path()).read_text(encoding='utf-8-sig').splitlines()
+    if len(lineas) != 31 or not all(linea.startswith('Resistencia') for linea in lineas[1:]):
+        revisor.anotar('sin-js', 'inventario-csv', 'funcional', lineas[:3])
+
     # Exportar el artículo del riego sin JavaScript (BLG-1, BLG-3): el .zip queda en `carpeta`
     # para revisar después el HTML exportado.
     page.goto(f'{URL}/proyectos/1/articulo/')

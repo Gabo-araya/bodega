@@ -292,6 +292,16 @@ class Existencia(ModeloBase):
     def __str__(self):
         return f'{self.cantidad} × {self.componente} en {self.ubicacion}'
 
+    @property
+    def donde(self):
+        """«Estante A › Caja 1: 3 (dañado)», como en la lista del inventario y su CSV."""
+        estado = (
+            ''
+            if self.estado == EstadoExistencia.NUEVO
+            else f' ({self.get_estado_display().lower()})'
+        )
+        return f'{self.ubicacion.ruta}: {self.cantidad}{estado}'
+
 
 class AjusteInventario(ModeloBase):
     """INV-5: un cambio de cantidad con su motivo. Hoy lo crea la instalación de un material
