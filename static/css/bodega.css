@@ -42,3 +42,41 @@ main:focus {
   hyphens: auto;
   overflow-wrap: break-word;
 }
+
+/* Texto en Markdown (explicaciones y notas): sus títulos empiezan en h3 (core/textos.py) y deben
+   verse más chicos que el h2 de la sección que los contiene. */
+.contenido-markdown h3 {
+  font-size: 1.15rem;
+}
+
+.contenido-markdown h4,
+.contenido-markdown h5,
+.contenido-markdown h6 {
+  font-size: 1rem;
+}
+
+/* Tablas y código legibles en ambos temas. */
+.contenido-markdown table {
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+}
+
+.contenido-markdown th,
+.contenido-markdown td {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--bs-border-color);
+}
+
+.contenido-markdown pre {
+  padding: 0.75rem;
+  background-color: var(--bs-tertiary-bg);
+  border-radius: var(--bs-border-radius);
+}
+
+/* WCAG 2.2, 2.5.8: enlaces apilados (nombre y "Editar") con al menos 24 px de alto, para que
+   un dedo no toque el equivocado. */
+.enlace-tactil {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}

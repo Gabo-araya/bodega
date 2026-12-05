@@ -28,3 +28,7 @@ django-axes==9.1.0              # Bloquea la fuerza bruta en el login
 django-csp==4.0                 # Content Security Policy
 django-auditlog==3.4.2          # Auditoría de cambios en los modelos
 python-dateutil==4.0.0          # Dependencia de django-auditlog
+
+# --- Contenidos ---
+Markdown==3.11.4                # Explicaciones y notas en Markdown
+nh3==0.3.8                      # Sanitiza el HTML generado: lista blanca de etiquetas (SEG-2)

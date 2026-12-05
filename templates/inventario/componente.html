@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load textos %}
+{% block titulo %}{{ componente.nombre }}{% endblock %}
+{% block contenido %}
+<nav aria-label="Ruta de navegación">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'inventario:lista' %}">Inventario</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ componente.nombre }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ componente.nombre }}{% if componente.modelo %} <span class="text-body-secondary fs-5">{{ componente.modelo }}</span>{% endif %}</h1>
+    <p class="mb-1 text-body-secondary">
+      {{ componente.categoria.ruta }}{% if componente.fabricante %} · {{ componente.fabricante }}{% endif %}
+    </p>
+    {% if not componente.activo %}<p class="mb-1"><span class="badge text-bg-secondary">Desactivado</span> No aparece en la lista del inventario.</p>{% endif %}
+  </div>
+  {# D-014: por ahora se edita en el admin. #}
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'admin:inventario_componente_change' componente.pk %}">
+    <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+  </a>
+</div>
+
+{% if componente.resumen %}<p class="lead">{{ componente.resumen }}</p>{% endif %}
+
+<section aria-labelledby="titulo-existencias" class="mb-4">
+  <h2 id="titulo-existencias" class="h4">Cuántos hay y dónde</h2>
+  <p>
+    <strong>{{ componente.disponible }} disponible{{ componente.disponible|pluralize }}</strong>
+    {% if not componente.disponible %}<span class="badge text-bg-warning">Sin disponible</span>{% endif %}
+    {% if componente.total != componente.disponible %}<span class="text-body-secondary">· {{ componente.total }} en total</span>{% endif %}
+  </p>
+  {% if componente.existencias.all %}
+  <table class="table table-sm align-middle tabla-inventario">
+    <caption>Existencias por ubicación y estado. Disponible cuenta las nuevas y usadas.</caption>
+    <thead>
+      <tr><th scope="col">Ubicación</th><th scope="col">Estado</th><th scope="col">Cantidad</th></tr>
+    </thead>
+    <tbody>
+      {% for e in componente.existencias.all %}
+      <tr>
+        <th scope="row" class="fw-normal">
+          {{ e.ubicacion.ruta }}
+          {% if e.nota %}<div class="small text-body-secondary">{{ e.nota }}</div>{% endif %}
+        </th>
+        <td>{{ e.get_estado_display }}</td>
+        <td>{{ e.cantidad }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-body-secondary">No hay existencias registradas.</p>
+  {% endif %}
+</section>
+
+{% if componente.especificaciones.all %}
+<section aria-labelledby="titulo-especificaciones" class="mb-4">
+  <h2 id="titulo-especificaciones" class="h4">Especificaciones</h2>
+  <table class="table table-sm tabla-inventario">
+    <caption>Especificaciones técnicas del componente.</caption>
+    <thead><tr><th scope="col">Característica</th><th scope="col">Valor</th></tr></thead>
+    <tbody>
+      {% for s in componente.especificaciones.all %}
+      <tr><th scope="row" class="fw-normal">{{ s.nombre }}</th><td>{{ s.valor }}{% if s.unidad %} {{ s.unidad }}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if componente.explicacion %}
+<section aria-labelledby="titulo-explicacion" class="mb-4">
+  <h2 id="titulo-explicacion" class="h4">Explicación</h2>
+  <div class="contenido-markdown">{{ componente.explicacion|markdown_seguro }}</div>
+</section>
+{% endif %}
+
+{% if componente.notas %}
+<section aria-labelledby="titulo-notas" class="mb-4">
+  <h2 id="titulo-notas" class="h4">Notas personales</h2>
+  <div class="contenido-markdown">{{ componente.notas|markdown_seguro }}</div>
+</section>
+{% endif %}
+
+{% if componente.enlaces.all %}
+<section aria-labelledby="titulo-enlaces" class="mb-4">
+  <h2 id="titulo-enlaces" class="h4">Enlaces</h2>
+  <ul>
+    {% for enlace in componente.enlaces.all %}
+    {# CampoURL ya garantiza http o https; abre en otra pestaña y lo avisa. #}
+    <li><a href="{{ enlace.url }}" target="_blank" rel="noopener noreferrer">{{ enlace.titulo }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<p class="small text-body-secondary">Registrado el {{ componente.creado|date:'j \d\e F \d\e Y' }}; modificado el {{ componente.modificado|date:'j \d\e F \d\e Y, H:i' }}.</p>
+{% endblock %}

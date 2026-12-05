@@ -14,9 +14,9 @@
     {% for c in pagina.object_list %}
     <tr>
       <th scope="row" class="fw-normal">
-        <span class="fw-semibold">{{ c.nombre }}</span>{% if c.modelo %} <span class="text-body-secondary">{{ c.modelo }}</span>{% endif %}
+        <a class="fw-semibold enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>{% if c.modelo %} <span class="text-body-secondary">{{ c.modelo }}</span>{% endif %}
         {% if c.resumen %}<div class="small text-body-secondary">{{ c.resumen }}</div>{% endif %}
-        <div class="small"><a href="{% url 'admin:inventario_componente_change' c.pk %}">Editar<span class="visually-hidden"> {{ c.nombre }}</span></a></div>
+        <div class="small"><a class="enlace-tactil" href="{% url 'admin:inventario_componente_change' c.pk %}">Editar<span class="visually-hidden"> {{ c.nombre }}</span></a></div>
       </th>
       <td class="d-none d-lg-table-cell">{{ c.categoria.ruta }}</td>
       <td>

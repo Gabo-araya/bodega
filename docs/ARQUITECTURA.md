@@ -46,6 +46,7 @@ Las apps `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §1
 | `models.py` | `ModeloBase` abstracto (`creado`, `modificado`) y `CampoURL` (solo `http`/`https`; completa `https://`) |
 | `formularios.py` | `EstiloBootstrap`: clase de Bootstrap por control y errores ligados al campo (`is-invalid`, `aria-describedby`); con `marcar_errores = False` (filtros) un valor inválido se ignora. `FormularioEntrar` para el login |
 | `htmx.py` | `render_htmx`: página completa o fragmento según `HX-Request`, con `Vary: HX-Request`; la restauración del historial recibe la página completa |
+| `textos.py` y `templatetags/textos.py` | `markdown_a_html` y el filtro `markdown_seguro`: Markdown convertido y sanitizado con `nh3` (SEG-2). Títulos desde `<h3>`, sin `id`, sin imágenes, enlaces solo http, https o mailto |
 | `listas.py` | `valores_de_filtros` (lo inválido vale `None`), `paginar` (`?pagina=`, 25 por página, con `pagina.rango` abreviado) y `LARGO_BUSQUEDA` |
 
 ## Rutas
@@ -59,6 +60,7 @@ Las apps `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §1
 | `/admin/login/` | `core.views.admin_entrar` → `/entrar/?next=…` | Pública | GET |
 | `/admin/` | Admin de Django | Staff | — |
 | `/inventario/` | `inventario.views.lista` | Con sesión | GET |
+| `/inventario/<id>/` | `inventario.views.componente` (ficha) | Con sesión | GET |
 | `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
 
 ## Flujo de una petición
@@ -109,6 +111,7 @@ sequenceDiagram
 | `parciales/campo.html`, `resumen_errores.html`, `mensajes.html` | Un campo con su error, el resumen de errores y los mensajes |
 | `parciales/paginacion.html` | Paginación común: enlaces normales que HTMX acelera, conservando los filtros (`{% querystring %}`) |
 | `inventario/lista.html` y `inventario/parciales/` | La lista de inventario y sus fragmentos HTMX (`resultados`, `total`, `lista`) |
+| `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |
 
 **Menú sin JavaScript:** no usa el menú colapsable de Bootstrap; en un celular las secciones se acomodan en dos líneas. El botón de tema aparece solo si hay JavaScript.
 
@@ -128,6 +131,8 @@ sequenceDiagram
 | Fuerza bruta: 5 intentos bloquean usuario + IP por 1 hora | `django-axes` |
 | Contraseñas de 12 caracteres o más | `AUTH_PASSWORD_VALIDATORS` |
 | CSP estricta, sin `unsafe-inline` ni `unsafe-eval`; HTMX sin `eval` ni scripts | `django-csp`, `htmx-config` |
+| Markdown del usuario sanitizado con lista blanca; nunca `\|safe` sobre texto del usuario | `core/textos.py` (`nh3`) |
+| Enlaces solo `http`/`https` | `CampoURL` |
 | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: same-origin`, COOP | `settings.py` |
 | Cookies `HttpOnly`; sesión de 8 horas | `settings.py` |
 | No arranca con una clave de ejemplo o corta (salvo `DEBUG=True`) | `settings.py` |

@@ -79,6 +79,9 @@ PAGINAS_CON_SESION = (
     ('404', '/no-existe/'),
     ('inventario-pagina-2', '/inventario/?q=resistencia&pagina=2'),
     ('inventario-sin-resultados', '/inventario/?q=nada-parecido'),
+    # La base se recrea en cada revisión: el ESP32-C3 es siempre el componente 1.
+    ('ficha', '/inventario/1/'),
+    ('ficha-minima', '/inventario/2/'),
 )
 
 
@@ -121,8 +124,20 @@ def cargar_inventario_de_prueba():
         nombre='ESP32-C3 SuperMini',
         modelo='ESP32-C3',
         resumen='Microcontrolador RISC-V con WiFi y Bluetooth LE',
+        fabricante='Espressif',
+        explicacion=(
+            '# Alimentación\n\nAcepta **5 V** por USB-C o *3,3 V* por el pin `3V3`.\n\n'
+            '- No conectar ambos a la vez.\n- El LED azul está en el GPIO 8.\n\n'
+            '| Pin | Uso |\n|---|---|\n| GPIO 8 | LED |\n| GPIO 9 | BOOT |\n\n'
+            '```\nvoid setup() { pinMode(8, OUTPUT); }\n```\n\n'
+            '[Guía de Espressif](https://ejemplo.cl/guia)'
+        ),
+        notas='Con antena cerámica el alcance es corto.',
         categoria=Categoria.objects.get(nombre='ESP32'),
     )
+    c3.especificaciones.create(nombre='Voltaje de operación', valor='3,3', unidad='V')
+    c3.especificaciones.create(nombre='Flash', valor='4', unidad='MB')
+    c3.enlaces.create(titulo='Datasheet', url='https://ejemplo.cl/esp32-c3.pdf')
     Existencia.objects.create(componente=c3, ubicacion=cajon, cantidad=3)
     Existencia.objects.create(
         componente=c3, ubicacion=caja, estado=EstadoExistencia.DANADO, cantidad=1

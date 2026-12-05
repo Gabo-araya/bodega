@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q, Sum
 from django.db.models.functions import Coalesce
+from django.urls import reverse
 
 from core.models import CampoURL, ModeloBase
 
@@ -186,6 +187,10 @@ class Componente(ModeloBase):
 
     def __str__(self):
         return f'{self.nombre} ({self.modelo})' if self.modelo else self.nombre
+
+    def get_absolute_url(self):
+        # También da al admin su botón "Ver en el sitio".
+        return reverse('inventario:componente', args=[self.pk])
 
 
 class Especificacion(ModeloBase):

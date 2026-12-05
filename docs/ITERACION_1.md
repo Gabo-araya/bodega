@@ -52,7 +52,7 @@ El login, el menú y la seguridad de la iteración 0. Las demás secciones sigue
 |---|---|---|
 | 1 | App `inventario`: modelos, admin, auditoría y categorías iniciales | Hecho |
 | 2 | `core/htmx.py` y `core/listas.py`; lista de inventario con búsqueda, filtros y paginación (HTMX) | Hecho |
-| 3 | Ficha del componente, con su explicación en Markdown sanitizado (adelanta SEG-2) | Pendiente |
+| 3 | Ficha del componente, con su explicación en Markdown sanitizado (adelanta SEG-2) | Hecho |
 | 4 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -76,3 +76,12 @@ El login, el menú y la seguridad de la iteración 0. Las demás secciones sigue
 - **Revisión en navegador:** ahora carga 31 componentes de prueba y revisa además la búsqueda con HTMX (URL, total y foco), la paginación (foco, URL y botón Atrás) y dos páginas más con axe. Las capturas mostraron cortes de palabra en cualquier letra a 390 px: el enlace "Editar" pasó bajo el nombre del componente y los cortes ahora llevan guion (`hyphens: auto`).
 - `wait_for_function` de Playwright usa `eval`, que la CSP bloquea: el script espera con `page.evaluate`.
 - **Tests:** 100 pasan (26 nuevos), entre ellos que el número de consultas no crece con las filas; `ruff check .` limpio; revisión en navegador sin problemas (33 páginas).
+
+### Paso 3 — Ficha del componente
+
+- **Dependencias nuevas:** `Markdown` 3.11.4 y `nh3` 0.3.8, sin dependencias indirectas.
+- **Archivos:** `core/textos.py` y `core/templatetags/textos.py` (`markdown_seguro`); `inventario/views.py` (`componente`), `inventario/urls.py`, `inventario/models.py` (`get_absolute_url`, que también da al admin su "Ver en el sitio"); `templates/inventario/componente.html`; en la lista, el nombre enlaza a la ficha; `static/css/bodega.css`; `test_files/test_iteracion_1_ficha.py` y `revision_navegador.py`.
+- **Ficha:** ruta de navegación; nombre, modelo, categoría y fabricante; aviso si está desactivado; disponible y total; existencias por ubicación (con su nota bajo la ubicación); especificaciones; explicación y notas en Markdown; enlaces externos en otra pestaña, avisado al lector de pantalla; fechas de registro y modificación.
+- **Markdown seguro (SEG-2, adelantado de la iteración 2):** `markdown` convierte y `nh3` deja solo una lista blanca de etiquetas y atributos. Los títulos empiezan en `<h3>` para respetar la jerarquía de la página, sin `id` (podrían chocar con los de la página), sin imágenes y con enlaces solo `http`, `https` o `mailto`, con `rel="noopener noreferrer nofollow"`. Un test prueba diez ataques conocidos.
+- **Lo que encontró la revisión:** axe marcó los enlaces apilados de la lista (nombre y "Editar") por medir menos de 24 px de alto (WCAG 2.2, 2.5.8); ahora miden 24 px. En las capturas, los títulos del Markdown se veían más grandes que el de su sección y la columna "Nota", casi siempre vacía, apretaba la tabla en el celular: se ajustó el tamaño y la nota pasó bajo la ubicación.
+- **Tests:** 124 pasan (24 nuevos); `ruff check .` limpio; revisión en navegador sin problemas (39 páginas).

@@ -72,6 +72,8 @@ En `.env` hay que revisar:
 2. **Vista como función**, con `@require_GET` / `@require_POST`. Exige sesión sin hacer nada; si debe ser pública, `@login_not_required` y una fila en [DECISIONES.md](DECISIONES.md#vistas-públicas).
 3. **Plantilla** que extiende `base.html`, con los bloques `titulo` y `contenido`. Sin `<script>`, `style=` ni `on…=` (un test lo revisa). Íconos con `aria-hidden="true"` y texto al lado. Tablas con `<caption>` y `<th scope>`.
 4. **Formularios** que heredan de `core.formularios.EstiloBootstrap`, mostrados con `parciales/resumen_errores.html` y `parciales/campo.html`.
+   **Texto en Markdown:** `{% load textos %}` y `{{ texto|markdown_seguro }}`, dentro de `<div class="contenido-markdown">`. Nunca `|safe` sobre texto del usuario.
+   **Listas:** seguir el patrón de `inventario` (ver [ARQUITECTURA.md](ARQUITECTURA.md#patrón-de-listas)): `core/listas.py`, `render_htmx` y `parciales/paginacion.html`.
 5. **Menú:** en `core/menu.py`, quitar `iteracion` de la sección. Su ruta provisional desaparece sola, y la app debe definir una ruta con el nombre que indica `ruta` (por ejemplo, `inventario`).
 6. **Modelos** que heredan de `core.models.ModeloBase`, registrados en el admin y en `AUDITLOG_INCLUDE_TRACKING_MODELS`.
 7. **Tests** en `test_files/test_iteracion_N_<tema>.py` y, si cambió la interfaz, la página en `revision_navegador.py`.
