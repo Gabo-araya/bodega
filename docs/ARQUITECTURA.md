@@ -86,7 +86,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/inventario/<id>/adjuntos/nuevo/` | `inventario.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente` | Con sesión | GET, POST |
 | `/descargar-base/` | `core.views.descargar_base` → `core.exportar_sqlite.exportar` (D-027): la base en SQLite, solo datos | Con sesión | POST |
-| `/proyectos/` | `proyectos.views.lista` (búsqueda, estado y etiqueta; HTMX) | Con sesión | GET |
+| `/proyectos/` | `proyectos.views.lista` (búsqueda, estado, etiqueta y «con lo disponible», FAC-2; cada fila dice cuánto falta; HTMX) | Con sesión | GET |
 | `/proyectos/nuevo/`, `/proyectos/<id>/editar/` | `proyectos.views.editar` (etiquetas separadas por comas; portada entre las fotos del proyecto) | Con sesión | GET, POST |
 | `/proyectos/<id>/` | `proyectos.views.proyecto`: pestaña Resumen (portada, descripción, repositorio, historial de estados) | Con sesión | GET |
 | `/proyectos/<id>/objetivos/` | `proyectos.views.objetivos`: pestaña Objetivos y tareas, con el avance | Con sesión | GET |

@@ -14,21 +14,16 @@ def _primeros(consulta):
 
 
 def resumen():
-    from django.db.models import Count, F, Prefetch, Q
+    from django.db.models import Count, F, Q
 
     from compras.models import ESTADOS_POR_RECIBIR, Pedido
     from inventario.models import Componente
-    from proyectos.models import EntradaBitacora, EstadoProyecto, Material, Proyecto
+    from proyectos.models import EntradaBitacora, EstadoProyecto, Proyecto
     from proyectos.servicios import armables
 
     # FAC-1: lo que se puede armar se busca entre las ideas y lo que se está planificando.
     candidatos = Proyecto.objects.filter(
         estado__in=(EstadoProyecto.IDEA, EstadoProyecto.PLANIFICACION)
-    ).prefetch_related(
-        Prefetch(
-            'materiales',
-            queryset=Material.objects.only('proyecto_id', 'componente_id', 'cantidad', 'situacion'),
-        )
     )
     return {
         'en_curso': _primeros(

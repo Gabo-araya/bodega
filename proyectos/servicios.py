@@ -117,18 +117,36 @@ def factibilidad(materiales):
     return sorted(faltantes, key=lambda f: f.componente.nombre)
 
 
+FALTA_POCO = 2  # FAC-2: «falta poco» es que falten 1 o 2 componentes distintos
+
+
+def cuanto_falta(proyectos):
+    """FAC-2: {pk del proyecto: cuántos componentes distintos le faltan} con lo disponible hoy.
+
+    `proyectos`: pks o una consulta de proyectos (va como subconsulta). Cada proyecto se evalúa
+    por separado: dos pueden competir por las mismas piezas. Solo aparecen los que tienen algo
+    que revisar (materiales considerados o asignados): sin materiales no hay qué armar. Dos
+    consultas en total, no una por proyecto.
+    """
+    materiales = Material.objects.filter(
+        proyecto__in=proyectos, situacion__in=(Situacion.CONSIDERADO, Situacion.ASIGNADO)
+    ).only('proyecto_id', 'componente_id', 'cantidad', 'situacion')
+    por_proyecto = {}
+    for m in materiales:
+        por_proyecto.setdefault(m.proyecto_id, []).append(m)
+    necesidades = {pk: _necesita(ms) for pk, ms in por_proyecto.items()}
+    cantidades = _con_cantidades({c for necesita in necesidades.values() for c in necesita})
+    return {
+        pk: sum(1 for c, n in necesita.items() if n > cantidades[c].disponible)
+        for pk, necesita in necesidades.items()
+    }
+
+
 def armables(proyectos):
-    """BUS-2: de `proyectos` (con `materiales` precargados), los que se pueden armar con lo
-    disponible hoy, cada uno por separado (dos pueden competir por las mismas piezas). Sin
-    materiales no hay nada que revisar: no cuenta. Dos consultas, no una por proyecto."""
-    necesidades = [(p, _necesita(p.materiales.all())) for p in proyectos]
-    necesidades = [(p, n) for p, n in necesidades if n]
-    cantidades = _con_cantidades({pk for _, n in necesidades for pk in n})
-    return [
-        p
-        for p, necesita in necesidades
-        if all(cantidad <= cantidades[pk].disponible for pk, cantidad in necesita.items())
-    ]
+    """BUS-2: los de `proyectos` que se pueden armar hoy (no les falta nada)."""
+    proyectos = list(proyectos)
+    faltan = cuanto_falta([p.pk for p in proyectos])
+    return [p for p in proyectos if faltan.get(p.pk) == 0]
 
 
 def ultimas_compras(componentes):

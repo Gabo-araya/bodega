@@ -83,6 +83,7 @@ PAGINAS_CON_SESION = (
     ('inicio', '/'),
     ('inventario', '/inventario/'),
     ('proyectos', '/proyectos/'),
+    ('proyectos-falta-poco', '/proyectos/?armar=poco'),
     ('pedidos', '/pedidos/'),
     ('404', '/no-existe/'),
     ('inventario-pagina-2', '/inventario/?q=resistencia&pagina=2'),

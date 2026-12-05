@@ -6,6 +6,14 @@ from core.formularios import EstiloBootstrap
 from core.listas import LARGO_BUSQUEDA, contiene
 from core.models import Etiqueta
 from proyectos.models import EntradaBitacora, EstadoProyecto, Proyecto, TipoEntrada
+from proyectos.servicios import FALTA_POCO, cuanto_falta
+
+# FAC-2: cuántos componentes distintos pueden faltar en cada opción (desde, hasta).
+ARMAR = {
+    'ahora': (0, 0),
+    'poco': (1, FALTA_POCO),
+    'mucho': (FALTA_POCO + 1, None),
+}
 
 
 class FiltrosProyectos(EstiloBootstrap, forms.Form):
@@ -20,6 +28,17 @@ class FiltrosProyectos(EstiloBootstrap, forms.Form):
     )
     estado = forms.ChoiceField(label='Estado', required=False)
     etiqueta = forms.TypedChoiceField(label='Etiqueta', required=False, coerce=int)
+    armar = forms.ChoiceField(
+        label='Con lo disponible',
+        required=False,
+        help_text='Cuántos componentes distintos faltan para armarlo hoy.',
+        choices=[
+            ('', 'Todos'),
+            ('ahora', 'Se puede armar'),
+            ('poco', f'Falta poco (1 o {FALTA_POCO})'),
+            ('mucho', f'Falta mucho ({FALTA_POCO + 1} o más)'),
+        ],
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -38,6 +57,14 @@ def filtrar_proyectos(valores):
         consulta = consulta.filter(estado=estado)
     if etiqueta := valores['etiqueta']:
         consulta = consulta.filter(etiquetas=etiqueta)
+    if armar := valores['armar']:
+        # Se calcula en Python (FAC-1 compara con lo disponible de cada componente), con los
+        # proyectos que ya pasaron los demás filtros como subconsulta.
+        desde, hasta = ARMAR[armar]
+        faltan = cuanto_falta(consulta.values('pk'))
+        consulta = consulta.filter(
+            pk__in=[pk for pk, n in faltan.items() if n >= desde and (hasta is None or n <= hasta)]
+        )
     return consulta.order_by('-modificado', '-pk')
 
 

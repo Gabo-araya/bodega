@@ -33,7 +33,7 @@ Antes de los pasos 4, 5 y 6 quedan preguntas por hacer: qué precio usar para el
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Ajustes a mano con su motivo (INV-5) | Hecho |
-| 2 | Filtro de factibilidad en la lista de proyectos (FAC-2) | Pendiente |
+| 2 | Filtro de factibilidad en la lista de proyectos (FAC-2) | Hecho |
 | 3 | Etiquetas en los componentes (CAT-4) | Pendiente |
 | 4 | Costo estimado de un proyecto (PRY-6) | Pendiente |
 | 5 | Citas en la bitácora (BIT-4) | Pendiente |
@@ -50,3 +50,12 @@ Antes de los pasos 4, 5 y 6 quedan preguntas por hacer: qué precio usar para el
 - **«Salen / entran» en vez de un número negativo:** se lee bien en voz alta y no se equivoca el signo. El texto «Ajustar» de cada fila nombra la ubicación y el estado para el lector de pantalla.
 - **Revisión en navegador:** 198 páginas, 0 problemas; capturas revisadas (el formulario con error en oscuro; la ficha en el celular, donde «Ajustar» se partía con guion y se dejó en una línea).
 - **Tests:** 545 pasan (13 nuevos); `ruff` limpio; migraciones aplicadas en la base real (no tenía ajustes); `check --deploy` sin avisos.
+
+### Paso 2 — Factibilidad en la lista de proyectos
+
+- **Archivos:** `proyectos/servicios.py` (`cuanto_falta` y `FALTA_POCO`; `armables` ahora se apoya en ella y ya no pide los materiales precargados), `proyectos/filtros.py` (filtro «Con lo disponible»), `proyectos/views.py` (cuánto falta a cada proyecto de la página), `core/inicio.py`, plantillas `proyectos/lista.html` y `proyectos/parciales/resultados.html`; `test_files/test_iteracion_8_factibilidad.py`, `test_iteracion_7_inicio.py`; `test_files/revision_navegador.py` (una página más).
+- **Qué hace:** la lista de proyectos se filtra por «Se puede armar», «Falta poco (1 o 2)» o «Falta mucho (3 o más)» componentes distintos, con lo disponible hoy, y se combina con los demás filtros. Cada fila dice además «Se puede armar» o «Faltan N componentes», si el proyecto tiene materiales por revisar.
+- **Cómo cuenta:** como FAC-1, lo considerado se compara con lo disponible y lo asignado ya está reservado (cuenta como falta solo si el disponible quedó bajo 0); lo instalado no cuenta. Un proyecto sin materiales por revisar no entra en ningún grupo. Cada proyecto se evalúa por separado. A diferencia del inicio, la lista no se limita a ideas y proyectos en planificación: para eso está el filtro de estado.
+- **Consultas:** dos para todos los proyectos (sus materiales y las cantidades de esos componentes), no una por proyecto; el filtro va con los demás filtros como subconsulta.
+- **Revisión en navegador:** 199 páginas, 0 problemas. En escritorio, «Falta poco (1 o 2 componentes)» no cabía en la lista: las opciones se acortaron y la explicación pasó a la ayuda del campo.
+- **Tests:** 554 pasan (9 nuevos); `ruff` limpio; `check --deploy` sin avisos.

@@ -389,7 +389,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-05, tras la iteración 7 y el primer paso de la 8. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
+Al 2026-12-05, tras la iteración 7 y los primeros pasos de la 8. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
@@ -423,6 +423,7 @@ Al 2026-12-05, tras la iteración 7 y el primer paso de la 8. Los que no aparece
 | INV-6 | Hecho | 1 | La búsqueda por especificación (BUS-3) llegó en la iteración 7, en la búsqueda global |
 | FAC-5 | Parcial | 1, 4 | "En proyectos" en la ficha; falta "en qué ideas se podría usar" (sugerencias) |
 | FAC-1 | Hecho | 4 | En la pestaña Materiales, con lo que falta y cuánto |
+| FAC-2 | Hecho | 8 | Filtro «Con lo disponible» en la lista de proyectos, combinable con el estado; cada fila dice cuánto falta |
 | FAC-3 | Hecho | 4 | Enlace de la última compra en lo que falta y en la lista de compras |
 | DOC-1 | Hecho | 2–5 | En componentes, pedidos, proyectos y entradas de bitácora |
 | PRY-1 | Hecho | 4 | Etiquetas separadas por comas; portada entre las fotos del proyecto (D-023) |

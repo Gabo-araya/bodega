@@ -43,13 +43,13 @@ def taller():
 def test_armables(taller):
     # «Reloj» reservó el ESP32: «Luz» ya no lo tiene disponible.
     # «Matriz» necesita 4 LED y hay 3; «Sin materiales» no tiene qué revisar.
-    assert [p.nombre for p in armables(Proyecto.objects.prefetch_related('materiales'))] == [
+    assert [p.nombre for p in armables(Proyecto.objects.all())] == [
         'Reloj',
         'Riego',
     ]
     taller['reservado'].delete()
     candidatos = Proyecto.objects.filter(estado__in=['idea', 'planificacion'])
-    assert [p.nombre for p in armables(candidatos.prefetch_related('materiales'))] == ['Luz']
+    assert [p.nombre for p in armables(candidatos)] == ['Luz']
 
 
 def test_resumen(taller):
