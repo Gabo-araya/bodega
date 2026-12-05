@@ -33,7 +33,9 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin |
 | `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. `subidas.LimiteDeTamano` corta un archivo excesivo mientras llega. El admin no sube archivos. **Para dar adjuntos a un dueño nuevo** (proyecto, bitácora): su clave foránea en `Adjunto` (y en la restricción y en `Adjunto.dueno`), `migas()` en el modelo dueño, una ruta que llame a `archivos.views.subir(request, proyecto=…)` y la parcial `archivos/parciales/adjuntos.html` en su ficha con `contexto_adjuntos()` |
 
-Las apps `compras` y `proyectos` llegan con sus iteraciones (PRD §12).
+| `compras` | Tiendas, pedidos con sus líneas y la lista "por comprar" (D-019…D-021). Las tiendas se editan en el admin; el estado "recibido" solo lo pone la recepción |
+
+La app `proyectos` llega con sus iteraciones (PRD §12).
 
 ### `core`
 
@@ -173,6 +175,10 @@ erDiagram
     Ubicacion ||--o{ Ubicacion : "contiene"
     Ubicacion ||--o{ Existencia : "guarda"
     Componente ||--o{ Adjunto : "tiene"
+    Tienda ||--o{ Pedido : "vende"
+    Pedido ||--|{ LineaPedido : "incluye"
+    Componente ||--o{ LineaPedido : "se compra en"
+    Componente ||--o| PorComprar : "se quiere"
 ```
 
 | Modelo | Notas |
@@ -184,9 +190,14 @@ erDiagram
 | `Existencia` | Componente, ubicación, estado (nuevo, usado, dañado, para repuesto) y cantidad. Única por componente + ubicación + estado |
 | `Adjunto` | Título, tipo (foto, diagrama, datasheet…), texto alternativo, publicable, archivo y miniatura. `forma` (imagen, PDF o solo descarga), extensión, tipo MIME y tamaño los decide la revisión, no el usuario. Hoy su único dueño es un componente (restricción `adjunto_con_un_solo_dueno`, D-005). Al borrarlo se borran sus archivos, solo si la transacción se confirma |
 
+| `Tienda` | Nombre único y sitio web. AliExpress, Amazon y Mercado Libre vienen de la migración `compras.0002` |
+| `Pedido` | Tienda, vendedor, número de orden, fechas, estado, moneda (CLP o USD), envío, impuestos (2 decimales, en la moneda del pedido) y total pagado en CLP (entero, D-003). `subtotal()` y `total()` se calculan desde las líneas |
+| `LineaPedido` | Componente, cantidad, precio unitario, enlace del producto, variante y nota. `cantidad_recibida` y `ubicacion_recibida` las llena la recepción (D-021) |
+| `PorComprar` | Una fila por componente: cantidad y nota (D-019) |
+
 **Cantidades (calculadas, no guardadas):** `total` suma todas las existencias; `disponible` solo las nuevas y usadas (D-015).
 
-**Borrado:** `PROTECT` impide borrar una categoría con componentes, una ubicación con existencias y un componente con existencias o adjuntos. Lo normal es desactivar el componente.
+**Borrado:** `PROTECT` impide borrar una categoría con componentes, una ubicación con existencias un componente con existencias, adjuntos, compras o en "por comprar", y una tienda con pedidos. Borrar un pedido borra sus líneas. Lo normal es desactivar el componente.
 
 Además están los modelos de Django (usuarios, sesiones), de `django-axes` (intentos de acceso) y de `django-auditlog` (auditoría).
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-018) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-021) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -349,6 +349,9 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-016 | Componentes en un **formulario propio**, no en el admin. Reemplaza a D-014 |
 | D-017 | Adjuntos de hasta **50 MB**; imágenes y PDF se muestran; SVG, Fritzing, KiCad, ZIP y código, solo como descarga |
 | D-018 | Fotos desde el celular: cámara o galería, a elección |
+| D-019 | Lista **"por comprar"** manual, adelantada a la iteración 3; la lista calculada (FAC-6) la incluirá |
+| D-020 | Pedidos en CLP o USD, con el total pagado en CLP; tiendas iniciales AliExpress, Amazon y Mercado Libre |
+| D-021 | Solo "Recibir pedido" deja un pedido recibido y suma al inventario, línea por línea |
 
 ---
 
@@ -359,7 +362,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **0** ✔ | Esqueleto según la metodología: Docker, settings seguros, login, menú, `/salud/`, errores, front-end en `static/vendor/`, tests de reglas, documentación base | AUT, SEG-1, SEG-6, UI, OPE-2 |
 | **1** ✔ | Catálogo e inventario: categorías, componentes, especificaciones, ubicaciones, existencias; lista y ficha. Adelantó SEG-2 y SEG-3 | CAT-1…3, CAT-6, CAT-7, CAT-9, INV-1…4, INV-6, SEG-2, SEG-3 |
 | **2** ✔ | Formulario propio de componentes (D-016); adjuntos seguros e imágenes sin EXIF | DOC-1…3, DOC-5, DOC-6, SEG-4, ACC-3, CAT-5 |
-| **3** | Compras: tiendas, pedidos, líneas, recibir pedido | COM-1…5, COM-9 |
+| **3** | Compras: tiendas, pedidos, líneas, recibir pedido; lista "por comprar" (D-019); adjuntos en pedidos | COM-1…5, COM-7, COM-9 |
 | **4** | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras** | PRY-1…5, PRY-7, FAC-1, FAC-5, FAC-6, INV-7 |
 | **5** | Bitácora con entrada rápida | BIT-1…3, BIT-7, BIT-9 |
 | **6** | Exportación al blog, búsqueda global, inicio, exportación de inventario | BLG-1…3, BUS-1, BUS-2, INV-8, SEG-5 |
