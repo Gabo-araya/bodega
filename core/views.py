@@ -12,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from core import busqueda, exportar_sqlite
+from core.inicio import resumen
 from core.listas import LARGO_BUSQUEDA
 
 logger = logging.getLogger(__name__)
@@ -19,7 +20,8 @@ logger = logging.getLogger(__name__)
 
 @require_GET
 def inicio(request):
-    return render(request, 'core/inicio.html')
+    """BUS-2: lo que está pasando en el taller (core/inicio.py)."""
+    return render(request, 'core/inicio.html', resumen())
 
 
 @require_GET

@@ -601,6 +601,19 @@ def revisar_modo(navegador, revisor, modo, clave):
         page.goto(URL + ruta)
         revisor.revisar(page, m, nombre, errores)
 
+    # D-035: en el celular, el menú plegado se abre con un toque y lleva a la sección.
+    if modo.celular:
+        page.goto(f'{URL}/inventario/')
+        menu = page.locator('details.menu-movil')
+        if menu.locator('nav').is_visible():
+            revisor.anotar(m, 'menu-movil', 'funcional', 'el menú no parte plegado')
+        menu.locator('summary').click()
+        revisor.revisar(page, m, 'menu-movil-abierto', errores)
+        menu.get_by_role('link', name='Bitácora').click()
+        page.wait_for_url(f'{URL}/bitacora/')
+    elif page.locator('details.menu-movil').is_visible():
+        revisor.anotar(m, 'menu-movil', 'funcional', 'el menú plegable aparece en pantalla ancha')
+
     # Formulario enviado vacío: resumen de errores y errores junto a cada campo.
     page.goto(f'{URL}/inventario/nuevo/')
     page.click('button:has-text("Guardar y seguir editando")')
@@ -678,6 +691,9 @@ def revisar_teclado_y_tema(page, revisor, modo):
         'Saltar al contenido principal'
     ):
         revisor.anotar(modo, 'inicio', 'teclado', 'el primer Tab no llega a "Saltar al contenido"')
+    # Con el foco, «Saltar al contenido» flota sobre el encabezado (en el celular, sobre el botón
+    # de tema); el siguiente Tab lo esconde.
+    page.keyboard.press('Tab')
 
     boton = page.locator('[data-tema-boton]')
     esperados = [('claro', 'light'), ('oscuro', 'dark'), ('automático', None)]

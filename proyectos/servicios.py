@@ -76,21 +76,29 @@ class Faltante:
         return max(self.necesita - self.disponible, 0)
 
 
-def factibilidad(materiales):
-    """FAC-1: lo que falta para armar el proyecto con lo disponible, por componente.
-
-    Lo asignado ya está reservado; lo instalado ya está en el proyecto. Lo considerado se
-    compara con el disponible de hoy, que puede estar bajo 0 si se dañó algo reservado.
-    """
+def _necesita(materiales):
+    """{componente_id: cuánto falta reservar}. Lo asignado ya está reservado (0: solo se revisa
+    que el disponible no haya bajado de 0 porque se dañó algo reservado); lo instalado ya está
+    en el proyecto."""
     necesita = {}
     for m in materiales:
         if m.situacion == Situacion.CONSIDERADO:
             necesita[m.componente_id] = necesita.get(m.componente_id, 0) + m.cantidad
         elif m.situacion == Situacion.ASIGNADO:
             necesita.setdefault(m.componente_id, 0)
+    return necesita
+
+
+def _con_cantidades(componentes):
+    return Componente.objects.con_cantidades().in_bulk(list(componentes))
+
+
+def factibilidad(materiales):
+    """FAC-1: lo que falta para armar el proyecto con lo disponible, por componente."""
+    necesita = _necesita(materiales)
     if not necesita:
         return []
-    cantidades = Componente.objects.con_cantidades().in_bulk(list(necesita))
+    cantidades = _con_cantidades(necesita)
     faltantes = [
         Faltante(cantidades[pk], n, cantidades[pk].disponible)
         for pk, n in necesita.items()
@@ -100,6 +108,20 @@ def factibilidad(materiales):
     for f in faltantes:
         f.ultima_compra = ultimas.get(f.componente.pk)
     return sorted(faltantes, key=lambda f: f.componente.nombre)
+
+
+def armables(proyectos):
+    """BUS-2: de `proyectos` (con `materiales` precargados), los que se pueden armar con lo
+    disponible hoy, cada uno por separado (dos pueden competir por las mismas piezas). Sin
+    materiales no hay nada que revisar: no cuenta. Dos consultas, no una por proyecto."""
+    necesidades = [(p, _necesita(p.materiales.all())) for p in proyectos]
+    necesidades = [(p, n) for p, n in necesidades if n]
+    cantidades = _con_cantidades({pk for _, n in necesidades for pk in n})
+    return [
+        p
+        for p, necesita in necesidades
+        if all(cantidad <= cantidades[pk].disponible for pk, cantidad in necesita.items())
+    ]
 
 
 def ultimas_compras(componentes):

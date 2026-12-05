@@ -1,0 +1,12 @@
+{# El menú principal (core/menu.py). base.html lo incluye dos veces, con `clases`: en línea en pantallas anchas y en columna dentro del botón «Menú» en el celular (D-035). Solo una se muestra: la otra lleva display:none, que también la saca de los lectores de pantalla. #}
+<nav aria-label="Menú principal">
+  <ul class="nav nav-pills {{ clases }}">
+    {% for item in menu %}
+    <li class="nav-item">
+      <a class="nav-link{% if item.actual %} active{% endif %}" href="{{ item.seccion.url }}"{% if item.actual %} aria-current="page"{% endif %}>
+        <i class="bi bi-{{ item.seccion.icono }}" aria-hidden="true"></i> {{ item.seccion.nombre }}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>

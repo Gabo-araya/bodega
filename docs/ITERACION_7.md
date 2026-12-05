@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-05 |
-| **Decisiones** | D-033, D-034 |
+| **Decisiones** | D-033, D-034, D-035 |
 
 ## Objetivo
 
@@ -23,6 +23,7 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 
 1. **Paleta del tema claro:** toda la interfaz, el durazno como fondo con texto oscuro, y los tonos a criterio mientras cumplan AA → D-032 (reemplaza a D-031), que después pasó a D-034.
 5. **Paleta del tema oscuro, sobria,** elegida entre las de una imagen del mismo libro → D-034 (reemplaza a D-032).
+6. **Menú de hamburguesa en el celular:** sí, con `<details>` sin JavaScript y la sección actual en el botón, dentro del paso 4 → D-035.
 2. **Buscar sin importar tildes**, también en las listas → D-033.
 3. **La búsqueda global incluye títulos de adjuntos y especificaciones** → D-033.
 4. **CSV del inventario: una fila por componente**, con una columna de ubicaciones → D-033.
@@ -34,7 +35,7 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 | 1 | Tema claro con la paleta del usuario (interfaz y código) | Hecho |
 | 2 | Tema oscuro con su paleta; búsqueda sin tildes en las listas | Hecho |
 | 3 | Búsqueda global desde el menú, con adjuntos y especificaciones (BUS-1, BUS-3) | Hecho |
-| 4 | Inicio: proyectos en curso, últimas entradas, pedidos en camino, bajo su mínimo y proyectos que se pueden armar (BUS-2) | Pendiente |
+| 4 | Inicio: proyectos en curso, últimas entradas, pedidos en camino, bajo su mínimo y proyectos que se pueden armar (BUS-2); menú plegable en el celular (D-035) | Hecho |
 | 5 | Inventario en CSV con los filtros de la pantalla (INV-8) | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -67,3 +68,14 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 - **Accesibilidad:** formulario con `role="search"` y su nombre, el total en una región `status`, un `h2` por grupo enlazado a su sección.
 - **Revisión en navegador:** 191 páginas, 0 problemas; capturas revisadas (claro con resultados, oscuro sin resultados, celular).
 - **Tests:** 512 pasan (16 nuevos), incluido el texto hostil escapado y el número de consultas; `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 4 — Inicio y menú plegable en el celular
+
+- **Archivos:** `core/inicio.py` (nuevo), `core/views.py` (`inicio`), `templates/core/inicio.html`; `proyectos/servicios.py` (`armables`; `factibilidad` comparte con ella `_necesita`); `templates/parciales/menu.html` (nuevo), `templates/base.html`, `static/css/bodega.css` (`.menu-movil`); `test_files/test_iteracion_7_inicio.py`; `test_iteracion_0_base.py` y `test_iteracion_3_por_comprar.py` (el menú aparece dos veces); `test_files/revision_navegador.py` (abre el menú en el celular).
+- **Inicio (BUS-2):** proyectos en curso, «se pueden armar ahora», últimas entradas de la bitácora, pedidos por recibir (pedido, en camino o con problema; los más antiguos primero) y componentes bajo su mínimo, hasta 5 cada uno, con un enlace a la lista completa ya filtrada. Conserva «Descargar la base». La lista de secciones se fue: repetía el menú.
+- **Se pueden armar ahora:** ideas y proyectos en planificación (FAC-1) con al menos un material, cuyos materiales considerados caben en lo disponible y cuyo material reservado sigue en buen estado. Cada proyecto se evalúa por separado: dos pueden competir por las mismas piezas (se avisa en la página). En dos consultas para todos, no una por proyecto. Enlaza a la pestaña Materiales.
+- **Menú plegable (D-035):** bajo 768 px, la marca y los botones de tema y salir en una fila, y debajo el botón «☰ Menú: Inventario» (dice dónde está). Abierto, las secciones en columna, de 44 px de alto. Sin JavaScript.
+- **Aprendido:** un `{# … #}` de varias líneas no es comentario en Django, se muestra como texto; para eso está `{% comment %}`. Un test revisa que el inicio no muestre `{#` ni `{%`.
+- **«Saltar al contenido»:** con el foco flota sobre el encabezado y en el celular tapa el botón de tema, hasta el siguiente Tab. Se dejó así: aparece solo con el teclado y desaparece al mover el foco.
+- **Revisión en navegador:** 192 páginas, 0 problemas; capturas revisadas (inicio en oscuro, menú abierto en el celular).
+- **Tests:** 521 pasan (8 nuevos); `ruff` limpio; `check --deploy` sin avisos.

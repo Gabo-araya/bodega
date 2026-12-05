@@ -53,7 +53,8 @@ def test_secciones_exigen_sesion(client, seccion):
 def test_menu_marca_la_pagina_actual(cliente_admin):
     html = cliente_admin.get('/inventario/').content.decode()
     actual = re.findall(r'<a class="nav-link active" href="([^"]+)"[^>]*aria-current="page"', html)
-    assert actual == ['/inventario/']
+    assert actual == ['/inventario/'] * 2  # Ancho y celular (D-035)
+    assert 'Menú: Inventario' in html
 
 
 def test_menu_sin_admin_para_quien_no_es_staff(client, django_user_model):

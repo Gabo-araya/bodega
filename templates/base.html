@@ -4,23 +4,16 @@
   <a class="visually-hidden-focusable saltar-contenido" href="#contenido">Saltar al contenido principal</a>
 
   <header class="border-bottom bg-body-tertiary">
-    {# Sin el menú colapsable de Bootstrap: necesita JavaScript y las secciones caben en dos líneas. #}
+    {% comment %}D-035: en el celular, el menú se pliega en un <details>, que no necesita
+      JavaScript (el colapsable de Bootstrap sí). En pantallas anchas, el menú de siempre.{% endcomment %}
     <div class="container d-flex flex-wrap align-items-center gap-2 py-2">
       <a class="navbar-brand fw-semibold me-2" href="{% url 'inicio' %}">
         <i class="bi bi-box2-heart" aria-hidden="true"></i> Bodega
       </a>
-      <nav aria-label="Menú principal" class="me-auto">
-        <ul class="nav nav-pills flex-wrap">
-          {% for item in menu %}
-          <li class="nav-item">
-            <a class="nav-link{% if item.actual %} active{% endif %}" href="{{ item.seccion.url }}"{% if item.actual %} aria-current="page"{% endif %}>
-              <i class="bi bi-{{ item.seccion.icono }}" aria-hidden="true"></i> {{ item.seccion.nombre }}
-            </a>
-          </li>
-          {% endfor %}
-        </ul>
-      </nav>
-      <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="d-none d-md-block me-auto">
+        {% include 'parciales/menu.html' with clases='flex-wrap' %}
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
         {# Oculto hasta que tema.js lo active: sin JavaScript no puede funcionar. #}
         <button type="button" class="btn btn-outline-secondary btn-sm" data-tema-boton hidden>
           <i class="bi bi-circle-half" aria-hidden="true"></i> Tema: <span data-tema-nombre aria-live="polite">automático</span>
@@ -32,6 +25,14 @@
           </button>
         </form>
       </div>
+      <details class="menu-movil d-md-none w-100">
+        <summary class="btn btn-outline-secondary w-100 text-start">
+          <i class="bi bi-list" aria-hidden="true"></i> Menú{% for item in menu %}{% if item.actual %}: {{ item.seccion.nombre }}{% endif %}{% endfor %}
+        </summary>
+        <div class="pt-2">
+          {% include 'parciales/menu.html' with clases='flex-column' %}
+        </div>
+      </details>
     </div>
   </header>
 

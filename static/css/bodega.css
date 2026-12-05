@@ -37,6 +37,29 @@ main:focus {
   --bs-btn-color: var(--bs-secondary-text-emphasis);
 }
 
+/* Menú plegable del celular (D-035): sin el triángulo del navegador; el ícono ☰ ya lo dice. Las
+   secciones en columna, con 44 px de alto para el dedo (WCAG 2.5.8 pide 24). */
+.menu-movil > summary {
+  list-style: none;
+}
+
+.menu-movil > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-movil[open] > summary {
+  --bs-btn-color: var(--bs-emphasis-color);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.menu-movil .nav-link {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 /* Nombres largos de componentes o ubicaciones: a 390 px, cortar con guion (según el idioma de la
    página) antes que desbordar. */
 .tabla-inventario th,
