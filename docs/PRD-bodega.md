@@ -358,7 +358,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 |---|---|---|
 | **0** ✔ | Esqueleto según la metodología: Docker, settings seguros, login, menú, `/salud/`, errores, front-end en `static/vendor/`, tests de reglas, documentación base | AUT, SEG-1, SEG-6, UI, OPE-2 |
 | **1** ✔ | Catálogo e inventario: categorías, componentes, especificaciones, ubicaciones, existencias; lista y ficha. Adelantó SEG-2 y SEG-3 | CAT-1…3, CAT-6, CAT-7, CAT-9, INV-1…4, INV-6, SEG-2, SEG-3 |
-| **2** | Adjuntos seguros e imágenes sin EXIF | DOC-1…3, DOC-5, DOC-6, SEG-4, ACC-3, CAT-5 |
+| **2** ✔ | Formulario propio de componentes (D-016); adjuntos seguros e imágenes sin EXIF | DOC-1…3, DOC-5, DOC-6, SEG-4, ACC-3, CAT-5 |
 | **3** | Compras: tiendas, pedidos, líneas, recibir pedido | COM-1…5, COM-9 |
 | **4** | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras** | PRY-1…5, PRY-7, FAC-1, FAC-5, FAC-6, INV-7 |
 | **5** | Bitácora con entrada rápida | BIT-1…3, BIT-7, BIT-9 |
@@ -371,7 +371,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-05, tras la iteración 1. Los que no aparecen están **pendientes**.
+Al 2026-12-05, tras la iteración 2. Los que no aparecen están **pendientes**.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
@@ -380,16 +380,19 @@ Al 2026-12-05, tras la iteración 1. Los que no aparecen están **pendientes**.
 | SEG-1 | Hecho | 0 | Sin HTTPS por D-012 (riesgo aceptado) |
 | SEG-2 | Hecho | 1 | `core/textos.py` con `nh3` |
 | SEG-3 | Hecho | 1 | `CampoURL`; enlaces externos con `rel="noopener noreferrer"` |
-| SEG-6 | Hecho | 0, 1 | Usuarios, grupos y los modelos de inventario |
-| ACC-1 | Hecho | 0, 1 | Se revisa en cada iteración |
-| ACC-2 | Hecho | 0, 1 | Se revisa en cada iteración |
+| SEG-4 | Hecho | 2 | `archivos/revision.py`; además, corte por tamaño mientras el archivo llega |
+| SEG-6 | Hecho | 0, 1, 2 | Usuarios, grupos, los modelos de inventario y los adjuntos |
+| ACC-1 | Hecho | 0, 1, 2 | Se revisa en cada iteración |
+| ACC-2 | Hecho | 0, 1, 2 | Se revisa en cada iteración |
+| ACC-3 | Hecho | 2 | Al subir y al editar |
 | UI-1 | Hecho | 0 | |
-| UI-2 | Hecho | 0, 1 | |
+| UI-2 | Hecho | 0, 1, 2 | |
 | OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; falta automatizarlo y elegir el disco de destino |
 | OPE-2 | Hecho | 0 | |
 | CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
 | CAT-2 | Hecho | 1 | Con 85 categorías iniciales |
 | CAT-3 | Hecho | 1 | |
+| CAT-5 | Hecho | 2 | Sección "Fotos y documentos" en la ficha |
 | CAT-6 | Hecho | 1 | |
 | CAT-7 | Hecho | 1 | Un campo de notas en Markdown |
 | CAT-9 | Hecho | 1 | |
@@ -399,3 +402,8 @@ Al 2026-12-05, tras la iteración 1. Los que no aparecen están **pendientes**.
 | INV-4 | Parcial | 1 | Disponible = nuevas + usadas (D-015); falta restar lo asignado a proyectos |
 | INV-6 | Hecho | 1 | Sin búsqueda por especificación (BUS-3) |
 | FAC-5 | Parcial | 1 | La ficha existe; "en qué proyectos se usó" llega con los proyectos |
+| DOC-1 | Parcial | 2 | En componentes; proyectos, bitácora y pedidos se suman al existir (el camino está en ARQUITECTURA.md) |
+| DOC-2 | Hecho | 2 | Más `.svg` y `.kicad_*`; 50 MB (`ADJUNTOS_TAMANO_MAXIMO`, D-017) |
+| DOC-3 | Hecho | 2 | Además, máximo 4096 px |
+| DOC-5 | Hecho | 2 | |
+| DOC-6 | Hecho | 2 | También el código y los archivos de Fritzing y KiCad |

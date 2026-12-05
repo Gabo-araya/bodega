@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-05 |
+| **Estado** | Cerrada (2026-12-05 – 2026-12-05) |
 | **Decisiones** | D-016, D-017, D-018 |
 
 ## Objetivo
@@ -50,7 +50,7 @@ La lista y la ficha del inventario; el admin sigue disponible para todo.
 | 1 | Formulario propio de componentes, con especificaciones, existencias y enlaces | Hecho |
 | 2 | App `archivos`: modelo `Adjunto`, validación por contenido, imágenes sin EXIF y miniaturas, entrega con sesión | Hecho |
 | 3 | Adjuntos en la ficha: subir, ver, descargar, editar y quitar | Hecho |
-| 4 | Revisión en navegador, documentación y cierre | Pendiente |
+| 4 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -86,3 +86,33 @@ La lista y la ficha del inventario; el admin sigue disponible para todo.
 - **Prueba real en el contenedor** (por `http://192.168.1.4:8001`, a través de Gunicorn): un PDF de 49 MB se guardó; uno de 51 MB se rechazó en 0,1 s con el mensaje y sin dejar nada en `/tmp`; el contenedor quedó en 165 MiB. Los datos de prueba (componente, adjunto, sesión) se borraron.
 - **Lo que encontró la revisión:** en el celular, el título "Agregar archivo a «…»" ocupaba tres líneas y repetía la ruta de navegación: quedó en "Agregar archivo" (el componente sigue en la ruta y en el título de la pestaña). En los logs, Gunicorn 27 registraba un `ERROR` en cada arranque al intentar crear un *socket* de control en `/home/app` (solo lectura); no se usa y quedó desactivado.
 - **Tests:** 203 pasan (16 nuevos); `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (60 páginas en tres modos, incluida la subida con errores, y una foto subida sin JavaScript que se ve en la ficha).
+
+### Paso 4 — Cierre
+
+- **Verificación de punta a punta**, con la imagen tal como queda: 203 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes, `check --deploy` sin avisos, contenedores sanos. Desde la IP del WiFi: `/salud/` responde, un adjunto sin sesión lleva al login y `/media/` no existe. Revisión en navegador sin problemas (60 páginas en tres modos y el recorrido sin JavaScript).
+- **Riesgo aceptado nuevo** en DECISIONES.md: los PDF se muestran en el navegador y pueden traer JavaScript, que ejecuta el visor aislado.
+- **Documentos:** PRD (§12 y §13: SEG-4, ACC-3, CAT-5, DOC-2, DOC-3, DOC-5 y DOC-6 hechos; DOC-1 parcial), HISTORIAL, README y este documento.
+
+## Resultado de la iteración
+
+Los componentes se cargan en un **formulario propio** de una sola página, sin pasar por el admin, y cada uno tiene sus **fotos y documentos**: el celular puede sacar la foto y subirla directo. Cada archivo se revisa por su contenido, las fotos pierden la ubicación GPS, nada se entrega sin sesión y un archivo demasiado grande se corta antes de ocupar memoria. Quedaron como piezas comunes `archivos.views.subir` y la parcial de adjuntos (listas para proyectos, bitácora y pedidos), `parciales/migas.html` y el patrón de formulario con *formsets* "todo o nada".
+
+## Propuesta para la iteración siguiente
+
+**Iteración 3 — Pedidos** (PRD §12): tiendas, pedidos con sus líneas (componente, cantidad, precio, URL del producto, variante), montos en la moneda original y el monto en CLP pagado (D-003), y **"recibir pedido"**, que suma las líneas al inventario en la ubicación que se indique. La ficha de cada componente mostrará sus compras: dónde, cuándo, a qué precio y el enlace para volver a comprarlo. Requisitos COM-1…5 y COM-9.
+
+Preguntas para el usuario antes de empezar:
+
+1. **Tiendas iniciales:** se propone cargar AliExpress, Amazon y Mercado Libre, y agregar las demás en el admin. ¿Alguna tienda local que uses seguido?
+2. **Formulario de pedidos:** se propone el mismo estilo que el de componentes (D-016): el pedido arriba y sus líneas abajo, en una sola página. ¿Te sirve?
+3. **Monedas:** se proponen CLP y USD (AliExpress y Amazon suelen cobrar en dólares). ¿Usas otra?
+4. **Pedidos antiguos:** ¿quieres cargar compras pasadas? Si son muchas y tienes una planilla o el historial de AliExpress, se puede pensar en importarlas; si son pocas, alcanza con el formulario.
+5. **"¿Qué me falta comprar?":** en el plan, la lista de compras llega con los proyectos (iteración 4), porque sale de lo que piden los proyectos menos lo que hay. Mientras tanto, se podría agregar a la iteración 3 una lista simple de **"por comprar"** (componente, cantidad, nota), que luego se convierte en pedido. ¿La quieres ahora o esperas a los proyectos?
+
+Para revisar a mano, porque la revisión automática no lo cubre: abrir un **PDF** desde la notebook o el celular (en Chrome, el navegador sin pantalla de las pruebas lo descarga en vez de mostrarlo), y **subir una foto desde el celular** para ver cuánto tarda por WiFi.
+
+Ideas para más adelante, sin iteración asignada:
+
+- **Respaldo automático** semanal con un `systemd timer` (OPE-1 está parcial). Ahora que hay fotos y manuales, `data/media` pesa más y vale más respaldarlo.
+- **Etiquetas QR** para las cajas (INV-9).
+- **Diagramas Mermaid** en la explicación (DOC-4).

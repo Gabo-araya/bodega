@@ -195,6 +195,7 @@ Además están los modelos de Django (usuarios, sesiones), de `django-axes` (int
 | Qué | Dónde |
 |---|---|
 | Tests (`pytest`) | `test_files/test_*.py`, con `conftest.py` |
-| Revisión en navegador (Playwright + axe-core) | `test_files/revision_navegador.py` con `ajustes_revision.py` (base `bodega_pruebas`) |
+| Adjuntos en los tests | Carpeta temporal por test (`conftest.py`): nunca `data/media` |
+| Revisión en navegador (Playwright + axe-core) | `test_files/revision_navegador.py` con `ajustes_revision.py` (base `bodega_pruebas`; adjuntos en una carpeta temporal que se vacía en cada corrida) |
 | Descarga verificada de bibliotecas | `test_files/descargar_vendor.py` |
 | Bibliotecas que solo usan las pruebas (axe-core) | `test_files/vendor/` |
