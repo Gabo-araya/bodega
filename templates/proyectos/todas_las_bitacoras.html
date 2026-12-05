@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block titulo %}Bitácora{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1"><i class="bi bi-journal-text" aria-hidden="true"></i> Bitácora</h1>
+<p class="text-body-secondary">Las entradas de todos los proyectos. Para anotar, entre a la pestaña Bitácora del proyecto.</p>
+
+{# Sin JavaScript es un formulario GET normal; con HTMX pide solo los resultados. #}
+<form method="get" action="{% url 'bitacora:lista' %}" role="search" aria-label="Filtrar las entradas"
+      hx-get="{% url 'bitacora:lista' %}" hx-target="#resultados" hx-push-url="true"
+      hx-trigger="input changed delay:400ms from:#id_q, change from:select, submit">
+  <div class="row g-2">
+    <div class="col-12 col-lg-6">{% include 'parciales/campo.html' with campo=filtros.q %}</div>
+    <div class="col-12 col-sm-4 col-lg-2">{% include 'parciales/campo.html' with campo=filtros.tipo %}</div>
+    <div class="col-12 col-sm-4 col-lg-2">{% include 'parciales/campo.html' with campo=filtros.proyecto %}</div>
+    <div class="col-12 col-sm-4 col-lg-2">{% include 'parciales/campo.html' with campo=filtros.publicable %}</div>
+  </div>
+  <div class="d-flex gap-2 mb-3">
+    <button type="submit" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar
+    </button>
+    <a class="btn btn-link btn-sm" href="{% url 'bitacora:lista' %}">Limpiar filtros</a>
+  </div>
+</form>
+
+{# Región viva fuera de #resultados: HTMX cambia solo su texto, así el total se anuncia. #}
+<p id="total-resultados" role="status" class="text-body-secondary">{% include 'parciales/total.html' %}</p>
+
+<div id="resultados">
+  {% include plantilla_resultados %}
+</div>
+{% endblock %}

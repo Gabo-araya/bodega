@@ -43,7 +43,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 |---|---|
 | `settings.py` | Toda la configuración. Los secretos salen de `.env`; si falta algo, gana la opción segura |
 | `urls.py` | `/`, `/entrar/`, `/salir/`, `/salud/`, `/admin/` y las rutas provisionales del menú |
-| `menu.py` | Única definición del menú: una `dataclass` `Seccion` por sección. Una sección con `iteracion` es provisional y muestra en qué iteración llega (desde la iteración 4 no queda ninguna; el mecanismo sigue para las que vengan) |
+| `menu.py` | Única definición del menú: una `dataclass` `Seccion` por sección. Una sección con `iteracion` es provisional y muestra en qué iteración llega (desde la iteración 4 no queda ninguna; el mecanismo sigue para las que vengan). Con siete secciones, `bodega.css` achica el relleno de los enlaces para que el menú quepa en una línea a 1280 px |
 | `context_processors.py` | Entrega el menú a `base.html`, con la sección actual marcada |
 | `views.py` | Inicio, sección provisional, `/salud/` y la redirección del login del admin |
 | `models.py` | `ModeloBase` abstracto (`creado`, `modificado`), `CampoURL` (solo `http`/`https`; completa `https://`) y `Etiqueta` (única sin distinguir mayúsculas) |
@@ -89,6 +89,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/proyectos/<id>/materiales/` | `proyectos.views.materiales`: pestaña Materiales, con lo que falta para armarlo (`servicios.factibilidad`) | Con sesión | GET |
 | `/proyectos/<id>/materiales/editar/` | `proyectos.views.editar_materiales`: materiales no instalados con `core/filas.py`; asignar se limita a lo disponible | Con sesión | GET, POST |
 | `/proyectos/<id>/materiales/<id>/instalar/` | `proyectos.views.instalar_material` → `proyectos.servicios.instalar` | Con sesión | GET, POST |
+| `/bitacora/` | `proyectos.views.todas_las_bitacoras`: las entradas de todos los proyectos (BIT-8, D-028), con búsqueda (título, texto, síntoma, causa y solución) y filtros por tipo, proyecto y publicable (`proyectos.filtros`). Sección propia del menú; vive en `proyectos` (`urls_bitacora.py`) | Con sesión | GET |
 | `/proyectos/<id>/bitacora/` | `proyectos.views.bitacora`: pestaña Bitácora, con la entrada rápida (BIT-9: tipo, texto y foto, todo o nada) y las entradas paginadas (con HTMX, solo la lista) | Con sesión | GET, POST |
 | `/proyectos/<id>/bitacora/nueva/`, `<entrada>/editar/` | `proyectos.views.editar_entrada`: la entrada completa | Con sesión | GET, POST |
 | `/proyectos/<id>/bitacora/<entrada>/` | `proyectos.views.entrada`: la entrada con sus fotos y archivos | Con sesión | GET |
@@ -156,6 +157,7 @@ sequenceDiagram
 | `proyectos/proyecto.html`, `objetivos.html`, `materiales.html`, `archivos.html`, `editar.html`, `editar_filas.html` (objetivos y tareas, materiales), `instalar.html`, `lista.html` | Pestañas Resumen, Objetivos y tareas, Materiales y Archivos. `parciales/proyectos_de_componente.html` va en la ficha del componente (FAC-5) (reutiliza `archivos/parciales/adjuntos.html`), formulario y lista |
 | `compras/por_comprar.html`, `anotar_por_comprar.html` | Lista "por comprar" (casillas con `form="armar"` para no anidar formularios) y el formulario para anotar desde la ficha |
 | `compras/parciales/compras_de_componente.html` | "Compras" en la ficha del componente (COM-5): pedido, cantidad, precio y enlace para volver a comprar |
+| `proyectos/todas_las_bitacoras.html` y `parciales/resultados_bitacora.html` | Todas las bitácoras: el patrón de las listas (filtros GET, HTMX, total anunciado), en tabla |
 | `proyectos/bitacora.html`, `entrada.html`, `editar_entrada.html`, `quitar_entrada.html` | Bitácora (D-028). `parciales/entrada.html` es una entrada en una lista; `parciales/entradas.html`, la lista paginada; la etiqueta `{% tipo_entrada %}` muestra el tipo con ícono y texto (BIT-2), nunca solo con color |
 | `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |
 

@@ -1,0 +1,34 @@
+{% load proyectos %}
+<h2 id="resultados-titulo" class="h5" tabindex="-1">Resultados</h2>
+{% if pagina.object_list %}
+<table class="table table-hover align-middle tabla-inventario">
+  <caption>Entradas de todos los proyectos, la más nueva primero.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Entrada</th>
+      <th scope="col">Tipo</th>
+      <th scope="col" class="d-none d-md-table-cell">Fecha</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for entrada in pagina.object_list %}
+    <tr>
+      <th scope="row" class="fw-normal">
+        <a class="enlace-tactil" href="{{ entrada.get_absolute_url }}">{{ entrada }}</a>
+        <div class="small text-body-secondary">
+          De <a href="{% url 'proyectos:bitacora' entrada.proyecto_id %}">{{ entrada.proyecto.nombre }}</a>{% if entrada.publicable %} · publicable{% endif %}
+          <span class="d-md-none"> · {{ entrada.fecha|date:'j b Y' }}</span>
+        </div>
+      </th>
+      <td>{% tipo_entrada entrada %}</td>
+      <td class="d-none d-md-table-cell"><time datetime="{{ entrada.fecha|date:'c' }}">{{ entrada.fecha|date:'j b Y, H:i' }}</time></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include 'parciales/paginacion.html' with pagina=pagina objetivo='#resultados' enfocar='#resultados-titulo' %}
+{% elif sin_entradas %}
+<p>Todavía no hay entradas. Se anotan en la pestaña Bitácora de cada <a href="{% url 'proyectos:lista' %}">proyecto</a>.</p>
+{% else %}
+<p>Ninguna entrada coincide con los filtros. <a href="{% url 'bitacora:lista' %}">Limpiar filtros</a>.</p>
+{% endif %}

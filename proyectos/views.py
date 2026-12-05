@@ -20,7 +20,12 @@ from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.models import ESTADOS_DISPONIBLES, AjusteInventario
 from proyectos.exportar import csv_para_excel
-from proyectos.filtros import FiltrosProyectos, filtrar_proyectos
+from proyectos.filtros import (
+    FiltrosBitacora,
+    FiltrosProyectos,
+    filtrar_entradas,
+    filtrar_proyectos,
+)
 from proyectos.formularios import (
     MATERIALES,
     OBJETIVOS,
@@ -278,6 +283,23 @@ def bitacora(request, pk):
             EntradaBitacora.objects.filter(proyecto=pk).prefetch_related('adjuntos'),
             ENTRADAS_POR_PAGINA,
         ),
+    )
+
+
+@require_GET
+def todas_las_bitacoras(request):
+    """BIT-8 (D-028): las entradas de todos los proyectos, para buscar, por ejemplo, todos los
+    errores. Misma mecánica que las demás listas: filtros en la URL y HTMX."""
+    filtros = FiltrosBitacora(request.GET)
+    contexto = {
+        'filtros': filtros,
+        'pagina': paginar(request, filtrar_entradas(valores_de_filtros(filtros))),
+        'sin_entradas': not EntradaBitacora.objects.exists(),
+        'sustantivo': 'entrada',
+        'plantilla_resultados': 'proyectos/parciales/resultados_bitacora.html',
+    }
+    return render_htmx(
+        request, 'proyectos/todas_las_bitacoras.html', 'parciales/lista_htmx.html', contexto
     )
 
 

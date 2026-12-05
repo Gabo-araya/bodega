@@ -39,7 +39,7 @@ Respuestas a las preguntas del cierre de la iteración 4:
 |---|---|---|
 | 1 | Modelo de la entrada, adjuntos de bitácora, admin | Hecho |
 | 2 | Pestaña Bitácora: entrada rápida, entrada completa y página de cada entrada con sus archivos | Hecho |
-| 3 | Todas las bitácoras: lista con búsqueda y filtros (tipo, proyecto, publicable), en el menú | Pendiente |
+| 3 | Todas las bitácoras: lista con búsqueda y filtros (tipo, proyecto, publicable), en el menú | Hecho |
 | 4 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -61,3 +61,11 @@ Respuestas a las preguntas del cierre de la iteración 4:
 - **Títulos del Markdown:** en la lista empiezan en `<h4>` (bajo el `<h3>` de cada entrada); en la página de la entrada, en `<h2>` (bajo su `<h1>`).
 - **Revisión en navegador:** 165 páginas, 0 problemas. El botón «Quitar» rojo no tenía contraste suficiente en el tema oscuro: quedó gris, como los demás. Sin JavaScript se anota una entrada rápida con foto. Se revisaron las capturas de la pestaña (claro y celular), la entrada (oscuro) y el formulario completo.
 - **Tests:** 440 pasan (30 nuevos en la iteración); `ruff` limpio; `check --deploy` sin avisos; sin migraciones nuevas.
+
+### Paso 3 — Todas las bitácoras
+
+- **Archivos:** `proyectos/filtros.py` (`FiltrosBitacora`, `filtrar_entradas`), `proyectos/views.py` (`todas_las_bitacoras`), `proyectos/urls_bitacora.py`, `core/urls.py`, `core/menu.py` (sección Bitácora), `static/css/bodega.css`; plantillas `proyectos/todas_las_bitacoras.html` y `parciales/resultados_bitacora.html`; `test_files/test_iteracion_5_todas.py`; `revision_navegador.py`.
+- **La página `/bitacora/`:** las entradas de todos los proyectos, la más nueva primero, en una tabla (entrada, proyecto, tipo y fecha). Se busca en el título, el texto, el síntoma, la causa y la solución; se filtra por tipo («todos mis errores»: `?tipo=error`), por proyecto (solo los que tienen bitácora) y por publicable. Como las demás listas: filtros en la URL, HTMX con el total anunciado y funciona sin JavaScript.
+- **Menú:** con la nueva sección, a 1280 px los botones de tema y salir bajaban a una segunda línea; los enlaces del menú tienen ahora menos relleno a los lados y todo cabe en una línea.
+- **Revisión en navegador:** 174 páginas, 0 problemas; capturas revisadas (claro, oscuro y celular).
+- **Tests:** 452 pasan (12 nuevos); `ruff` limpio; `check --deploy` sin avisos; sin migraciones nuevas.
