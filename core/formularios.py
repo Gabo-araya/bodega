@@ -1,7 +1,12 @@
 """Piezas comunes de los formularios."""
 
+import re
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.db import transaction
+
+from core.models import Etiqueta
 
 # Clase de Bootstrap según el tipo de control.
 CLASES_WIDGET = {
@@ -47,3 +52,60 @@ class EstiloBootstrap:
 
 class FormularioEntrar(EstiloBootstrap, AuthenticationForm):
     pass
+
+
+# --- Etiquetas libres (D-006, D-025), de proyectos y componentes ---
+
+MAXIMO_ETIQUETAS = 10
+LARGO_ETIQUETA = Etiqueta._meta.get_field('nombre').max_length
+
+
+def separar_etiquetas(texto):
+    """'wifi, Bajo consumo,  WiFi' → ['wifi', 'Bajo consumo']: sin vacías ni repetidas (sin
+    distinguir mayúsculas), con los espacios normalizados."""
+    vistas, etiquetas = set(), []
+    for parte in texto.split(','):
+        nombre = re.sub(r'\s+', ' ', parte).strip()
+        if nombre and nombre.lower() not in vistas:
+            vistas.add(nombre.lower())
+            etiquetas.append(nombre)
+    return etiquetas
+
+
+class ConEtiquetas:
+    """Para un ModelForm cuyo modelo tiene `etiquetas` (ManyToMany a core.Etiqueta): un campo
+    de texto separado por comas que crea las etiquetas nuevas y reusa las que ya existen, sin
+    distinguir mayúsculas. Va antes de forms.ModelForm y después de EstiloBootstrap."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['etiquetas_texto'] = forms.CharField(
+            label='Etiquetas',
+            required=False,
+            max_length=500,
+            help_text=self.ayuda_etiquetas,
+        )
+        if self.instance.pk:
+            self.initial['etiquetas_texto'] = ', '.join(
+                e.nombre for e in self.instance.etiquetas.all()
+            )
+
+    def clean_etiquetas_texto(self):
+        etiquetas = separar_etiquetas(self.cleaned_data['etiquetas_texto'])
+        if len(etiquetas) > MAXIMO_ETIQUETAS:
+            raise forms.ValidationError(f'Como máximo {MAXIMO_ETIQUETAS} etiquetas.')
+        if largas := [e for e in etiquetas if len(e) > LARGO_ETIQUETA]:
+            raise forms.ValidationError(
+                f'Cada etiqueta tiene como máximo {LARGO_ETIQUETA} caracteres: «{largas[0]}».'
+            )
+        return etiquetas
+
+    @transaction.atomic
+    def save(self, commit=True):
+        objeto = super().save(commit=commit)
+        etiquetas = []
+        for nombre in self.cleaned_data['etiquetas_texto']:
+            existente = Etiqueta.objects.filter(nombre__iexact=nombre).first()
+            etiquetas.append(existente or Etiqueta.objects.create(nombre=nombre))
+        objeto.etiquetas.set(etiquetas)
+        return objeto

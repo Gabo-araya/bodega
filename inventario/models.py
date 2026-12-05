@@ -200,6 +200,9 @@ class Componente(ModeloBase):
     notas = models.TextField(
         'notas personales', blank=True, help_text='Lo aprendido usándolo. En Markdown.'
     )
+    etiquetas = models.ManyToManyField(
+        'core.Etiqueta', verbose_name='etiquetas', blank=True, related_name='componentes'
+    )  # CAT-4, D-038
     activo = models.BooleanField(
         'activo', default=True, help_text='Desmarcar para ocultarlo sin perder su historial.'
     )

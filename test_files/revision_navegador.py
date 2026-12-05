@@ -204,6 +204,11 @@ def cargar_inventario_de_prueba():
     c3.especificaciones.create(nombre='Voltaje de operación', valor='3,3', unidad='V')
     c3.especificaciones.create(nombre='Flash', valor='4', unidad='MB')
     c3.enlaces.create(titulo='Datasheet', url='https://ejemplo.cl/esp32-c3.pdf')
+    # CAT-4: etiquetas compartidas con los proyectos (D-038).
+    from core.models import Etiqueta
+
+    for nombre in ('wifi', 'bajo consumo'):
+        c3.etiquetas.add(Etiqueta.objects.get_or_create(nombre=nombre)[0])
     Existencia.objects.create(componente=c3, ubicacion=cajon, cantidad=3)
     cargar_adjuntos_de_prueba(c3)
     danado = Existencia.objects.create(
@@ -322,7 +327,7 @@ def cargar_proyectos_de_prueba():
         repositorio='https://github.com/ejemplo/riego-automatico',
     )
     riego.etiquetas.add(
-        Etiqueta.objects.create(nombre='riego'), Etiqueta.objects.create(nombre='wifi')
+        Etiqueta.objects.create(nombre='riego'), Etiqueta.objects.get(nombre='wifi')
     )
     riego.estado = EstadoProyecto.EN_CURSO
     riego.save()

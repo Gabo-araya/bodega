@@ -50,6 +50,8 @@ def buscar(texto):
     if len(texto) < LARGO_MINIMO:
         return []
 
+    # Subconsultas: un join con las etiquetas repetiría el componente o el proyecto.
+    con_etiqueta = contiene(texto, 'etiquetas__nombre')
     con_componente = LineaPedido.objects.filter(contiene(texto, 'componente__nombre'))
     # «3,3 V» o «3,3V»: el valor y la unidad se guardan aparte (BUS-3).
     especificaciones = Especificacion.objects.select_related('componente').annotate(
@@ -66,6 +68,7 @@ def buscar(texto):
             Componente.objects.select_related('categoria')
             .filter(
                 contiene(texto, 'nombre', 'modelo', 'fabricante', 'resumen', 'explicacion', 'notas')
+                | Q(pk__in=Componente.objects.filter(con_etiqueta).values('pk'))
             )
             .order_by('-activo', 'nombre'),
             lambda c: Resultado(
@@ -91,9 +94,10 @@ def buscar(texto):
         _grupo(
             'Proyectos',
             'tools',
-            Proyecto.objects.filter(contiene(texto, 'nombre', 'resumen', 'descripcion')).order_by(
-                '-modificado'
-            ),
+            Proyecto.objects.filter(
+                contiene(texto, 'nombre', 'resumen', 'descripcion')
+                | Q(pk__in=Proyecto.objects.filter(con_etiqueta).values('pk'))
+            ).order_by('-modificado'),
             lambda p: Resultado(p.nombre, p.get_absolute_url(), p.get_estado_display()),
         ),
         _grupo(

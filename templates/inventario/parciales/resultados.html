@@ -18,6 +18,7 @@
       <th scope="row" class="fw-normal">
         <a class="fw-semibold enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>{% if c.modelo %} <span class="text-body-secondary">{{ c.modelo }}</span>{% endif %}
         {% if c.resumen %}<div class="small text-body-secondary">{{ c.resumen }}</div>{% endif %}
+        {% if c.etiquetas.all %}<div class="mt-1"><span class="visually-hidden">Etiquetas: </span>{% include 'parciales/etiquetas.html' with etiquetas=c.etiquetas.all %}</div>{% endif %}
         <div class="small"><a class="enlace-tactil" href="{% url 'inventario:editar' c.pk %}">Editar<span class="visually-hidden"> {{ c.nombre }}</span></a></div>
       </th>
       <td class="d-none d-lg-table-cell">{{ c.categoria.ruta }}</td>

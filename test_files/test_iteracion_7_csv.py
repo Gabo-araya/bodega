@@ -85,7 +85,7 @@ def test_consultas_acotadas(cliente_admin, inventario, django_assert_max_num_que
     # Las mismas con 2 componentes que con 30: no una consulta por fila.
     for i in range(30):
         Componente.objects.create(nombre=f'Resistor {i}', categoria=inventario.categoria)
-    with django_assert_max_num_queries(6):
+    with django_assert_max_num_queries(8):  # Desde la iteración 8, también las etiquetas
         cliente_admin.get('/inventario/csv/')
 
 

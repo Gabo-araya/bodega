@@ -32,7 +32,7 @@ class CampoURL(models.URLField):
 
 
 class Etiqueta(ModeloBase):
-    """D-006, D-025: etiquetas libres, compartidas por proyectos y, más adelante, componentes."""
+    """D-006, D-025, D-038: etiquetas libres, compartidas por proyectos y componentes."""
 
     nombre = models.CharField('nombre', max_length=40)
 

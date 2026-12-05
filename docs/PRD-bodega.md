@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-037) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-038) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -365,6 +365,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-035 | Menú plegable en el celular, con `<details>`, sin JavaScript |
 | D-036 | Sin respaldos automáticos, sin desmontar proyectos y sin calificar compras |
 | D-037 | Ajustes a mano desde la ficha, con un motivo de una lista fija y una nota |
+| D-038 | Etiquetas en los componentes, las mismas de los proyectos |
 
 ---
 
@@ -410,6 +411,7 @@ Al 2026-12-05, tras la iteración 7 y los primeros pasos de la 8. Los que no apa
 | CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
 | CAT-2 | Hecho | 1 | Con 85 categorías iniciales |
 | CAT-3 | Hecho | 1 | |
+| CAT-4 | Hecho | 8 | Las mismas etiquetas de los proyectos (D-038): ficha, lista, filtro, CSV y búsqueda global |
 | CAT-5 | Hecho | 2 | Sección "Fotos y documentos" en la ficha |
 | CAT-6 | Hecho | 1 | |
 | CAT-7 | Hecho | 1 | Un campo de notas en Markdown |

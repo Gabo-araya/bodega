@@ -10,6 +10,7 @@
     <p class="mb-1 text-body-secondary">
       {{ componente.categoria.ruta }}{% if componente.fabricante %} · {{ componente.fabricante }}{% endif %}
     </p>
+    {% if componente.etiquetas.all %}<div class="mb-1"><span class="visually-hidden">Etiquetas: </span>{% include 'parciales/etiquetas.html' with etiquetas=componente.etiquetas.all %}</div>{% endif %}
     {% if not componente.activo %}<p class="mb-1"><span class="badge text-bg-secondary">Desactivado</span> No aparece en la lista del inventario.</p>{% endif %}
   </div>
   <div class="d-flex flex-wrap gap-2">

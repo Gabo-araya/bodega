@@ -3,7 +3,7 @@
 from django import forms
 
 from core.filas import MAXIMO_FILAS, Seccion, filas
-from core.formularios import EstiloBootstrap
+from core.formularios import ConEtiquetas, EstiloBootstrap
 from inventario.models import (
     Categoria,
     Componente,
@@ -28,7 +28,9 @@ def elegir_componente(campo, incluir=()):
     campo.label_from_instance = lambda c: f'{c.nombre} ({c.modelo})' if c.modelo else c.nombre
 
 
-class FormularioComponente(EstiloBootstrap, forms.ModelForm):
+class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
+    ayuda_etiquetas = 'Separadas por comas, por ejemplo: wifi, bajo consumo, 5V tolerante.'
+
     class Meta:
         model = Componente
         fields = [

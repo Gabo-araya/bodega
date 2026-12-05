@@ -5,6 +5,7 @@ from django.db.models import F, Prefetch
 
 from core.formularios import EstiloBootstrap
 from core.listas import LARGO_BUSQUEDA, contiene
+from core.models import Etiqueta
 from inventario.models import Categoria, Componente, Existencia, Ubicacion
 
 STOCK_CON = 'con'
@@ -31,9 +32,15 @@ class FiltrosInventario(EstiloBootstrap, forms.Form):
     categoria = forms.TypedChoiceField(label='Categoría', required=False, coerce=int)
     ubicacion = forms.TypedChoiceField(label='Ubicación', required=False, coerce=int)
     stock = forms.ChoiceField(label='Disponible', required=False, choices=OPCIONES_STOCK)
+    etiqueta = forms.TypedChoiceField(label='Etiqueta', required=False, coerce=int)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['etiqueta'].choices = [('', 'Todas')] + list(
+            Etiqueta.objects.filter(componentes__isnull=False)
+            .distinct()
+            .values_list('pk', 'nombre')
+        )
         self.fields['categoria'].choices = [('', 'Todas')] + Categoria.en_orden_de_arbol()
         self.fields['ubicacion'].choices = [('', 'Todas')] + Ubicacion.en_orden_de_arbol()
 
@@ -46,6 +53,8 @@ def filtrar_componentes(valores):
         consulta = consulta.filter(contiene(texto, 'nombre', 'modelo', 'fabricante', 'resumen'))
     if categoria := valores['categoria']:
         consulta = consulta.filter(categoria__in=Categoria.con_descendientes(categoria))
+    if etiqueta := valores['etiqueta']:
+        consulta = consulta.filter(etiquetas=etiqueta)
     if ubicacion := valores['ubicacion']:
         # Subconsulta: un join directo duplicaría filas y alteraría las sumas de cantidades.
         en_ubicacion = Existencia.objects.filter(
@@ -65,6 +74,6 @@ def filtrar_componentes(valores):
     existencias = Existencia.objects.select_related('ubicacion__padre__padre')
     return (
         consulta.select_related('categoria__padre__padre')
-        .prefetch_related(Prefetch('existencias', queryset=existencias))
+        .prefetch_related(Prefetch('existencias', queryset=existencias), 'etiquetas')
         .order_by('nombre', 'pk')
     )

@@ -22,7 +22,7 @@
         {# FAC-2: solo si tiene materiales por revisar (None: no hay nada que armar). #}
         {% if p.faltan == 0 %}<div class="small"><i class="bi bi-check2-circle" aria-hidden="true"></i> Se puede armar</div>{% elif p.faltan %}<div class="small text-body-secondary">Falta{{ p.faltan|pluralize:"n" }} {{ p.faltan }} componente{{ p.faltan|pluralize }}</div>{% endif %}
       </td>
-      <td class="d-none d-md-table-cell">{% include 'proyectos/parciales/etiquetas.html' with etiquetas=p.etiquetas.all %}</td>
+      <td class="d-none d-md-table-cell">{% include 'parciales/etiquetas.html' with etiquetas=p.etiquetas.all %}</td>
       <td class="d-none d-md-table-cell">{{ p.modificado|date:'j b Y' }}</td>
     </tr>
     {% endfor %}

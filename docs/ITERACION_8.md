@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-05 |
-| **Decisiones** | D-036, D-037 |
+| **Decisiones** | D-036, D-037, D-038 |
 
 ## Objetivo
 
@@ -25,8 +25,10 @@ Que lo registrado **siga siendo cierto** (ajustes a mano con su motivo) y comple
 1. **Sin respaldos automáticos, sin desmontar proyectos y sin calificar compras:** es un proyecto personal y local → D-036.
 2. **Entran también** etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid.
 3. **Ajustes a mano:** motivo de una lista fija con nota, desde la ficha del componente → D-037.
+4. **Etiquetas en los componentes,** las mismas de los proyectos → D-038.
+5. **Costo de un proyecto:** con la última compra de cada componente, todo incluido (envío e impuestos repartidos según lo pagado en pesos); todos los materiales, desglosados por situación; en la pestaña Materiales, y el total en el Resumen → se registra en el paso 4.
 
-Antes de los pasos 4, 5 y 6 quedan preguntas por hacer: qué precio usar para el costo, cómo se escribe una cita y cómo se ven los diagramas sin JavaScript.
+Antes de los pasos 5 y 6 quedan preguntas por hacer: cómo se escribe una cita y cómo se ven los diagramas sin JavaScript.
 
 ## Plan por pasos
 
@@ -34,7 +36,7 @@ Antes de los pasos 4, 5 y 6 quedan preguntas por hacer: qué precio usar para el
 |---|---|---|
 | 1 | Ajustes a mano con su motivo (INV-5) | Hecho |
 | 2 | Filtro de factibilidad en la lista de proyectos (FAC-2) | Hecho |
-| 3 | Etiquetas en los componentes (CAT-4) | Pendiente |
+| 3 | Etiquetas en los componentes (CAT-4) | Hecho |
 | 4 | Costo estimado de un proyecto (PRY-6) | Pendiente |
 | 5 | Citas en la bitácora (BIT-4) | Pendiente |
 | 6 | Diagramas Mermaid (DOC-4) | Pendiente |
@@ -59,3 +61,11 @@ Antes de los pasos 4, 5 y 6 quedan preguntas por hacer: qué precio usar para el
 - **Consultas:** dos para todos los proyectos (sus materiales y las cantidades de esos componentes), no una por proyecto; el filtro va con los demás filtros como subconsulta.
 - **Revisión en navegador:** 199 páginas, 0 problemas. En escritorio, «Falta poco (1 o 2 componentes)» no cabía en la lista: las opciones se acortaron y la explicación pasó a la ayuda del campo.
 - **Tests:** 554 pasan (9 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 3 — Etiquetas en los componentes
+
+- **Archivos:** `core/formularios.py` (`ConEtiquetas`, `separar_etiquetas`, `MAXIMO_ETIQUETAS`, `LARGO_ETIQUETA`: antes en `proyectos/formularios.py`, ahora comunes), `proyectos/formularios.py` (usa `ConEtiquetas`), `inventario/models.py` (`Componente.etiquetas`), migración `inventario/0009`, `inventario/formularios.py`, `inventario/filtros.py` (filtro por etiqueta, etiquetas precargadas), `inventario/views.py` (ficha y CSV), `core/busqueda.py`; plantillas `parciales/etiquetas.html` (antes en `proyectos/parciales/`), `inventario/{editar,componente,lista}.html`, `inventario/parciales/resultados.html`, `proyectos/proyecto.html`, `proyectos/parciales/resultados.html`; `test_files/test_iteracion_8_etiquetas.py`, `test_iteracion_4_proyectos.py`, `test_iteracion_7_csv.py`; `test_files/revision_navegador.py` (el ESP32 con «wifi» y «bajo consumo»).
+- **Qué hace:** el formulario del componente tiene «Etiquetas», separadas por comas, como los proyectos y con las mismas etiquetas: «WiFi» reusa «wifi» si ya existe. Se ven en la ficha (bajo la categoría) y en la lista del inventario (bajo el resumen); el inventario se filtra por etiqueta (solo ofrece las que tienen componentes); el CSV tiene la columna «Etiquetas»; la búsqueda global encuentra por etiqueta componentes **y proyectos**.
+- **Búsqueda:** por etiqueta va como subconsulta, para que un componente con «wifi» y «wifi 6» no salga dos veces (test).
+- **Revisión en navegador:** 199 páginas, 0 problemas. Con el quinto filtro, los del inventario quedaban en dos filas con un hueco: en pantallas anchas ahora van en una.
+- **Tests:** 560 pasan (6 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.

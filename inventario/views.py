@@ -44,6 +44,7 @@ def lista_csv(request):
             c.fabricante,
             c.categoria.ruta,
             c.resumen,
+            ', '.join(e.nombre for e in c.etiquetas.all()),
             c.disponible,
             c.asignado,
             c.total,
@@ -54,7 +55,7 @@ def lista_csv(request):
         for c in filtrar_componentes(valores_de_filtros(FiltrosInventario(request.GET)))
     ]
     encabezados = [
-        'Componente', 'Modelo', 'Fabricante', 'Categoría', 'Resumen', 'Disponible',
+        'Componente', 'Modelo', 'Fabricante', 'Categoría', 'Resumen', 'Etiquetas', 'Disponible',
         'Reservado', 'Total', 'Mínimo', 'Ubicaciones', 'Ficha',
     ]  # fmt: skip
     return respuesta_csv('inventario', encabezados, filas)
@@ -79,6 +80,7 @@ def componente(request, pk):
         .prefetch_related(
             'especificaciones',
             'enlaces',
+            'etiquetas',
             'adjuntos',
             Prefetch('existencias', queryset=existencias),
             Prefetch('compras', queryset=COMPRAS),

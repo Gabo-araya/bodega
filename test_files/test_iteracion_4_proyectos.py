@@ -7,8 +7,8 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
 from archivos.servicios import crear_adjunto
+from core.formularios import separar_etiquetas
 from core.models import Etiqueta
-from proyectos.formularios import separar_etiquetas
 from proyectos.models import CambioEstado, EstadoProyecto, Proyecto
 
 pytestmark = pytest.mark.django_db
