@@ -1,6 +1,6 @@
 from django import template
 
-from proyectos.models import EstadoProyecto
+from proyectos.models import EstadoObjetivo, EstadoProyecto, EstadoTarea
 
 register = template.Library()
 
@@ -17,3 +17,19 @@ CLASES_ESTADO = {
 @register.filter
 def clase_estado_proyecto(estado):
     return CLASES_ESTADO.get(estado, 'text-bg-secondary')
+
+
+CLASES_AVANCE = {
+    EstadoObjetivo.PENDIENTE: 'bg-body-tertiary text-body border',
+    EstadoObjetivo.CUMPLIDO: 'text-bg-success',
+    EstadoObjetivo.DESCARTADO: 'text-bg-secondary',
+    EstadoTarea.EN_CURSO: 'text-bg-primary',
+    EstadoTarea.HECHA: 'text-bg-success',
+    EstadoTarea.DESCARTADA: 'text-bg-secondary',
+}
+
+
+@register.filter
+def clase_avance(estado):
+    """Insignia del estado de un objetivo o una tarea."""
+    return CLASES_AVANCE.get(estado, 'bg-body-tertiary text-body border')

@@ -104,6 +104,9 @@ PAGINAS_CON_SESION = (
     # Proyectos: 1 = Riego automático (completo, con portada), 2 = Estación (mínimo).
     ('proyecto', '/proyectos/1/'),
     ('proyecto-archivos', '/proyectos/1/archivos/'),
+    ('proyecto-objetivos', '/proyectos/1/objetivos/'),
+    ('proyecto-objetivos-editar', '/proyectos/1/objetivos/editar/'),
+    ('proyecto-minimo-objetivos', '/proyectos/2/objetivos/'),
     ('proyecto-minimo', '/proyectos/2/'),
     ('proyecto-minimo-archivos', '/proyectos/2/archivos/'),
     ('proyecto-editar', '/proyectos/1/editar/'),
@@ -255,7 +258,7 @@ def cargar_proyectos_de_prueba():
 
     from archivos.servicios import crear_adjunto
     from core.models import Etiqueta
-    from proyectos.models import EstadoProyecto, Proyecto
+    from proyectos.models import EstadoProyecto, Objetivo, Proyecto, Tarea
 
     riego = Proyecto.objects.create(
         nombre='Riego automático',
@@ -286,6 +289,28 @@ def cargar_proyectos_de_prueba():
     )
     riego.portada = portada
     riego.save()
+    medir = Objetivo.objects.create(proyecto=riego, texto='Medir la humedad de la tierra', orden=0)
+    Objetivo.objects.create(
+        proyecto=riego,
+        texto='Regar sin intervención',
+        estado='cumplido',
+        nota_resultado='Una válvula de 12 V con un relé; el ESP32 la abre 30 s.',
+        orden=1,
+    )
+    Objetivo.objects.create(
+        proyecto=riego, texto='Alimentación solar', estado='descartado', orden=2
+    )
+    Tarea.objects.create(
+        proyecto=riego, objetivo=medir, titulo='Calibrar el sensor capacitivo', estado='hecha'
+    )
+    Tarea.objects.create(
+        proyecto=riego,
+        objetivo=medir,
+        titulo='Probar una semana en la maceta',
+        detalle='Anotar las lecturas a las 8:00 y a las 20:00.',
+        estado='en_curso',
+    )
+    Tarea.objects.create(proyecto=riego, titulo='Dibujar el esquema en KiCad')
     Proyecto.objects.create(nombre='Estación meteorológica')
 
 
@@ -619,6 +644,14 @@ def revisar_sin_javascript(navegador, revisor, clave):
     page.click('button:has-text("Guardar")')
     if 'Salieron de «por comprar»: 2.' not in page.content():
         revisor.anotar('sin-js', 'por-comprar', 'funcional', 'no se pudo armar un pedido')
+
+    # Objetivos de un proyecto sin JavaScript.
+    page.goto(f'{URL}/proyectos/2/objetivos/editar/')
+    page.fill('#id_objetivos-0-texto', 'Medir temperatura y presión')
+    page.fill('#id_tareas-0-titulo', 'Soldar el BME280')
+    page.click('button:has-text("Guardar"):not([name])')
+    if 'Medir temperatura y presión' not in page.content():
+        revisor.anotar('sin-js', 'objetivos', 'funcional', 'no se guardaron los objetivos')
 
     # Subir una foto sin JavaScript: llega a la ficha y se ve su miniatura.
     page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')

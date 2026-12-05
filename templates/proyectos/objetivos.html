@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load proyectos %}
+{% block titulo %}Objetivos y tareas de {{ proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'proyectos/parciales/cabecera.html' %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0">Objetivos y tareas</h2>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'proyectos:editar_objetivos' proyecto.pk %}">
+    <i class="bi bi-pencil" aria-hidden="true"></i> Editar objetivos y tareas
+  </a>
+</div>
+
+{% if plan.objetivos or plan.sueltas %}
+<p class="text-body-secondary">
+  Objetivos cumplidos: {{ plan.cumplidos }} de {{ plan.objetivos_vigentes }} · Tareas hechas: {{ plan.hechas }} de {{ plan.tareas_vigentes }}.
+  Lo descartado no cuenta.
+</p>
+
+{% for o, tareas in plan.objetivos %}
+<section aria-labelledby="objetivo-{{ o.pk }}" class="card mb-3">
+  <div class="card-body">
+    <h3 id="objetivo-{{ o.pk }}" class="h5 card-title d-flex flex-wrap align-items-baseline gap-2">
+      <span class="badge {{ o.estado|clase_avance }}">{{ o.get_estado_display }}</span>
+      <span>{{ o.texto }}</span>
+    </h3>
+    {% if o.nota_resultado %}<p class="mb-2"><span class="fw-semibold">Cómo resultó:</span> {{ o.nota_resultado|linebreaksbr }}</p>{% endif %}
+    {% if tareas %}
+    <ul class="list-group list-group-flush" aria-label="Tareas del objetivo">
+      {% for t in tareas %}{% include 'proyectos/parciales/tarea.html' %}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="small text-body-secondary mb-0">Sin tareas.</p>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+
+{% if plan.sueltas %}
+<section aria-labelledby="titulo-sueltas" class="mb-3">
+  <h3 id="titulo-sueltas" class="h5">{% if plan.objetivos %}Tareas sin objetivo{% else %}Tareas{% endif %}</h3>
+  <ul class="list-group">
+    {% for t in plan.sueltas %}{% include 'proyectos/parciales/tarea.html' %}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% else %}
+<p class="text-body-secondary">Todavía no hay objetivos ni tareas. <a href="{% url 'proyectos:editar_objetivos' proyecto.pk %}">Agregue los primeros</a>: qué debe lograr el proyecto y qué hay que hacer.</p>
+{% endif %}
+{% endblock %}

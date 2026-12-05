@@ -204,3 +204,12 @@ def test_titulos_del_markdown_sin_saltos(texto, esperado):
     html = markdown_a_html(texto)
     for parte in esperado:
         assert parte in html
+
+
+@pytest.mark.parametrize('pestana', ['', 'archivos/'])
+def test_pestanas_en_consultas_acotadas(
+    cliente_admin, riego, pestana, django_assert_max_num_queries
+):
+    # Sesión, usuario, proyecto y sus prefetch: el proyecto se consulta una sola vez.
+    with django_assert_max_num_queries(5):
+        cliente_admin.get(f'/proyectos/{riego.pk}/{pestana}')

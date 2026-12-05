@@ -6,15 +6,17 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 
 from archivos import views as archivos
+from core import filas
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from proyectos.filtros import FiltrosProyectos, filtrar_proyectos
-from proyectos.formularios import FormularioProyecto
-from proyectos.models import Proyecto
+from proyectos.formularios import OBJETIVOS, TAREAS, FormularioProyecto, FormularioSoloProyecto
+from proyectos.models import EstadoObjetivo, EstadoTarea, Proyecto
 
 # PRY-7: (nombre, ruta). Las demás pestañas se suman a medida que existen.
 PESTANAS = [
     ('Resumen', 'proyectos:proyecto'),
+    ('Objetivos y tareas', 'proyectos:objetivos'),
     ('Archivos', 'proyectos:archivos'),
 ]
 
@@ -35,7 +37,10 @@ def lista(request):
 def _ficha(request, pk, pestana, plantilla, consulta=None, **contexto):
     """Página de una pestaña: el proyecto, sus pestañas con la actual marcada y lo propio."""
     proyecto = get_object_or_404(
-        (consulta or Proyecto.objects).select_related('portada').prefetch_related('etiquetas'),
+        # «is None»: un QuerySet en un «or» se evalúa entero para saber si está vacío.
+        (Proyecto.objects if consulta is None else consulta)
+        .select_related('portada')
+        .prefetch_related('etiquetas'),
         pk=pk,
     )
     contexto = {
@@ -57,6 +62,63 @@ def proyecto(request, pk):
         'proyectos/proyecto.html',
         Proyecto.objects.prefetch_related('cambios_de_estado'),
     )
+
+
+@require_GET
+def objetivos(request, pk):
+    """Pestaña Objetivos y tareas: cada objetivo con sus tareas; al final, las sueltas."""
+    return _ficha(
+        request,
+        pk,
+        'Objetivos y tareas',
+        'proyectos/objetivos.html',
+        Proyecto.objects.prefetch_related('objetivos', 'tareas'),
+        plan=_plan,
+    )
+
+
+def _plan(proyecto):
+    """Objetivos con sus tareas, tareas sin objetivo y el avance (lo descartado no cuenta)."""
+    objetivos, tareas = list(proyecto.objetivos.all()), list(proyecto.tareas.all())
+    por_objetivo = {o.pk: [] for o in objetivos}
+    sueltas = []
+    for t in tareas:
+        por_objetivo.get(t.objetivo_id, sueltas).append(t)
+    vigentes_o = [o for o in objetivos if o.estado != EstadoObjetivo.DESCARTADO]
+    vigentes_t = [t for t in tareas if t.estado != EstadoTarea.DESCARTADA]
+    return {
+        'objetivos': [(o, por_objetivo[o.pk]) for o in objetivos],
+        'sueltas': sueltas,
+        'cumplidos': sum(o.estado == EstadoObjetivo.CUMPLIDO for o in vigentes_o),
+        'objetivos_vigentes': len(vigentes_o),
+        'hechas': sum(t.estado == EstadoTarea.HECHA for t in vigentes_t),
+        'tareas_vigentes': len(vigentes_t),
+    }
+
+
+@require_http_methods(['GET', 'POST'])
+def editar_objetivos(request, pk):
+    """Objetivos y tareas en un solo formulario con filas; todo o nada (core/filas.py)."""
+    proyecto = get_object_or_404(Proyecto, pk=pk)
+    datos = request.POST if request.method == 'POST' else None
+    formulario = FormularioSoloProyecto(datos, instance=proyecto)
+    secciones = filas.formsets_de([OBJETIVOS, TAREAS], proyecto, datos)
+    # Se guardan primero las tareas: si en el mismo envío se quita un objetivo, sus tareas ya
+    # están guardadas y el borrado las deja sin objetivo (SET_NULL), en vez de apuntar a nada.
+    if datos is not None and filas.guardar(formulario, secciones[::-1]):
+        messages.success(request, 'Se guardaron los objetivos y las tareas.')
+        if filas.seguir_editando(request):
+            return redirect('proyectos:editar_objetivos', pk=pk)
+        return redirect('proyectos:objetivos', pk=pk)
+
+    volver = reverse('proyectos:objetivos', args=[pk])
+    contexto = {
+        **filas.contexto(formulario, secciones, enviado=datos is not None),
+        'proyecto': proyecto,
+        'migas': [*proyecto.migas(), ('Objetivos y tareas', volver)],
+        'volver': volver,
+    }
+    return render(request, 'proyectos/editar_objetivos.html', contexto)
 
 
 @require_GET

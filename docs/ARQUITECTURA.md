@@ -80,6 +80,8 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/proyectos/` | `proyectos.views.lista` (búsqueda, estado y etiqueta; HTMX) | Con sesión | GET |
 | `/proyectos/nuevo/`, `/proyectos/<id>/editar/` | `proyectos.views.editar` (etiquetas separadas por comas; portada entre las fotos del proyecto) | Con sesión | GET, POST |
 | `/proyectos/<id>/` | `proyectos.views.proyecto`: pestaña Resumen (portada, descripción, repositorio, historial de estados) | Con sesión | GET |
+| `/proyectos/<id>/objetivos/` | `proyectos.views.objetivos`: pestaña Objetivos y tareas, con el avance | Con sesión | GET |
+| `/proyectos/<id>/objetivos/editar/` | `proyectos.views.editar_objetivos`: objetivos y tareas con `core/filas.py` | Con sesión | GET, POST |
 | `/proyectos/<id>/archivos/` | `proyectos.views.archivos_proyecto`: pestaña Archivos | Con sesión | GET |
 | `/proyectos/<id>/adjuntos/nuevo/` | `proyectos.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 
@@ -135,11 +137,11 @@ sequenceDiagram
 | `parciales/paginacion.html` | Paginación común: enlaces normales que HTMX acelera, conservando los filtros (`{% querystring %}`) |
 | `inventario/lista.html` y `inventario/parciales/` | La lista de inventario y sus fragmentos HTMX (`resultados`, `total`, `lista`) |
 | `inventario/editar.html` | Formulario del componente (D-016): datos y tres secciones de filas (`inventario/formularios.py`: `SECCIONES`) |
-| `parciales/filas.html`, `botones_guardar.html` | Secciones de filas y botones de un formulario con filas. La lógica está en `core/filas.py`: `filas()` crea el *formset*, `formsets_de()` los arma con avisos opcionales por sección y filas iniciales propuestas (solo en GET), `guardar()` valida todo y guarda en una transacción (todo o nada), `contexto()` entrega lo que piden las parciales. La usan componentes y pedidos |
+| `parciales/filas.html`, `botones_guardar.html` | Secciones de filas y botones de un formulario con filas. La lógica está en `core/filas.py`: `filas()` crea el *formset*, `filas()` acepta un `formset` propio (p. ej., `FilasDeTareas`, que consulta una sola vez los objetivos para todas las filas). `formsets_de()` los arma con avisos opcionales por sección y filas iniciales propuestas (solo en GET), `guardar()` valida todo y guarda en una transacción (todo o nada), `contexto()` entrega lo que piden las parciales. La usan componentes y pedidos |
 | `parciales/total.html`, `lista_htmx.html` | Total de una lista (`sustantivo`) y respuesta HTMX de una lista (`plantilla_resultados` + total fuera de banda). La usan inventario y pedidos |
 | `compras/lista.html`, `pedido.html`, `editar.html`, `recibir.html`, `parciales/resultados.html`, `parciales/lineas.html` | Pedidos: lista con filtros, ficha con totales y adjuntos, formulario, recepción. Un pedido recibido muestra sus líneas fijas, con lo que llegó y dónde se guardó (D-021) |
 | `proyectos/parciales/cabecera.html` | Cabecera de la ficha de un proyecto: migas, título, estado, Editar y las **pestañas como páginas propias** (PRY-7): `<nav>` con enlaces normales y `aria-current="page"` en la actual. `proyectos.views.PESTANAS` define cuáles hay; `_ficha()` arma el contexto común |
-| `proyectos/proyecto.html`, `archivos.html`, `editar.html`, `lista.html` | Pestañas Resumen y Archivos (reutiliza `archivos/parciales/adjuntos.html`), formulario y lista |
+| `proyectos/proyecto.html`, `objetivos.html`, `archivos.html`, `editar.html`, `editar_objetivos.html`, `lista.html` | Pestañas Resumen, Objetivos y tareas, y Archivos (reutiliza `archivos/parciales/adjuntos.html`), formulario y lista |
 | `compras/por_comprar.html`, `anotar_por_comprar.html` | Lista "por comprar" (casillas con `form="armar"` para no anidar formularios) y el formulario para anotar desde la ficha |
 | `compras/parciales/compras_de_componente.html` | "Compras" en la ficha del componente (COM-5): pedido, cantidad, precio y enlace para volver a comprar |
 | `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |

@@ -54,7 +54,7 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
 |---|---|---|
 | 1 | Modelos (proyectos, etiquetas, ajustes, cantidad mínima, adjuntos de proyecto), disponible con reservas, admin | Hecho |
 | 2 | Lista de proyectos y ficha en pestañas (resumen y archivos), formulario del proyecto | Hecho |
-| 3 | Objetivos y tareas | Pendiente |
+| 3 | Objetivos y tareas | Hecho |
 | 4 | Materiales: asignar, instalar (con ajuste), factibilidad, "en qué proyectos se usa" | Pendiente |
 | 5 | Cantidad mínima y lista de compras calculada, con exportación CSV | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
@@ -81,3 +81,13 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
   - La miniatura de la pestaña Archivos salía vacía en la captura: la revisión tomaba la foto antes de que cargara la imagen diferida. Ahora espera las imágenes y anota como problema la que no carga.
 - **Sin secciones provisionales:** el test que las revisaba quedó vacío; ahora comprueba que **todas** las secciones del menú exigen sesión.
 - **Tests:** 336 pasan (32 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (111 páginas en tres modos).
+
+### Paso 3 — Objetivos y tareas
+
+- **Archivos:** `proyectos/formularios.py` (`FormularioObjetivo`, `FormularioTarea`, `ConOrden`, `FilasDeTareas`, `FormularioSoloProyecto`, secciones `OBJETIVOS` y `TAREAS`), `proyectos/views.py` (`objetivos`, `editar_objetivos`), `proyectos/urls.py`, `proyectos/templatetags/proyectos.py` (`clase_avance`), `core/filas.py` (`filas()` acepta un `formset`); plantillas `proyectos/objetivos.html`, `editar_objetivos.html`, `parciales/tarea.html`; `test_files/test_iteracion_4_objetivos.py`, `test_iteracion_4_proyectos.py`, `revision_navegador.py`.
+- **Pestaña "Objetivos y tareas":** cada objetivo con su estado, cómo resultó y sus tareas; al final, las tareas sin objetivo. Arriba, el avance: objetivos cumplidos y tareas hechas, sin contar lo descartado.
+- **Formulario** con dos secciones de filas, sin JavaScript y todo o nada. El orden es opcional: una fila nueva sin número va al final. La tarea elige objetivo solo entre los del proyecto; para un objetivo recién escrito, "Guardar y seguir editando" primero. Si en el mismo envío se quita un objetivo y se le liga una tarea, las tareas se guardan antes y el borrado las deja sin objetivo, en vez de fallar.
+- **Lo que encontró la revisión:**
+  - Un error del paso 2: `_ficha()` usaba `consulta or Proyecto.objects`, y un QuerySet dentro de un `or` se evalúa entero: cada pestaña consultaba el proyecto dos veces. Ahora hay un límite de consultas en las tres pestañas.
+  - Las filas nuevas traían el orden en 0 (el valor por defecto del modelo), así que lo nuevo quedaba primero, contra lo que dice la ayuda: ahora va vacío.
+- **Tests:** 350 pasan (14 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (120 páginas en tres modos y objetivos guardados sin JavaScript).

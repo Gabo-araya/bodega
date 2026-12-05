@@ -8,7 +8,7 @@ nada, y se ven todos los errores a la vez. La plantilla es templates/parciales/f
 from dataclasses import dataclass
 
 from django.db import transaction
-from django.forms import inlineformset_factory
+from django.forms import BaseInlineFormSet, inlineformset_factory
 
 MAXIMO_FILAS = 50  # Por sección: la entrada siempre acotada
 BOTON_SEGUIR = 'seguir'  # name del botón "Guardar y seguir editando"
@@ -23,12 +23,13 @@ class SinAyudaPorFila:
             campo.help_text = ''
 
 
-def filas(padre, modelo, formulario, extra):
+def filas(padre, modelo, formulario, extra, formset=BaseInlineFormSet):
     formulario = type(formulario.__name__, (SinAyudaPorFila, formulario), {})
     return inlineformset_factory(
         padre,
         modelo,
         form=formulario,
+        formset=formset,
         extra=extra,
         can_delete=True,
         max_num=MAXIMO_FILAS,
