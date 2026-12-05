@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block titulo %}Archivos de {{ proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'proyectos/parciales/cabecera.html' %}
+{% with imagenes=adjuntos.imagenes documentos=adjuntos.documentos url_agregar=adjuntos.url_agregar %}
+{% include 'archivos/parciales/adjuntos.html' %}
+{% endwith %}
+{% if adjuntos.imagenes and not proyecto.portada %}
+<p class="text-body-secondary">Puede elegir una de estas fotos como portada en <a href="{% url 'proyectos:editar' proyecto.pk %}">Editar</a>.</p>
+{% endif %}
+{% endblock %}

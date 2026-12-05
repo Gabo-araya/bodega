@@ -64,6 +64,9 @@ class Proyecto(ModeloBase):
     def get_absolute_url(self):
         return reverse('proyectos:proyecto', args=[self.pk])
 
+    def url_adjuntos(self):
+        return reverse('proyectos:archivos', args=[self.pk])
+
     def migas(self):
         """Ruta de navegación hasta este proyecto: [(texto, url)]."""
         return [('Proyectos', reverse('proyectos:lista')), (self.nombre, self.get_absolute_url())]

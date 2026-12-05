@@ -101,6 +101,14 @@ PAGINAS_CON_SESION = (
     ('subir', '/inventario/1/adjuntos/nuevo/'),
     ('editar-adjunto', '/archivos/1/editar/'),
     ('quitar-adjunto', '/archivos/3/quitar/'),
+    # Proyectos: 1 = Riego automático (completo, con portada), 2 = Estación (mínimo).
+    ('proyecto', '/proyectos/1/'),
+    ('proyecto-archivos', '/proyectos/1/archivos/'),
+    ('proyecto-minimo', '/proyectos/2/'),
+    ('proyecto-minimo-archivos', '/proyectos/2/archivos/'),
+    ('proyecto-editar', '/proyectos/1/editar/'),
+    ('proyecto-nuevo', '/proyectos/nuevo/'),
+    ('proyectos-sin-resultados', '/proyectos/?estado=abandonado'),
 )
 
 
@@ -169,6 +177,7 @@ def cargar_inventario_de_prueba():
         if i % 3:
             Existencia.objects.create(componente=r, ubicacion=caja, cantidad=10)
     cargar_pedidos_de_prueba(c3)
+    cargar_proyectos_de_prueba()
 
 
 def cargar_pedidos_de_prueba(c3):
@@ -239,6 +248,45 @@ def cargar_pedidos_de_prueba(c3):
         titulo='Comprobante de AliExpress',
         tipo='comprobante',
     )
+
+
+def cargar_proyectos_de_prueba():
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from archivos.servicios import crear_adjunto
+    from core.models import Etiqueta
+    from proyectos.models import EstadoProyecto, Proyecto
+
+    riego = Proyecto.objects.create(
+        nombre='Riego automático',
+        resumen='Riega el huerto cuando la tierra está seca',
+        descripcion=(
+            '### Idea\n\nUn **ESP32-C3** lee un sensor de humedad capacitivo y abre una '
+            'válvula de 12 V con un relé.\n\n- Bajo consumo: *deep sleep* entre lecturas\n'
+            '- Avisos por WiFi'
+        ),
+        repositorio='https://github.com/ejemplo/riego-automatico',
+    )
+    riego.etiquetas.add(
+        Etiqueta.objects.create(nombre='riego'), Etiqueta.objects.create(nombre='wifi')
+    )
+    riego.estado = EstadoProyecto.EN_CURSO
+    riego.save()
+    portada = crear_adjunto(
+        SimpleUploadedFile('riego.png', imagen_de_prueba()),
+        proyecto=riego,
+        titulo='Prototipo en la protoboard',
+        texto_alternativo='Placa azul con el chip al centro, montada para el riego',
+    )
+    crear_adjunto(
+        SimpleUploadedFile('riego.ino', b'void loop() { leerHumedad(); }'),
+        proyecto=riego,
+        titulo='Programa principal',
+        tipo='codigo',
+    )
+    riego.portada = portada
+    riego.save()
+    Proyecto.objects.create(nombre='Estación meteorológica')
 
 
 def imagen_de_prueba(ancho=800, alto=600):
@@ -323,6 +371,18 @@ class Revisor:
 
     def revisar(self, page, modo, nombre, errores_consola):
         self.revisadas += 1
+        # Las imágenes diferidas (loading="lazy") se cargan antes de la captura; una que no
+        # carga es un problema, no un recuadro vacío que pasa inadvertido.
+        rotas = page.evaluate(
+            """async () => {
+                const imagenes = [...document.images];
+                imagenes.forEach(i => { i.loading = 'eager'; });
+                await Promise.all(imagenes.map(i => i.decode().catch(() => null)));
+                return imagenes.filter(i => !i.naturalWidth).map(i => i.getAttribute('src'));
+            }"""
+        )
+        if rotas:
+            self.anotar(modo, nombre, 'imagen-rota', rotas)
         page.screenshot(path=CAPTURAS / f'{modo}-{nombre}.png', full_page=True)
 
         # Runtime.evaluate no pasa por la CSP: axe se inyecta sin abrirle la puerta a nadie.

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load textos %}
+{% block titulo %}{{ proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'proyectos/parciales/cabecera.html' %}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-8">
+    {% if proyecto.portada %}
+    <figure class="mb-4">
+      <a href="{{ proyecto.portada.get_absolute_url }}"><img class="portada-proyecto rounded border" src="{{ proyecto.portada.url_miniatura }}" alt="{{ proyecto.portada.texto_alternativo }}"></a>
+      <figcaption class="small text-body-secondary mt-1">{{ proyecto.portada.titulo }}</figcaption>
+    </figure>
+    {% endif %}
+
+    <section aria-labelledby="titulo-descripcion" class="mb-4">
+      <h2 id="titulo-descripcion" class="h4">Descripción</h2>
+      {% if proyecto.descripcion %}
+      <div class="contenido-markdown">{{ proyecto.descripcion|markdown_seguro }}</div>
+      {% else %}
+      <p class="text-body-secondary">Sin descripción. <a href="{% url 'proyectos:editar' proyecto.pk %}">Escriba la idea</a>: cómo funciona y para qué.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <section aria-labelledby="titulo-datos" class="mb-4">
+      <h2 id="titulo-datos" class="h5">Datos</h2>
+      <dl class="mb-0">
+        <dt>Etiquetas</dt>
+        <dd>{% include 'proyectos/parciales/etiquetas.html' with etiquetas=proyecto.etiquetas.all %}</dd>
+        <dt>Repositorio</dt>
+        <dd>{% if proyecto.repositorio %}<a class="text-break" href="{{ proyecto.repositorio }}" target="_blank" rel="noopener noreferrer">{{ proyecto.repositorio }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (se abre en otra pestaña)</span></a>{% else %}<span class="text-body-secondary">—</span>{% endif %}</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="titulo-historial" class="mb-4">
+      <h2 id="titulo-historial" class="h5">Historial de estados</h2>
+      <p class="small text-body-secondary">Sin plazos: solo cuándo cambió.</p>
+      <ol class="list-unstyled small">
+        {% for c in proyecto.cambios_de_estado.all %}
+        <li class="mb-1"><time datetime="{{ c.creado|date:'c' }}">{{ c.creado|date:'j \d\e F \d\e Y' }}</time>: {% if c.anterior %}{{ c.get_anterior_display }} → {{ c.get_nuevo_display }}{% else %}se anotó como «{{ c.get_nuevo_display }}»{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+{% endblock %}

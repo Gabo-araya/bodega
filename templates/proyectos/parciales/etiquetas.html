@@ -1,0 +1,1 @@
+{% if etiquetas %}<ul class="list-unstyled d-flex flex-wrap gap-1 mb-0">{% for e in etiquetas %}<li><span class="badge rounded-pill bg-body-tertiary text-body border">{{ e.nombre }}</span></li>{% endfor %}</ul>{% else %}<span class="text-body-secondary">—</span>{% endif %}

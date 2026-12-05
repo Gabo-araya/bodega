@@ -6,11 +6,16 @@ blanca de etiquetas y atributos. Sin imágenes externas (la CSP las bloquearía 
 sin `id` (podrían chocar con los de la página) y enlaces solo http, https o mailto.
 """
 
+import re
+
 import markdown
 import nh3
 
-# Los títulos del texto empiezan en <h3>: la página ya tiene su <h1> y sus secciones <h2>.
+# Los títulos del texto empiezan en <h3>: la página ya tiene su <h1> y sus secciones <h2>. Se
+# cuenta desde el título más alto que se usó: quien empieza con `###` también obtiene <h3>, sin
+# saltos de nivel (WCAG 1.3.1).
 NIVEL_TITULOS = 3
+TITULO = re.compile(r'<(/?)h([1-6])\b')
 
 ETIQUETAS = {
     'p', 'br', 'hr', 'strong', 'em', 'del', 'sub', 'sup', 'code', 'pre', 'blockquote',
@@ -24,11 +29,8 @@ ESQUEMAS = {'http', 'https', 'mailto'}
 def markdown_a_html(texto):
     if not texto:
         return ''
-    html = markdown.markdown(
-        texto,
-        extensions=['extra', 'sane_lists', 'toc'],
-        extension_configs={'toc': {'baselevel': NIVEL_TITULOS}},
-        output_format='html',
+    html = _ajustar_titulos(
+        markdown.markdown(texto, extensions=['extra', 'sane_lists'], output_format='html')
     )
     return nh3.clean(
         html,
@@ -37,3 +39,15 @@ def markdown_a_html(texto):
         url_schemes=ESQUEMAS,
         link_rel='noopener noreferrer nofollow',
     )
+
+
+def _ajustar_titulos(html):
+    """Corre todos los títulos para que el más alto quede en NIVEL_TITULOS (máximo <h6>).
+
+    El código de un bloque llega escapado (&lt;h1&gt;): no lo toca.
+    """
+    niveles = [int(n) for _, n in TITULO.findall(html)]
+    if not niveles:
+        return html
+    desplazamiento = NIVEL_TITULOS - min(niveles)
+    return TITULO.sub(lambda m: f'<{m[1]}h{min(int(m[2]) + desplazamiento, 6)}', html)

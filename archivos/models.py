@@ -114,7 +114,11 @@ class Adjunto(ModeloBase):
         return self.componente or self.pedido or self.proyecto
 
     def url_dueno(self):
-        return f'{self.dueno.get_absolute_url()}#adjuntos'
+        """Donde se ven los adjuntos del dueño: su ficha, o su pestaña de archivos si la tiene."""
+        dueno = self.dueno
+        if hasattr(dueno, 'url_adjuntos'):
+            return f'{dueno.url_adjuntos()}#adjuntos'
+        return f'{dueno.get_absolute_url()}#adjuntos'
 
     @property
     def es_imagen(self):

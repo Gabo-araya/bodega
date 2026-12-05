@@ -31,6 +31,7 @@ urlpatterns = [
     path('archivos/', include('archivos.urls')),
     path('pedidos/', include('compras.urls')),
     path('por-comprar/', include('compras.urls_por_comprar')),
+    path('proyectos/', include('proyectos.urls')),
 ]
 
 # Secciones del menú que todavía no existen (core/menu.py).

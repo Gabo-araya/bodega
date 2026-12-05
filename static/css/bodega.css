@@ -88,3 +88,11 @@ main:focus {
   object-fit: contain;
   background-color: var(--bs-tertiary-bg);
 }
+
+/* Portada de un proyecto (D-023): la miniatura de 480 px, sin estirarla. */
+.portada-proyecto {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  background-color: var(--bs-tertiary-bg);
+}

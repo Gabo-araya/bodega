@@ -1,0 +1,33 @@
+{% load proyectos %}
+<h2 id="resultados-titulo" class="h5" tabindex="-1">Resultados</h2>
+{% if pagina.object_list %}
+<table class="table table-hover align-middle tabla-inventario">
+  <caption>Proyectos, los modificados más recientemente primero.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Proyecto</th>
+      <th scope="col">Estado</th>
+      <th scope="col" class="d-none d-md-table-cell">Etiquetas</th>
+      <th scope="col" class="d-none d-md-table-cell">Modificado</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in pagina.object_list %}
+    <tr>
+      <th scope="row" class="fw-normal">
+        <a class="enlace-tactil" href="{{ p.get_absolute_url }}">{{ p.nombre }}</a>
+        {% if p.resumen %}<div class="small text-body-secondary">{{ p.resumen }}</div>{% endif %}
+      </th>
+      <td><span class="badge {{ p.estado|clase_estado_proyecto }}">{{ p.get_estado_display }}</span></td>
+      <td class="d-none d-md-table-cell">{% include 'proyectos/parciales/etiquetas.html' with etiquetas=p.etiquetas.all %}</td>
+      <td class="d-none d-md-table-cell">{{ p.modificado|date:'j b Y' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include 'parciales/paginacion.html' with pagina=pagina objetivo='#resultados' enfocar='#resultados-titulo' %}
+{% elif sin_proyectos %}
+<p>Todavía no hay proyectos. <a href="{% url 'proyectos:nuevo' %}">Agregue el primero</a>: basta una idea.</p>
+{% else %}
+<p>Ningún proyecto coincide con los filtros. <a href="{% url 'proyectos:lista' %}">Limpiar filtros</a>.</p>
+{% endif %}

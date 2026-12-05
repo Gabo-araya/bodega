@@ -53,7 +53,7 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Modelos (proyectos, etiquetas, ajustes, cantidad mínima, adjuntos de proyecto), disponible con reservas, admin | Hecho |
-| 2 | Lista de proyectos y ficha en pestañas (resumen y archivos), formulario del proyecto | Pendiente |
+| 2 | Lista de proyectos y ficha en pestañas (resumen y archivos), formulario del proyecto | Hecho |
 | 3 | Objetivos y tareas | Pendiente |
 | 4 | Materiales: asignar, instalar (con ajuste), factibilidad, "en qué proyectos se usa" | Pendiente |
 | 5 | Cantidad mínima y lista de compras calculada, con exportación CSV | Pendiente |
@@ -68,3 +68,16 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
 - **Historial de estados:** el proyecto recuerda su estado al cargarse y, al guardar un cambio, crea el `CambioEstado`, también desde el admin.
 - **Migraciones:** Django partió en dos las de `inventario` y `archivos` por las referencias cruzadas con `proyectos`; se aplicaron en la base real sin problemas.
 - **Tests:** 304 pasan (10 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (sin pantallas nuevas en este paso).
+
+### Paso 2 — Lista, ficha en pestañas y formulario
+
+- **Archivos:** `proyectos/views.py`, `urls.py`, `filtros.py`, `formularios.py`, `templatetags/proyectos.py` (nuevos), `proyectos/models.py` (`url_adjuntos`), `archivos/models.py` (`url_dueno` respeta `url_adjuntos`), `core/menu.py` y `core/urls.py` ("Proyectos" deja de ser provisional), `core/textos.py`, `static/css/bodega.css`; plantillas `proyectos/lista.html`, `proyecto.html`, `archivos.html`, `editar.html` y `parciales/` (`resultados`, `cabecera`, `etiquetas`); `test_files/test_iteracion_4_proyectos.py`, `test_iteracion_0_base.py`, `test_iteracion_1_ficha.py`, `revision_navegador.py`.
+- **Lista** en `/proyectos/`: búsqueda (nombre, resumen, descripción), estado y etiqueta, con HTMX y sin JavaScript; los modificados más recientemente primero.
+- **Ficha en pestañas como páginas propias** (PRY-7): Resumen (portada, descripción en Markdown, etiquetas, repositorio e historial de estados, sin plazos) y Archivos. Las demás pestañas se suman en los pasos 3 y 4. Subir, editar o quitar un archivo vuelve a la pestaña Archivos.
+- **Formulario:** nombre, estado, resumen, etiquetas **separadas por comas** (se reutilizan las existentes sin distinguir mayúsculas; como máximo 10), repositorio, portada (solo al editar y si hay fotos; D-023) y descripción. Cambiar el estado lo anota en el historial.
+- **Lo que encontró la revisión:**
+  - axe marcó un salto de títulos: `### Idea` en la descripción daba `<h5>` bajo un `<h2>`. Ahora el filtro de Markdown corre los títulos para que el más alto del texto quede en `<h3>`, también en los componentes (un `## Conexión` suelto pasó de `<h4>` a `<h3>`: el test de la iteración 1 que esperaba `<h4>` esperaba el salto).
+  - En modo oscuro, la insignia "Idea" y las etiquetas eran blancas: ahora usan los colores del tema.
+  - La miniatura de la pestaña Archivos salía vacía en la captura: la revisión tomaba la foto antes de que cargara la imagen diferida. Ahora espera las imágenes y anota como problema la que no carga.
+- **Sin secciones provisionales:** el test que las revisaba quedó vacío; ahora comprueba que **todas** las secciones del menú exigen sesión.
+- **Tests:** 336 pasan (32 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (111 páginas en tres modos).

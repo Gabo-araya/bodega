@@ -32,7 +32,7 @@ SECCIONES = (
     Seccion('Inventario', 'inventario:lista', 'box-seam', '/inventario/'),
     Seccion('Por comprar', 'por_comprar:lista', 'bag', '/por-comprar/'),
     Seccion('Pedidos', 'compras:lista', 'cart', '/pedidos/'),
-    Seccion('Proyectos', 'proyectos', 'tools', '/proyectos/', iteracion=4),
+    Seccion('Proyectos', 'proyectos:lista', 'tools', '/proyectos/'),
     Seccion('Admin', 'admin:index', 'gear', '/admin/', solo_admin=True),
 )
 

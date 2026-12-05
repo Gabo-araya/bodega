@@ -108,7 +108,7 @@ def test_ficha_muestra_todo(cliente_admin, componente):
         'Con pines soldados',
         'Dañado',
         '1,7 a 3,6 V',
-        '<h4>Conexión</h4>',  # ## en el texto: h4, bajo el h2 de la sección
+        '<h3>Conexión</h3>',  # El título más alto del texto queda en h3, bajo el h2 de la sección
         'Se calienta un poco.',
     ):
         assert esperado in html, esperado

@@ -44,8 +44,9 @@ def test_todas_las_secciones_del_menu_responden(cliente_admin, seccion):
     assert cliente_admin.get(seccion.url).status_code == 200
 
 
-@pytest.mark.parametrize('seccion', [s for s in SECCIONES if s.provisional], ids=lambda s: s.nombre)
-def test_secciones_provisionales_exigen_sesion(client, seccion):
+# Desde la iteración 4 ya no quedan secciones provisionales: se revisan todas.
+@pytest.mark.parametrize('seccion', SECCIONES, ids=lambda s: s.nombre)
+def test_secciones_exigen_sesion(client, seccion):
     assert client.get(seccion.url).status_code == 302
 
 

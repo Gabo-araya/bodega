@@ -1,0 +1,23 @@
+{% load proyectos %}
+{# Cabecera común de las pestañas de un proyecto (PRY-7): título, estado, acciones y pestañas. #}
+{% include 'parciales/migas.html' with migas=proyecto.migas|slice:':-1' actual=proyecto.nombre %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ proyecto.nombre }}</h1>
+    <p class="mb-1"><span class="badge {{ proyecto.estado|clase_estado_proyecto }}">{{ proyecto.get_estado_display }}</span></p>
+    {% if proyecto.resumen %}<p class="mb-1 text-body-secondary">{{ proyecto.resumen }}</p>{% endif %}
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'proyectos:editar' proyecto.pk %}">
+    <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+  </a>
+</div>
+
+{# Pestañas como páginas propias (metodología §6): enlaces normales, sin JavaScript. #}
+<nav aria-label="Secciones del proyecto" class="mb-4">
+  <ul class="nav nav-tabs">
+    {% for nombre, url, actual in pestanas %}
+    <li class="nav-item"><a class="nav-link{% if actual %} active{% endif %}" href="{{ url }}"{% if actual %} aria-current="page"{% endif %}>{{ nombre }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>

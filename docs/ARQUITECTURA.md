@@ -31,7 +31,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 |---|---|
 | `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, `Etiqueta` (compartida, D-025), formularios comunes, formularios con filas (`filas.py`), formatos chilenos (`formatos/es/formats.py`: separador de miles `.`, porque Django no trae `es_CL`) |
 | `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin |
-| `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. `subidas.LimiteDeTamano` corta un archivo excesivo mientras llega. El admin no sube archivos. **Para dar adjuntos a un dueño nuevo** (bitácora): su clave foránea en `Adjunto` (y en la restricción y en `Adjunto.dueno`), `migas()` en el modelo dueño, una ruta que llame a `archivos.views.subir(request, proyecto=…)` y la parcial `archivos/parciales/adjuntos.html` en su ficha con `contexto_adjuntos()` |
+| `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. `subidas.LimiteDeTamano` corta un archivo excesivo mientras llega. El admin no sube archivos. **Para dar adjuntos a un dueño nuevo** (bitácora): su clave foránea en `Adjunto` (y en la restricción y en `Adjunto.dueno`), `migas()` en el modelo dueño (y `url_adjuntos()` si sus adjuntos viven en otra página que su ficha, como la pestaña Archivos de un proyecto), una ruta que llame a `archivos.views.subir(request, proyecto=…)` y la parcial `archivos/parciales/adjuntos.html` en su ficha con `contexto_adjuntos()` |
 
 | `compras` | Tiendas, pedidos con sus líneas y la lista "por comprar" (D-019…D-021). Las tiendas se editan en el admin; el estado "recibido" solo lo pone `servicios.recibir()`: en una transacción y con el pedido bloqueado (`select_for_update`), suma a las existencias "nuevo" y anota lo recibido en cada línea, así que una segunda recepción no suma nada |
 
@@ -43,13 +43,13 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 |---|---|
 | `settings.py` | Toda la configuración. Los secretos salen de `.env`; si falta algo, gana la opción segura |
 | `urls.py` | `/`, `/entrar/`, `/salir/`, `/salud/`, `/admin/` y las rutas provisionales del menú |
-| `menu.py` | Única definición del menú: una `dataclass` `Seccion` por sección. Una sección con `iteracion` es provisional y muestra en qué iteración llega |
+| `menu.py` | Única definición del menú: una `dataclass` `Seccion` por sección. Una sección con `iteracion` es provisional y muestra en qué iteración llega (desde la iteración 4 no queda ninguna; el mecanismo sigue para las que vengan) |
 | `context_processors.py` | Entrega el menú a `base.html`, con la sección actual marcada |
 | `views.py` | Inicio, sección provisional, `/salud/` y la redirección del login del admin |
 | `models.py` | `ModeloBase` abstracto (`creado`, `modificado`), `CampoURL` (solo `http`/`https`; completa `https://`) y `Etiqueta` (única sin distinguir mayúsculas) |
 | `formularios.py` | `EstiloBootstrap`: clase de Bootstrap por control y errores ligados al campo (`is-invalid`, `aria-describedby`); con `marcar_errores = False` (filtros) un valor inválido se ignora. `FormularioEntrar` para el login |
 | `htmx.py` | `render_htmx`: página completa o fragmento según `HX-Request`, con `Vary: HX-Request`; la restauración del historial recibe la página completa |
-| `textos.py` y `templatetags/textos.py` | `markdown_a_html` y el filtro `markdown_seguro`: Markdown convertido y sanitizado con `nh3` (SEG-2). Títulos desde `<h3>`, sin `id`, sin imágenes, enlaces solo http, https o mailto |
+| `textos.py` y `templatetags/textos.py` | `markdown_a_html` y el filtro `markdown_seguro`: Markdown convertido y sanitizado con `nh3` (SEG-2). Los títulos se corren para que el más alto del texto quede en `<h3>` (sin saltos de nivel, escriba el usuario `#` o `###`), sin `id`, sin imágenes, enlaces solo http, https o mailto |
 | `listas.py` | `valores_de_filtros` (lo inválido vale `None`), `paginar` (`?pagina=`, 25 por página, con `pagina.rango` abreviado) y `LARGO_BUSQUEDA` |
 
 ## Rutas
@@ -77,7 +77,11 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/pedidos/<id>/adjuntos/nuevo/` | `compras.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/<id>/adjuntos/nuevo/` | `inventario.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente` | Con sesión | GET, POST |
-| `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
+| `/proyectos/` | `proyectos.views.lista` (búsqueda, estado y etiqueta; HTMX) | Con sesión | GET |
+| `/proyectos/nuevo/`, `/proyectos/<id>/editar/` | `proyectos.views.editar` (etiquetas separadas por comas; portada entre las fotos del proyecto) | Con sesión | GET, POST |
+| `/proyectos/<id>/` | `proyectos.views.proyecto`: pestaña Resumen (portada, descripción, repositorio, historial de estados) | Con sesión | GET |
+| `/proyectos/<id>/archivos/` | `proyectos.views.archivos_proyecto`: pestaña Archivos | Con sesión | GET |
+| `/proyectos/<id>/adjuntos/nuevo/` | `proyectos.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 
 ## Flujo de una petición
 
@@ -134,6 +138,8 @@ sequenceDiagram
 | `parciales/filas.html`, `botones_guardar.html` | Secciones de filas y botones de un formulario con filas. La lógica está en `core/filas.py`: `filas()` crea el *formset*, `formsets_de()` los arma con avisos opcionales por sección y filas iniciales propuestas (solo en GET), `guardar()` valida todo y guarda en una transacción (todo o nada), `contexto()` entrega lo que piden las parciales. La usan componentes y pedidos |
 | `parciales/total.html`, `lista_htmx.html` | Total de una lista (`sustantivo`) y respuesta HTMX de una lista (`plantilla_resultados` + total fuera de banda). La usan inventario y pedidos |
 | `compras/lista.html`, `pedido.html`, `editar.html`, `recibir.html`, `parciales/resultados.html`, `parciales/lineas.html` | Pedidos: lista con filtros, ficha con totales y adjuntos, formulario, recepción. Un pedido recibido muestra sus líneas fijas, con lo que llegó y dónde se guardó (D-021) |
+| `proyectos/parciales/cabecera.html` | Cabecera de la ficha de un proyecto: migas, título, estado, Editar y las **pestañas como páginas propias** (PRY-7): `<nav>` con enlaces normales y `aria-current="page"` en la actual. `proyectos.views.PESTANAS` define cuáles hay; `_ficha()` arma el contexto común |
+| `proyectos/proyecto.html`, `archivos.html`, `editar.html`, `lista.html` | Pestañas Resumen y Archivos (reutiliza `archivos/parciales/adjuntos.html`), formulario y lista |
 | `compras/por_comprar.html`, `anotar_por_comprar.html` | Lista "por comprar" (casillas con `form="armar"` para no anidar formularios) y el formulario para anotar desde la ficha |
 | `compras/parciales/compras_de_componente.html` | "Compras" en la ficha del componente (COM-5): pedido, cantidad, precio y enlace para volver a comprar |
 | `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |
