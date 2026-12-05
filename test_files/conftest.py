@@ -14,7 +14,7 @@ def _ajustes_de_prueba(settings):
 
 @pytest.fixture
 def admin(django_user_model):
-    # D-011: el único usuario del sistema.
+    # D-013: los usuarios del sistema son superusuarios.
     return django_user_model.objects.create_superuser('admin', password='clave-de-prueba-larga')
 
 

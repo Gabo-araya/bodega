@@ -1,0 +1,123 @@
+# Arquitectura
+
+Cómo está construido Bodega **hoy**. Lo que viene está en el [PRD](PRD-bodega.md); la historia, en las [iteraciones](HISTORIAL.md).
+
+## Servicios
+
+```mermaid
+flowchart LR
+    N["Notebook u otro equipo<br/>de la red de la casa"] -->|"http://192.168.1.4:8001"| W
+    L["Navegador en el M720q"] -->|"http://127.0.0.1:8001"| W
+    subgraph M720q["M720q · Docker Compose (proyecto bodega)"]
+        W["web<br/>Django + Gunicorn<br/>puerto 8000"] -->|"red interna<br/>172.31.0.0/24"| D[("db<br/>PostgreSQL 17")]
+    end
+    V["venv local<br/>tests y runserver"] -->|"127.0.0.1:5433"| D
+    D --- P["data/postgres"]
+    W --- MD["data/media"]
+```
+
+| Servicio | Imagen | Puerto publicado | Datos | Notas |
+|---|---|---|---|---|
+| `db` | `postgres:17-trixie` | `127.0.0.1:5433` (solo este equipo) | `data/postgres` | `healthcheck` con `pg_isready` |
+| `web` | `bodega-web:local` (del `Dockerfile`) | `0.0.0.0:8001` (red de la casa, D-012) | `data/media` | Gunicorn con 3 workers; estáticos con WhiteNoise; `HEALTHCHECK` contra `/salud/` |
+
+No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31.0.0/24`, evitan chocar con otro proyecto del equipo (`vigia`). Todo es configurable en `.env`.
+
+**Endurecimiento del contenedor `web`:** usuario sin privilegios con el UID/GID del equipo, sistema de archivos de solo lectura (`read_only`, con `tmpfs` en `/tmp`), `cap_drop: [ALL]` y `no-new-privileges`.
+
+## Apps de Django
+
+| App | Contenido |
+|---|---|
+| `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, formularios comunes |
+
+Las apps `inventario`, `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §12).
+
+### `core`
+
+| Archivo | Responsabilidad |
+|---|---|
+| `settings.py` | Toda la configuración. Los secretos salen de `.env`; si falta algo, gana la opción segura |
+| `urls.py` | `/`, `/entrar/`, `/salir/`, `/salud/`, `/admin/` y las rutas provisionales del menú |
+| `menu.py` | Única definición del menú: una `dataclass` `Seccion` por sección. Una sección con `iteracion` es provisional y muestra en qué iteración llega |
+| `context_processors.py` | Entrega el menú a `base.html`, con la sección actual marcada |
+| `views.py` | Inicio, sección provisional, `/salud/` y la redirección del login del admin |
+| `models.py` | `ModeloBase` abstracto (`creado`, `modificado`) |
+| `formularios.py` | `EstiloBootstrap`: clase de Bootstrap por control y errores ligados al campo (`is-invalid`, `aria-describedby`). `FormularioEntrar` para el login |
+
+## Rutas
+
+| Ruta | Vista | Acceso | Métodos |
+|---|---|---|---|
+| `/` | `core.views.inicio` | Con sesión | GET |
+| `/entrar/` | `LoginView` de Django + `FormularioEntrar` | Pública | GET, POST |
+| `/salir/` | `LogoutView` de Django | Con sesión | POST |
+| `/salud/` | `core.views.salud` | Pública, sin caché | GET |
+| `/admin/login/` | `core.views.admin_entrar` → `/entrar/?next=…` | Pública | GET |
+| `/admin/` | Admin de Django | Staff | — |
+| `/inventario/`, `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
+
+## Flujo de una petición
+
+```mermaid
+flowchart TD
+    A[Petición] --> B[SecurityMiddleware<br/>nosniff, referrer, COOP]
+    B --> C[WhiteNoise<br/>¿estático? se entrega aquí]
+    C --> D[Sesión, CSRF, autenticación]
+    D --> E{LoginRequiredMiddleware<br/>¿vista pública o sesión?}
+    E -->|No| F[302 a /entrar/?next=…]
+    E -->|Sí| G[Mensajes, X-Frame-Options, CSP,<br/>HTMX, auditoría, axes]
+    G --> H[Vista]
+    H --> I[Plantilla + context processor del menú]
+```
+
+## Plantillas
+
+| Plantilla | Uso |
+|---|---|
+| `base_comun.html` | El `<head>` compartido: `htmx-config`, CSS, `tema.js` (sin `defer`, para aplicar el tema antes de pintar) y HTMX |
+| `base.html` | Páginas con sesión: "Saltar al contenido", menú, botón de tema, salir, mensajes y `hx-headers` con el token CSRF |
+| `base_simple.html` | Login y errores; no usa la sesión (la 500 se muestra sin contexto) |
+| `entrar.html`, `bloqueado.html` | Login y bloqueo de `django-axes` |
+| `400`, `403`, `403_csrf`, `404`, `500` | Errores en español, sin detalles internos |
+| `parciales/campo.html`, `resumen_errores.html`, `mensajes.html` | Un campo con su error, el resumen de errores y los mensajes |
+
+**Menú sin JavaScript:** no usa el menú colapsable de Bootstrap; en un celular las secciones se acomodan en dos líneas. El botón de tema aparece solo si hay JavaScript.
+
+## Front-end
+
+- Bootstrap 5.3.9, Bootstrap Icons 1.13.2 y HTMX 2.0.11 en `static/vendor/`, sin CDN, verificados por SHA-512 y con huellas SHA-256 en [VERSIONES.md](../static/vendor/VERSIONES.md).
+- `static/css/bodega.css`: estilos propios, incluidos los ajustes de contraste de Bootstrap.
+- `static/js/tema.js`: tema claro, oscuro o automático, guardado en `localStorage`.
+
+## Seguridad
+
+| Medida | Dónde |
+|---|---|
+| Sesión obligatoria en toda vista; públicas solo `/entrar/` y `/salud/` | `LoginRequiredMiddleware`, `@login_not_required` |
+| Una sola puerta de entrada: `/admin/login/` lleva a `/entrar/` con `next` validado | `core.views.admin_entrar` |
+| Fuerza bruta: 5 intentos bloquean usuario + IP por 1 hora | `django-axes` |
+| Contraseñas de 12 caracteres o más | `AUTH_PASSWORD_VALIDATORS` |
+| CSP estricta, sin `unsafe-inline` ni `unsafe-eval`; HTMX sin `eval` ni scripts | `django-csp`, `htmx-config` |
+| `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: same-origin`, COOP | `settings.py` |
+| Cookies `HttpOnly`; sesión de 8 horas | `settings.py` |
+| No arranca con una clave de ejemplo o corta (salvo `DEBUG=True`) | `settings.py` |
+| `Host` permitido solo si está en `DJANGO_ALLOWED_HOSTS` | `settings.py`, `.env` |
+| Auditoría de usuarios y grupos, sin contraseña ni último acceso; de solo lectura en el admin | `django-auditlog` |
+| PostgreSQL solo en `127.0.0.1` | `compose.yaml` |
+| Sin HTTPS: riesgo aceptado en la red de la casa | [DECISIONES.md](DECISIONES.md#riesgos-aceptados) |
+
+`check --deploy` no da avisos; los cuatro de HTTPS están silenciados a propósito (D-012).
+
+## Modelo de datos
+
+Por ahora solo los modelos de Django (usuarios, sesiones), de `django-axes` (intentos de acceso) y de `django-auditlog` (auditoría). `ModeloBase` es abstracto: no crea tablas. El modelo propuesto está en el PRD §6.
+
+## Pruebas
+
+| Qué | Dónde |
+|---|---|
+| Tests (`pytest`) | `test_files/test_*.py`, con `conftest.py` |
+| Revisión en navegador (Playwright + axe-core) | `test_files/revision_navegador.py` con `ajustes_revision.py` (base `bodega_pruebas`) |
+| Descarga verificada de bibliotecas | `test_files/descargar_vendor.py` |
+| Bibliotecas que solo usan las pruebas (axe-core) | `test_files/vendor/` |

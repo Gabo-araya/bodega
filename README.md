@@ -1,0 +1,51 @@
+# Bodega
+
+Inventario personal de componentes de electrónica y microcontroladores, y bitácora de proyectos DIY.
+
+Responde cuatro preguntas: **¿qué tengo y dónde está?**, **¿qué me falta comprar?**, **¿qué puedo hacer con lo que tengo?** y **¿qué aprendí?** Con lo aprendido se arman después artículos para un blog personal.
+
+Corre en un equipo de la casa (el M720q) y se usa desde la red de la casa en **`http://192.168.1.4:8001/`**.
+
+> **Estado:** iteración 0. Están el esqueleto, el login, el menú y la seguridad base. El inventario llega en la iteración 1 (ver [historial](docs/HISTORIAL.md)).
+
+## Stack
+
+Docker + Django 5.2 (LTS) + PostgreSQL 17 + HTMX 2 + Bootstrap 5, según la [metodología](docs/metodologia.md).
+
+## Inicio rápido
+
+Requisitos: Ubuntu con Python 3.12 y Docker con Compose v2.
+
+```bash
+cp .env.example .env && chmod 600 .env     # y completar los cambiar-...
+mkdir -p data/postgres data/media
+docker compose up -d --build
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py createsuperuser
+```
+
+El detalle está en [DESARROLLO.md](docs/DESARROLLO.md).
+
+## Comandos útiles
+
+| Tarea | Comando |
+|---|---|
+| Ver el estado | `docker compose ps` |
+| Ver los logs | `docker compose logs -f web` |
+| Tests | `venv/bin/pytest` |
+| Estilo | `venv/bin/ruff check .` y `venv/bin/ruff format .` |
+| Revisión en navegador | `venv/bin/python test_files/revision_navegador.py` |
+| Respaldo | ver [OPERACION.md](docs/OPERACION.md#respaldos) |
+
+## Documentos
+
+| Documento | Contenido |
+|---|---|
+| [PRD-bodega.md](docs/PRD-bodega.md) | El producto: visión, requisitos y su prioridad |
+| [ARQUITECTURA.md](docs/ARQUITECTURA.md) | Cómo está construido hoy |
+| [DECISIONES.md](docs/DECISIONES.md) | Las decisiones vigentes y los riesgos aceptados |
+| [DESARROLLO.md](docs/DESARROLLO.md) | Instalación, trabajo diario, tests y cómo agregar una pantalla |
+| [OPERACION.md](docs/OPERACION.md) | Arranque, actualización, respaldos, restauración y problemas comunes |
+| [HISTORIAL.md](docs/HISTORIAL.md) | Las iteraciones, cada una con su documento |
+| [metodologia.md](docs/metodologia.md) | Cómo se trabaja en el proyecto |
+| [static/vendor/VERSIONES.md](static/vendor/VERSIONES.md) | Bibliotecas de front-end y sus huellas |

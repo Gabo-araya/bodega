@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-012) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-013) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario (único usuario del sistema) |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -43,7 +43,7 @@ Corre en un equipo de la casa (el M720q) y se usa desde cualquier equipo de la *
 | **Dueño** | La persona que compra componentes, hace los proyectos y escribe el blog. Experiencia técnica | Todo, incluido el admin |
 | **Lector del blog** (futuro) | Lee los artículos fuera del sistema | **Ninguno.** Solo recibe lo que el dueño exporta |
 
-Es un sistema **de un solo usuario, `admin`** (D-011). El modelo de datos no impide sumar más usuarios después, pero no se diseña para eso (ver §10).
+Es un sistema **personal, con dos cuentas: `admin` y `gabo`**, sin tipos de usuario (D-013). El modelo de datos no impide sumar más usuarios después, pero no se diseña para eso (ver §10).
 
 ## 4. Glosario
 
@@ -318,7 +318,7 @@ Al ser una herramienta personal, el éxito es de uso:
 ## 10. Fuera de alcance
 
 - Fechas de término, plazos, diagramas de Gantt o recordatorios de proyectos.
-- Varios usuarios, permisos por usuario o compartir proyectos (D-011).
+- Varios usuarios, permisos por usuario o compartir proyectos (D-013).
 - Leer datos automáticamente desde AliExpress, Amazon u otras tiendas; seguimiento de envíos.
 - Ser el blog o publicar en él directamente.
 - Editor de esquemáticos dentro del sistema (los diagramas se hacen en Fritzing, KiCad, draw.io o Mermaid y se adjuntan).
@@ -343,8 +343,8 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-008 | El proyecto se llama **Bodega** |
 | D-009 | **Lista de compras** como requisito imprescindible (FAC-6) |
 | D-010 | Sin contenedor `worker` en la primera versión |
-| D-011 | **Un solo usuario**: `admin` |
 | D-012 | Se ve desde la **red de la casa** en `http://<IP>:8001/`, sin HTTPS. Reemplaza a D-007 |
+| D-013 | **Dos usuarios**, `admin` y `gabo`, sin tipos de usuario. Reemplaza a D-011 |
 
 ---
 

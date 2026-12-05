@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-05 |
-| **Decisiones** | D-001 a D-006, D-008 a D-012 |
+| **Estado** | Cerrada (2026-12-05 – 2026-12-05) |
+| **Decisiones** | D-001 a D-006, D-008 a D-010, D-012 y D-013 (vigentes) |
 
 ## Objetivo
 
@@ -21,14 +21,14 @@ Definir el producto y dejar funcionando el esqueleto que exige la [metodología]
 
 ## Decisiones del usuario
 
-Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), cada una con opciones y una recomendación. El usuario **aceptó todas las recomendaciones** y precisó que el sistema corre solo en su equipo personal (D-007) y que necesita saber qué le falta comprar (D-009). Durante el paso 3 agregó que habrá un solo usuario, `admin` (D-011), y que necesita verlo desde su notebook en la red de la casa: D-012 reemplaza a D-007. Detalle en [DECISIONES.md](DECISIONES.md).
+Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), cada una con opciones y una recomendación. El usuario **aceptó todas las recomendaciones** y precisó que el sistema corre solo en su equipo personal (D-007) y que necesita saber qué le falta comprar (D-009). Durante el paso 3 agregó que habrá un solo usuario, `admin` (D-011), y que necesita verlo desde su notebook en la red de la casa: D-012 reemplaza a D-007. Al terminar el paso 3 creó dos cuentas, `admin` y `gabo`: D-013 reemplaza a D-011. Detalle en [DECISIONES.md](DECISIONES.md).
 
 ## Diseño
 
 - **Servicios:** `db` (PostgreSQL 17) y `web` (Django + Gunicorn), sin `worker` (D-010). La web se ve desde la red de la casa; la base de datos, solo desde el M720q (D-012).
 - **Apps:** solo `core` en esta iteración. `inventario`, `compras`, `proyectos` y `archivos` llegan con sus iteraciones.
 - **Menú:** Inicio · Inventario · Proyectos · Pedidos · Admin. Las secciones que no existen todavía responden con una página provisional definida en `core/menu.py`.
-- **Lo que no cambia:** la metodología se aplica tal cual, salvo lo que D-012 deja fuera (HTTPS, proxy, HSTS, `PRODUCCION.md`) y lo que D-011 hace innecesario (`core/permisos.py`).
+- **Lo que no cambia:** la metodología se aplica tal cual, salvo lo que D-012 deja fuera (HTTPS, proxy, HSTS, `PRODUCCION.md`) y lo que D-013 hace innecesario (`core/permisos.py`).
 
 ## Plan por pasos
 
@@ -38,7 +38,7 @@ Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), ca
 | 2 | `requirements*.txt`, `pyproject.toml`, `.gitignore`, `.dockerignore`, `.env.example`, `Dockerfile`, `compose.yaml` | Hecho |
 | 3 | Proyecto Django `core`: `settings.py` seguro, `ModeloBase`, login propio, `/salud/`, páginas de error, `base.html` con menú, tema claro/oscuro. **Incluye** el front-end en `static/vendor/`, que las plantillas necesitan para funcionar, y los tests de las reglas del proyecto | Hecho |
 | 4 | Revisión en navegador con Playwright y axe-core (tema claro, oscuro y celular) | Hecho |
-| 5 | `README.md`, `ARQUITECTURA.md`, `DESARROLLO.md`, `OPERACION.md` (arranque, respaldo y restauración) | Pendiente |
+| 5 | `README.md`, `ARQUITECTURA.md`, `DESARROLLO.md`, `OPERACION.md` (arranque, respaldo y restauración) | Hecho |
 
 ## Resultado de cada paso
 
@@ -80,6 +80,28 @@ Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), ca
 - **Resultado:** 27 páginas revisadas con axe, **0 violaciones**, consola limpia y sin desplazamiento horizontal. Las capturas, revisadas a mano en los tres modos, quedan en `test_files/capturas/` (no versionadas).
 - **Tests:** 48 pasan (el test de huellas ahora cubre también `test_files/vendor/`); `ruff check .` limpio.
 
+### Paso 5 — Documentación y cierre
+
+- **Archivos:** `README.md`, `docs/ARQUITECTURA.md`, `docs/DESARROLLO.md` y `docs/OPERACION.md` (reemplaza a `PRODUCCION.md`, D-012).
+- **Comandos de `OPERACION.md` probados de verdad:** respaldo con `pg_dump -Fc` y `tar` de `data/media`; restauración de prueba en una base aparte (`bodega_restauracion`), que recuperó los 2 usuarios; `axes_reset_username` y `axes_list_attempts`; `runserver` con `DJANGO_DEBUG=True` en el puerto 8003 sirve las páginas y los estáticos. El servicio `docker` está habilitado al arrancar el equipo.
+- **D-013 reemplaza a D-011:** el usuario creó dos cuentas, `admin` y `gabo`, ambas superusuarios. `bloqueado.html` ya no menciona solo a `admin` y remite a `OPERACION.md`.
+- **Tests:** 48 pasan; `ruff check .` limpio; revisión en navegador sin problemas.
+
+## Resultado de la iteración
+
+Un sistema que arranca solo con el equipo, se ve desde la red de la casa, exige sesión, resiste la fuerza bruta, tiene una CSP estricta, cumple WCAG 2.2 AA en tema claro, oscuro y celular, y funciona sin JavaScript. Todavía no guarda nada propio: el inventario empieza en la iteración 1.
+
 ## Propuesta para la iteración siguiente
 
-Iteración 1: catálogo e inventario (categorías, componentes, especificaciones, ubicaciones, existencias; lista con búsqueda y ficha), según la sección 12 del PRD.
+**Iteración 1 — Catálogo e inventario** (PRD §12): categorías y ubicaciones jerárquicas (en el admin), componentes con especificaciones, existencias por ubicación y estado, la lista de inventario con búsqueda, filtros y paginación (HTMX) y la ficha del componente. Requisitos CAT-1…3, CAT-9, INV-1…4, INV-6 y parte de FAC-5.
+
+Preguntas para el usuario antes de empezar:
+
+1. **Categorías iniciales:** ¿se cargan unas de partida con una migración de datos (Microcontroladores › Arduino, ESP32, RP2040…; Sensores; Actuadores y motores; Comunicación; Pantallas; Alimentación; Pasivos; Semiconductores; Conectores y cables; Herramientas), o se parte vacío?
+2. **Ubicaciones:** ¿cómo está organizado hoy el taller (estantes, cajas, organizadores con cajones)? Sirve para proponer los niveles y los nombres.
+3. **Carga inicial:** ¿hay una lista de componentes en una planilla para importarla, o se ingresan a mano?
+
+Ideas para más adelante, sin iteración asignada:
+
+- **Respaldo automático** semanal con un `systemd timer` que corra los comandos de `OPERACION.md` y avise si falla.
+- **Etiquetas QR** para las cajas (INV-9): desde el celular, en el WiFi de la casa, se escanea la caja y se ve su contenido.
