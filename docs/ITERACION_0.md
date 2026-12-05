@@ -37,7 +37,7 @@ Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), ca
 | 1 | PRD, decisiones, historial y este documento | Hecho |
 | 2 | `requirements*.txt`, `pyproject.toml`, `.gitignore`, `.dockerignore`, `.env.example`, `Dockerfile`, `compose.yaml` | Hecho |
 | 3 | Proyecto Django `core`: `settings.py` seguro, `ModeloBase`, login propio, `/salud/`, páginas de error, `base.html` con menú, tema claro/oscuro. **Incluye** el front-end en `static/vendor/`, que las plantillas necesitan para funcionar, y los tests de las reglas del proyecto | Hecho |
-| 4 | Revisión en navegador con Playwright y axe-core (tema claro, oscuro y celular) | Pendiente |
+| 4 | Revisión en navegador con Playwright y axe-core (tema claro, oscuro y celular) | Hecho |
 | 5 | `README.md`, `ARQUITECTURA.md`, `DESARROLLO.md`, `OPERACION.md` (arranque, respaldo y restauración) | Pendiente |
 
 ## Resultado de cada paso
@@ -68,6 +68,17 @@ Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), ca
 - **D-012 aplicado:** `APP_IP_WEB=0.0.0.0` en `.env`, `DJANGO_ALLOWED_HOSTS` con `192.168.1.4`. Verificado: `http://192.168.1.4:8001/` responde; un `Host` desconocido recibe 400; el puerto 5433 no responde desde la IP de la red.
 - **Docker:** la imagen se construye, `migrate` corre dentro del contenedor, `web` queda sano (`healthy`) y los estáticos se sirven con hash en el nombre.
 - **Tests:** `test_files/conftest.py` y `test_files/test_iteracion_0_base.py`: sesión obligatoria, `/salud/` pública, todas las secciones del menú responden, `aria-current`, login y errores accesibles, logout solo por POST, login del admin con `next` validado, bloqueo tras 5 intentos, contraseña de 12 caracteres, CSP estricta, cabeceras, plantillas sin código en línea, 404 en español, 500 sin contexto, auditoría sin contraseña, arranque rechazado con clave de ejemplo o corta, y huellas de `static/vendor/`. **47 tests pasan**; `ruff check .` limpio.
+
+### Paso 4 — Revisión en navegador
+
+- **Archivos:** `test_files/revision_navegador.py`, `test_files/ajustes_revision.py` (base `bodega_pruebas` y estáticos sin manifiesto), `test_files/vendor/` con axe-core 4.14.1 y su `VERSIONES.md`, y `static/img/favicon.svg`. `descargar_vendor.py` ahora también baja axe-core, a `test_files/vendor/`, que nunca se sirve. Playwright 1.65.3 queda en `requirements-dev.txt`.
+- **Qué revisa:** recrea `bodega_pruebas` (se niega con cualquier otro nombre), levanta Django con `DEBUG=False` en el puerto 8002 y recorre en Chromium 9 páginas en tema claro, tema oscuro y celular de 390 px. Las páginas son: login, login con error, bloqueo de axes, inicio, las tres secciones, y 404 con sesión y sin ella. En cada una revisa axe-core (WCAG 2.2 A/AA y buenas prácticas), errores de consola y de la CSP, recursos que fallan y desplazamiento horizontal. Además revisa que el primer Tab llegue a "Saltar al contenido" y que el botón de tema recorra claro → oscuro → automático y se conserve al recargar. Sin JavaScript revisa que se pueda entrar, navegar el menú y salir, y que el botón de tema no aparezca.
+- **Problemas que encontró y se corrigieron:**
+  - Contraste bajo 4,5:1 en los enlaces del menú (tema claro) y en los botones "Tema" y "Salir" (ambos temas): los colores por defecto de Bootstrap 5.3 sobre `bg-body-tertiary`. Se usan las variantes `*-text-emphasis` en `bodega.css`.
+  - "Saltar al contenido" empujaba el encabezado al recibir el foco, y el clic siguiente caía en otro lugar. Ahora flota encima.
+  - El navegador pedía `/favicon.ico` y recibía 404: se agregó un ícono.
+- **Resultado:** 27 páginas revisadas con axe, **0 violaciones**, consola limpia y sin desplazamiento horizontal. Las capturas, revisadas a mano en los tres modos, quedan en `test_files/capturas/` (no versionadas).
+- **Tests:** 48 pasan (el test de huellas ahora cubre también `test_files/vendor/`); `ruff check .` limpio.
 
 ## Propuesta para la iteración siguiente
 

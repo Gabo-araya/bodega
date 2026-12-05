@@ -8,5 +8,9 @@ iniconfig==2.3.1                # Dependencia de pytest
 pluggy==1.7.0                   # Dependencia de pytest
 Pygments==2.21.0                # Dependencia de pytest (colorea los errores)
 
+# --- Revisión en navegador (test_files/revision_navegador.py) ---
+playwright==1.65.3              # Controla Chromium; el navegador se instala con `playwright install chromium`
+greenlet==3.5.6                 # Dependencia de playwright
+
 # --- Estilo ---
 ruff==0.17.6                    # Lint (incluye reglas de seguridad) y formato

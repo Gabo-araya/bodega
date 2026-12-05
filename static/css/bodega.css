@@ -9,3 +9,28 @@
 main:focus {
   outline: none;
 }
+
+/* "Saltar al contenido" flota sobre el encabezado: si lo empujara hacia abajo al recibir el
+   foco, el siguiente clic caería en otro lugar al desaparecer. */
+.saltar-contenido:focus {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1080;
+  padding: 0.5rem 1rem;
+  background-color: var(--bs-body-bg);
+  border: 2px solid var(--bs-primary);
+  border-radius: var(--bs-border-radius);
+}
+
+/* Contraste WCAG 1.4.3 (4,5:1). Los colores por defecto de Bootstrap 5.3 no lo alcanzan sobre
+   bg-body-tertiary: el azul de los enlaces del menú en tema claro y el gris de los botones
+   outline-secondary en ambos temas. Las variantes "emphasis" sí, en tema claro y oscuro. */
+.nav-pills {
+  --bs-nav-link-color: var(--bs-primary-text-emphasis);
+  --bs-nav-link-hover-color: var(--bs-emphasis-color);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--bs-secondary-text-emphasis);
+}

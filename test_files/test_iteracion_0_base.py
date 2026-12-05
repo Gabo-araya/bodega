@@ -226,20 +226,24 @@ def test_no_arranca_con_clave_corta():
     assert resultado.returncode != 0
 
 
-# --- Front-end local verificado ---
+# --- Bibliotecas verificadas (static/vendor y test_files/vendor) ---
 
-VERSIONES = RAIZ / 'static' / 'vendor' / 'VERSIONES.md'
+CATALOGOS = [
+    RAIZ / 'static' / 'vendor' / 'VERSIONES.md',
+    RAIZ / 'test_files' / 'vendor' / 'VERSIONES.md',
+]
 FILA_HUELLA = re.compile(r'^\| `([^`]+)` \| `([0-9a-f]{64})` \|$', re.MULTILINE)
 
 
-def test_archivos_de_vendor_coinciden_con_sus_huellas():
-    huellas = dict(FILA_HUELLA.findall(VERSIONES.read_text()))
+@pytest.mark.parametrize('catalogo', CATALOGOS, ids=lambda p: str(p.parent.relative_to(RAIZ)))
+def test_archivos_de_vendor_coinciden_con_sus_huellas(catalogo):
+    huellas = dict(FILA_HUELLA.findall(catalogo.read_text()))
     archivos = {
-        str(p.relative_to(VERSIONES.parent))
-        for p in VERSIONES.parent.rglob('*')
-        if p.is_file() and p != VERSIONES
+        str(p.relative_to(catalogo.parent))
+        for p in catalogo.parent.rglob('*')
+        if p.is_file() and p != catalogo
     }
     assert archivos == set(huellas), 'Hay archivos sin huella o huellas sin archivo'
     for ruta, huella in huellas.items():
-        contenido = (VERSIONES.parent / ruta).read_bytes()
+        contenido = (catalogo.parent / ruta).read_bytes()
         assert hashlib.sha256(contenido).hexdigest() == huella, f'{ruta} cambió'

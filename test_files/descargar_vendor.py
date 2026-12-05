@@ -1,10 +1,13 @@
-"""Descarga el front-end a static/vendor/ desde el registro de npm, verificado por SHA-512.
+"""Descarga bibliotecas de JavaScript y CSS del registro de npm, verificadas por SHA-512.
+
+- static/vendor/: el front-end que sirve la aplicación.
+- test_files/vendor/: lo que solo usan las pruebas (axe-core), que nunca se sirve.
 
 Uso (desde la raíz del proyecto):
     venv/bin/python -I test_files/descargar_vendor.py
 
 Para actualizar una biblioteca: cambiar su versión en PAQUETES, ejecutar el script, revisar
-el cambio en el navegador y copiar la tabla que imprime en static/vendor/VERSIONES.md.
+el cambio en el navegador y copiar la tabla que imprime en el VERSIONES.md de su carpeta.
 
 Metodología §2.4: sin CDN; cada paquete se compara con `dist.integrity` del registro antes de
 extraer nada, y solo se extraen los archivos listados (nunca el paquete completo).
@@ -20,14 +23,17 @@ import urllib.request
 from pathlib import Path
 
 REGISTRO = 'https://registry.npmjs.org'
-DESTINO = Path(__file__).resolve().parent.parent / 'static' / 'vendor'
+RAIZ = Path(__file__).resolve().parent.parent
+FRONT_END = RAIZ / 'static' / 'vendor'
+PRUEBAS = RAIZ / 'test_files' / 'vendor'
 LIMITE_BYTES = 20 * 1024 * 1024  # Ningún paquete de la lista se acerca a esto
 
-# paquete: (versión, licencia, {ruta dentro de package/: ruta en static/vendor/})
+# paquete: (versión, licencia, carpeta, {ruta dentro de package/: ruta dentro de la carpeta})
 PAQUETES = {
     'bootstrap': (
         '5.3.9',
         'MIT',
+        FRONT_END,
         {
             'dist/css/bootstrap.min.css': 'bootstrap/css/bootstrap.min.css',
             # El .map va porque el CSS y el JS lo citan y el almacenamiento con manifiesto
@@ -41,6 +47,7 @@ PAQUETES = {
     'bootstrap-icons': (
         '1.13.2',
         'MIT',
+        FRONT_END,
         {
             'font/bootstrap-icons.min.css': 'bootstrap-icons/bootstrap-icons.min.css',
             'font/fonts/bootstrap-icons.woff2': 'bootstrap-icons/fonts/bootstrap-icons.woff2',
@@ -51,9 +58,19 @@ PAQUETES = {
     'htmx.org': (
         '2.0.11',
         '0BSD',
+        FRONT_END,
         {
             'dist/htmx.min.js': 'htmx/htmx.min.js',
             'LICENSE': 'htmx/LICENSE',
+        },
+    ),
+    'axe-core': (
+        '4.14.1',
+        'MPL-2.0',
+        PRUEBAS,
+        {
+            'axe.min.js': 'axe-core/axe.min.js',
+            'LICENSE': 'axe-core/LICENSE',
         },
     ),
 }
@@ -70,7 +87,7 @@ def leer(url):
     return datos
 
 
-def descargar(paquete, version, archivos):
+def descargar(paquete, version, carpeta, archivos):
     meta = json.loads(leer(f'{REGISTRO}/{paquete}/{version}'))
     integridad = meta['dist']['integrity']
     algoritmo, esperado = integridad.split('-', 1)
@@ -87,24 +104,27 @@ def descargar(paquete, version, archivos):
             miembro = tar.getmember(f'package/{origen}')
             if not miembro.isfile():
                 raise ValueError(f'{paquete}: {origen} no es un archivo normal')
-            ruta = (DESTINO / destino).resolve()
-            if not ruta.is_relative_to(DESTINO):
-                raise ValueError(f'Ruta de destino fuera de static/vendor: {destino}')
+            ruta = (carpeta / destino).resolve()
+            if not ruta.is_relative_to(carpeta):
+                raise ValueError(f'Ruta de destino fuera de {carpeta}: {destino}')
             ruta.parent.mkdir(parents=True, exist_ok=True)
             ruta.write_bytes(tar.extractfile(miembro).read())
     return integridad
 
 
 def main():
-    filas = []
-    for paquete, (version, licencia, archivos) in PAQUETES.items():
-        integridad = descargar(paquete, version, archivos)
+    filas = {}
+    for paquete, (version, licencia, carpeta, archivos) in PAQUETES.items():
+        integridad = descargar(paquete, version, carpeta, archivos)
         lista = ', '.join(f'`{d}`' for d in archivos.values() if not d.endswith('LICENSE'))
-        filas.append(f'| `{paquete}` | {version} | {licencia} | {lista} | `{integridad}` |')
+        fila = f'| `{paquete}` | {version} | {licencia} | {lista} | `{integridad}` |'
+        filas.setdefault(carpeta, []).append(fila)
         print(f'OK {paquete} {version}', file=sys.stderr)
-    print('| Paquete | Versión | Licencia | Archivos | Integridad del paquete (npm) |')
-    print('|---|---|---|---|---|')
-    print('\n'.join(filas))
+    for carpeta, filas_carpeta in filas.items():
+        print(f'\n{carpeta.relative_to(RAIZ)}/VERSIONES.md\n')
+        print('| Paquete | Versión | Licencia | Archivos | Integridad del paquete (npm) |')
+        print('|---|---|---|---|---|')
+        print('\n'.join(filas_carpeta))
 
 
 if __name__ == '__main__':

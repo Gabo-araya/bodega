@@ -1,0 +1,326 @@
+"""Revisión en un navegador real: accesibilidad (axe-core), CSP, consola, tema y celular.
+
+Uso (desde la raíz del proyecto, con el contenedor db arriba):
+    venv/bin/python test_files/revision_navegador.py
+
+Qué hace (metodología §7 y §10):
+1. Recrea la base `bodega_pruebas` (nunca la real: se niega si el nombre no es ese), la migra y
+   crea el usuario admin con una contraseña aleatoria que no se muestra.
+2. Levanta Django en http://127.0.0.1:8002 con DEBUG=False, como en producción.
+3. Recorre las páginas en Chromium en tres modos (tema claro, tema oscuro y celular de 390 px) y
+   uno sin JavaScript. En cada página revisa:
+   - axe-core, con las reglas de WCAG 2.2 A y AA y las buenas prácticas: 0 violaciones;
+   - la consola: ningún error, incluidas las violaciones de la CSP;
+   - que no haya desplazamiento horizontal.
+4. Guarda capturas en test_files/capturas/ y un reporte en test_files/reportes/.
+
+Sale con código 0 solo si no encontró ningún problema.
+"""
+
+import json
+import os
+import secrets
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+os.environ['DJANGO_SETTINGS_MODULE'] = 'test_files.ajustes_revision'
+os.environ['DJANGO_DEBUG'] = 'False'
+
+import django  # noqa: E402
+
+django.setup()
+
+import psycopg  # noqa: E402
+from django.conf import settings  # noqa: E402
+from django.contrib.auth import get_user_model  # noqa: E402
+from django.core.management import call_command  # noqa: E402
+from django.db import connections  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+from psycopg import sql  # noqa: E402
+
+from test_files.ajustes_revision import BASE_PRUEBAS  # noqa: E402
+
+PUERTO = 8002
+URL = f'http://127.0.0.1:{PUERTO}'
+AXE = RAIZ / 'test_files' / 'vendor' / 'axe-core' / 'axe.min.js'
+CAPTURAS = RAIZ / 'test_files' / 'capturas'
+REPORTES = RAIZ / 'test_files' / 'reportes'
+ETIQUETAS_AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
+
+
+@dataclass(frozen=True)
+class Modo:
+    nombre: str
+    esquema: str  # prefers-color-scheme: lo usa el tema automático
+    ancho: int
+    alto: int
+    celular: bool = False
+
+
+MODOS = (
+    Modo('claro', 'light', 1280, 900),
+    Modo('oscuro', 'dark', 1280, 900),
+    Modo('celular', 'light', 390, 844, celular=True),
+)
+
+PAGINAS_SIN_SESION = (('entrar', '/entrar/'), ('404-sin-sesion', '/no-existe/'))
+PAGINAS_CON_SESION = (
+    ('inicio', '/'),
+    ('inventario', '/inventario/'),
+    ('proyectos', '/proyectos/'),
+    ('pedidos', '/pedidos/'),
+    ('404', '/no-existe/'),
+)
+
+
+# --- Preparación ---
+
+
+def preparar_base():
+    """Recrea bodega_pruebas desde cero. Se niega a tocar cualquier otra base."""
+    datos = settings.DATABASES['default']
+    if datos['NAME'] != BASE_PRUEBAS:
+        sys.exit(f'Se niega a correr: la base es {datos["NAME"]!r}, no {BASE_PRUEBAS!r}.')
+    connections.close_all()
+    with psycopg.connect(
+        host=datos['HOST'],
+        port=datos['PORT'],
+        user=datos['USER'],
+        password=datos['PASSWORD'],
+        dbname='postgres',
+        autocommit=True,
+    ) as conexion:
+        nombre = sql.Identifier(BASE_PRUEBAS)
+        conexion.execute(sql.SQL('DROP DATABASE IF EXISTS {} WITH (FORCE)').format(nombre))
+        conexion.execute(sql.SQL('CREATE DATABASE {}').format(nombre))
+    call_command('migrate', verbosity=0)
+    clave = secrets.token_urlsafe(24)
+    get_user_model().objects.create_superuser('admin', password=clave)
+    connections.close_all()
+    return clave
+
+
+def levantar_servidor():
+    servidor = subprocess.Popen(  # noqa: S603
+        [
+            sys.executable,
+            'manage.py',
+            'runserver',
+            f'127.0.0.1:{PUERTO}',
+            '--insecure',
+            '--noreload',
+        ],
+        cwd=RAIZ,
+        env={**os.environ, 'PYTHONPATH': str(RAIZ)},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    for _ in range(50):
+        try:
+            with urllib.request.urlopen(f'{URL}/salud/', timeout=2):  # noqa: S310
+                return servidor
+        except (urllib.error.URLError, ConnectionError):
+            time.sleep(0.2)
+    servidor.terminate()
+    sys.exit('El servidor de revisión no respondió en /salud/.')
+
+
+# --- Revisión de una página ---
+
+
+class Revisor:
+    def __init__(self, axe):
+        self.axe = axe
+        self.problemas = []
+        self.revisadas = 0
+
+    def anotar(self, modo, pagina, tipo, detalle):
+        self.problemas.append({'modo': modo, 'pagina': pagina, 'tipo': tipo, 'detalle': detalle})
+
+    def revisar(self, page, modo, nombre, errores_consola):
+        self.revisadas += 1
+        page.screenshot(path=CAPTURAS / f'{modo}-{nombre}.png', full_page=True)
+
+        # Runtime.evaluate no pasa por la CSP: axe se inyecta sin abrirle la puerta a nadie.
+        page.evaluate(self.axe)
+        resultado = page.evaluate(
+            'etiquetas => axe.run(document, {runOnly: {type: "tag", values: etiquetas}})',
+            ETIQUETAS_AXE,
+        )
+        for violacion in resultado['violations']:
+            self.anotar(
+                modo,
+                nombre,
+                'axe',
+                {
+                    'regla': violacion['id'],
+                    'impacto': violacion['impact'],
+                    'ayuda': violacion['help'],
+                    'elementos': [n['target'] for n in violacion['nodes']],
+                },
+            )
+
+        if page.evaluate(
+            'document.documentElement.scrollWidth > document.documentElement.clientWidth'
+        ):
+            self.anotar(modo, nombre, 'desplazamiento horizontal', page.url)
+
+        for error in errores_consola:
+            self.anotar(modo, nombre, 'consola', error)
+        errores_consola.clear()
+
+
+def abrir_contexto(navegador, modo, javascript=True):
+    contexto = navegador.new_context(
+        color_scheme=modo.esquema,
+        viewport={'width': modo.ancho, 'height': modo.alto},
+        is_mobile=modo.celular,
+        has_touch=modo.celular,
+        java_script_enabled=javascript,
+        locale='es-CL',
+    )
+    page = contexto.new_page()
+    errores = []
+
+    def en_consola(mensaje):
+        # Chrome anota como error el estado de la página misma (404, 429): en las páginas de
+        # error es lo esperado. Los recursos que fallan se revisan aparte, en en_respuesta.
+        if mensaje.type == 'error' and not mensaje.text.startswith('Failed to load resource'):
+            errores.append(mensaje.text)
+
+    def en_respuesta(respuesta):
+        if respuesta.status >= 400 and respuesta.request.resource_type != 'document':
+            errores.append(f'{respuesta.status} al cargar {respuesta.url}')
+
+    page.on('console', en_consola)
+    page.on('response', en_respuesta)
+    page.on('pageerror', lambda e: errores.append(str(e)))
+    return contexto, page, errores
+
+
+def entrar(page, usuario, clave):
+    page.goto(f'{URL}/entrar/')
+    page.fill('#id_username', usuario)
+    page.fill('#id_password', clave)
+    page.click('button[type=submit]')
+
+
+def revisar_modo(navegador, revisor, modo, clave):
+    contexto, page, errores = abrir_contexto(navegador, modo)
+    m = modo.nombre
+
+    for nombre, ruta in PAGINAS_SIN_SESION:
+        page.goto(URL + ruta)
+        revisor.revisar(page, m, nombre, errores)
+
+    entrar(page, 'admin', 'clave-equivocada')
+    revisor.revisar(page, m, 'entrar-con-error', errores)
+
+    # Bloqueo de axes con otro usuario, para no bloquear a admin.
+    for _ in range(6):
+        entrar(page, f'intruso-{m}', 'clave-equivocada')
+    if 'Acceso bloqueado' not in page.content():
+        revisor.anotar(m, 'bloqueado', 'funcional', 'axes no mostró la página de bloqueo')
+    revisor.revisar(page, m, 'bloqueado', errores)
+
+    entrar(page, 'admin', clave)
+    if page.url != f'{URL}/':
+        revisor.anotar(m, 'entrar', 'funcional', f'el login no llevó al inicio: {page.url}')
+    for nombre, ruta in PAGINAS_CON_SESION:
+        page.goto(URL + ruta)
+        revisor.revisar(page, m, nombre, errores)
+
+    revisar_teclado_y_tema(page, revisor, m)
+    contexto.close()
+
+
+def revisar_teclado_y_tema(page, revisor, modo):
+    page.goto(f'{URL}/')
+    page.keyboard.press('Tab')
+    if page.evaluate('document.activeElement.textContent.trim()') != (
+        'Saltar al contenido principal'
+    ):
+        revisor.anotar(modo, 'inicio', 'teclado', 'el primer Tab no llega a "Saltar al contenido"')
+
+    boton = page.locator('[data-tema-boton]')
+    esperados = [('claro', 'light'), ('oscuro', 'dark'), ('automático', None)]
+    for texto, tema in esperados:
+        boton.click()
+        actual = page.locator('[data-tema-nombre]').text_content()
+        aplicado = page.evaluate('document.documentElement.dataset.bsTheme')
+        if actual != texto or (tema and aplicado != tema):
+            revisor.anotar(
+                modo, 'inicio', 'tema', f'esperaba {texto}/{tema}, hay {actual}/{aplicado}'
+            )
+    page.reload()
+    if page.locator('[data-tema-nombre]').text_content() != 'automático':
+        revisor.anotar(modo, 'inicio', 'tema', 'el tema elegido no se conserva al recargar')
+
+
+def revisar_sin_javascript(navegador, revisor, clave):
+    """Mejora progresiva: sin JavaScript se entra, se navega y el botón de tema no aparece."""
+    modo = MODOS[0]
+    contexto, page, errores = abrir_contexto(navegador, modo, javascript=False)
+    entrar(page, 'admin', clave)
+    if page.url != f'{URL}/':
+        revisor.anotar(
+            'sin-js', 'entrar', 'funcional', f'sin JavaScript no se puede entrar: {page.url}'
+        )
+    if page.locator('[data-tema-boton]').is_visible():
+        revisor.anotar('sin-js', 'inicio', 'funcional', 'el botón de tema aparece sin JavaScript')
+    page.click('nav[aria-label="Menú principal"] >> text=Inventario')
+    if not page.url.endswith('/inventario/'):
+        revisor.anotar('sin-js', 'menu', 'funcional', 'el menú no navega sin JavaScript')
+    page.screenshot(path=CAPTURAS / 'sin-js-inventario.png', full_page=True)
+    for error in errores:
+        revisor.anotar('sin-js', 'inventario', 'consola', error)
+    page.click('button:has-text("Salir")')
+    if '/entrar/' not in page.url:
+        revisor.anotar('sin-js', 'salir', 'funcional', 'el logout no funciona sin JavaScript')
+    contexto.close()
+
+
+# --- Programa ---
+
+
+def main():
+    CAPTURAS.mkdir(exist_ok=True)
+    REPORTES.mkdir(exist_ok=True)
+    clave = preparar_base()
+    servidor = levantar_servidor()
+    revisor = Revisor(AXE.read_text())
+    try:
+        with sync_playwright() as p:
+            navegador = p.chromium.launch()
+            for modo in MODOS:
+                revisar_modo(navegador, revisor, modo, clave)
+            revisar_sin_javascript(navegador, revisor, clave)
+            navegador.close()
+    finally:
+        servidor.terminate()
+        servidor.wait(timeout=10)
+
+    reporte = REPORTES / 'revision_navegador.json'
+    reporte.write_text(json.dumps(revisor.problemas, indent=2, ensure_ascii=False))
+    print(f'Páginas revisadas con axe: {revisor.revisadas} (más el recorrido sin JavaScript)')
+    print(f'Capturas en {CAPTURAS.relative_to(RAIZ)}/; reporte en {reporte.relative_to(RAIZ)}')
+    if revisor.problemas:
+        print(f'\n{len(revisor.problemas)} problemas:')
+        for problema in revisor.problemas:
+            print(
+                f'- [{problema["modo"]}] {problema["pagina"]} · {problema["tipo"]}: '
+                f'{json.dumps(problema["detalle"], ensure_ascii=False)}'
+            )
+        sys.exit(1)
+    print('Sin problemas: 0 violaciones de accesibilidad, consola limpia, sin desplazamiento.')
+
+
+if __name__ == '__main__':
+    main()
