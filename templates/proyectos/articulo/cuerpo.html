@@ -1,0 +1,72 @@
+{% load textos %}
+{# El artículo en HTML (BLG-2): la vista previa y la exportación usan esta misma plantilla.    #}
+{# `articulo` (proyectos.articulo.armar) y `n`: niveles de título (titulo, seccion, entrada, texto). #}
+<header>
+  <h{{ n.titulo }}>{{ articulo.proyecto.nombre }}</h{{ n.titulo }}>
+  {% if articulo.proyecto.resumen %}<p class="resumen">{{ articulo.proyecto.resumen }}</p>{% endif %}
+  {% if articulo.portada %}
+  <figure>
+    <img src="{{ articulo.portada.src }}" alt="{{ articulo.portada.alt }}">
+    <figcaption>{{ articulo.portada.titulo }}</figcaption>
+  </figure>
+  {% endif %}
+</header>
+
+{% if articulo.proyecto.descripcion %}{{ articulo.proyecto.descripcion|markdown_seguro:n.seccion }}{% endif %}
+
+{% if articulo.objetivos %}
+<section>
+  <h{{ n.seccion }}>Objetivos</h{{ n.seccion }}>
+  <ul>
+    {% for o in articulo.objetivos %}
+    <li><strong>{{ o.get_estado_display }}:</strong> {{ o.texto }}{% if o.nota_resultado %}. {{ o.nota_resultado }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if articulo.materiales %}
+<section>
+  <h{{ n.seccion }}>Materiales</h{{ n.seccion }}>
+  <table>
+    <thead><tr><th scope="col">Componente</th><th scope="col">Cantidad</th><th scope="col">Para qué</th></tr></thead>
+    <tbody>
+      {% for m in articulo.materiales %}
+      <tr><td>{{ m.componente.nombre }}</td><td>{{ m.cantidad }}</td><td>{{ m.rol }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% for titulo, entradas in articulo.secciones %}
+<section>
+  <h{{ n.seccion }}>{{ titulo }}</h{{ n.seccion }}>
+  {% for a in entradas %}{% with e=a.entrada %}
+  <h{{ n.entrada }}>{{ e }}</h{{ n.entrada }}>
+  <p class="fecha"><time datetime="{{ e.fecha|date:'Y-m-d' }}">{{ e.fecha|date:'j \d\e F \d\e Y' }}</time></p>
+  {% if e.texto_mas_que_resumen %}{{ e.texto|markdown_seguro:n.texto }}{% endif %}
+  {% if e.sintoma %}<p><strong>Síntoma:</strong> {{ e.sintoma|linebreaksbr }}</p>{% endif %}
+  {% if e.causa %}<p><strong>Causa:</strong> {{ e.causa|linebreaksbr }}</p>{% endif %}
+  {% if e.solucion %}<p><strong>Solución:</strong> {{ e.solucion|linebreaksbr }}</p>{% endif %}
+  {% for i in a.imagenes %}
+  <figure>
+    <img src="{{ i.src }}" alt="{{ i.alt }}">
+    <figcaption>{{ i.titulo }}</figcaption>
+  </figure>
+  {% endfor %}
+  {% endwith %}{% endfor %}
+</section>
+{% endfor %}
+
+{% if articulo.galeria %}
+<section>
+  <h{{ n.seccion }}>Fotos</h{{ n.seccion }}>
+  {% for i in articulo.galeria %}
+  <figure>
+    <img src="{{ i.src }}" alt="{{ i.alt }}">
+    <figcaption>{{ i.titulo }}</figcaption>
+  </figure>
+  {% endfor %}
+</section>
+{% endif %}

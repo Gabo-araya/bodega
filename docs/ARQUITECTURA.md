@@ -96,6 +96,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/proyectos/<id>/bitacora/<entrada>/quitar/` | `proyectos.views.quitar_entrada`: confirmar y borrar la entrada con sus archivos | Con sesión | GET, POST |
 | `/proyectos/<id>/bitacora/<entrada>/adjuntos/nuevo/` | Subir un archivo a la entrada (`archivos.views.subir`) | Con sesión | GET, POST |
 | `/proyectos/<id>/archivos/` | `proyectos.views.archivos_proyecto`: pestaña Archivos | Con sesión | GET |
+| `/proyectos/<id>/articulo/` | `proyectos.views.articulo`: pestaña Artículo, la vista previa del borrador para el blog (BLG-4) y qué queda fuera | Con sesión | GET |
 | `/proyectos/<id>/adjuntos/nuevo/` | `proyectos.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 
 ## Flujo de una petición
@@ -157,6 +158,7 @@ sequenceDiagram
 | `proyectos/proyecto.html`, `objetivos.html`, `materiales.html`, `archivos.html`, `editar.html`, `editar_filas.html` (objetivos y tareas, materiales), `instalar.html`, `lista.html` | Pestañas Resumen, Objetivos y tareas, Materiales y Archivos. `parciales/proyectos_de_componente.html` va en la ficha del componente (FAC-5) (reutiliza `archivos/parciales/adjuntos.html`), formulario y lista |
 | `compras/por_comprar.html`, `anotar_por_comprar.html` | Lista "por comprar" (casillas con `form="armar"` para no anidar formularios) y el formulario para anotar desde la ficha |
 | `compras/parciales/compras_de_componente.html` | "Compras" en la ficha del componente (COM-5): pedido, cantidad, precio y enlace para volver a comprar |
+| `proyectos/articulo.html` y `articulo/cuerpo.html` | Vista previa del artículo. `cuerpo.html` es el artículo en sí, con los niveles de título como parámetro (`n`): la misma plantilla sirve para la vista previa y para la exportación. Lo arma `proyectos/articulo.py` (`consulta()` y `armar()`): qué entra (solo lo publicable, nunca precios ni tiendas) está escrito en su docstring |
 | `proyectos/todas_las_bitacoras.html` y `parciales/resultados_bitacora.html` | Todas las bitácoras: el patrón de las listas (filtros GET, HTMX, total anunciado), en tabla |
 | `proyectos/bitacora.html`, `entrada.html`, `editar_entrada.html`, `quitar_entrada.html` | Bitácora (D-028). `parciales/entrada.html` es una entrada en una lista; `parciales/entradas.html`, la lista paginada; la etiqueta `{% tipo_entrada %}` muestra el tipo con ícono y texto (BIT-2), nunca solo con color |
 | `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |

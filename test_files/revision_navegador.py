@@ -127,6 +127,8 @@ PAGINAS_CON_SESION = (
     ('proyecto-entrada-quitar', '/proyectos/1/bitacora/1/quitar/'),
     ('proyecto-entrada-adjunto', '/proyectos/1/bitacora/1/adjuntos/nuevo/'),
     ('proyecto-minimo-bitacora', '/proyectos/2/bitacora/'),
+    ('proyecto-articulo', '/proyectos/1/articulo/'),
+    ('proyecto-minimo-articulo', '/proyectos/2/articulo/'),
     ('bitacora', '/bitacora/'),
     ('bitacora-errores', '/bitacora/?tipo=error'),
     ('bitacora-sin-resultados', '/bitacora/?q=zzzz'),
@@ -314,6 +316,7 @@ def cargar_proyectos_de_prueba():
         proyecto=riego,
         titulo='Prototipo en la protoboard',
         texto_alternativo='Placa azul con el chip al centro, montada para el riego',
+        publicable=True,
     )
     crear_adjunto(
         SimpleUploadedFile('riego.ino', b'void loop() { leerHumedad(); }'),
@@ -389,6 +392,7 @@ def cargar_proyectos_de_prueba():
         entrada=error,
         titulo='Caída de tensión',
         texto_alternativo='Osciloscopio con la tensión cayendo a 2,6 V al encender la bomba',
+        publicable=True,
     )
     EntradaBitacora.objects.create(
         proyecto=riego,
@@ -396,6 +400,7 @@ def cargar_proyectos_de_prueba():
         tipo='avance',
         titulo='Primer riego automático',
         texto='Regó **20 segundos** cuando la humedad bajó del 35 %.',
+        publicable=True,
     )
     EntradaBitacora.objects.create(
         proyecto=riego, tipo='nota', texto='Comprar manguera de 4 mm para el goteo'

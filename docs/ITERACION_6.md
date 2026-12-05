@@ -31,7 +31,7 @@ Respuestas a las preguntas del cierre de la iteración 5:
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Resaltado de código en todo el Markdown (BIT-6, D-031) | Hecho |
-| 2 | El artículo: reunir lo publicable de un proyecto y la vista previa (BLG-2, BLG-4) | Pendiente |
+| 2 | El artículo: reunir lo publicable de un proyecto y la vista previa (BLG-2, BLG-4) | Hecho |
 | 3 | Exportar el `.zip` con Markdown, HTML e imágenes (BLG-1, BLG-3, D-030) | Pendiente |
 | 4 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -46,3 +46,12 @@ Respuestas a las preguntas del cierre de la iteración 5:
 - **Líneas largas:** se parten en vez de desplazarse de lado. axe marcó en el celular que un bloque con desplazamiento no se alcanza con el teclado; además, así no queda escondido el final de la línea.
 - **Revisión en navegador:** 174 páginas, 0 problemas; capturas revisadas (entrada en claro, oscuro y celular).
 - **Tests:** 463 pasan (11 nuevos); `ruff` limpio; `check --deploy` sin avisos; contenedor reconstruido con Pygments; sin migraciones.
+
+### Paso 2 — El artículo y su vista previa
+
+- **Archivos:** `proyectos/articulo.py` (nuevo: `consulta`, `armar`, `nombre_imagen`), `proyectos/views.py` (`articulo`, `NIVELES_VISTA_PREVIA`, pestaña Artículo), `proyectos/urls.py`, `static/css/bodega.css`; plantillas `proyectos/articulo.html` y `articulo/cuerpo.html`; `test_files/test_iteracion_6_articulo.py`; `revision_navegador.py` (portada, una entrada y una foto de la bitácora de ejemplo, publicables).
+- **Qué entra (BLG-2):** del proyecto, el nombre, el resumen, la descripción, los objetivos con su estado y «cómo resultó», y los materiales (componente, cantidad y para qué). De la bitácora, solo las entradas publicables, de la más antigua a la más nueva, agrupadas en «Cómo avanzó», «Lo que salió mal» (con síntoma, causa y solución), «Lo que salió bien», «Lo que aprendí», «Decisiones» y «Notas»; cada una con sus fotos publicables. Al final, las demás fotos publicables del proyecto. La portada entra solo si es publicable.
+- **Qué nunca entra:** precios, tiendas, enlaces de compra, las notas de los materiales, las tareas, lo no publicable y los archivos que no son fotos. La pestaña dice cuántas entradas y fotos quedaron fuera, y dónde marcarlas.
+- **Una sola plantilla** (`articulo/cuerpo.html`) para la vista previa y para la exportación del paso 3: los niveles de título son un parámetro. En la vista previa empiezan en `<h3>`, bajo el nombre del proyecto; en la exportación, en `<h1>`.
+- **Revisión en navegador:** 180 páginas, 0 problemas. En la primera captura los títulos de sección se veían como texto común y las fotos ocupaban toda la pantalla: la vista previa tiene ahora sus propios tamaños de título y fotos de hasta 24 rem de alto.
+- **Tests:** 472 pasan (9 nuevos); `ruff` limpio; `check --deploy` sin avisos; sin migraciones.

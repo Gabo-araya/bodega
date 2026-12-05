@@ -121,3 +121,47 @@ main:focus {
   height: auto;
   background-color: var(--bs-tertiary-bg);
 }
+
+/* Vista previa del artículo (BLG-4). Sus títulos van de h3 a h6 (proyectos.views.
+   NIVELES_VISTA_PREVIA): se ven como en un artículo, más grandes que los del Markdown común. */
+.articulo h3 {
+  font-size: 1.6rem;
+}
+
+.articulo h4 {
+  margin-top: 1.5rem;
+  font-size: 1.3rem;
+  padding-bottom: 0.25rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.articulo h5 {
+  margin-top: 1rem;
+  margin-bottom: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.articulo h6 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.articulo .fecha {
+  font-size: 0.875em;
+  color: var(--bs-secondary-color);
+}
+
+/* Las fotos a lo ancho de la columna, sin pasarse ni ocupar toda la pantalla. */
+.articulo img {
+  max-width: 100%;
+  max-height: 24rem;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--bs-border-radius);
+}
+
+.articulo figcaption {
+  font-size: 0.875em;
+  color: var(--bs-secondary-color);
+}

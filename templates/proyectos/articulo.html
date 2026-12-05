@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titulo %}Artículo de {{ proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'proyectos/parciales/cabecera.html' %}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-4 order-lg-2">
+    <section aria-labelledby="titulo-que-entra" class="card card-body">
+      <h2 id="titulo-que-entra" class="h5">Qué entra</h2>
+      <p class="small">Solo lo publicable. Nunca entran precios, tiendas, enlaces de compra ni las tareas.</p>
+      <ul class="small mb-0">
+        <li>Entradas de bitácora: {{ articulo.entradas_dentro }} {% if articulo.entradas_dentro == 1 %}entra{% else %}entran{% endif %}{% if articulo.entradas_fuera %}; {{ articulo.entradas_fuera }} no {% if articulo.entradas_fuera == 1 %}es publicable{% else %}son publicables{% endif %} y {% if articulo.entradas_fuera == 1 %}queda{% else %}quedan{% endif %} fuera{% endif %}.</li>
+        <li>Fotos: {{ articulo.imagenes|length }} {% if articulo.imagenes|length == 1 %}entra{% else %}entran{% endif %}{% if articulo.fotos_fuera %}; {{ articulo.fotos_fuera }} no {% if articulo.fotos_fuera == 1 %}es publicable{% else %}son publicables{% endif %}{% endif %}.</li>
+        {% if articulo.portada_fuera %}<li>La portada no es publicable: el artículo sale sin portada.</li>{% endif %}
+      </ul>
+      <p class="small mt-2 mb-0">Para sumar algo, márquelo como publicable en la <a href="{% url 'proyectos:bitacora' proyecto.pk %}">bitácora</a> o en los <a href="{% url 'proyectos:archivos' proyecto.pk %}">archivos</a>.</p>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-8 order-lg-1">
+    <h2 class="visually-hidden">Vista previa</h2>
+    {% if articulo.vacio %}
+    <p class="text-body-secondary">Todavía no hay qué publicar: escriba la descripción, los objetivos o marque entradas de la bitácora como publicables.</p>
+    {% else %}
+    {# Los títulos del artículo empiezan en h3: la página ya tiene su h1 y este h2 oculto. #}
+    <article class="articulo contenido-markdown border rounded p-3" aria-label="Vista previa del artículo">
+      {% include 'proyectos/articulo/cuerpo.html' with n=niveles %}
+    </article>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

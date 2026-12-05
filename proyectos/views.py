@@ -19,6 +19,7 @@ from core import filas
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.models import ESTADOS_DISPONIBLES, AjusteInventario
+from proyectos import articulo as blog
 from proyectos.exportar import csv_para_excel
 from proyectos.filtros import (
     FiltrosBitacora,
@@ -54,7 +55,11 @@ PESTANAS = [
     ('Materiales', 'proyectos:materiales'),
     ('Bitácora', 'proyectos:bitacora'),
     ('Archivos', 'proyectos:archivos'),
+    ('Artículo', 'proyectos:articulo'),
 ]
+
+# Niveles de título del artículo en la vista previa: bajo el <h1> del proyecto y un <h2>.
+NIVELES_VISTA_PREVIA = {'titulo': 3, 'seccion': 4, 'entrada': 5, 'texto': 6}
 
 
 @require_GET
@@ -366,6 +371,20 @@ def quitar_entrada(request, pk, entrada_pk):
 @require_http_methods(['GET', 'POST'])
 def agregar_adjunto_entrada(request, pk, entrada_pk):
     return archivos.subir(request, entrada=_entrada(pk, entrada_pk))
+
+
+@require_GET
+def articulo(request, pk):
+    """Pestaña Artículo (BLG-4): la vista previa del borrador para el blog y qué queda fuera."""
+    return _ficha(
+        request,
+        pk,
+        'Artículo',
+        'proyectos/articulo.html',
+        blog.consulta(),
+        articulo=blog.armar,
+        niveles=NIVELES_VISTA_PREVIA,
+    )
 
 
 @require_GET
