@@ -1,6 +1,6 @@
 name: bodega
 
-# D-007: corre solo en este equipo; los puertos se publican únicamente en 127.0.0.1.
+# D-012: la web se ve desde la red de la casa (APP_IP_WEB); la base de datos, solo desde este equipo.
 # D-010: sin contenedor worker en la primera versión.
 
 services:
@@ -32,7 +32,7 @@ services:
     volumes:
       - ${APP_DATA_DIR:-./data}/media:/app/data/media
     ports:
-      - "127.0.0.1:${APP_PUERTO_WEB:-8001}:8000"
+      - "${APP_IP_WEB:-127.0.0.1}:${APP_PUERTO_WEB:-8001}:8000"
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

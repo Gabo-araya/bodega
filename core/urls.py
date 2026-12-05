@@ -1,0 +1,37 @@
+from django.contrib import admin
+from django.contrib.auth import views as auth_views
+from django.urls import path
+
+from core import views
+from core.formularios import FormularioEntrar
+from core.menu import SECCIONES
+
+admin.site.site_header = 'Bodega — administración'
+admin.site.site_title = 'Bodega'
+admin.site.index_title = 'Administración'
+
+urlpatterns = [
+    path('', views.inicio, name='inicio'),
+    path(
+        'entrar/',
+        auth_views.LoginView.as_view(
+            template_name='entrar.html',
+            authentication_form=FormularioEntrar,
+            redirect_authenticated_user=True,
+        ),
+        name='entrar',
+    ),
+    # LogoutView solo acepta POST: un enlace o una imagen no pueden cerrar la sesión.
+    path('salir/', auth_views.LogoutView.as_view(), name='salir'),
+    path('salud/', views.salud, name='salud'),
+    # Antes que admin.site.urls, para que /admin/login/ lleve al login propio.
+    path('admin/login/', views.admin_entrar),
+    path('admin/', admin.site.urls),
+]
+
+# Secciones del menú que todavía no existen (core/menu.py).
+urlpatterns += [
+    path(s.prefijo.lstrip('/'), views.provisional, {'seccion': s}, name=s.ruta)
+    for s in SECCIONES
+    if s.provisional
+]

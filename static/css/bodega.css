@@ -1,0 +1,11 @@
+/* Estilos propios de Bodega. Todo estilo va aquí: la CSP no permite estilos en línea. */
+
+/* Login y páginas de error: una columna angosta y legible. */
+.contenido-simple {
+  max-width: 32rem;
+}
+
+/* El <main> recibe el foco desde "Saltar al contenido": sin borde, porque no es un control. */
+main:focus {
+  outline: none;
+}

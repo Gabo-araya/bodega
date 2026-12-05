@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-05 |
-| **Decisiones** | D-001 a D-010 |
+| **Decisiones** | D-001 a D-006, D-008 a D-012 |
 
 ## Objetivo
 
@@ -21,14 +21,14 @@ Definir el producto y dejar funcionando el esqueleto que exige la [metodología]
 
 ## Decisiones del usuario
 
-Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), cada una con opciones y una recomendación. El usuario **aceptó todas las recomendaciones** y precisó que el sistema corre solo en su equipo personal (D-007) y que necesita saber qué le falta comprar (D-009). Detalle en [DECISIONES.md](DECISIONES.md).
+Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), cada una con opciones y una recomendación. El usuario **aceptó todas las recomendaciones** y precisó que el sistema corre solo en su equipo personal (D-007) y que necesita saber qué le falta comprar (D-009). Durante el paso 3 agregó que habrá un solo usuario, `admin` (D-011), y que necesita verlo desde su notebook en la red de la casa: D-012 reemplaza a D-007. Detalle en [DECISIONES.md](DECISIONES.md).
 
 ## Diseño
 
-- **Servicios:** `db` (PostgreSQL 17) y `web` (Django + Gunicorn), sin `worker` (D-010). Puertos solo en `127.0.0.1` (D-007).
+- **Servicios:** `db` (PostgreSQL 17) y `web` (Django + Gunicorn), sin `worker` (D-010). La web se ve desde la red de la casa; la base de datos, solo desde el M720q (D-012).
 - **Apps:** solo `core` en esta iteración. `inventario`, `compras`, `proyectos` y `archivos` llegan con sus iteraciones.
 - **Menú:** Inicio · Inventario · Proyectos · Pedidos · Admin. Las secciones que no existen todavía responden con una página provisional definida en `core/menu.py`.
-- **Lo que no cambia:** la metodología se aplica tal cual, salvo lo que D-007 deja fuera (HTTPS, proxy, HSTS, `PRODUCCION.md`).
+- **Lo que no cambia:** la metodología se aplica tal cual, salvo lo que D-012 deja fuera (HTTPS, proxy, HSTS, `PRODUCCION.md`) y lo que D-011 hace innecesario (`core/permisos.py`).
 
 ## Plan por pasos
 
@@ -36,10 +36,9 @@ Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), ca
 |---|---|---|
 | 1 | PRD, decisiones, historial y este documento | Hecho |
 | 2 | `requirements*.txt`, `pyproject.toml`, `.gitignore`, `.dockerignore`, `.env.example`, `Dockerfile`, `compose.yaml` | Hecho |
-| 3 | Proyecto Django `core`: `settings.py` seguro, `ModeloBase`, login propio, `/salud/`, páginas de error, `base.html` con menú, tema claro/oscuro | Pendiente |
-| 4 | Bootstrap, Bootstrap Icons y HTMX en `static/vendor/`, verificados por SHA-512, con `VERSIONES.md` | Pendiente |
-| 5 | Tests de las reglas del proyecto (metodología §10) y revisión en navegador con axe-core | Pendiente |
-| 6 | `README.md`, `ARQUITECTURA.md`, `DESARROLLO.md`, `OPERACION.md` (arranque, respaldo y restauración) | Pendiente |
+| 3 | Proyecto Django `core`: `settings.py` seguro, `ModeloBase`, login propio, `/salud/`, páginas de error, `base.html` con menú, tema claro/oscuro. **Incluye** el front-end en `static/vendor/`, que las plantillas necesitan para funcionar, y los tests de las reglas del proyecto | Hecho |
+| 4 | Revisión en navegador con Playwright y axe-core (tema claro, oscuro y celular) | Pendiente |
+| 5 | `README.md`, `ARQUITECTURA.md`, `DESARROLLO.md`, `OPERACION.md` (arranque, respaldo y restauración) | Pendiente |
 
 ## Resultado de cada paso
 
@@ -57,6 +56,18 @@ Se presentaron ocho preguntas (sección 11 del PRD, en su versión borrador), ca
 - `docs/` excluido de `ruff`: la versión 0.17 también formatea los bloques de código de los Markdown, y los ejemplos de la metodología no son código del proyecto.
 - Verificación: `docker compose config` válido; el contenedor `db` arranca sano (`healthy`) y escucha solo en `127.0.0.1:5433`; `ruff check .` limpio. La imagen `web` se construye en el paso 3, cuando exista el proyecto Django (la necesita `collectstatic`).
 - Tests: todavía no hay.
+
+### Paso 3 — Proyecto Django, front-end y tests
+
+- **Proyecto:** `manage.py`; en `core/`: `settings.py`, `urls.py`, `wsgi.py`, `views.py` (inicio, sección provisional, `/salud/`, redirección del login del admin), `menu.py`, `context_processors.py`, `models.py` (`ModeloBase`) y `formularios.py` (clases de Bootstrap y errores ligados al campo con `aria-describedby`).
+- **Plantillas:** `base_comun.html` (el `<head>`, compartido para no duplicarlo), `base.html` (menú), `base_simple.html` (login y errores), `entrar.html`, `bloqueado.html` (axes), `400`, `403`, `403_csrf`, `404`, `500`, `core/inicio.html`, `core/provisional.html` y los parciales `campo`, `resumen_errores` y `mensajes`.
+- **Menú sin JavaScript:** no usa el menú colapsable de Bootstrap, que lo necesita; las secciones se acomodan en dos líneas en un celular. El botón de tema aparece solo si hay JavaScript. `tema.js` se carga sin `defer` para aplicar el tema antes de pintar la página.
+- **Front-end:** Bootstrap 5.3.9, Bootstrap Icons 1.13.2 y HTMX 2.0.11, descargados con `test_files/descargar_vendor.py`, verificados contra el SHA-512 de npm y con la huella SHA-256 de cada archivo en `static/vendor/VERSIONES.md`. Se incluyen los `.map` de Bootstrap porque el almacenamiento con manifiesto falla si una referencia no existe.
+- **Sin `core/proxy.py`** ni `DJANGO_PROXIES`: no hay proxy delante (D-012). Axes usa `REMOTE_ADDR`.
+- **`check --deploy`:** sin avisos; cuatro silenciados a propósito (HTTPS, cookies seguras, HSTS), documentados en `settings.py` y en D-012.
+- **D-012 aplicado:** `APP_IP_WEB=0.0.0.0` en `.env`, `DJANGO_ALLOWED_HOSTS` con `192.168.1.4`. Verificado: `http://192.168.1.4:8001/` responde; un `Host` desconocido recibe 400; el puerto 5433 no responde desde la IP de la red.
+- **Docker:** la imagen se construye, `migrate` corre dentro del contenedor, `web` queda sano (`healthy`) y los estáticos se sirven con hash en el nombre.
+- **Tests:** `test_files/conftest.py` y `test_files/test_iteracion_0_base.py`: sesión obligatoria, `/salud/` pública, todas las secciones del menú responden, `aria-current`, login y errores accesibles, logout solo por POST, login del admin con `next` validado, bloqueo tras 5 intentos, contraseña de 12 caracteres, CSP estricta, cabeceras, plantillas sin código en línea, 404 en español, 500 sin contexto, auditoría sin contraseña, arranque rechazado con clave de ejemplo o corta, y huellas de `static/vendor/`. **47 tests pasan**; `ruff check .` limpio.
 
 ## Propuesta para la iteración siguiente
 

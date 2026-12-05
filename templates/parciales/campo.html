@@ -1,0 +1,11 @@
+{# Un campo de formulario. Los ids de error y ayuda coinciden con core/formularios.py. #}
+<div class="mb-3">
+  <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span class="text-body-secondary">(obligatorio)</span>{% endif %}</label>
+  {{ campo }}
+  {% if campo.help_text %}<div class="form-text" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</div>{% endif %}
+  {% if campo.errors %}
+  <div class="invalid-feedback d-block" id="{{ campo.auto_id }}_errores">
+    {% for error in campo.errors %}<p class="mb-0">{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+</div>

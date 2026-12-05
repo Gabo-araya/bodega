@@ -1,0 +1,8 @@
+{% extends 'base_simple.html' %}
+{# Falla de CSRF: casi siempre, un formulario que quedó abierto demasiado tiempo. #}
+{% block titulo %}Formulario vencido{% endblock %}
+{% block contenido %}
+<h1 class="h3">El formulario venció</h1>
+<p>Por seguridad, los formularios tienen un tiempo de validez. Vuelva a la página anterior, recárguela y envíe el formulario de nuevo.</p>
+<p><a href="/">Volver al inicio</a></p>
+{% endblock %}

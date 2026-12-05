@@ -1,0 +1,43 @@
+{% extends 'base_comun.html' %}
+{% block cuerpo %}
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido principal</a>
+
+  <header class="border-bottom bg-body-tertiary">
+    {# Sin el menú colapsable de Bootstrap: necesita JavaScript y las secciones caben en dos líneas. #}
+    <div class="container d-flex flex-wrap align-items-center gap-2 py-2">
+      <a class="navbar-brand fw-semibold me-3" href="{% url 'inicio' %}">
+        <i class="bi bi-box2-heart" aria-hidden="true"></i> Bodega
+      </a>
+      <nav aria-label="Menú principal" class="me-auto">
+        <ul class="nav nav-pills flex-wrap">
+          {% for item in menu %}
+          <li class="nav-item">
+            <a class="nav-link{% if item.actual %} active{% endif %}" href="{{ item.seccion.url }}"{% if item.actual %} aria-current="page"{% endif %}>
+              <i class="bi bi-{{ item.seccion.icono }}" aria-hidden="true"></i> {{ item.seccion.nombre }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        {# Oculto hasta que tema.js lo active: sin JavaScript no puede funcionar. #}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-tema-boton hidden>
+          <i class="bi bi-circle-half" aria-hidden="true"></i> Tema: <span data-tema-nombre aria-live="polite">automático</span>
+        </button>
+        <form method="post" action="{% url 'salir' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Salir<span class="visually-hidden"> ({{ user.get_username }})</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" tabindex="-1" class="container py-4">
+    {% include 'parciales/mensajes.html' %}
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+{% endblock %}

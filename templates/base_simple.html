@@ -1,0 +1,11 @@
+{% extends 'base_comun.html' %}
+{# Páginas sin menú: login y errores. No usa la sesión: la página 500 se muestra sin contexto. #}
+{% block cuerpo %}
+<body>
+  <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido principal</a>
+  <main id="contenido" tabindex="-1" class="container py-5 contenido-simple">
+    <p class="h4 mb-4"><i class="bi bi-box2-heart" aria-hidden="true"></i> Bodega</p>
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+{% endblock %}

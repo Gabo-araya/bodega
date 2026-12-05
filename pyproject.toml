@@ -2,6 +2,8 @@
 DJANGO_SETTINGS_MODULE = "core.settings"
 testpaths = ["test_files"]
 python_files = ["test_*.py"]
+# Los tests no corren collectstatic: el aviso de WhiteNoise por staticfiles/ no aplica.
+filterwarnings = ["ignore:No directory at:UserWarning"]
 
 [tool.ruff]
 line-length = 100

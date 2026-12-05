@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-010) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-012) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario (único usuario del sistema) |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -23,7 +23,7 @@ Los componentes son pequeños y la memoria es frágil: el sistema es **la memori
 3. **¿Qué puedo hacer con lo que tengo?** — Proyectos e ideas cuya lista de componentes se compara con el inventario.
 4. **¿Qué aprendí?** — Una bitácora por proyecto, con errores y aciertos, lista para convertirse en un artículo.
 
-Corre **solo en el equipo personal de la casa** (D-007), para proyectos caseros.
+Corre en un equipo de la casa (el M720q) y se usa desde cualquier equipo de la **red de la casa**, como la notebook (D-012), para proyectos caseros.
 
 ## 2. Principios del producto
 
@@ -43,7 +43,7 @@ Corre **solo en el equipo personal de la casa** (D-007), para proyectos caseros.
 | **Dueño** | La persona que compra componentes, hace los proyectos y escribe el blog. Experiencia técnica | Todo, incluido el admin |
 | **Lector del blog** (futuro) | Lee los artículos fuera del sistema | **Ninguno.** Solo recibe lo que el dueño exporta |
 
-Es un sistema **de un solo usuario**. El modelo de datos no impide sumar más usuarios después, pero no se diseña para eso (ver §10).
+Es un sistema **de un solo usuario, `admin`** (D-011). El modelo de datos no impide sumar más usuarios después, pero no se diseña para eso (ver §10).
 
 ## 4. Glosario
 
@@ -296,8 +296,8 @@ Además de lo que exige la metodología (§8):
 | Acceso a manuales y fotos sin sesión | DOC-5: los archivos no van en `/media/` público; los entrega una vista con sesión |
 | Bomba de descompresión en imágenes | Límite de píxeles de Pillow (`MAX_IMAGE_PIXELS`) y tamaño máximo de archivo |
 | Filtrar precios, vendedores o enlaces de compra al blog | BLG-2: la exportación solo toma lo publicable y omite precios y enlaces por defecto |
-| Pérdida de datos | OPE-1: respaldo de la base **y** de los archivos, que sin la base pierden su contexto. Al correr en un solo equipo (D-007), el respaldo va a **otro disco** (externo o NAS), no al mismo |
-| Acceso desde otros equipos de la red de la casa | D-007: el puerto se publica solo en `127.0.0.1`; sin HTTPS ni proxy, porque nada sale del equipo |
+| Pérdida de datos | OPE-1: respaldo de la base **y** de los archivos, que sin la base pierden su contexto. Al correr en un solo equipo (D-012), el respaldo va a **otro disco** (externo o NAS), no al mismo |
+| Contraseña y sesión sin cifrar por el WiFi de la casa (D-012) | Riesgo aceptado en `DECISIONES.md`: WiFi cifrado, bloqueo por fuerza bruta, sesión de 8 horas. La base de datos no se ve desde la red |
 
 **Datos personales:** el sistema casi no guarda datos personales de terceros (como mucho, nombres de vendedores). No requiere plazos de retención en la primera versión.
 
@@ -318,11 +318,11 @@ Al ser una herramienta personal, el éxito es de uso:
 ## 10. Fuera de alcance
 
 - Fechas de término, plazos, diagramas de Gantt o recordatorios de proyectos.
-- Varios usuarios, permisos por usuario o compartir proyectos.
+- Varios usuarios, permisos por usuario o compartir proyectos (D-011).
 - Leer datos automáticamente desde AliExpress, Amazon u otras tiendas; seguimiento de envíos.
 - Ser el blog o publicar en él directamente.
 - Editor de esquemáticos dentro del sistema (los diagramas se hacen en Fritzing, KiCad, draw.io o Mermaid y se adjuntan).
-- Acceso desde otros equipos, desde el celular o desde internet (D-007). Si cambia, se reevalúa: HTTPS, proxy y respaldo fuera de la casa.
+- Acceso desde fuera de la casa (internet). Si cambia, se reevalúa D-012: HTTPS, proxy y respaldo fuera de la casa.
 - Aplicación móvil nativa.
 - Contenedor `worker` en la primera versión: con un solo usuario, las miniaturas y exportaciones son rápidas y pueden hacerse en la misma petición. Se agrega si medir demuestra que hace falta.
 
@@ -340,10 +340,11 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-004 | Diagramas como adjuntos; **Mermaid** en una iteración posterior |
 | D-005 | `Adjunto` con **cuatro claves foráneas** opcionales y restricción "exactamente una" |
 | D-006 | Modelo `Etiqueta` **propio**, sin `django-taggit` |
-| D-007 | Corre **solo en el equipo personal de la casa** |
 | D-008 | El proyecto se llama **Bodega** |
 | D-009 | **Lista de compras** como requisito imprescindible (FAC-6) |
 | D-010 | Sin contenedor `worker` en la primera versión |
+| D-011 | **Un solo usuario**: `admin` |
+| D-012 | Se ve desde la **red de la casa** en `http://<IP>:8001/`, sin HTTPS. Reemplaza a D-007 |
 
 ---
 
