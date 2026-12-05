@@ -90,9 +90,10 @@ class ExistenciaAdmin(admin.ModelAdmin):
 class AjusteInventarioAdmin(admin.ModelAdmin):
     """Solo lectura: los ajustes son el rastro de lo que salió o entró (INV-5, D-022)."""
 
-    list_display = ['creado', 'componente', 'ubicacion', 'diferencia', 'motivo']
+    list_display = ['creado', 'componente', 'ubicacion', 'diferencia', 'motivo', 'nota']
+    list_filter = ['motivo']
     list_select_related = ['componente', 'ubicacion__padre__padre']
-    search_fields = ['componente__nombre', 'motivo']
+    search_fields = ['componente__nombre', 'nota']
 
     def has_add_permission(self, request):
         return False

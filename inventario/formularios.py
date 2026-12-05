@@ -4,7 +4,15 @@ from django import forms
 
 from core.filas import MAXIMO_FILAS, Seccion, filas
 from core.formularios import EstiloBootstrap
-from inventario.models import Categoria, Componente, Enlace, Especificacion, Existencia, Ubicacion
+from inventario.models import (
+    Categoria,
+    Componente,
+    Enlace,
+    Especificacion,
+    Existencia,
+    MotivoAjuste,
+    Ubicacion,
+)
 
 __all__ = ['MAXIMO_FILAS', 'SECCIONES', 'FormularioComponente', 'elegir_componente']
 
@@ -94,3 +102,38 @@ SECCIONES = (
         filas(Componente, Enlace, FormularioEnlace, extra=2),
     ),
 )
+
+
+SALEN, ENTRAN = 'salen', 'entran'
+
+
+class FormularioAjuste(EstiloBootstrap, forms.Form):
+    """INV-5: cuántas salen o entran de una existencia, y por qué. Con «salen/entran» en vez de
+    un número negativo, que es fácil de escribir mal y difícil de leer en voz alta."""
+
+    sentido = forms.ChoiceField(
+        label='¿Salen o entran?', choices=[(SALEN, 'Salen'), (ENTRAN, 'Entran')], initial=SALEN
+    )
+    cantidad = forms.IntegerField(label='Cantidad', min_value=1)
+    motivo = forms.ChoiceField(
+        label='Motivo',
+        choices=[('', 'Elija un motivo')]
+        + [c for c in MotivoAjuste.choices if c[0] != MotivoAjuste.INSTALADO],
+    )
+    nota = forms.CharField(
+        label='Nota',
+        max_length=200,
+        required=False,
+        help_text='Opcional, salvo con «Otro». Ej.: se quemó al conectarlo a 12 V.',
+    )
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get('motivo') == MotivoAjuste.OTRO and not datos.get('nota'):
+            self.add_error('nota', 'Con el motivo «Otro», cuente qué pasó.')
+        return datos
+
+    @property
+    def diferencia(self):
+        cantidad = self.cleaned_data['cantidad']
+        return -cantidad if self.cleaned_data['sentido'] == SALEN else cantidad

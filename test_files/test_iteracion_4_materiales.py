@@ -145,7 +145,8 @@ def test_instalar_descuenta_con_ajuste(cliente_admin, riego, c3):
     m.refresh_from_db()
     assert (nueva.cantidad, m.situacion) == (1, 'instalado')
     ajuste = AjusteInventario.objects.get()
-    assert (ajuste.diferencia, ajuste.material, ajuste.motivo) == (-2, m, 'Instalado en «Riego»')
+    assert (ajuste.diferencia, ajuste.material, ajuste.motivo) == (-2, m, 'instalado')
+    assert ajuste.nota == 'En «Riego»'  # D-037: el motivo es de una lista; el detalle, nota
     assert disponible(c3) == 1  # Ya no reserva: salió del inventario
     # Un segundo envío no descuenta de nuevo.
     cliente_admin.post(url(riego, f'{m.pk}/instalar/'), {'existencia': nueva.pk})

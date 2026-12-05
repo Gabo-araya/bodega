@@ -12,8 +12,10 @@ from core.csv_excel import respuesta_csv
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.filtros import FiltrosInventario, filtrar_componentes
-from inventario.formularios import SECCIONES, FormularioComponente
-from inventario.models import Componente, Existencia, Ubicacion
+from inventario.formularios import SECCIONES, FormularioAjuste, FormularioComponente
+from inventario.models import AjusteInventario, Componente, Existencia, Ubicacion
+from inventario.servicios import NoSePuedeAjustar
+from inventario.servicios import ajustar as ajustar_existencia
 
 
 @require_GET
@@ -64,6 +66,9 @@ COMPRAS = LineaPedido.objects.select_related('pedido__tienda').order_by(
 )
 
 
+AJUSTES_EN_LA_FICHA = 10  # Los más recientes; todos están en el admin
+
+
 @require_GET
 def componente(request, pk):
     """Ficha del componente: qué es, cómo es, cuántos hay y dónde. También los desactivados."""
@@ -81,8 +86,15 @@ def componente(request, pk):
         ),
         pk=pk,
     )
+    ajustes = (
+        AjusteInventario.objects.filter(componente=componente)
+        .select_related('ubicacion__padre__padre', 'material__proyecto')
+        .order_by('-creado', '-pk')
+    )
     contexto = {
         'componente': componente,
+        'ajustes': list(ajustes[: AJUSTES_EN_LA_FICHA + 1]),
+        'ajustes_en_la_ficha': AJUSTES_EN_LA_FICHA,
         **archivos.contexto_adjuntos(
             componente.adjuntos.all(), reverse('inventario:agregar_adjunto', args=[pk])
         ),
@@ -126,3 +138,39 @@ def editar_componente(request, pk=None):
         'migas_nuevo': [('Inventario', reverse('inventario:lista'))],
     }
     return render(request, 'inventario/editar.html', contexto)
+
+
+@require_http_methods(['GET', 'POST'])
+def ajustar(request, pk, existencia):
+    """INV-5: sumar o restar unidades de una existencia, con su motivo (D-037)."""
+    existencia = get_object_or_404(
+        Existencia.objects.select_related('componente', 'ubicacion__padre__padre'),
+        pk=existencia,
+        componente=pk,
+    )
+    componente = existencia.componente
+    formulario = FormularioAjuste(request.POST or None)
+    if request.method == 'POST' and formulario.is_valid():
+        try:
+            ajuste = ajustar_existencia(
+                existencia.pk,
+                formulario.diferencia,
+                formulario.cleaned_data['motivo'],
+                formulario.cleaned_data['nota'],
+            )
+        except NoSePuedeAjustar as error:
+            formulario.add_error(None, str(error))
+        else:
+            messages.success(
+                request,
+                f'{componente.nombre}: {ajuste.diferencia:+} en {existencia.ubicacion.ruta} '
+                f'({ajuste.get_motivo_display().lower()}).',
+            )
+            return redirect(f'{componente.get_absolute_url()}#titulo-existencias')
+    contexto = {
+        'formulario': formulario,
+        'existencia': existencia,
+        'componente': componente,
+        'migas': componente.migas(),
+    }
+    return render(request, 'inventario/ajustar.html', contexto)

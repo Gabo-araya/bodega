@@ -38,7 +38,7 @@
   <table class="table table-sm align-middle tabla-inventario">
     <caption>Existencias por ubicación y estado. Disponible cuenta las nuevas y usadas, menos lo reservado en proyectos.</caption>
     <thead>
-      <tr><th scope="col">Ubicación</th><th scope="col">Estado</th><th scope="col">Cantidad</th></tr>
+      <tr><th scope="col">Ubicación</th><th scope="col">Estado</th><th scope="col">Cantidad</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr>
     </thead>
     <tbody>
       {% for e in componente.existencias.all %}
@@ -49,12 +49,29 @@
         </th>
         <td>{{ e.get_estado_display }}</td>
         <td>{{ e.cantidad }}</td>
+        <td class="text-nowrap"><a class="enlace-tactil" href="{% url 'inventario:ajustar' componente.pk e.pk %}">Ajustar<span class="visually-hidden"> {{ e.ubicacion.ruta }}, {{ e.get_estado_display|lower }}</span></a></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
   {% else %}
   <p class="text-body-secondary">No hay existencias registradas.</p>
+  {% endif %}
+
+  {# INV-5: lo que entró o salió con su motivo, a mano o al instalar en un proyecto. #}
+  <h3 class="h5 mt-4">Ajustes</h3>
+  {% if ajustes %}
+  <ul class="list-unstyled">
+    {% for a in ajustes|slice:ajustes_en_la_ficha %}
+    <li class="mb-2">
+      <strong>{{ a.diferencia|stringformat:'+d' }}</strong> · {{ a.get_motivo_display }}{% if a.material %} «<a href="{% url 'proyectos:materiales' a.material.proyecto_id %}">{{ a.material.proyecto.nombre }}</a>»{% elif a.nota %}: {{ a.nota }}{% endif %}
+      <div class="small text-body-secondary">{{ a.ubicacion.ruta }} · {{ a.get_estado_display|lower }} · <time datetime="{{ a.creado|date:'c' }}">{{ a.creado|date:'j \d\e F \d\e Y' }}</time></div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if ajustes|length > ajustes_en_la_ficha %}<p class="small text-body-secondary">Se muestran los {{ ajustes_en_la_ficha }} más recientes; todos están en el <a href="{% url 'admin:inventario_ajusteinventario_changelist' %}?componente__id__exact={{ componente.pk }}">admin</a>.</p>{% endif %}
+  {% else %}
+  <p class="text-body-secondary">Sin ajustes: las cantidades no han cambiado por pérdidas, roturas ni instalaciones.</p>
   {% endif %}
 </section>
 

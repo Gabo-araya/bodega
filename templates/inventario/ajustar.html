@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block titulo %}Ajustar · {{ componente.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Ajustar' %}
+
+<h1 class="h3 mb-1">Ajustar «{{ componente.nombre }}»</h1>
+<p class="text-body-secondary mb-3">En {{ existencia.ubicacion.ruta }} · {{ existencia.get_estado_display|lower }} · hay {{ existencia.cantidad }}</p>
+
+<form method="post" novalidate class="contenido-simple">
+  {% csrf_token %}
+  {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+  <div class="row g-2">
+    <div class="col-6">{% include 'parciales/campo.html' with campo=formulario.sentido %}</div>
+    <div class="col-6">{% include 'parciales/campo.html' with campo=formulario.cantidad %}</div>
+  </div>
+  {% include 'parciales/campo.html' with campo=formulario.motivo %}
+  {% include 'parciales/campo.html' with campo=formulario.nota %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Ajustar</button>
+    <a class="btn btn-link" href="{{ componente.get_absolute_url }}#titulo-existencias">Cancelar</a>
+  </div>
+  <p class="small text-body-secondary">Queda registrado con su motivo. Para corregir un dato mal escrito, también puede <a href="{% url 'inventario:editar' componente.pk %}">editar el componente</a>, pero ese cambio no deja registro.</p>
+</form>
+{% endblock %}

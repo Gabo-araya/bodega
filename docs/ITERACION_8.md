@@ -1,0 +1,52 @@
+# Iteración 8 — Mantener el inventario al día
+
+| | |
+|---|---|
+| **Estado** | En curso desde el 2026-12-05 |
+| **Decisiones** | D-036, D-037 |
+
+## Objetivo
+
+Que lo registrado **siga siendo cierto** (ajustes a mano con su motivo) y completar lo que falta para usar Bodega día a día: saber qué proyectos están cerca de poder armarse, etiquetar componentes, conocer el costo de un proyecto, citar desde la bitácora y dibujar diagramas en el Markdown.
+
+## Pedido y evaluación
+
+| N° | Pedido | Qué había | Dificultad |
+|---|---|---|---|
+| P1 | Ajustes a mano con motivo (INV-5) | `AjusteInventario`, que solo creaba la instalación de un material | Baja: el modelo existe |
+| P2 | Filtro «se puede armar / falta poco / falta mucho» en la lista de proyectos (FAC-2) | `armables` y `factibilidad` (iteraciones 4 y 7) | Media: calcularlo para toda la lista sin una consulta por proyecto |
+| P3 | Etiquetas en los componentes (CAT-4) | Las etiquetas de los proyectos (`core.Etiqueta`) | Baja: reusar el modelo y el campo |
+| P4 | Costo estimado de un proyecto (PRY-6) | Los precios de las líneas de pedido, en CLP o USD (D-020) | Media: qué precio usar y cómo pasar los dólares a pesos |
+| P5 | Citar componentes, tareas u objetivos desde una entrada (BIT-4) | Entradas en Markdown | Media: una sintaxis de cita segura con nh3 |
+| P6 | Diagramas Mermaid en el Markdown (DOC-4) | Markdown sin diagramas | Media: una biblioteca de JavaScript grande, con CSP estricta y sin JavaScript |
+
+## Decisiones del usuario
+
+1. **Sin respaldos automáticos, sin desmontar proyectos y sin calificar compras:** es un proyecto personal y local → D-036.
+2. **Entran también** etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid.
+3. **Ajustes a mano:** motivo de una lista fija con nota, desde la ficha del componente → D-037.
+
+Antes de los pasos 4, 5 y 6 quedan preguntas por hacer: qué precio usar para el costo, cómo se escribe una cita y cómo se ven los diagramas sin JavaScript.
+
+## Plan por pasos
+
+| Paso | Contenido | Estado |
+|---|---|---|
+| 1 | Ajustes a mano con su motivo (INV-5) | Hecho |
+| 2 | Filtro de factibilidad en la lista de proyectos (FAC-2) | Pendiente |
+| 3 | Etiquetas en los componentes (CAT-4) | Pendiente |
+| 4 | Costo estimado de un proyecto (PRY-6) | Pendiente |
+| 5 | Citas en la bitácora (BIT-4) | Pendiente |
+| 6 | Diagramas Mermaid (DOC-4) | Pendiente |
+| 7 | Revisión en navegador, documentación y cierre | Pendiente |
+
+## Resultado de cada paso
+
+### Paso 1 — Ajustes a mano
+
+- **Archivos:** `inventario/models.py` (`MotivoAjuste`, `MOTIVOS_QUE_SACAN`; en `AjusteInventario`, el texto `motivo` pasa a `nota` y `motivo` es de la lista), migraciones `inventario/0006` (renombre, generado por Django), `0007` (el campo nuevo) y `0008` (los ajustes que ya existían eran instalaciones), `inventario/servicios.py` (nuevo: `ajustar`), `inventario/formularios.py` (`FormularioAjuste`), `inventario/views.py` (`ajustar`; la ficha trae los ajustes), `inventario/urls.py`, `inventario/admin.py` (filtro por motivo), `proyectos/servicios.py` (`instalar` usa el motivo «instalado»); plantillas `inventario/ajustar.html` (nueva) e `inventario/componente.html`; `test_files/test_iteracion_8_ajustes.py`, `test_iteracion_4_materiales.py`; `test_files/revision_navegador.py` (un ajuste de ejemplo, la página y su error).
+- **Qué hace:** en la ficha del componente, cada fila de «Cuántos hay y dónde» tiene «Ajustar». Ahí se elige si salen o entran, cuántas, el motivo y una nota. Debajo de las existencias, «Ajustes» muestra los 10 más recientes (los de instalación enlazan al proyecto); todos están en el admin, filtrables por motivo.
+- **Reglas:** no pueden salir más de las que hay en esa ubicación; los motivos de pérdida no suman (para eso, «conteo corregido» u «otro»); «otro» pide la nota; «instalado» no se elige a mano. En una transacción con la existencia bloqueada: dos envíos seguidos no restan dos veces. Puede dejar el disponible bajo lo reservado en proyectos, como un daño: la ficha lo muestra.
+- **«Salen / entran» en vez de un número negativo:** se lee bien en voz alta y no se equivoca el signo. El texto «Ajustar» de cada fila nombra la ubicación y el estado para el lector de pantalla.
+- **Revisión en navegador:** 198 páginas, 0 problemas; capturas revisadas (el formulario con error en oscuro; la ficha en el celular, donde «Ajustar» se partía con guion y se dejó en una línea).
+- **Tests:** 545 pasan (13 nuevos); `ruff` limpio; migraciones aplicadas en la base real (no tenía ajustes); `check --deploy` sin avisos.

@@ -67,6 +67,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/admin/login/` | `core.views.admin_entrar` → `/entrar/?next=…` | Pública | GET |
 | `/admin/` | Admin de Django | Staff | — |
 | `/inventario/` | `inventario.views.lista` | Con sesión | GET |
+| `/inventario/<id>/existencias/<existencia>/ajustar/` | `inventario.views.ajustar`: salen o entran unidades de una existencia, con su motivo (INV-5, D-037, `inventario/servicios.py`) | Con sesión | GET, POST |
 | `/inventario/csv/` | `inventario.views.lista_csv`: el inventario con los filtros de la lista, sin paginar, en CSV para Excel; una fila por componente (INV-8, D-033, `core/csv_excel.py`) | Con sesión | GET |
 | `/inventario/<id>/` | `inventario.views.componente` (ficha) | Con sesión | GET |
 | `/archivos/<id>/`, `/archivos/<id>/descargar/`, `/archivos/<id>/miniatura/` | `archivos.views.ver`, `descargar`, `miniatura` | Con sesión | GET |

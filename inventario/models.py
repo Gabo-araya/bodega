@@ -303,9 +303,32 @@ class Existencia(ModeloBase):
         return f'{self.ubicacion.ruta}: {self.cantidad}{estado}'
 
 
+class MotivoAjuste(models.TextChoices):
+    """INV-5, D-037: por qué cambió una cantidad. «Instalado» lo pone solo la instalación de un
+    material (D-022); los demás se eligen al ajustar a mano."""
+
+    PERDIDO = 'perdido', 'Se perdió'
+    ROTO = 'roto', 'Se quemó o rompió'
+    REGALADO = 'regalado', 'Se regaló o prestó'
+    USADO = 'usado', 'Se usó fuera de un proyecto'
+    CONTEO = 'conteo', 'Conteo corregido'
+    INSTALADO = 'instalado', 'Instalado en un proyecto'
+    OTRO = 'otro', 'Otro'
+
+
+# Estos motivos solo sacan unidades; el conteo y «otro» pueden sumar o restar.
+MOTIVOS_QUE_SACAN = (
+    MotivoAjuste.PERDIDO,
+    MotivoAjuste.ROTO,
+    MotivoAjuste.REGALADO,
+    MotivoAjuste.USADO,
+    MotivoAjuste.INSTALADO,
+)
+
+
 class AjusteInventario(ModeloBase):
-    """INV-5: un cambio de cantidad con su motivo. Hoy lo crea la instalación de un material
-    en un proyecto (D-022); la fecha es `creado`."""
+    """INV-5: un cambio de cantidad con su motivo, a mano (inventario/servicios.py) o al
+    instalar un material en un proyecto (D-022); la fecha es `creado`."""
 
     componente = models.ForeignKey(Componente, on_delete=models.PROTECT, related_name='ajustes')
     ubicacion = models.ForeignKey(
@@ -313,7 +336,8 @@ class AjusteInventario(ModeloBase):
     )
     estado = models.CharField('estado', max_length=10, choices=EstadoExistencia)
     diferencia = models.IntegerField('diferencia', help_text='Negativa si salieron unidades.')
-    motivo = models.CharField('motivo', max_length=200)
+    motivo = models.CharField('motivo', max_length=10, choices=MotivoAjuste)
+    nota = models.CharField('nota', max_length=200, blank=True)
     material = models.ForeignKey(
         'proyectos.Material',
         on_delete=models.SET_NULL,
@@ -331,4 +355,4 @@ class AjusteInventario(ModeloBase):
         ]
 
     def __str__(self):
-        return f'{self.diferencia:+} × {self.componente} ({self.motivo})'
+        return f'{self.diferencia:+} × {self.componente} ({self.get_motivo_display()})'

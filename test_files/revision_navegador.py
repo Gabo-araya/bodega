@@ -92,6 +92,7 @@ PAGINAS_CON_SESION = (
     ('ficha-minima', '/inventario/2/'),
     ('nuevo', '/inventario/nuevo/'),
     ('editar', '/inventario/1/editar/'),
+    ('ajustar', '/inventario/1/existencias/1/ajustar/'),
     # Pedidos: 1 en USD con dos líneas y un comprobante; 2 en CLP en camino; 3 recibido.
     ('pedido-recibir', '/pedidos/1/recibir/'),
     # Por comprar: 1 = ESP32-C3, 2 = Resistencia 05 kΩ.
@@ -204,9 +205,14 @@ def cargar_inventario_de_prueba():
     c3.enlaces.create(titulo='Datasheet', url='https://ejemplo.cl/esp32-c3.pdf')
     Existencia.objects.create(componente=c3, ubicacion=cajon, cantidad=3)
     cargar_adjuntos_de_prueba(c3)
-    Existencia.objects.create(
-        componente=c3, ubicacion=caja, estado=EstadoExistencia.DANADO, cantidad=1
+    danado = Existencia.objects.create(
+        componente=c3, ubicacion=caja, estado=EstadoExistencia.DANADO, cantidad=2
     )
+    # INV-5: un ajuste a mano, para verlo en la ficha (queda 1 dañado, como antes).
+    from inventario.models import MotivoAjuste
+    from inventario.servicios import ajustar
+
+    ajustar(danado.pk, -1, MotivoAjuste.ROTO, 'Se quemó el regulador al soldarlo')
     resistencias = Categoria.objects.get(nombre='Resistencias')
     for i in range(30):
         r = Componente.objects.create(nombre=f'Resistencia {i + 1:02} kΩ', categoria=resistencias)
@@ -620,6 +626,15 @@ def revisar_modo(navegador, revisor, modo, clave):
     if 'Hay errores en el formulario' not in page.content():
         revisor.anotar(m, 'nuevo-con-errores', 'funcional', 'no aparece el resumen de errores')
     revisor.revisar(page, m, 'nuevo-con-errores', errores)
+
+    # Ajuste con «Otro» y sin nota: el error queda junto a la nota (INV-5).
+    page.goto(f'{URL}/inventario/1/existencias/1/ajustar/')
+    page.select_option('#id_motivo', 'otro')
+    page.fill('#id_cantidad', '1')
+    page.click('button:has-text("Ajustar")')
+    if 'cuente qué pasó' not in page.content():
+        revisor.anotar(m, 'ajustar-con-errores', 'funcional', 'no aparece el error de la nota')
+    revisor.revisar(page, m, 'ajustar-con-errores', errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')

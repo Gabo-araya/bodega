@@ -6,7 +6,13 @@ from django.db import transaction
 from django.db.models import Q
 
 from compras.models import LineaPedido
-from inventario.models import ESTADOS_DISPONIBLES, AjusteInventario, Componente, Existencia
+from inventario.models import (
+    ESTADOS_DISPONIBLES,
+    AjusteInventario,
+    Componente,
+    Existencia,
+    MotivoAjuste,
+)
 from proyectos.models import EstadoProyecto, Material, Situacion
 
 
@@ -56,7 +62,8 @@ def instalar(material_pk, existencia_pk):
             ubicacion_id=existencia.ubicacion_id,
             estado=existencia.estado,
             diferencia=-material.cantidad,
-            motivo=f'Instalado en «{material.proyecto}»'[:200],
+            motivo=MotivoAjuste.INSTALADO,
+            nota=f'En «{material.proyecto}»'[:200],
             material=material,
         )
         material.situacion = Situacion.INSTALADO

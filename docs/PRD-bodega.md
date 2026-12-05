@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-035) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-037) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -363,6 +363,8 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-033 | Búsqueda sin tildes, con adjuntos y especificaciones; CSV del inventario por componente |
 | D-034 | Temas claro y oscuro con paletas del usuario; código coloreado con Pygments con un estilo de cada paleta (reemplaza a D-032) |
 | D-035 | Menú plegable en el celular, con `<details>`, sin JavaScript |
+| D-036 | Sin respaldos automáticos, sin desmontar proyectos y sin calificar compras |
+| D-037 | Ajustes a mano desde la ficha, con un motivo de una lista fija y una nota |
 
 ---
 
@@ -378,6 +380,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **5** ✔ | Bitácora con entrada rápida y una página de todas las bitácoras (D-028) | BIT-1…3, BIT-5, BIT-7…9 |
 | **6** ✔ | Exportación al blog con vista previa y resaltado de código (D-029, D-030, D-034) | BLG-1…4, BIT-6 |
 | **7** ✔ | Temas claro y oscuro con paletas del usuario (D-034); encontrar: búsqueda global sin tildes, inicio, menú plegable en el celular y exportación del inventario en CSV (D-029, D-033, D-035) | UI-2, BUS-1…3, INV-8, SEG-5 |
+| **8** | Mantener el inventario al día y completar: ajustes a mano (D-037), filtro de factibilidad, etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid. Sin respaldos automáticos, desmontar ni calificar compras (D-036) | INV-5, FAC-2, CAT-4, PRY-6, BIT-4, DOC-4 |
 | Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock | D |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
@@ -386,7 +389,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-05, tras la iteración 6. Los que no aparecen están **pendientes**.
+Al 2026-12-05, tras la iteración 7 y el primer paso de la 8. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
@@ -402,7 +405,7 @@ Al 2026-12-05, tras la iteración 6. Los que no aparecen están **pendientes**.
 | ACC-3 | Hecho | 2, 5 | Al subir y al editar; también en la foto de la entrada rápida |
 | UI-1 | Hecho | 0 | |
 | UI-2 | Hecho | 0–7 | Desde la iteración 7, el menú se pliega en el celular (D-035) |
-| OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; falta automatizarlo y elegir el disco de destino |
+| OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; sin automatizar, por decisión (D-036) |
 | OPE-2 | Hecho | 0 | |
 | CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
 | CAT-2 | Hecho | 1 | Con 85 categorías iniciales |
@@ -415,7 +418,7 @@ Al 2026-12-05, tras la iteración 6. Los que no aparecen están **pendientes**.
 | INV-2 | Hecho | 1 | Sin ubicaciones de partida: las crea el usuario |
 | INV-3 | Hecho | 1 | |
 | INV-4 | Hecho | 1, 4 | Disponible = nuevas + usadas − asignado en proyectos no abandonados (D-015, D-022) |
-| INV-5 | Parcial | 4 | `AjusteInventario` con motivo; hoy lo crea solo la instalación de un material. Falta el ajuste a mano (se perdió, se quemó) |
+| INV-5 | Hecho | 4, 8 | Desde la ficha, con un motivo de una lista fija y una nota (D-037); también al instalar un material |
 | INV-7 | Hecho | 4 | Aviso "Quedan pocos" y filtro "Bajo su mínimo" |
 | INV-6 | Hecho | 1 | La búsqueda por especificación (BUS-3) llegó en la iteración 7, en la búsqueda global |
 | FAC-5 | Parcial | 1, 4 | "En proyectos" en la ficha; falta "en qué ideas se podría usar" (sugerencias) |
@@ -457,3 +460,5 @@ Al 2026-12-05, tras la iteración 6. Los que no aparecen están **pendientes**.
 | BUS-3 | Hecho | 7 | En la búsqueda global: «3,3 V», «3,3v» o el nombre de la especificación |
 | INV-8 | Hecho | 7 | Solo CSV para Excel (D-029), una fila por componente (D-033) |
 | SEG-5 | Hecho | 4, 7 | `core/csv_excel.py`, en la lista de compras y el inventario |
+| PRY-8 | Descartado | 8 | Los proyectos no se desmontan (D-036) |
+| COM-6 | Descartado | 8 | D-036 |
