@@ -55,7 +55,7 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
 | 1 | Modelos (proyectos, etiquetas, ajustes, cantidad mínima, adjuntos de proyecto), disponible con reservas, admin | Hecho |
 | 2 | Lista de proyectos y ficha en pestañas (resumen y archivos), formulario del proyecto | Hecho |
 | 3 | Objetivos y tareas | Hecho |
-| 4 | Materiales: asignar, instalar (con ajuste), factibilidad, "en qué proyectos se usa" | Pendiente |
+| 4 | Materiales: asignar, instalar (con ajuste), factibilidad, "en qué proyectos se usa" | Hecho |
 | 5 | Cantidad mínima y lista de compras calculada, con exportación CSV | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -91,3 +91,17 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
   - Un error del paso 2: `_ficha()` usaba `consulta or Proyecto.objects`, y un QuerySet dentro de un `or` se evalúa entero: cada pestaña consultaba el proyecto dos veces. Ahora hay un límite de consultas en las tres pestañas.
   - Las filas nuevas traían el orden en 0 (el valor por defecto del modelo), así que lo nuevo quedaba primero, contra lo que dice la ayuda: ahora va vacío.
 - **Tests:** 350 pasan (14 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (120 páginas en tres modos y objetivos guardados sin JavaScript).
+
+### Paso 4 — Materiales, factibilidad y "en qué proyectos se usa"
+
+- **Archivos:** `proyectos/servicios.py` (nuevo: `instalar`, `factibilidad`), `proyectos/formularios.py` (`FormularioMaterial`, `FilasDeMateriales`, `MATERIALES`, `FormularioInstalar`), `proyectos/views.py` (`materiales`, `editar_materiales`, `instalar_material`), `proyectos/urls.py`, `proyectos/templatetags/proyectos.py` (`clase_situacion`), `inventario/formularios.py` (`elegir_componente`, ahora común con `compras/formularios.py`), `inventario/views.py`; plantillas `proyectos/materiales.html`, `instalar.html`, `editar_filas.html` (antes `editar_objetivos.html`, ahora sirve a las dos páginas de filas), `parciales/proyectos_de_componente.html`, `inventario/componente.html`, `inventario/parciales/resultados.html`; `test_files/test_iteracion_4_materiales.py`, `revision_navegador.py`.
+- **Pestaña "Materiales":** componente, rol, cantidad y situación. Arriba, **si se puede armar** con lo disponible y, si no, qué falta y cuánto, con el enlace de la última compra (FAC-3) y "anotar por comprar".
+- **Formulario** (filas, todo o nada) de los materiales **no instalados**: considerado o asignado. **Asignar se limita a lo disponible para el proyecto** (lo disponible más lo que ya tenía reservado); si no alcanza, el error dice cuánto hay y propone dejarlo como considerado.
+- **Instalar** (D-022): se elige de qué ubicación salen las piezas (solo nuevas o usadas con unidades suficientes; se propone la que tiene más). Descuenta, crea el `AjusteInventario` con el motivo "Instalado en «proyecto»" y deja el material instalado, todo en una transacción con bloqueo: un segundo envío no descuenta de nuevo. Un material considerado solo se instala si hay disponible, para no tomar piezas reservadas por otros proyectos. **Limitación:** las piezas salen de una sola ubicación; si están repartidas, hay que juntarlas antes. Desmontar y devolver (PRY-8) queda para después.
+- **Ficha del componente:** "En proyectos" (FAC-5) y cuánto está reservado. La lista del inventario también muestra lo reservado.
+- **Lo que encontró la revisión:**
+  - La última compra de lo que falta usa `DISTINCT ON`: con `order_by('componente')` Django ordena por el nombre del componente (su `Meta.ordering`) y PostgreSQL lo rechaza. Va `componente_id`.
+  - En el celular, la columna Acciones apretaba la tabla de materiales: "Instalar" pasó bajo la situación.
+  - En el formulario, cinco columnas cortaban el nombre del componente: ahora van tres por fila.
+  - La lista del inventario mostraba 3 disponibles con 4 en la caja sin decir por qué: ahora muestra "1 reservado".
+- **Tests:** 370 pasan (20 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (135 páginas en tres modos e instalar un material sin JavaScript).

@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
-{% block titulo %}Objetivos y tareas de {{ proyecto.nombre }}{% endblock %}
+{# Formulario solo de filas de un proyecto (objetivos y tareas, materiales): `titulo`. #}
+{% block titulo %}{{ titulo }} de {{ proyecto.nombre }}{% endblock %}
 {% block contenido %}
 {% include 'parciales/migas.html' with actual='Editar' %}
 
-<h1 class="h3 mb-3">Objetivos y tareas de «{{ proyecto.nombre }}»</h1>
+<h1 class="h3 mb-3">{{ titulo }} de «{{ proyecto.nombre }}»</h1>
 
 <form method="post" novalidate>
   {% csrf_token %}

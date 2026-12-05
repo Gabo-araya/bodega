@@ -1,0 +1,25 @@
+{% load proyectos %}
+{# FAC-5: en qué proyectos se usa un componente (`componente.materiales`, con su proyecto). #}
+<section aria-labelledby="titulo-proyectos" class="mb-4">
+  <h2 id="titulo-proyectos" class="h4">En proyectos</h2>
+  {% if componente.materiales.all %}
+  <table class="table table-sm align-middle tabla-inventario">
+    <caption>Proyectos que usan o piensan usar este componente.</caption>
+    <thead><tr><th scope="col">Proyecto</th><th scope="col">Cantidad</th><th scope="col">Situación</th></tr></thead>
+    <tbody>
+      {% for m in componente.materiales.all %}
+      <tr>
+        <th scope="row" class="fw-normal">
+          <a class="enlace-tactil" href="{% url 'proyectos:materiales' m.proyecto.pk %}">{{ m.proyecto.nombre }}</a>
+          <div class="small text-body-secondary">{{ m.proyecto.get_estado_display }}{% if m.rol %} · {{ m.rol }}{% endif %}</div>
+        </th>
+        <td>{{ m.cantidad }}</td>
+        <td><span class="badge {{ m.situacion|clase_situacion }}">{{ m.get_situacion_display }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-body-secondary">Todavía no se usa en ningún proyecto.</p>
+  {% endif %}
+</section>

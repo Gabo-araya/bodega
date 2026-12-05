@@ -49,6 +49,7 @@ def componente(request, pk):
             'adjuntos',
             Prefetch('existencias', queryset=existencias),
             Prefetch('compras', queryset=COMPRAS),
+            'materiales__proyecto',  # FAC-5: en qué proyectos se usa
         ),
         pk=pk,
     )

@@ -107,6 +107,13 @@ PAGINAS_CON_SESION = (
     ('proyecto-objetivos', '/proyectos/1/objetivos/'),
     ('proyecto-objetivos-editar', '/proyectos/1/objetivos/editar/'),
     ('proyecto-minimo-objetivos', '/proyectos/2/objetivos/'),
+    # Materiales del riego: 1 = ESP32-C3 asignado, 2 = Resistencia 02 kΩ,
+    # 3 = Resistencia 01 kΩ (sin existencias: falta).
+    ('proyecto-materiales', '/proyectos/1/materiales/'),
+    ('proyecto-materiales-editar', '/proyectos/1/materiales/editar/'),
+    ('proyecto-instalar', '/proyectos/1/materiales/2/instalar/'),
+    ('proyecto-instalar-sin-ubicacion', '/proyectos/1/materiales/3/instalar/'),
+    ('proyecto-minimo-materiales', '/proyectos/2/materiales/'),
     ('proyecto-minimo', '/proyectos/2/'),
     ('proyecto-minimo-archivos', '/proyectos/2/archivos/'),
     ('proyecto-editar', '/proyectos/1/editar/'),
@@ -258,7 +265,8 @@ def cargar_proyectos_de_prueba():
 
     from archivos.servicios import crear_adjunto
     from core.models import Etiqueta
-    from proyectos.models import EstadoProyecto, Objetivo, Proyecto, Tarea
+    from inventario.models import Componente
+    from proyectos.models import EstadoProyecto, Material, Objetivo, Proyecto, Tarea
 
     riego = Proyecto.objects.create(
         nombre='Riego automático',
@@ -311,6 +319,25 @@ def cargar_proyectos_de_prueba():
         estado='en_curso',
     )
     Tarea.objects.create(proyecto=riego, titulo='Dibujar el esquema en KiCad')
+    Material.objects.create(
+        proyecto=riego,
+        componente=Componente.objects.get(nombre='ESP32-C3 SuperMini'),
+        cantidad=1,
+        situacion='asignado',
+        rol='Cerebro: lee el sensor y abre la válvula',
+    )
+    Material.objects.create(
+        proyecto=riego,
+        componente=Componente.objects.get(nombre='Resistencia 02 kΩ'),
+        cantidad=2,
+        rol='Divisor de tensión',
+    )
+    Material.objects.create(
+        proyecto=riego,
+        componente=Componente.objects.get(nombre='Resistencia 01 kΩ'),
+        cantidad=4,
+        rol='Pull-up',
+    )
     Proyecto.objects.create(nombre='Estación meteorológica')
 
 
@@ -644,6 +671,12 @@ def revisar_sin_javascript(navegador, revisor, clave):
     page.click('button:has-text("Guardar")')
     if 'Salieron de «por comprar»: 2.' not in page.content():
         revisor.anotar('sin-js', 'por-comprar', 'funcional', 'no se pudo armar un pedido')
+
+    # Instalar un material sin JavaScript: sale del inventario.
+    page.goto(f'{URL}/proyectos/1/materiales/2/instalar/')
+    page.click('button:has-text("Instalar")')
+    if 'salió del inventario' not in page.content():
+        revisor.anotar('sin-js', 'instalar', 'funcional', 'no se pudo instalar un material')
 
     # Objetivos de un proyecto sin JavaScript.
     page.goto(f'{URL}/proyectos/2/objetivos/editar/')

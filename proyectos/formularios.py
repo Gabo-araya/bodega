@@ -4,14 +4,23 @@ import re
 
 from django import forms
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Sum
 from django.forms import BaseInlineFormSet
 
 from archivos.revision import IMAGEN
 from core.filas import Seccion, filas
 from core.formularios import EstiloBootstrap
 from core.models import Etiqueta
-from proyectos.models import Objetivo, Proyecto, Tarea
+from inventario.formularios import elegir_componente
+from inventario.models import Componente
+from proyectos.models import (
+    ESTADOS_QUE_NO_RESERVAN,
+    Material,
+    Objetivo,
+    Proyecto,
+    Situacion,
+    Tarea,
+)
 
 MAXIMO_ETIQUETAS = 10
 LARGO_ETIQUETA = Etiqueta._meta.get_field('nombre').max_length
@@ -167,3 +176,126 @@ TAREAS = Seccion(
     filas(Proyecto, Tarea, FormularioTarea, extra=3, formset=FilasDeTareas),
     columnas='col-12 col-md-6 col-lg-3',
 )
+
+
+# --- Materiales (PRY-5, D-022) ---
+
+SITUACIONES_EDITABLES = [
+    (v, n) for v, n in Situacion.choices if v != Situacion.INSTALADO
+]  # Instalar descuenta del inventario: tiene su propia pantalla
+
+
+class FormularioMaterial(EstiloBootstrap, forms.ModelForm):
+    class Meta:
+        model = Material
+        fields = ['componente', 'cantidad', 'situacion', 'rol', 'nota']
+        widgets = {'cantidad': forms.NumberInput(attrs={'min': '1'})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['situacion'].choices = SITUACIONES_EDITABLES
+
+
+class FilasDeMateriales(BaseInlineFormSet):
+    """Materiales no instalados. Los componentes se consultan una vez para todas las filas, y
+    asignar se limita a lo que hay para este proyecto (D-022)."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('queryset', Material.objects.exclude(situacion=Situacion.INSTALADO))
+        super().__init__(*args, **kwargs)
+        campo = forms.ModelChoiceField(queryset=Componente.objects.none())
+        ya_usados = (
+            list(self.instance.materiales.values_list('componente', flat=True))
+            if self.instance.pk
+            else []
+        )
+        elegir_componente(campo, incluir=ya_usados)
+        self.componentes = campo.queryset
+        self.opciones = list(campo.choices)
+
+    def _construct_form(self, i, **kwargs):
+        formulario = super()._construct_form(i, **kwargs)
+        self._preparar(formulario)
+        return formulario
+
+    @property
+    def empty_form(self):
+        formulario = super().empty_form
+        self._preparar(formulario)
+        return formulario
+
+    def _preparar(self, formulario):
+        campo = formulario.fields['componente']
+        campo.queryset = self.componentes
+        campo.choices = self.opciones
+
+    def clean(self):
+        super().clean()
+        pedidas = {}  # componente: [(formulario, cantidad)] de las filas asignadas
+        for f in self.forms:
+            datos = getattr(f, 'cleaned_data', None)
+            if not datos or datos.get('DELETE') or datos.get('situacion') != Situacion.ASIGNADO:
+                continue
+            if datos.get('componente') and datos.get('cantidad'):
+                pedidas.setdefault(datos['componente'], []).append((f, datos['cantidad']))
+        if not pedidas:
+            return
+        cantidades = Componente.objects.con_cantidades().in_bulk([c.pk for c in pedidas])
+        propias = {}
+        if self.instance.pk and self.instance.estado not in ESTADOS_QUE_NO_RESERVAN:
+            # Lo que este proyecto ya tenía reservado vuelve a contar para él.
+            propias = dict(
+                self.instance.materiales.filter(situacion=Situacion.ASIGNADO)
+                .values('componente')
+                .annotate(s=Sum('cantidad'))
+                .values_list('componente', 's')
+            )
+        for componente, filas_asignadas in pedidas.items():
+            alcanza = cantidades[componente.pk].disponible + propias.get(componente.pk, 0)
+            total = sum(n for _, n in filas_asignadas)
+            if total > alcanza:
+                mensaje = (
+                    f'No alcanza para asignar {total}: hay {max(alcanza, 0)} disponibles para '
+                    'este proyecto. Déjelo como «considerado» y aparecerá en lo que falta.'
+                )
+                for f, _ in filas_asignadas:
+                    f.add_error('situacion', mensaje)
+
+
+MATERIALES = Seccion(
+    'materiales',
+    'Materiales',
+    'Material',
+    'Qué componentes usa el proyecto. «Considerado»: se piensa usar, no toca el inventario. '
+    '«Asignado»: se reserva y deja de estar disponible para otros proyectos. Para instalarlo '
+    '(se descuenta del inventario) use «Instalar» en la pestaña Materiales.',
+    filas(Proyecto, Material, FormularioMaterial, extra=3, formset=FilasDeMateriales),
+    columnas='col-12 col-md-6 col-lg-4',
+)
+
+
+class FormularioInstalar(forms.Form):
+    """De dónde salen las piezas: una existencia en buen estado con suficientes unidades."""
+
+    existencia = forms.TypedChoiceField(
+        label='Se sacan de',
+        coerce=int,
+        widget=forms.RadioSelect,
+        error_messages={
+            'required': 'Elija de dónde se sacan.',
+            'invalid_choice': 'Elija una de las ubicaciones de la lista.',
+        },
+    )
+
+    def __init__(self, *args, material, existencias, **kwargs):
+        super().__init__(*args, **kwargs)
+        alcanzan = sorted(
+            (e for e in existencias if e.cantidad >= material.cantidad), key=lambda e: -e.cantidad
+        )
+        campo = self.fields['existencia']
+        campo.choices = [
+            (e.pk, f'{e.ubicacion.ruta} · {e.get_estado_display().lower()} · hay {e.cantidad}')
+            for e in alcanzan
+        ]
+        if alcanzan:
+            campo.initial = alcanzan[0].pk  # Se propone donde hay más

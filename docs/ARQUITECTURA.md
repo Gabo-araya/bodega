@@ -35,7 +35,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 
 | `compras` | Tiendas, pedidos con sus líneas y la lista "por comprar" (D-019…D-021). Las tiendas se editan en el admin; el estado "recibido" solo lo pone `servicios.recibir()`: en una transacción y con el pedido bloqueado (`select_for_update`), suma a las existencias "nuevo" y anota lo recibido en cada línea, así que una segunda recepción no suma nada |
 
-| `proyectos` | Proyectos sin fechas límite, su historial de estados, objetivos, tareas y materiales (D-022, D-023). `proyectos` depende de `inventario`; la única referencia al revés es un import local en `con_cantidades()` y la clave foránea por nombre de `AjusteInventario.material` |
+| `proyectos` | Proyectos sin fechas límite, su historial de estados, objetivos, tareas y materiales (D-022, D-023). `servicios.instalar()` descuenta en una transacción con el material y la existencia bloqueados (`select_for_update`), así que un segundo envío no descuenta de nuevo; `servicios.factibilidad()` dice qué falta (FAC-1) con el enlace de la última compra (FAC-3). `inventario.formularios.elegir_componente()` prepara el selector de componentes de pedidos y materiales. `proyectos` depende de `inventario`; la única referencia al revés es un import local en `con_cantidades()` y la clave foránea por nombre de `AjusteInventario.material` |
 
 ### `core`
 
@@ -82,6 +82,9 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/proyectos/<id>/` | `proyectos.views.proyecto`: pestaña Resumen (portada, descripción, repositorio, historial de estados) | Con sesión | GET |
 | `/proyectos/<id>/objetivos/` | `proyectos.views.objetivos`: pestaña Objetivos y tareas, con el avance | Con sesión | GET |
 | `/proyectos/<id>/objetivos/editar/` | `proyectos.views.editar_objetivos`: objetivos y tareas con `core/filas.py` | Con sesión | GET, POST |
+| `/proyectos/<id>/materiales/` | `proyectos.views.materiales`: pestaña Materiales, con lo que falta para armarlo (`servicios.factibilidad`) | Con sesión | GET |
+| `/proyectos/<id>/materiales/editar/` | `proyectos.views.editar_materiales`: materiales no instalados con `core/filas.py`; asignar se limita a lo disponible | Con sesión | GET, POST |
+| `/proyectos/<id>/materiales/<id>/instalar/` | `proyectos.views.instalar_material` → `proyectos.servicios.instalar` | Con sesión | GET, POST |
 | `/proyectos/<id>/archivos/` | `proyectos.views.archivos_proyecto`: pestaña Archivos | Con sesión | GET |
 | `/proyectos/<id>/adjuntos/nuevo/` | `proyectos.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 
@@ -141,7 +144,7 @@ sequenceDiagram
 | `parciales/total.html`, `lista_htmx.html` | Total de una lista (`sustantivo`) y respuesta HTMX de una lista (`plantilla_resultados` + total fuera de banda). La usan inventario y pedidos |
 | `compras/lista.html`, `pedido.html`, `editar.html`, `recibir.html`, `parciales/resultados.html`, `parciales/lineas.html` | Pedidos: lista con filtros, ficha con totales y adjuntos, formulario, recepción. Un pedido recibido muestra sus líneas fijas, con lo que llegó y dónde se guardó (D-021) |
 | `proyectos/parciales/cabecera.html` | Cabecera de la ficha de un proyecto: migas, título, estado, Editar y las **pestañas como páginas propias** (PRY-7): `<nav>` con enlaces normales y `aria-current="page"` en la actual. `proyectos.views.PESTANAS` define cuáles hay; `_ficha()` arma el contexto común |
-| `proyectos/proyecto.html`, `objetivos.html`, `archivos.html`, `editar.html`, `editar_objetivos.html`, `lista.html` | Pestañas Resumen, Objetivos y tareas, y Archivos (reutiliza `archivos/parciales/adjuntos.html`), formulario y lista |
+| `proyectos/proyecto.html`, `objetivos.html`, `materiales.html`, `archivos.html`, `editar.html`, `editar_filas.html` (objetivos y tareas, materiales), `instalar.html`, `lista.html` | Pestañas Resumen, Objetivos y tareas, Materiales y Archivos. `parciales/proyectos_de_componente.html` va en la ficha del componente (FAC-5) (reutiliza `archivos/parciales/adjuntos.html`), formulario y lista |
 | `compras/por_comprar.html`, `anotar_por_comprar.html` | Lista "por comprar" (casillas con `form="armar"` para no anidar formularios) y el formulario para anotar desde la ficha |
 | `compras/parciales/compras_de_componente.html` | "Compras" en la ficha del componente (COM-5): pedido, cantidad, precio y enlace para volver a comprar |
 | `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |

@@ -30,11 +30,12 @@
   <p>
     <strong>{{ componente.disponible }} disponible{{ componente.disponible|pluralize }}</strong>
     {% if not componente.disponible %}<span class="badge text-bg-warning">Sin disponible</span>{% endif %}
+    {% if componente.asignado %}<span class="text-body-secondary">· {{ componente.asignado }} reservado{{ componente.asignado|pluralize }} en proyectos</span>{% endif %}
     {% if componente.total != componente.disponible %}<span class="text-body-secondary">· {{ componente.total }} en total</span>{% endif %}
   </p>
   {% if componente.existencias.all %}
   <table class="table table-sm align-middle tabla-inventario">
-    <caption>Existencias por ubicación y estado. Disponible cuenta las nuevas y usadas.</caption>
+    <caption>Existencias por ubicación y estado. Disponible cuenta las nuevas y usadas, menos lo reservado en proyectos.</caption>
     <thead>
       <tr><th scope="col">Ubicación</th><th scope="col">Estado</th><th scope="col">Cantidad</th></tr>
     </thead>
@@ -74,6 +75,8 @@
 {% include 'archivos/parciales/adjuntos.html' %}
 
 {% include 'compras/parciales/compras_de_componente.html' %}
+
+{% include 'proyectos/parciales/proyectos_de_componente.html' %}
 
 {% if componente.explicacion %}
 <section aria-labelledby="titulo-explicacion" class="mb-4">

@@ -6,7 +6,18 @@ from core.filas import MAXIMO_FILAS, Seccion, filas
 from core.formularios import EstiloBootstrap
 from inventario.models import Categoria, Componente, Enlace, Especificacion, Existencia, Ubicacion
 
-__all__ = ['MAXIMO_FILAS', 'SECCIONES', 'FormularioComponente']
+__all__ = ['MAXIMO_FILAS', 'SECCIONES', 'FormularioComponente', 'elegir_componente']
+
+
+def elegir_componente(campo, incluir=()):
+    """Prepara el campo de un componente en otro formulario (línea de pedido, material): los
+    activos y, aunque estén desactivados, los de `incluir` (los que la fila ya tenía)."""
+    activos = Componente.objects.filter(activo=True)
+    if incluir:
+        activos = activos | Componente.objects.filter(pk__in=incluir)
+    campo.queryset = activos.order_by('nombre')
+    campo.empty_label = 'Elija un componente'
+    campo.label_from_instance = lambda c: f'{c.nombre} ({c.modelo})' if c.modelo else c.nombre
 
 
 class FormularioComponente(EstiloBootstrap, forms.ModelForm):

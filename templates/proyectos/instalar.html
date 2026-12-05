@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block titulo %}Instalar {{ material.componente.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Instalar' %}
+
+<h1 class="h3 mb-3">Instalar {{ material.cantidad }} × «{{ material.componente.nombre }}»</h1>
+<p>Las piezas instaladas salen del inventario: se descuentan de la ubicación que elija y queda registrado el ajuste. {% if material.situacion == 'asignado' %}Ya estaban reservadas para este proyecto.{% endif %}</p>
+
+{% with campo=formulario.existencia %}
+{% if campo.field.choices %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <fieldset class="mb-3"{% if campo.errors %} aria-describedby="{{ campo.auto_id }}_errores"{% endif %}>
+    <legend class="form-label fs-6">{{ campo.label }} <span class="text-body-secondary">(obligatorio)</span></legend>
+    {% for opcion in campo %}
+    <div class="form-check">
+      <input class="form-check-input{% if campo.errors %} is-invalid{% endif %}" type="radio" name="{{ opcion.data.name }}" value="{{ opcion.data.value }}" id="{{ opcion.id_for_label }}"{% if opcion.data.selected %} checked{% endif %}>
+      <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label>
+    </div>
+    {% endfor %}
+    {% if campo.errors %}
+    <div class="invalid-feedback d-block" id="{{ campo.auto_id }}_errores">{% for error in campo.errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+  </fieldset>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-tools" aria-hidden="true"></i> Instalar</button>
+    <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
+  </div>
+</form>
+{% else %}
+<p class="alert alert-warning">No hay ninguna ubicación con {{ material.cantidad }} unidades nuevas o usadas de este componente. Revise las existencias en <a class="alert-link" href="{{ material.componente.get_absolute_url }}">su ficha</a>.</p>
+<p><a href="{{ volver }}">Volver a los materiales</a></p>
+{% endif %}
+{% endwith %}
+{% endblock %}

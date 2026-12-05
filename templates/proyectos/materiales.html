@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load proyectos compras %}
+{% block titulo %}Materiales de {{ proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'proyectos/parciales/cabecera.html' %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h2 class="h4 mb-0">Materiales</h2>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'proyectos:editar_materiales' proyecto.pk %}">
+    <i class="bi bi-pencil" aria-hidden="true"></i> Editar materiales
+  </a>
+</div>
+
+{% with materiales=proyecto.materiales.all %}
+{% if materiales %}
+{# FAC-1: ¿se puede armar con lo disponible? #}
+<section aria-labelledby="titulo-factibilidad" class="mb-4">
+  <h3 id="titulo-factibilidad" class="visually-hidden">Se puede armar</h3>
+  {% if faltantes %}
+  <div class="alert alert-warning">
+    <p class="fw-semibold mb-2"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Con lo disponible no alcanza. Falta:</p>
+    <ul class="mb-0">
+      {% for f in faltantes %}
+      <li>
+        <a class="alert-link" href="{{ f.componente.get_absolute_url }}">{{ f.componente.nombre }}</a>: {{ f.falta }}
+        <span class="small">(se necesitan {{ f.necesita }}, hay {{ f.disponible }} disponible{{ f.disponible|pluralize }})</span>
+        {% if f.ultima_compra %}· <a class="alert-link" href="{{ f.ultima_compra.url_producto }}" target="_blank" rel="noopener noreferrer">volver a comprar en {{ f.ultima_compra.pedido.tienda }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (se abre en otra pestaña)</span></a>{% endif %}
+        · <a class="alert-link" href="{% url 'por_comprar:anotar' f.componente.pk %}">anotar por comprar</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% else %}
+  <p class="alert alert-success mb-0"><i class="bi bi-check-circle" aria-hidden="true"></i> Se puede armar: todo lo que falta instalar está disponible o reservado.</p>
+  {% endif %}
+</section>
+
+<table class="table align-middle tabla-inventario">
+  <caption>Componentes del proyecto. «Asignado» está reservado; «instalado» ya salió del inventario.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Componente</th>
+      <th scope="col">Cantidad</th>
+      <th scope="col">Situación</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in materiales %}
+    <tr>
+      <th scope="row" class="fw-normal">
+        <a class="enlace-tactil" href="{{ m.componente.get_absolute_url }}">{{ m.componente.nombre }}</a>
+        {% if m.rol %}<div class="small text-body-secondary">{{ m.rol }}</div>{% endif %}
+        {% if m.nota %}<div class="small text-body-secondary">{{ m.nota }}</div>{% endif %}
+        {% for a in m.ajustes.all %}<div class="small text-body-secondary">Salió de {{ a.ubicacion.ruta }} el {{ a.creado|date:'j \d\e F \d\e Y' }}</div>{% endfor %}
+      </th>
+      <td>{{ m.cantidad }}</td>
+      <td>
+        <span class="badge {{ m.situacion|clase_situacion }}">{{ m.get_situacion_display }}</span>
+        {% if m.situacion != 'instalado' %}
+        <div><a class="enlace-tactil small" href="{% url 'proyectos:instalar_material' proyecto.pk m.pk %}">Instalar<span class="visually-hidden"> {{ m.componente.nombre }}</span></a></div>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-body-secondary">Todavía no hay materiales. <a href="{% url 'proyectos:editar_materiales' proyecto.pk %}">Agregue los componentes</a> que usa el proyecto: así se sabe si se puede armar con lo que hay.</p>
+{% endif %}
+{% endwith %}
+{% endblock %}

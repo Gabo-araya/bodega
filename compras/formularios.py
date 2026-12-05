@@ -7,7 +7,8 @@ from django.utils import timezone
 from compras.models import ESTADOS_ELEGIBLES, LineaPedido, Pedido, PorComprar
 from core.filas import Seccion, filas
 from core.formularios import EstiloBootstrap
-from inventario.models import ESTADOS_DISPONIBLES, Componente, Ubicacion
+from inventario.formularios import elegir_componente
+from inventario.models import ESTADOS_DISPONIBLES, Ubicacion
 
 FECHA = forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
 
@@ -61,14 +62,8 @@ class FormularioLinea(EstiloBootstrap, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        campo = self.fields['componente']
-        # Activos y, si la línea ya existe, también su componente aunque esté desactivado.
-        activos = Componente.objects.filter(activo=True)
-        if self.instance.componente_id:
-            activos = activos | Componente.objects.filter(pk=self.instance.componente_id)
-        campo.queryset = activos.order_by('nombre')
-        campo.empty_label = 'Elija un componente'
-        campo.label_from_instance = lambda c: f'{c.nombre} ({c.modelo})' if c.modelo else c.nombre
+        actual = [self.instance.componente_id] if self.instance.componente_id else []
+        elegir_componente(self.fields['componente'], incluir=actual)
 
 
 LINEAS = Seccion(

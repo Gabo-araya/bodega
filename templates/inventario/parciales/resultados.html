@@ -21,6 +21,7 @@
       <td class="d-none d-lg-table-cell">{{ c.categoria.ruta }}</td>
       <td>
         {{ c.disponible }}{% if not c.disponible %} <span class="badge text-bg-warning">Sin disponible</span>{% endif %}
+        {% if c.asignado %}<div class="small text-body-secondary">{{ c.asignado }} reservado{{ c.asignado|pluralize }}</div>{% endif %}
         {% if c.total != c.disponible %}<div class="small text-body-secondary">{{ c.total }} en total</div>{% endif %}
       </td>
       <td>

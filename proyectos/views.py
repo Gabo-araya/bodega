@@ -1,6 +1,7 @@
 """Pantallas de proyectos (PRY-1, PRY-2, PRY-7). La ficha va en pestañas, cada una su página."""
 
 from django.contrib import messages
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
@@ -9,14 +10,24 @@ from archivos import views as archivos
 from core import filas
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
+from inventario.models import ESTADOS_DISPONIBLES, AjusteInventario
 from proyectos.filtros import FiltrosProyectos, filtrar_proyectos
-from proyectos.formularios import OBJETIVOS, TAREAS, FormularioProyecto, FormularioSoloProyecto
-from proyectos.models import EstadoObjetivo, EstadoTarea, Proyecto
+from proyectos.formularios import (
+    MATERIALES,
+    OBJETIVOS,
+    TAREAS,
+    FormularioInstalar,
+    FormularioProyecto,
+    FormularioSoloProyecto,
+)
+from proyectos.models import EstadoObjetivo, EstadoTarea, Material, Proyecto, Situacion
+from proyectos.servicios import NoSePuedeInstalar, factibilidad, instalar
 
 # PRY-7: (nombre, ruta). Las demás pestañas se suman a medida que existen.
 PESTANAS = [
     ('Resumen', 'proyectos:proyecto'),
     ('Objetivos y tareas', 'proyectos:objetivos'),
+    ('Materiales', 'proyectos:materiales'),
     ('Archivos', 'proyectos:archivos'),
 ]
 
@@ -117,8 +128,90 @@ def editar_objetivos(request, pk):
         'proyecto': proyecto,
         'migas': [*proyecto.migas(), ('Objetivos y tareas', volver)],
         'volver': volver,
+        'titulo': 'Objetivos y tareas',
     }
-    return render(request, 'proyectos/editar_objetivos.html', contexto)
+    return render(request, 'proyectos/editar_filas.html', contexto)
+
+
+@require_GET
+def materiales(request, pk):
+    """Pestaña Materiales: la lista, su situación y si se puede armar con lo disponible."""
+    ajustes = AjusteInventario.objects.select_related('ubicacion__padre__padre')
+    return _ficha(
+        request,
+        pk,
+        'Materiales',
+        'proyectos/materiales.html',
+        Proyecto.objects.prefetch_related(
+            Prefetch(
+                'materiales',
+                queryset=Material.objects.select_related('componente').prefetch_related(
+                    Prefetch('ajustes', queryset=ajustes)
+                ),
+            )
+        ),
+        faltantes=lambda p: factibilidad(p.materiales.all()),
+    )
+
+
+@require_http_methods(['GET', 'POST'])
+def editar_materiales(request, pk):
+    """Materiales no instalados, en un formulario con filas; todo o nada (core/filas.py)."""
+    proyecto = get_object_or_404(Proyecto, pk=pk)
+    datos = request.POST if request.method == 'POST' else None
+    formulario = FormularioSoloProyecto(datos, instance=proyecto)
+    secciones = filas.formsets_de([MATERIALES], proyecto, datos)
+    if datos is not None and filas.guardar(formulario, secciones):
+        messages.success(request, 'Se guardaron los materiales.')
+        if filas.seguir_editando(request):
+            return redirect('proyectos:editar_materiales', pk=pk)
+        return redirect('proyectos:materiales', pk=pk)
+
+    volver = reverse('proyectos:materiales', args=[pk])
+    contexto = {
+        **filas.contexto(formulario, secciones, enviado=datos is not None),
+        'proyecto': proyecto,
+        'migas': [*proyecto.migas(), ('Materiales', volver)],
+        'volver': volver,
+        'titulo': 'Materiales',
+    }
+    return render(request, 'proyectos/editar_filas.html', contexto)
+
+
+@require_http_methods(['GET', 'POST'])
+def instalar_material(request, pk, material_pk):
+    """D-022: elegir de dónde salen las piezas; se descuentan con un ajuste."""
+    material = get_object_or_404(
+        Material.objects.select_related('proyecto', 'componente'), pk=material_pk, proyecto=pk
+    )
+    volver = reverse('proyectos:materiales', args=[pk])
+    if material.situacion == Situacion.INSTALADO:
+        messages.info(request, f'«{material.componente}» ya estaba instalado.')
+        return redirect(volver)
+    existencias = material.componente.existencias.filter(
+        estado__in=ESTADOS_DISPONIBLES
+    ).select_related('ubicacion__padre__padre')
+    datos = request.POST if request.method == 'POST' else None
+    formulario = FormularioInstalar(datos, material=material, existencias=existencias)
+    if datos is not None and formulario.is_valid():
+        try:
+            instalar(material.pk, formulario.cleaned_data['existencia'])
+        except NoSePuedeInstalar as error:
+            formulario.add_error('existencia', str(error))
+        else:
+            messages.success(
+                request,
+                f'Se instaló {material.cantidad} × «{material.componente}»: salió del inventario.',
+            )
+            return redirect(volver)
+    contexto = {
+        'material': material,
+        'proyecto': material.proyecto,
+        'formulario': formulario,
+        'migas': [*material.proyecto.migas(), ('Materiales', volver)],
+        'volver': volver,
+    }
+    return render(request, 'proyectos/instalar.html', contexto)
 
 
 @require_GET
