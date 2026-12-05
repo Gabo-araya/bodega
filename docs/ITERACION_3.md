@@ -50,7 +50,7 @@ El inventario y su formulario. Las existencias que suma una recepción son filas
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | App `compras`: modelos, tiendas iniciales, admin, auditoría | Hecho |
-| 2 | Pedidos: lista con filtros, ficha y formulario con líneas | Pendiente |
+| 2 | Pedidos: lista con filtros, ficha y formulario con líneas | Hecho |
 | 3 | Recibir pedido; compras en la ficha del componente; adjuntos en pedidos | Pendiente |
 | 4 | Lista "por comprar": agregar desde la ficha, verla y armar un pedido con ella | Pendiente |
 | 5 | Revisión en navegador, documentación y cierre | Pendiente |
@@ -65,3 +65,14 @@ El inventario y su formulario. Las existencias que suma una recepción son filas
 - **Tiendas iniciales** por migración de datos, con reversa que solo borra las que no tienen pedidos. Aplicadas en la base real: AliExpress, Amazon y Mercado Libre.
 - **Lo que encontró la verificación:** `Pedido.migas()` y `get_absolute_url()` necesitan las rutas `compras:`, que llegan con las pantallas; su test pasó al paso 2.
 - **Tests:** 218 pasan (15 nuevos); `ruff check .` limpio; revisión en navegador sin problemas (sin pantallas nuevas en este paso).
+
+### Paso 2 — Pantallas de pedidos
+
+- **Archivos:** `compras/` (`filtros.py`, `formularios.py`, `views.py`, `urls.py`, `templatetags/compras.py`); `core/filas.py` y `core/formatos/es/formats.py` (nuevos); `core/menu.py` ("Pedidos" deja de ser provisional), `core/urls.py`, `core/settings.py` (`FORMAT_MODULE_PATH`); `inventario/formularios.py` e `inventario/views.py` (usan `core/filas.py`); plantillas `compras/…`, `parciales/filas.html`, `botones_guardar.html`, `total.html`, `lista_htmx.html` (las de inventario `parciales/total.html` y `parciales/lista.html` se borraron) e `inventario/editar.html`; `test_files/test_iteracion_3_pedidos.py` y `revision_navegador.py`.
+- **Sin duplicar:** el formulario con filas del inventario (validar todo, guardar en una transacción, "seguir editando", secciones con avisos) pasó a `core/filas.py` y a dos parciales, y lo usan componentes y pedidos. Lo mismo con el total y la respuesta HTMX de las listas. Los tests del inventario siguieron pasando sin cambios.
+- **Lista:** búsqueda por número de orden, vendedor, nota o componente (con subconsulta, para no duplicar pedidos ni sumas); filtros por estado (incluido "Por recibir") y tienda; total calculado en la consulta; HTMX y paginación como el inventario.
+- **Ficha:** datos, líneas con enlace al componente y a la tienda, subtotal, envío, impuestos, total y lo pagado en pesos.
+- **Formulario:** datos, montos y líneas (componente activo, cantidad, precio, variante, enlace, nota). "Recibido" no se ofrece (D-021); un pedido recibido solo cambia sus datos y muestra sus líneas fijas.
+- **Montos:** filtro `dinero`: «$ 6.700», «US$ 6,70». Los dólares siempre llevan centavos; los pesos, solo si el monto los tiene. Separador de miles chileno.
+- **Lo que encontró la verificación:** `ESTADOS_ELEGIBLES` tenía valores sueltos y no pares (valor, nombre): el formulario fallaba. Con `LANGUAGE_CODE = 'es'`, Django separa los miles con un espacio: se agregó el formato chileno. En las capturas: «US$ 1» en vez de «US$ 1,00», «dólares (usd)» en minúsculas, y en el celular el símbolo y la cifra quedaban en líneas distintas (ahora van con un espacio sin corte).
+- **Tests:** 258 pasan (40 nuevos, incluido el de las rutas que quedó del paso 1); `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (75 páginas en tres modos, el pedido con errores y un pedido creado sin JavaScript).

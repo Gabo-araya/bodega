@@ -27,9 +27,9 @@
 </form>
 
 {# Región viva fuera de #resultados: HTMX cambia solo su texto, así el total se anuncia. #}
-<p id="total-resultados" role="status" class="text-body-secondary">{% include 'inventario/parciales/total.html' %}</p>
+<p id="total-resultados" role="status" class="text-body-secondary">{% include 'parciales/total.html' %}</p>
 
 <div id="resultados">
-  {% include 'inventario/parciales/resultados.html' %}
+  {% include plantilla_resultados %}
 </div>
 {% endblock %}

@@ -1,0 +1,43 @@
+"""Filtros de plantilla para montos y estados de pedidos."""
+
+from django import template
+from django.template.defaultfilters import floatformat
+
+from compras.models import EstadoPedido, Moneda
+
+register = template.Library()
+
+SIMBOLOS = {Moneda.CLP: '$', Moneda.USD: 'US$'}
+NOMBRES = {Moneda.CLP: 'pesos chilenos', Moneda.USD: 'dólares'}
+# Monedas que se muestran siempre con centavos; las demás, solo si el monto los tiene.
+CON_CENTAVOS = {Moneda.USD}
+
+# Clases de Bootstrap con contraste suficiente en tema claro y oscuro.
+CLASES_ESTADO = {
+    EstadoPedido.PEDIDO: 'text-bg-secondary',
+    EstadoPedido.EN_CAMINO: 'text-bg-info',
+    EstadoPedido.RECIBIDO: 'text-bg-success',
+    EstadoPedido.CON_PROBLEMA: 'text-bg-warning',
+    EstadoPedido.CANCELADO: 'text-bg-light border',
+}
+
+
+@register.filter
+def dinero(valor, moneda):
+    """«$ 6.700» o «US$ 6,70», con separadores chilenos. Los pesos van sin decimales si el
+    monto es entero; los dólares, siempre con centavos. Espacio sin corte: el símbolo y la
+    cifra no se separan en dos líneas."""
+    if valor is None or valor == '':
+        return ''
+    decimales = '2g' if moneda in CON_CENTAVOS or valor != int(valor) else '0g'
+    return f'{SIMBOLOS.get(moneda, moneda)}\xa0{floatformat(valor, decimales)}'
+
+
+@register.filter
+def nombre_moneda(moneda):
+    return NOMBRES.get(moneda, moneda)
+
+
+@register.filter
+def clase_estado(estado):
+    return CLASES_ESTADO.get(estado, 'text-bg-secondary')

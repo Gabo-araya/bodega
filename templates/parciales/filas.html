@@ -1,0 +1,28 @@
+{# Secciones de filas de un formulario (core/filas.py): `secciones`, lista de SeccionEnUso. #}
+{% for s in secciones %}
+{# tabindex=-1: el resumen de errores enlaza aquí y el foco debe llegar. #}
+<fieldset id="{{ s.seccion.prefijo }}" tabindex="-1" class="mb-4">
+  <legend class="h5 mb-1">{{ s.seccion.titulo }}</legend>
+  <p class="form-text mt-0">{{ s.seccion.ayuda }} Las filas vacías se ignoran.</p>
+  {% if s.aviso %}<p class="text-body-secondary">{{ s.aviso }}</p>{% endif %}
+  {{ s.formset.management_form }}
+  {% if s.formset.non_form_errors %}
+  <div class="alert alert-danger">{% for error in s.formset.non_form_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
+  {% endif %}
+  {% for fila in s.formset %}
+  <fieldset class="border rounded px-3 pt-2 mb-2">
+    <legend class="h6 fw-normal text-body-secondary">{{ s.seccion.fila }} {{ forloop.counter }}{% if not fila.instance.pk %} (nueva){% endif %}</legend>
+    {% for oculto in fila.hidden_fields %}{{ oculto }}{% endfor %}
+    {% if fila.non_field_errors %}
+    <div class="alert alert-danger py-2">{% for error in fila.non_field_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    <div class="row g-2">
+      {% for campo in fila.visible_fields %}{% if campo.name != 'DELETE' %}
+      <div class="{{ s.seccion.columnas }}">{% include 'parciales/campo.html' with campo=campo %}</div>
+      {% endif %}{% endfor %}
+    </div>
+    {% if fila.instance.pk %}{% include 'parciales/campo.html' with campo=fila.DELETE %}{% endif %}
+  </fieldset>
+  {% endfor %}
+</fieldset>
+{% endfor %}

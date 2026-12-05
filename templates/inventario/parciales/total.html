@@ -1,1 +1,0 @@
-{% with n=pagina.paginator.count %}{{ n }} componente{{ n|pluralize }}{% if pagina.paginator.num_pages > 1 %} · página {{ pagina.number }} de {{ pagina.paginator.num_pages }}{% endif %}{% endwith %}

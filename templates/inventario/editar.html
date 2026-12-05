@@ -27,41 +27,7 @@
     {% include 'parciales/campo.html' with campo=formulario.activo %}
   </fieldset>
 
-  {% for seccion, formset in secciones %}
-  {# tabindex=-1: el resumen de errores enlaza aquí y el foco debe llegar. #}
-  <fieldset id="{{ seccion.prefijo }}" tabindex="-1" class="mb-4">
-    <legend class="h5 mb-1">{{ seccion.titulo }}</legend>
-    <p class="form-text mt-0">{{ seccion.ayuda }} Las filas vacías se ignoran.</p>
-    {% if seccion.prefijo == 'existencias' and not hay_ubicaciones %}
-    <p class="text-body-secondary">Todavía no hay ubicaciones. <a href="{% url 'admin:inventario_ubicacion_add' %}">Cree la primera en el admin</a> y vuelva aquí.</p>
-    {% endif %}
-    {{ formset.management_form }}
-    {% if formset.non_form_errors %}
-    <div class="alert alert-danger">{% for error in formset.non_form_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
-    {% endif %}
-    {% for fila in formset %}
-    <fieldset class="border rounded px-3 pt-2 mb-2">
-      <legend class="h6 fw-normal text-body-secondary">{{ seccion.fila }} {{ forloop.counter }}{% if not fila.instance.pk %} (nueva){% endif %}</legend>
-      {% for oculto in fila.hidden_fields %}{{ oculto }}{% endfor %}
-      {% if fila.non_field_errors %}
-      <div class="alert alert-danger py-2">{% for error in fila.non_field_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
-      {% endif %}
-      <div class="row g-2">
-        {% for campo in fila.visible_fields %}{% if campo.name != 'DELETE' %}
-        <div class="col-12 col-md">{% include 'parciales/campo.html' with campo=campo %}</div>
-        {% endif %}{% endfor %}
-      </div>
-      {% if fila.instance.pk %}{% include 'parciales/campo.html' with campo=fila.DELETE %}{% endif %}
-    </fieldset>
-    {% endfor %}
-  </fieldset>
-  {% endfor %}
-
-  <div class="d-flex flex-wrap gap-2 mb-4">
-    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
-    <button type="submit" name="{{ boton_seguir }}" value="1" class="btn btn-outline-secondary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Guardar y seguir editando</button>
-    <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
-  </div>
-  <p class="small text-body-secondary">«Guardar y seguir editando» vuelve a este formulario con filas vacías nuevas, para agregar más especificaciones, existencias o enlaces.</p>
+  {% include 'parciales/filas.html' %}
+  {% include 'parciales/botones_guardar.html' %}
 </form>
 {% endblock %}

@@ -86,6 +86,11 @@ PAGINAS_CON_SESION = (
     ('ficha-minima', '/inventario/2/'),
     ('nuevo', '/inventario/nuevo/'),
     ('editar', '/inventario/1/editar/'),
+    # Pedidos: 1 en USD con dos líneas, 2 en CLP en camino.
+    ('pedido', '/pedidos/1/'),
+    ('pedido-nuevo', '/pedidos/nuevo/'),
+    ('pedido-editar', '/pedidos/1/editar/'),
+    ('pedidos-sin-resultados', '/pedidos/?estado=cancelado'),
     # Adjuntos del ESP32-C3: 1 foto, 2 PDF, 3 código.
     ('subir', '/inventario/1/adjuntos/nuevo/'),
     ('editar-adjunto', '/archivos/1/editar/'),
@@ -157,6 +162,48 @@ def cargar_inventario_de_prueba():
         r = Componente.objects.create(nombre=f'Resistencia {i + 1:02} kΩ', categoria=resistencias)
         if i % 3:
             Existencia.objects.create(componente=r, ubicacion=caja, cantidad=10)
+    cargar_pedidos_de_prueba(c3)
+
+
+def cargar_pedidos_de_prueba(c3):
+    from datetime import date
+    from decimal import Decimal
+
+    from compras.models import EstadoPedido, LineaPedido, Moneda, Pedido, Tienda
+    from inventario.models import Componente
+
+    usd = Pedido.objects.create(
+        tienda=Tienda.objects.get(nombre='AliExpress'),
+        vendedor='Teyleten Robot Store',
+        numero_orden='8191234567890123',
+        fecha_compra=date(2026, 11, 2),
+        moneda=Moneda.USD,
+        envio=Decimal('1.99'),
+        impuestos=Decimal('0.53'),
+        total_clp=9870,
+        nota='Llegó en 18 días.',
+    )
+    LineaPedido.objects.create(
+        pedido=usd,
+        componente=c3,
+        cantidad=3,
+        precio_unitario=Decimal('2.35'),
+        variante='Con pines soldados',
+        url_producto='https://ejemplo.cl/item/esp32c3',
+    )
+    LineaPedido.objects.create(
+        pedido=usd,
+        componente=Componente.objects.get(nombre='Resistencia 01 kΩ'),
+        cantidad=100,
+        precio_unitario=Decimal('0.01'),
+    )
+    Pedido.objects.create(
+        tienda=Tienda.objects.get(nombre='Mercado Libre'),
+        fecha_compra=date(2026, 12, 1),
+        estado=EstadoPedido.EN_CAMINO,
+        moneda=Moneda.CLP,
+        envio=Decimal('2990'),
+    )
 
 
 def imagen_de_prueba(ancho=800, alto=600):
@@ -339,6 +386,13 @@ def revisar_modo(navegador, revisor, modo, clave):
         revisor.anotar(m, 'nuevo-con-errores', 'funcional', 'no aparece el resumen de errores')
     revisor.revisar(page, m, 'nuevo-con-errores', errores)
 
+    # Pedido enviado vacío.
+    page.goto(f'{URL}/pedidos/nuevo/')
+    page.click('button:has-text("Guardar y seguir editando")')
+    if 'Hay errores en el formulario' not in page.content():
+        revisor.anotar(m, 'pedido-con-errores', 'funcional', 'no aparece el resumen de errores')
+    revisor.revisar(page, m, 'pedido-con-errores', errores)
+
     # Subida enviada sin archivo ni título.
     page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
     page.click('button:has-text("Guardar")')
@@ -444,6 +498,16 @@ def revisar_sin_javascript(navegador, revisor, clave):
         revisor.anotar(
             'sin-js', 'nuevo', 'funcional', 'no se pudo crear un componente sin JavaScript'
         )
+    # Crear un pedido sin JavaScript.
+    page.goto(f'{URL}/pedidos/nuevo/')
+    page.select_option('#id_tienda', label='Amazon')
+    page.select_option('#id_lineas-0-componente', label='ESP32-C3 SuperMini (ESP32-C3)')
+    page.fill('#id_lineas-0-cantidad', '2')
+    page.fill('#id_lineas-0-precio_unitario', '4.50')
+    page.click('button:has-text("Guardar")')
+    if 'Se guardó el pedido «Amazon' not in page.content():
+        revisor.anotar('sin-js', 'pedido-nuevo', 'funcional', 'no se pudo crear un pedido')
+
     # Subir una foto sin JavaScript: llega a la ficha y se ve su miniatura.
     page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
     page.set_input_files(

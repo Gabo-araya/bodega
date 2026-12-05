@@ -183,6 +183,7 @@ AUDITLOG_INCLUDE_TRACKING_MODELS = (
 # --- Idioma y zona horaria ---
 
 LANGUAGE_CODE = 'es'
+FORMAT_MODULE_PATH = ['core.formatos']  # Separador de miles chileno
 TIME_ZONE = 'America/Santiago'
 USE_I18N = True
 USE_TZ = True

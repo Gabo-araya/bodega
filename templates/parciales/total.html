@@ -1,0 +1,2 @@
+{# Total de una lista paginada: `pagina` y `sustantivo` (en singular; el plural agrega "s"). #}
+{% with n=pagina.paginator.count %}{{ n }} {{ sustantivo }}{{ n|pluralize }}{% if pagina.paginator.num_pages > 1 %} · página {{ pagina.number }} de {{ pagina.paginator.num_pages }}{% endif %}{% endwith %}

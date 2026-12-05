@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load compras %}
+{% block titulo %}Pedido {{ pedido }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with migas=pedido.migas|slice:':-1' actual=pedido %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Pedido en {{ pedido }}</h1>
+    <p class="mb-0"><span class="badge {{ pedido.estado|clase_estado }}">{{ pedido.get_estado_display }}</span></p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'compras:editar' pedido.pk %}">
+    <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+  </a>
+</div>
+
+<dl class="row mb-4">
+  {% if pedido.vendedor %}<dt class="col-sm-4 col-lg-3">Vendedor</dt><dd class="col-sm-8 col-lg-9">{{ pedido.vendedor }}</dd>{% endif %}
+  {% if pedido.numero_orden %}<dt class="col-sm-4 col-lg-3">Número de orden</dt><dd class="col-sm-8 col-lg-9">{{ pedido.numero_orden }}</dd>{% endif %}
+  <dt class="col-sm-4 col-lg-3">Fecha de compra</dt><dd class="col-sm-8 col-lg-9">{{ pedido.fecha_compra|date:'j \d\e F \d\e Y' }}</dd>
+  {% if pedido.fecha_recepcion %}<dt class="col-sm-4 col-lg-3">Fecha de recepción</dt><dd class="col-sm-8 col-lg-9">{{ pedido.fecha_recepcion|date:'j \d\e F \d\e Y' }}</dd>{% endif %}
+  {% if pedido.tienda.sitio_web %}<dt class="col-sm-4 col-lg-3">Tienda</dt><dd class="col-sm-8 col-lg-9"><a href="{{ pedido.tienda.sitio_web }}" target="_blank" rel="noopener noreferrer">{{ pedido.tienda }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (se abre en otra pestaña)</span></a></dd>{% endif %}
+</dl>
+
+<section aria-labelledby="titulo-lineas" class="mb-4">
+  <h2 id="titulo-lineas" class="h4">Qué se compró</h2>
+  {% include 'compras/parciales/lineas.html' %}
+</section>
+
+{% if pedido.nota %}
+<section aria-labelledby="titulo-nota" class="mb-4">
+  <h2 id="titulo-nota" class="h4">Nota</h2>
+  <p>{{ pedido.nota|linebreaksbr }}</p>
+</section>
+{% endif %}
+
+<p class="small text-body-secondary">Registrado el {{ pedido.creado|date:'j \d\e F \d\e Y' }}; modificado el {{ pedido.modificado|date:'j \d\e F \d\e Y, H:i' }}.</p>
+{% endblock %}

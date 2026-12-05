@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block titulo %}Pedidos{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-cart" aria-hidden="true"></i> Pedidos</h1>
+  <a class="btn btn-primary btn-sm" href="{% url 'compras:nuevo' %}">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar pedido
+  </a>
+</div>
+
+{# Sin JavaScript es un formulario GET normal; con HTMX pide solo los resultados. #}
+<form method="get" action="{% url 'compras:lista' %}" role="search" aria-label="Filtrar los pedidos"
+      hx-get="{% url 'compras:lista' %}" hx-target="#resultados" hx-push-url="true"
+      hx-trigger="input changed delay:400ms from:#id_q, change from:select, submit">
+  <div class="row g-2">
+    <div class="col-12 col-md-6">{% include 'parciales/campo.html' with campo=filtros.q %}</div>
+    <div class="col-12 col-sm-6 col-md-3">{% include 'parciales/campo.html' with campo=filtros.estado %}</div>
+    <div class="col-12 col-sm-6 col-md-3">{% include 'parciales/campo.html' with campo=filtros.tienda %}</div>
+  </div>
+  <div class="d-flex gap-2 mb-3">
+    <button type="submit" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar
+    </button>
+    <a class="btn btn-link btn-sm" href="{% url 'compras:lista' %}">Limpiar filtros</a>
+  </div>
+</form>
+
+{# Región viva fuera de #resultados: HTMX cambia solo su texto, así el total se anuncia. #}
+<p id="total-resultados" role="status" class="text-body-secondary">{% include 'parciales/total.html' %}</p>
+
+<div id="resultados">
+  {% include plantilla_resultados %}
+</div>
+{% endblock %}

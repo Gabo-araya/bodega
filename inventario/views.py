@@ -1,15 +1,16 @@
 from django.contrib import messages
-from django.db import transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.html import format_html
 from django.views.decorators.http import require_GET, require_http_methods
 
 from archivos import views as archivos
+from core import filas
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.filtros import FiltrosInventario, filtrar_componentes
-from inventario.formularios import FormularioComponente, formsets_de
+from inventario.formularios import SECCIONES, FormularioComponente
 from inventario.models import Componente, Existencia, Ubicacion
 
 
@@ -22,10 +23,10 @@ def lista(request):
         'filtros': filtros,
         'pagina': pagina,
         'inventario_vacio': not Componente.objects.activos().exists(),
+        'sustantivo': 'componente',
+        'plantilla_resultados': 'inventario/parciales/resultados.html',
     }
-    return render_htmx(
-        request, 'inventario/lista.html', 'inventario/parciales/lista.html', contexto
-    )
+    return render_htmx(request, 'inventario/lista.html', 'parciales/lista_htmx.html', contexto)
 
 
 @require_GET
@@ -57,43 +58,34 @@ def agregar_adjunto(request, pk):
     return archivos.subir(request, componente=get_object_or_404(Componente, pk=pk))
 
 
-BOTON_SEGUIR = 'seguir'  # name del botón "Guardar y seguir editando"
-
-
 @require_http_methods(['GET', 'POST'])
 def editar_componente(request, pk=None):
     """D-016: crear (sin pk) o editar un componente con sus filas, todo en una página.
 
-    Todo o nada: si el componente o alguna fila tiene un error, no se guarda nada.
+    Todo o nada: si el componente o alguna fila tiene un error, no se guarda nada (core/filas.py).
     """
     componente = get_object_or_404(Componente, pk=pk) if pk else Componente()
     datos = request.POST if request.method == 'POST' else None
     formulario = FormularioComponente(datos, instance=componente)
-    secciones = formsets_de(componente, datos)
+    avisos = {}
+    if not Ubicacion.objects.exists():
+        avisos['existencias'] = format_html(
+            'Todavía no hay ubicaciones. '
+            '<a href="{}">Cree la primera en el admin</a> y vuelva aquí.',
+            reverse('admin:inventario_ubicacion_add'),
+        )
+    secciones = filas.formsets_de(SECCIONES, componente, datos, avisos)
 
-    if datos is not None:
-        # Validar todo (no all() con cortocircuito): así se ven todos los errores a la vez.
-        validos = [formulario.is_valid()] + [fs.is_valid() for _, fs in secciones]
-        if all(validos):
-            with transaction.atomic():
-                componente = formulario.save()
-                for _, formset in secciones:
-                    formset.instance = componente
-                    formset.save()
-            messages.success(request, f'Se guardó «{componente.nombre}».')
-            if BOTON_SEGUIR in request.POST:
-                return redirect('inventario:editar', pk=componente.pk)
-            return redirect(componente)
+    if datos is not None and (guardado := filas.guardar(formulario, secciones)):
+        messages.success(request, f'Se guardó «{guardado.nombre}».')
+        if filas.seguir_editando(request):
+            return redirect('inventario:editar', pk=guardado.pk)
+        return redirect(guardado)
 
-    con_errores = [s for s, fs in secciones if datos is not None and not fs.is_valid()]
     contexto = {
+        **filas.contexto(formulario, secciones, enviado=datos is not None),
         'componente': componente,
-        'formulario': formulario,
-        'secciones': secciones,
-        'secciones_con_errores': [(s.prefijo, s.titulo) for s in con_errores],
-        'boton_seguir': BOTON_SEGUIR,
         'volver': componente.get_absolute_url() if componente.pk else reverse('inventario:lista'),
-        'hay_ubicaciones': Ubicacion.objects.exists(),
         'migas_nuevo': [('Inventario', reverse('inventario:lista'))],
     }
     return render(request, 'inventario/editar.html', contexto)

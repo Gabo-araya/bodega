@@ -29,7 +29,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 
 | App | Contenido |
 |---|---|
-| `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, formularios comunes |
+| `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, formularios comunes, formularios con filas (`filas.py`), formatos chilenos (`formatos/es/formats.py`: separador de miles `.`, porque Django no trae `es_CL`) |
 | `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin |
 | `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. `subidas.LimiteDeTamano` corta un archivo excesivo mientras llega. El admin no sube archivos. **Para dar adjuntos a un dueño nuevo** (proyecto, bitácora): su clave foránea en `Adjunto` (y en la restricción y en `Adjunto.dueno`), `migas()` en el modelo dueño, una ruta que llame a `archivos.views.subir(request, proyecto=…)` y la parcial `archivos/parciales/adjuntos.html` en su ficha con `contexto_adjuntos()` |
 
@@ -66,6 +66,9 @@ La app `proyectos` llega con sus iteraciones (PRD §12).
 | `/inventario/<id>/` | `inventario.views.componente` (ficha) | Con sesión | GET |
 | `/archivos/<id>/`, `/archivos/<id>/descargar/`, `/archivos/<id>/miniatura/` | `archivos.views.ver`, `descargar`, `miniatura` | Con sesión | GET |
 | `/archivos/<id>/editar/`, `/archivos/<id>/quitar/` | `archivos.views.editar`, `quitar` (GET confirma, POST borra) | Con sesión | GET, POST |
+| `/pedidos/` | `compras.views.lista` | Con sesión | GET (HTMX) |
+| `/pedidos/<id>/` | `compras.views.pedido` (ficha) | Con sesión | GET |
+| `/pedidos/nuevo/`, `/pedidos/<id>/editar/` | `compras.views.editar` | Con sesión | GET, POST |
 | `/inventario/<id>/adjuntos/nuevo/` | `inventario.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente` | Con sesión | GET, POST |
 | `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
@@ -121,7 +124,10 @@ sequenceDiagram
 | `archivos/formulario.html`, `quitar.html` | Subir o editar un adjunto (el campo acepta `image/*`: cámara o galería, D-018); confirmar antes de quitar |
 | `parciales/paginacion.html` | Paginación común: enlaces normales que HTMX acelera, conservando los filtros (`{% querystring %}`) |
 | `inventario/lista.html` y `inventario/parciales/` | La lista de inventario y sus fragmentos HTMX (`resultados`, `total`, `lista`) |
-| `inventario/editar.html` | Formulario del componente (D-016): datos y tres secciones de filas (`inventario/formularios.py`: `SECCIONES`, `formsets_de`), con resumen de errores que enlaza a cada sección. Todo o nada, en una transacción |
+| `inventario/editar.html` | Formulario del componente (D-016): datos y tres secciones de filas (`inventario/formularios.py`: `SECCIONES`) |
+| `parciales/filas.html`, `botones_guardar.html` | Secciones de filas y botones de un formulario con filas. La lógica está en `core/filas.py`: `filas()` crea el *formset*, `formsets_de()` los arma con avisos opcionales por sección, `guardar()` valida todo y guarda en una transacción (todo o nada), `contexto()` entrega lo que piden las parciales. La usan componentes y pedidos |
+| `parciales/total.html`, `lista_htmx.html` | Total de una lista (`sustantivo`) y respuesta HTMX de una lista (`plantilla_resultados` + total fuera de banda). La usan inventario y pedidos |
+| `compras/lista.html`, `pedido.html`, `editar.html`, `parciales/resultados.html`, `parciales/lineas.html` | Pedidos: lista con filtros, ficha con totales, formulario. Un pedido recibido muestra sus líneas en vez de las filas editables (D-021) |
 | `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |
 
 **Menú sin JavaScript:** no usa el menú colapsable de Bootstrap; en un celular las secciones se acomodan en dos líneas. El botón de tema aparece solo si hay JavaScript.

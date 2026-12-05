@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block titulo %}{% if pedido.pk %}Editar pedido {{ pedido }}{% else %}Nuevo pedido{% endif %}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' %}
+
+<h1 class="h3 mb-3">{% if pedido.pk %}Editar pedido en {{ pedido }}{% else %}Nuevo pedido{% endif %}</h1>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include 'parciales/resumen_errores.html' with formulario=formulario secciones=secciones_con_errores %}
+
+  <fieldset class="mb-4">
+    <legend class="h5">Datos del pedido</legend>
+    <div class="row g-2">
+      <div class="col-12 col-md-4">{% include 'parciales/campo.html' with campo=formulario.tienda %}</div>
+      <div class="col-12 col-md-4">{% include 'parciales/campo.html' with campo=formulario.vendedor %}</div>
+      <div class="col-12 col-md-4">{% include 'parciales/campo.html' with campo=formulario.numero_orden %}</div>
+      <div class="col-12 col-sm-6 col-md-4">{% include 'parciales/campo.html' with campo=formulario.fecha_compra %}</div>
+      <div class="col-12 col-sm-6 col-md-4">{% include 'parciales/campo.html' with campo=formulario.estado %}</div>
+      <div class="col-12 col-sm-6 col-md-4">{% include 'parciales/campo.html' with campo=formulario.fecha_recepcion %}</div>
+    </div>
+  </fieldset>
+
+  <fieldset class="mb-4">
+    <legend class="h5">Montos</legend>
+    <div class="row g-2">
+      <div class="col-12 col-sm-6 col-md-3">{% include 'parciales/campo.html' with campo=formulario.moneda %}</div>
+      <div class="col-12 col-sm-6 col-md-3">{% include 'parciales/campo.html' with campo=formulario.envio %}</div>
+      <div class="col-12 col-sm-6 col-md-3">{% include 'parciales/campo.html' with campo=formulario.impuestos %}</div>
+      <div class="col-12 col-sm-6 col-md-3">{% include 'parciales/campo.html' with campo=formulario.total_clp %}</div>
+    </div>
+    {% include 'parciales/campo.html' with campo=formulario.nota %}
+  </fieldset>
+
+  {% if pedido.recibido %}
+  <section aria-labelledby="titulo-lineas" class="mb-4">
+    <h2 id="titulo-lineas" class="h5">Qué se compró</h2>
+    <p class="text-body-secondary">El pedido ya se recibió: sus líneas no cambian (D-021). Para corregir cantidades, edite las existencias del componente.</p>
+    {% include 'compras/parciales/lineas.html' %}
+  </section>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+    <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
+  </div>
+  {% else %}
+  {% include 'parciales/filas.html' %}
+  {% include 'parciales/botones_guardar.html' %}
+  {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{# Botones de un formulario con filas (core/filas.py): `boton_seguir` y `volver`. #}
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+  <button type="submit" name="{{ boton_seguir }}" value="1" class="btn btn-outline-secondary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Guardar y seguir editando</button>
+  <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
+</div>
+<p class="small text-body-secondary">«Guardar y seguir editando» vuelve a este formulario con filas vacías nuevas.</p>

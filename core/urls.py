@@ -29,6 +29,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('inventario/', include('inventario.urls')),
     path('archivos/', include('archivos.urls')),
+    path('pedidos/', include('compras.urls')),
 ]
 
 # Secciones del menú que todavía no existen (core/menu.py).

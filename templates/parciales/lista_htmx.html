@@ -1,0 +1,3 @@
+{# Respuesta a HTMX de una lista: `plantilla_resultados` y, fuera de banda, el texto del total. #}
+{% include plantilla_resultados %}
+<div hx-swap-oob="innerHTML:#total-resultados">{% include 'parciales/total.html' %}</div>

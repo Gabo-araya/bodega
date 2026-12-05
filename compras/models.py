@@ -29,7 +29,7 @@ class EstadoPedido(models.TextChoices):
 
 
 # D-021: "recibido" no se elige a mano; se llega con la acción de recibir.
-ESTADOS_ELEGIBLES = [e for e in EstadoPedido if e != EstadoPedido.RECIBIDO]
+ESTADOS_ELEGIBLES = [(v, n) for v, n in EstadoPedido.choices if v != EstadoPedido.RECIBIDO]
 ESTADOS_POR_RECIBIR = (EstadoPedido.PEDIDO, EstadoPedido.EN_CAMINO, EstadoPedido.CON_PROBLEMA)
 
 
