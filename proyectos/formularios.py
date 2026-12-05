@@ -1,4 +1,4 @@
-"""Formulario del proyecto (PRY-1, PRY-2, D-023, D-025)."""
+"""Formularios del proyecto (PRY-1, PRY-2, D-023, D-025) y de su bitácora (BIT-1…3, BIT-9)."""
 
 import re
 
@@ -7,7 +7,10 @@ from django.db import transaction
 from django.db.models import Max, Sum
 from django.forms import BaseInlineFormSet
 
+from archivos.formularios import RevisaArchivo
+from archivos.models import Adjunto, TipoAdjunto
 from archivos.revision import IMAGEN
+from archivos.servicios import crear_adjunto
 from core.filas import Seccion, filas
 from core.formularios import EstiloBootstrap
 from core.models import Etiqueta
@@ -15,6 +18,7 @@ from inventario.formularios import elegir_componente
 from inventario.models import Componente
 from proyectos.models import (
     ESTADOS_QUE_NO_RESERVAN,
+    EntradaBitacora,
     Material,
     Objetivo,
     Proyecto,
@@ -299,3 +303,82 @@ class FormularioInstalar(forms.Form):
         ]
         if alcanzan:
             campo.initial = alcanzan[0].pk  # Se propone donde hay más
+
+
+# --- Bitácora ---
+
+FECHA_Y_HORA = forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M')
+LARGO_TITULO_ADJUNTO = Adjunto._meta.get_field('titulo').max_length
+
+
+class FormularioEntrada(EstiloBootstrap, forms.ModelForm):
+    """La entrada completa. Síntoma, causa y solución solo valen en los errores (el modelo lo
+    revisa en clean)."""
+
+    class Meta:
+        model = EntradaBitacora
+        fields = ['fecha', 'tipo', 'titulo', 'texto', 'sintoma', 'causa', 'solucion', 'publicable']
+        widgets = {
+            'fecha': FECHA_Y_HORA,
+            'texto': forms.Textarea(attrs={'rows': 8}),
+            'sintoma': forms.Textarea(attrs={'rows': 3}),
+            'causa': forms.Textarea(attrs={'rows': 3}),
+            'solucion': forms.Textarea(attrs={'rows': 3}),
+        }
+
+
+class FormularioEntradaRapida(RevisaArchivo, EstiloBootstrap, forms.ModelForm):
+    """BIT-9: tipo, texto y, si se quiere, una foto; desde el celular, en un solo envío."""
+
+    archivo = forms.FileField(
+        label='Foto',
+        required=False,
+        help_text='Opcional. Puede sacarla con la cámara del celular.',
+        # Sin capture: el celular ofrece la cámara o la galería (D-018).
+        widget=forms.FileInput(attrs={'accept': 'image/*'}),
+    )
+    texto_alternativo = forms.CharField(
+        label='Qué muestra la foto',
+        required=False,
+        max_length=Adjunto._meta.get_field('texto_alternativo').max_length,
+        help_text='Obligatorio si sube una foto: para quien no la ve.',
+    )
+
+    class Meta:
+        model = EntradaBitacora
+        fields = ['tipo', 'texto']
+        widgets = {'texto': forms.Textarea(attrs={'rows': 4})}
+
+    def clean_archivo(self):
+        archivo = super().clean_archivo()
+        if self.revisado is not None and self.revisado.forma != IMAGEN:
+            self.revisado = None
+            raise forms.ValidationError(
+                'Aquí solo van fotos. Los demás archivos se agregan desde la página de la entrada.'
+            )
+        return archivo
+
+    def clean(self):
+        datos = super().clean()
+        # ACC-3: toda imagen necesita su texto alternativo.
+        if self.revisado is not None and not datos.get('texto_alternativo'):
+            self.add_error(
+                'texto_alternativo',
+                'Las fotos necesitan un texto alternativo: describa qué muestra.',
+            )
+        return datos
+
+    def save(self):
+        """La entrada y su foto, todo o nada. Lanza ValidationError si la foto no se guarda."""
+        with transaction.atomic():
+            entrada = super().save()
+            if self.revisado is not None:
+                crear_adjunto(
+                    self.cleaned_data['archivo'],
+                    revisado=self.revisado,
+                    entrada=entrada,
+                    titulo=str(entrada)[:LARGO_TITULO_ADJUNTO],
+                    tipo=TipoAdjunto.FOTO,
+                    texto_alternativo=self.cleaned_data['texto_alternativo'],
+                )
+        return entrada

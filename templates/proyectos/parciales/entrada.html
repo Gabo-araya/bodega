@@ -1,0 +1,17 @@
+{% load proyectos textos %}
+{# Una entrada en una lista: título, tipo, fecha, texto completo y sus fotos en pequeño. #}
+<article class="border-bottom pb-3 mb-3" aria-labelledby="entrada-{{ entrada.pk }}">
+  <h3 class="h5 mb-1" id="entrada-{{ entrada.pk }}"><a href="{{ entrada.get_absolute_url }}">{{ entrada }}</a></h3>
+  <p class="small text-body-secondary mb-2">{% tipo_entrada entrada %} · {% include 'proyectos/parciales/fecha_entrada.html' %}{% if entrada.publicable %} · publicable{% endif %}</p>
+  {% if entrada.texto_mas_que_resumen %}
+  <div class="contenido-markdown">{{ entrada.texto|markdown_seguro:4 }}</div>
+  {% endif %}
+  {% include 'proyectos/parciales/error_entrada.html' %}
+  {% with adjuntos=entrada.adjuntos.all %}{% if adjuntos %}
+  <ul class="list-unstyled row g-2 mb-0">
+    {% for a in adjuntos %}{% if a.es_imagen %}
+    <li class="col-4 col-sm-3 col-lg-2"><a href="{{ a.get_absolute_url }}"><img class="adjunto-miniatura rounded border" src="{{ a.url_miniatura }}" alt="{{ a.texto_alternativo }}" loading="lazy"></a></li>
+    {% endif %}{% endfor %}
+  </ul>
+  {% endif %}{% endwith %}
+</article>

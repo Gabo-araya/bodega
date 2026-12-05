@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Quitar {{ entrada }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Quitar' %}
+
+<h1 class="h3 mb-3">¿Quitar la entrada «{{ entrada }}»?</h1>
+{% with n=entrada.adjuntos.all|length %}
+<p>La entrada{% if n %} y {% if n == 1 %}su archivo{% else %}sus {{ n }} archivos{% endif %}{% endif %} se borran y <strong>no se pueden recuperar</strong>.{% if n %} Si quiere conservar algún archivo, <a href="{{ volver }}#adjuntos">descárguelo antes</a>.{% endif %}</p>
+{% endwith %}
+<form method="post" class="d-flex flex-wrap gap-2">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger"><i class="bi bi-trash" aria-hidden="true"></i> Quitar</button>
+  <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
+</form>
+{% endblock %}

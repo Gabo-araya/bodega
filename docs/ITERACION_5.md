@@ -38,7 +38,7 @@ Respuestas a las preguntas del cierre de la iteración 4:
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Modelo de la entrada, adjuntos de bitácora, admin | Hecho |
-| 2 | Pestaña Bitácora: entrada rápida, entrada completa y página de cada entrada con sus archivos | Pendiente |
+| 2 | Pestaña Bitácora: entrada rápida, entrada completa y página de cada entrada con sus archivos | Hecho |
 | 3 | Todas las bitácoras: lista con búsqueda y filtros (tipo, proyecto, publicable), en el menú | Pendiente |
 | 4 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -50,3 +50,14 @@ Respuestas a las preguntas del cierre de la iteración 4:
 - **La entrada:** fecha y hora editable (se puede anotar después), tipo, título opcional (sin título se muestra la primera línea del texto, sin marcas de Markdown y como máximo 80 caracteres), texto en Markdown obligatorio, síntoma, causa y solución (solo en los errores: en otro tipo, el formulario lo rechaza) y publicable, por defecto no.
 - **Cuarto dueño de adjuntos:** la restricción "exactamente un dueño" ya no se escribe a mano: se arma desde `archivos.models.DUENOS`, y `Adjunto.dueno` también. La lista de `select_related` de las vistas de archivos se llama ahora `CON_DUENO`, para no confundirla con la otra.
 - **Tests:** 410 pasan (9 nuevos); `ruff` limpio; migraciones aplicadas en la base real; `check --deploy` sin avisos; revisión en navegador sin problemas (sin pantallas nuevas en este paso).
+
+### Paso 2 — Pestaña Bitácora
+
+- **Archivos:** `proyectos/views.py` (`bitacora`, `entrada`, `editar_entrada`, `quitar_entrada`, `agregar_adjunto_entrada`; `_ficha` con `parcial=`), `proyectos/urls.py`, `proyectos/formularios.py` (`FormularioEntrada`, `FormularioEntradaRapida`), `proyectos/models.py` (`texto_mas_que_resumen`), `proyectos/templatetags/proyectos.py` (`tipo_entrada`), `archivos/formularios.py` (`RevisaArchivo`, sacado de `FormularioSubida`), `core/textos.py` y `core/templatetags/textos.py` (nivel de los títulos), `static/css/bodega.css`; plantillas `proyectos/{bitacora,entrada,editar_entrada,quitar_entrada}.html` y `parciales/{entrada,entradas,tipo_entrada,fecha_entrada,error_entrada}.html`; `test_files/test_iteracion_5_bitacora.py`; `revision_navegador.py`.
+- **Entrada rápida (BIT-9):** arriba en el celular, a la derecha en pantallas anchas. Tipo, texto y, si se quiere, una foto con su texto alternativo (ACC-3). Solo fotos: los demás archivos van desde la página de la entrada. La entrada y la foto se guardan juntas o ninguna (`transaction.atomic`); si la foto pesa demasiado se avisa aunque el campo sea opcional.
+- **Lista:** la más nueva primero, 10 por página (cada una muestra su texto completo, su error y sus fotos en pequeño); con HTMX, cambiar de página trae solo la lista. Sin título, el texto no se repite bajo el resumen.
+- **Entrada completa:** fecha y hora (`datetime-local`), tipo, título, texto, publicable y, en un grupo aparte, síntoma, causa y solución (solo en los errores). Las fotos y archivos se agregan desde la página de la entrada.
+- **Quitar una entrada** borra también sus archivos, después de confirmar cuántos son.
+- **Títulos del Markdown:** en la lista empiezan en `<h4>` (bajo el `<h3>` de cada entrada); en la página de la entrada, en `<h2>` (bajo su `<h1>`).
+- **Revisión en navegador:** 165 páginas, 0 problemas. El botón «Quitar» rojo no tenía contraste suficiente en el tema oscuro: quedó gris, como los demás. Sin JavaScript se anota una entrada rápida con foto. Se revisaron las capturas de la pestaña (claro y celular), la entrada (oscuro) y el formulario completo.
+- **Tests:** 440 pasan (30 nuevos en la iteración); `ruff` limpio; `check --deploy` sin avisos; sin migraciones nuevas.

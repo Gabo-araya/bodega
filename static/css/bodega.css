@@ -43,8 +43,13 @@ main:focus {
   overflow-wrap: break-word;
 }
 
-/* Texto en Markdown (explicaciones y notas): sus títulos empiezan en h3 (core/textos.py) y deben
-   verse más chicos que el h2 de la sección que los contiene. */
+/* Texto en Markdown (explicaciones y notas): sus títulos empiezan en h3 (core/textos.py), o en
+   h2 bajo el h1 de una entrada de bitácora, y deben verse más chicos que los títulos de la
+   página. */
+.contenido-markdown h2 {
+  font-size: 1.25rem;
+}
+
 .contenido-markdown h3 {
   font-size: 1.15rem;
 }

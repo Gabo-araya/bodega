@@ -1,6 +1,6 @@
 from django import template
 
-from proyectos.models import EstadoObjetivo, EstadoProyecto, EstadoTarea, Situacion
+from proyectos.models import EstadoObjetivo, EstadoProyecto, EstadoTarea, Situacion, TipoEntrada
 
 register = template.Library()
 
@@ -45,3 +45,20 @@ CLASES_SITUACION = {
 @register.filter
 def clase_situacion(situacion):
     return CLASES_SITUACION.get(situacion, 'text-bg-secondary')
+
+
+# BIT-2: cada tipo con su ícono y su texto; el color solo acompaña.
+TIPOS_DE_ENTRADA = {
+    TipoEntrada.AVANCE: ('text-bg-primary', 'bi-arrow-right-circle'),
+    TipoEntrada.ERROR: ('text-bg-danger', 'bi-bug'),
+    TipoEntrada.ACIERTO: ('text-bg-success', 'bi-check-circle'),
+    TipoEntrada.APRENDIZAJE: ('text-bg-info', 'bi-lightbulb'),
+    TipoEntrada.DECISION: ('text-bg-warning', 'bi-signpost-split'),
+    TipoEntrada.NOTA: ('bg-body-tertiary text-body border', 'bi-journal-text'),
+}
+
+
+@register.inclusion_tag('proyectos/parciales/tipo_entrada.html')
+def tipo_entrada(entrada):
+    clase, icono = TIPOS_DE_ENTRADA.get(entrada.tipo, ('text-bg-secondary', 'bi-journal'))
+    return {'clase': clase, 'icono': icono, 'nombre': entrada.get_tipo_display()}

@@ -55,7 +55,7 @@ def miniatura(request, pk):
 
 # --- Gestión desde la ficha del dueño ---
 
-# Lo que se trae para Adjunto.dueno y sus migas (uno por cada models.CON_DUENO).
+# Lo que se trae para Adjunto.dueno y sus migas (uno por cada models.DUENOS).
 CON_DUENO = [
     'componente',
     'pedido__tienda',

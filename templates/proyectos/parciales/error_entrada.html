@@ -1,0 +1,8 @@
+{# BIT-5: síntoma, causa y solución de un error, si se anotaron. #}
+{% if entrada.sintoma or entrada.causa or entrada.solucion %}
+<dl class="row mb-2 small">
+  {% if entrada.sintoma %}<dt class="col-sm-2">Síntoma</dt><dd class="col-sm-10">{{ entrada.sintoma|linebreaksbr }}</dd>{% endif %}
+  {% if entrada.causa %}<dt class="col-sm-2">Causa</dt><dd class="col-sm-10">{{ entrada.causa|linebreaksbr }}</dd>{% endif %}
+  {% if entrada.solucion %}<dt class="col-sm-2">Solución</dt><dd class="col-sm-10">{{ entrada.solucion|linebreaksbr }}</dd>{% endif %}
+</dl>
+{% endif %}

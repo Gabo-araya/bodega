@@ -1,6 +1,11 @@
-"""Pantallas de proyectos (PRY-1, PRY-2, PRY-7). La ficha va en pestañas, cada una su página."""
+"""Pantallas de proyectos (PRY-1, PRY-2, PRY-7) y su bitácora (BIT-1…3, BIT-5, BIT-9).
+
+La ficha va en pestañas, cada una su página.
+"""
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,6 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from archivos import views as archivos
+from archivos.subidas import excedidos
 from core import filas
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
@@ -19,11 +25,20 @@ from proyectos.formularios import (
     MATERIALES,
     OBJETIVOS,
     TAREAS,
+    FormularioEntrada,
+    FormularioEntradaRapida,
     FormularioInstalar,
     FormularioProyecto,
     FormularioSoloProyecto,
 )
-from proyectos.models import EstadoObjetivo, EstadoTarea, Material, Proyecto, Situacion
+from proyectos.models import (
+    EntradaBitacora,
+    EstadoObjetivo,
+    EstadoTarea,
+    Material,
+    Proyecto,
+    Situacion,
+)
 from proyectos.servicios import NoSePuedeInstalar, factibilidad, instalar
 from proyectos.servicios import lista_de_compras as lista_calculada
 
@@ -32,6 +47,7 @@ PESTANAS = [
     ('Resumen', 'proyectos:proyecto'),
     ('Objetivos y tareas', 'proyectos:objetivos'),
     ('Materiales', 'proyectos:materiales'),
+    ('Bitácora', 'proyectos:bitacora'),
     ('Archivos', 'proyectos:archivos'),
 ]
 
@@ -49,8 +65,12 @@ def lista(request):
     return render_htmx(request, 'proyectos/lista.html', 'parciales/lista_htmx.html', contexto)
 
 
-def _ficha(request, pk, pestana, plantilla, consulta=None, **contexto):
-    """Página de una pestaña: el proyecto, sus pestañas con la actual marcada y lo propio."""
+def _ficha(request, pk, pestana, plantilla, consulta=None, parcial=None, **contexto):
+    """Página de una pestaña: el proyecto, sus pestañas con la actual marcada y lo propio.
+
+    `parcial`: el fragmento que se entrega cuando HTMX lo pide (por ejemplo, otra página de una
+    lista dentro de la pestaña).
+    """
     proyecto = get_object_or_404(
         # «is None»: un QuerySet en un «or» se evalúa entero para saber si está vacío.
         (Proyecto.objects if consulta is None else consulta)
@@ -64,6 +84,8 @@ def _ficha(request, pk, pestana, plantilla, consulta=None, **contexto):
         'pestana': pestana,
         **{k: v(proyecto) if callable(v) else v for k, v in contexto.items()},
     }
+    if parcial:
+        return render_htmx(request, plantilla, parcial, contexto)
     return render(request, plantilla, contexto)
 
 
@@ -216,6 +238,112 @@ def instalar_material(request, pk, material_pk):
         'volver': volver,
     }
     return render(request, 'proyectos/instalar.html', contexto)
+
+
+# --- Bitácora (BIT-1…3, BIT-5, BIT-9) ---
+
+ENTRADAS_POR_PAGINA = 10  # Cada entrada muestra su texto completo
+
+
+@require_http_methods(['GET', 'POST'])
+def bitacora(request, pk):
+    """Pestaña Bitácora: arriba la entrada rápida (BIT-9), abajo las entradas, la más nueva
+    primero. Con HTMX, la paginación pide solo la lista."""
+    formulario = FormularioEntradaRapida()
+    if request.method == 'POST':
+        formulario = FormularioEntradaRapida(
+            request.POST,
+            request.FILES,
+            instance=EntradaBitacora(proyecto=get_object_or_404(Proyecto, pk=pk)),
+            excedidos=excedidos(request),
+        )
+        if formulario.is_valid():
+            try:
+                entrada = formulario.save()
+            except ValidationError as error:
+                formulario.add_error(None, error)
+            else:
+                messages.success(request, f'Se anotó «{entrada}».')
+                return redirect('proyectos:bitacora', pk=pk)
+
+    return _ficha(
+        request,
+        pk,
+        'Bitácora',
+        'proyectos/bitacora.html',
+        parcial='proyectos/parciales/entradas.html',
+        formulario=formulario,
+        pagina=paginar(
+            request,
+            EntradaBitacora.objects.filter(proyecto=pk).prefetch_related('adjuntos'),
+            ENTRADAS_POR_PAGINA,
+        ),
+    )
+
+
+def _entrada(pk, entrada_pk, consulta=EntradaBitacora.objects):
+    return get_object_or_404(consulta.select_related('proyecto'), pk=entrada_pk, proyecto=pk)
+
+
+@require_GET
+def entrada(request, pk, entrada_pk):
+    """Una entrada con sus fotos y archivos."""
+    e = _entrada(pk, entrada_pk, EntradaBitacora.objects.prefetch_related('adjuntos'))
+    contexto = {
+        'entrada': e,
+        'migas': e.migas()[:-1],
+        'adjuntos': archivos.contexto_adjuntos(
+            e.adjuntos.all(), reverse('proyectos:agregar_adjunto_entrada', args=[pk, e.pk])
+        ),
+    }
+    return render(request, 'proyectos/entrada.html', contexto)
+
+
+@require_http_methods(['GET', 'POST'])
+def editar_entrada(request, pk, entrada_pk=None):
+    """Entrada completa: nueva (sin entrada_pk) o corregir una."""
+    if entrada_pk:
+        e = _entrada(pk, entrada_pk)
+    else:
+        e = EntradaBitacora(proyecto=get_object_or_404(Proyecto, pk=pk))
+    datos = request.POST if request.method == 'POST' else None
+    formulario = FormularioEntrada(datos, instance=e)
+    if datos is not None and formulario.is_valid():
+        guardada = formulario.save()
+        messages.success(request, f'Se guardó «{guardada}».')
+        return redirect(guardada)
+
+    bitacora = reverse('proyectos:bitacora', args=[pk])
+    contexto = {
+        'formulario': formulario,
+        'entrada': e,
+        'titulo': 'Editar entrada' if e.pk else 'Nueva entrada',
+        'migas': e.migas() if e.pk else [*e.proyecto.migas(), ('Bitácora', bitacora)],
+        'volver': e.get_absolute_url() if e.pk else bitacora,
+    }
+    return render(request, 'proyectos/editar_entrada.html', contexto)
+
+
+@require_http_methods(['GET', 'POST'])
+def quitar_entrada(request, pk, entrada_pk):
+    """GET pide confirmación; POST borra la entrada con sus fotos y archivos."""
+    e = _entrada(pk, entrada_pk, EntradaBitacora.objects.prefetch_related('adjuntos'))
+    if request.method == 'POST':
+        nombre = str(e)
+        # Los archivos del disco se borran al confirmar (archivos.models.borrar_archivos).
+        with transaction.atomic():
+            for adjunto in e.adjuntos.all():
+                adjunto.delete()
+            e.delete()
+        messages.success(request, f'Se quitó la entrada «{nombre}».')
+        return redirect('proyectos:bitacora', pk=pk)
+    contexto = {'entrada': e, 'migas': e.migas(), 'volver': e.get_absolute_url()}
+    return render(request, 'proyectos/quitar_entrada.html', contexto)
+
+
+@require_http_methods(['GET', 'POST'])
+def agregar_adjunto_entrada(request, pk, entrada_pk):
+    return archivos.subir(request, entrada=_entrada(pk, entrada_pk))
 
 
 @require_GET

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Bitácora de {{ proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'proyectos/parciales/cabecera.html' %}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-4 order-lg-2">
+    {# BIT-9: lo primero en el celular. multipart: puede llevar una foto. #}
+    <section aria-labelledby="titulo-rapida" class="card card-body mb-2">
+      <h2 id="titulo-rapida" class="h5">Entrada rápida</h2>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+        {% if formulario.errors and request.FILES %}
+        <p class="alert alert-info small">Por seguridad, el navegador no conserva la foto elegida: vuelva a elegirla antes de guardar.</p>
+        {% endif %}
+        {% include 'parciales/campo.html' with campo=formulario.tipo %}
+        {% include 'parciales/campo.html' with campo=formulario.texto %}
+        {% include 'parciales/campo.html' with campo=formulario.archivo %}
+        {% include 'parciales/campo.html' with campo=formulario.texto_alternativo %}
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Anotar</button>
+      </form>
+    </section>
+    <p class="small"><a href="{% url 'proyectos:nueva_entrada' proyecto.pk %}"><i class="bi bi-journal-plus" aria-hidden="true"></i> Entrada completa</a>: con fecha, título y, en los errores, síntoma, causa y solución.</p>
+  </div>
+
+  <div class="col-12 col-lg-8 order-lg-1">
+    <section aria-labelledby="titulo-entradas">
+      <h2 id="titulo-entradas" class="h4" tabindex="-1">Entradas</h2>
+      <div id="entradas">
+        {% include 'proyectos/parciales/entradas.html' %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

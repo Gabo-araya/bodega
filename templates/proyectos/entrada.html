@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load proyectos textos %}
+{% block titulo %}{{ entrada }} · {{ entrada.proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual=entrada %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ entrada }}</h1>
+    <p class="mb-0 text-body-secondary">{% tipo_entrada entrada %} · {% include 'proyectos/parciales/fecha_entrada.html' %} · {% if entrada.publicable %}publicable{% else %}no publicable{% endif %}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'proyectos:editar_entrada' entrada.proyecto_id entrada.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'proyectos:quitar_entrada' entrada.proyecto_id entrada.pk %}"><i class="bi bi-trash" aria-hidden="true"></i> Quitar</a>
+  </div>
+</div>
+
+{# Los títulos del texto quedan bajo el <h1>: empiezan en <h2>. #}
+<div class="contenido-markdown contenido-simple mb-4">{{ entrada.texto|markdown_seguro:2 }}</div>
+{% if entrada.sintoma or entrada.causa or entrada.solucion %}
+<section aria-labelledby="titulo-error" class="mb-4 contenido-simple">
+  <h2 id="titulo-error" class="h5">El error</h2>
+  {% include 'proyectos/parciales/error_entrada.html' %}
+</section>
+{% endif %}
+
+{% with imagenes=adjuntos.imagenes documentos=adjuntos.documentos url_agregar=adjuntos.url_agregar %}
+{% include 'archivos/parciales/adjuntos.html' %}
+{% endwith %}
+
+<p><a href="{% url 'proyectos:bitacora' entrada.proyecto_id %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a la bitácora</a></p>
+{% endblock %}

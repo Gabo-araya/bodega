@@ -248,6 +248,11 @@ class EntradaBitacora(ModeloBase):
         linea = next((r.strip(' #>*-') for r in self.texto.splitlines() if r.strip()), '')
         return linea if len(linea) <= 80 else linea[:79].rstrip() + '…'
 
+    @property
+    def texto_mas_que_resumen(self):
+        """Si el texto dice más que el resumen (si no, en una lista basta el resumen)."""
+        return bool(self.titulo) or self.texto.strip() != self.resumen
+
     def get_absolute_url(self):
         return reverse('proyectos:entrada', args=[self.proyecto_id, self.pk])
 

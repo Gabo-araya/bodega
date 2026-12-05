@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ titulo }} · {{ entrada.proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual=titulo %}
+
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+
+<form method="post" novalidate class="contenido-simple">
+  {% csrf_token %}
+  {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+
+  <fieldset class="mb-3">
+    <legend class="h5">La entrada</legend>
+    <div class="row g-2">
+      <div class="col-12 col-sm-6">{% include 'parciales/campo.html' with campo=formulario.tipo %}</div>
+      <div class="col-12 col-sm-6">{% include 'parciales/campo.html' with campo=formulario.fecha %}</div>
+    </div>
+    {% include 'parciales/campo.html' with campo=formulario.titulo %}
+    {% include 'parciales/campo.html' with campo=formulario.texto %}
+    {% include 'parciales/campo.html' with campo=formulario.publicable %}
+  </fieldset>
+
+  <fieldset class="mb-3">
+    <legend class="h5">Si es un error</legend>
+    <p class="small text-body-secondary">Solo para las entradas de tipo «Error»: sirven para escribir después lo que salió mal.</p>
+    {% include 'parciales/campo.html' with campo=formulario.sintoma %}
+    {% include 'parciales/campo.html' with campo=formulario.causa %}
+    {% include 'parciales/campo.html' with campo=formulario.solucion %}
+  </fieldset>
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+    <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
+  </div>
+  {% if not entrada.pk %}<p class="small text-body-secondary">Las fotos y archivos se agregan después de guardar, desde la página de la entrada.</p>{% endif %}
+</form>
+{% endblock %}

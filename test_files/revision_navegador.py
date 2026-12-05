@@ -118,6 +118,15 @@ PAGINAS_CON_SESION = (
     ('proyecto-instalar', '/proyectos/1/materiales/2/instalar/'),
     ('proyecto-instalar-sin-ubicacion', '/proyectos/1/materiales/3/instalar/'),
     ('proyecto-minimo-materiales', '/proyectos/2/materiales/'),
+    # Bitácora del riego: 1 = error con síntoma, causa, solución y foto; 2 = avance; 3 = nota.
+    ('proyecto-bitacora', '/proyectos/1/bitacora/'),
+    ('proyecto-entrada', '/proyectos/1/bitacora/1/'),
+    ('proyecto-entrada-sin-titulo', '/proyectos/1/bitacora/3/'),
+    ('proyecto-entrada-nueva', '/proyectos/1/bitacora/nueva/'),
+    ('proyecto-entrada-editar', '/proyectos/1/bitacora/1/editar/'),
+    ('proyecto-entrada-quitar', '/proyectos/1/bitacora/1/quitar/'),
+    ('proyecto-entrada-adjunto', '/proyectos/1/bitacora/1/adjuntos/nuevo/'),
+    ('proyecto-minimo-bitacora', '/proyectos/2/bitacora/'),
     ('proyecto-minimo', '/proyectos/2/'),
     ('proyecto-minimo-archivos', '/proyectos/2/archivos/'),
     ('proyecto-editar', '/proyectos/1/editar/'),
@@ -265,12 +274,22 @@ def cargar_pedidos_de_prueba(c3):
 
 
 def cargar_proyectos_de_prueba():
+    from datetime import timedelta
+
     from django.core.files.uploadedfile import SimpleUploadedFile
+    from django.utils import timezone
 
     from archivos.servicios import crear_adjunto
     from core.models import Etiqueta
     from inventario.models import Componente
-    from proyectos.models import EstadoProyecto, Material, Objetivo, Proyecto, Tarea
+    from proyectos.models import (
+        EntradaBitacora,
+        EstadoProyecto,
+        Material,
+        Objetivo,
+        Proyecto,
+        Tarea,
+    )
 
     riego = Proyecto.objects.create(
         nombre='Riego automático',
@@ -342,6 +361,37 @@ def cargar_proyectos_de_prueba():
         componente=Componente.objects.get(nombre='Resistencia 01 kΩ'),
         cantidad=4,
         rol='Pull-up',
+    )
+    ahora = timezone.now()
+    error = EntradaBitacora.objects.create(
+        proyecto=riego,
+        fecha=ahora - timedelta(days=3),
+        tipo='error',
+        titulo='El ESP32 se reinicia al activar la bomba',
+        texto=(
+            '## Qué pasó\n\nAl encender la bomba, la placa se reinicia.\n\n'
+            '```c\ndigitalWrite(BOMBA, HIGH);\n```'
+        ),
+        sintoma='Reinicio con «Brownout detector was triggered»',
+        causa='La bomba hace caer la tensión de la fuente compartida',
+        solucion='Fuente aparte para la bomba y un condensador de 470 µF',
+        publicable=True,
+    )
+    crear_adjunto(
+        SimpleUploadedFile('osciloscopio.png', imagen_de_prueba(640, 480)),
+        entrada=error,
+        titulo='Caída de tensión',
+        texto_alternativo='Osciloscopio con la tensión cayendo a 2,6 V al encender la bomba',
+    )
+    EntradaBitacora.objects.create(
+        proyecto=riego,
+        fecha=ahora - timedelta(days=1),
+        tipo='avance',
+        titulo='Primer riego automático',
+        texto='Regó **20 segundos** cuando la humedad bajó del 35 %.',
+    )
+    EntradaBitacora.objects.create(
+        proyecto=riego, tipo='nota', texto='Comprar manguera de 4 mm para el goteo'
     )
     Proyecto.objects.create(nombre='Estación meteorológica')
 
@@ -693,6 +743,21 @@ def revisar_sin_javascript(navegador, revisor, clave):
     page.click('button:has-text("Instalar")')
     if 'salió del inventario' not in page.content():
         revisor.anotar('sin-js', 'instalar', 'funcional', 'no se pudo instalar un material')
+
+    # Entrada rápida de bitácora con foto, sin JavaScript (BIT-9).
+    page.goto(f'{URL}/proyectos/2/bitacora/')
+    page.select_option('#id_tipo', label='Acierto')
+    page.fill('#id_texto', 'El BME280 responde en la dirección 0x76')
+    page.set_input_files(
+        '#id_archivo',
+        files=[{'name': 'bme.png', 'mimeType': 'image/png', 'buffer': imagen_de_prueba(400, 300)}],
+    )
+    page.fill('#id_texto_alternativo', 'Sensor BME280 conectado por I2C')
+    page.click('button:has-text("Anotar")')
+    if 'Se anotó' not in page.content() or not page.locator(
+        'img[alt="Sensor BME280 conectado por I2C"]'
+    ).evaluate('img => img.complete && img.naturalWidth > 0'):
+        revisor.anotar('sin-js', 'bitacora', 'funcional', 'no se pudo anotar con foto')
 
     # Objetivos de un proyecto sin JavaScript.
     page.goto(f'{URL}/proyectos/2/objetivos/editar/')

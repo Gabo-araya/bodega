@@ -1,0 +1,7 @@
+{# Entradas de la bitácora de un proyecto: `pagina` (core.listas.paginar). #}
+{% for entrada in pagina %}
+{% include 'proyectos/parciales/entrada.html' %}
+{% empty %}
+<p class="text-body-secondary">Todavía no hay entradas. Anote lo que pasa mientras arma el proyecto: después sirve para escribir el artículo.</p>
+{% endfor %}
+{% include 'parciales/paginacion.html' with pagina=pagina objetivo='#entradas' enfocar='#titulo-entradas' %}

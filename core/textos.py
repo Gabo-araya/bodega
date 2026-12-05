@@ -19,18 +19,19 @@ TITULO = re.compile(r'<(/?)h([1-6])\b')
 
 ETIQUETAS = {
     'p', 'br', 'hr', 'strong', 'em', 'del', 'sub', 'sup', 'code', 'pre', 'blockquote',
-    'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'h3', 'h4', 'h5', 'h6', 'a',
+    'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'h2', 'h3', 'h4', 'h5', 'h6', 'a',
     'table', 'thead', 'tbody', 'tr', 'th', 'td',
 }  # fmt: skip
 ATRIBUTOS = {'a': {'href', 'title'}, 'th': {'scope'}, 'ol': {'start'}}
 ESQUEMAS = {'http', 'https', 'mailto'}
 
 
-def markdown_a_html(texto):
+def markdown_a_html(texto, nivel=NIVEL_TITULOS):
+    """`nivel`: dónde empiezan los títulos del texto (4 si el texto va bajo un <h3> propio)."""
     if not texto:
         return ''
     html = _ajustar_titulos(
-        markdown.markdown(texto, extensions=['extra', 'sane_lists'], output_format='html')
+        markdown.markdown(texto, extensions=['extra', 'sane_lists'], output_format='html'), nivel
     )
     return nh3.clean(
         html,
@@ -41,13 +42,13 @@ def markdown_a_html(texto):
     )
 
 
-def _ajustar_titulos(html):
-    """Corre todos los títulos para que el más alto quede en NIVEL_TITULOS (máximo <h6>).
+def _ajustar_titulos(html, nivel=NIVEL_TITULOS):
+    """Corre todos los títulos para que el más alto quede en `nivel` (máximo <h6>).
 
     El código de un bloque llega escapado (&lt;h1&gt;): no lo toca.
     """
     niveles = [int(n) for _, n in TITULO.findall(html)]
     if not niveles:
         return html
-    desplazamiento = NIVEL_TITULOS - min(niveles)
+    desplazamiento = nivel - min(niveles)
     return TITULO.sub(lambda m: f'<{m[1]}h{min(int(m[2]) + desplazamiento, 6)}', html)

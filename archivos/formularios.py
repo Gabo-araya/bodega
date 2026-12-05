@@ -32,7 +32,36 @@ class FormularioAdjunto(EstiloBootstrap, forms.ModelForm):
         return datos
 
 
-class FormularioSubida(FormularioAdjunto):
+class RevisaArchivo:
+    """Revisa el campo `archivo` con archivos.revision y deja el resultado en `revisado`.
+
+    `excedidos` (archivos.subidas.excedidos): si el archivo se cortó al llegar por pesar
+    demasiado, no está, y el error dice por qué, aunque el campo sea opcional.
+    """
+
+    def __init__(self, *args, excedidos=frozenset(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.revisado = None
+        if 'archivo' in excedidos:
+            megas = settings.ADJUNTOS_TAMANO_MAXIMO // (1024 * 1024)
+            campo = self.fields['archivo']
+            campo.required = True
+            campo.error_messages['required'] = f'El archivo pesa más de {megas} MB.'
+
+    def clean_archivo(self):
+        archivo = self.cleaned_data['archivo']
+        if not archivo:
+            return archivo
+        try:
+            self.revisado = revisar(
+                archivo, archivo.name, archivo.size, settings.ADJUNTOS_TAMANO_MAXIMO
+            )
+        except ArchivoRechazado as error:
+            raise forms.ValidationError(str(error)) from None
+        return archivo
+
+
+class FormularioSubida(RevisaArchivo, FormularioAdjunto):
     archivo = forms.FileField(
         label='Archivo',
         help_text=(
@@ -43,25 +72,5 @@ class FormularioSubida(FormularioAdjunto):
     )
     field_order = ['archivo', 'titulo', 'tipo', 'texto_alternativo', 'publicable']
 
-    def __init__(self, *args, excedidos=frozenset(), **kwargs):
-        super().__init__(*args, **kwargs)
-        self.revisado = None
-        if 'archivo' in excedidos:
-            # El archivo se cortó al llegar (archivos/subidas.py): no está, y se dice por qué.
-            megas = settings.ADJUNTOS_TAMANO_MAXIMO // (1024 * 1024)
-            self.fields['archivo'].error_messages['required'] = (
-                f'El archivo pesa más de {megas} MB.'
-            )
-
     def es_imagen(self):
         return self.revisado is not None and self.revisado.forma == IMAGEN
-
-    def clean_archivo(self):
-        archivo = self.cleaned_data['archivo']
-        try:
-            self.revisado = revisar(
-                archivo, archivo.name, archivo.size, settings.ADJUNTOS_TAMANO_MAXIMO
-            )
-        except ArchivoRechazado as error:
-            raise forms.ValidationError(str(error)) from None
-        return archivo
