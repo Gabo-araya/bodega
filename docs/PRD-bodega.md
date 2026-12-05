@@ -1,0 +1,363 @@
+# PRD — Bodega: inventario de electrónica y bitácora de proyectos DIY
+
+| | |
+|---|---|
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-010) |
+| **Fecha** | 2026-12-05 |
+| **Dueño del producto** | El usuario (único usuario del sistema) |
+| **Metodología** | [`docs/metodologia.md`](metodologia.md) |
+| **Stack** | Docker + Django 5.2 + PostgreSQL 17 + HTMX 2 + Bootstrap 5 (ver metodología §2) |
+
+> Los requisitos tienen un código (`INV-1`, `PRY-3`…) para citarlos desde las iteraciones, las decisiones y el código. Su estado parte en **Pendiente**. Ante una diferencia con este documento, manda `docs/DECISIONES.md` (metodología §4.2).
+
+---
+
+## 1. Visión
+
+Un sistema personal para saber **qué componentes electrónicos tengo, dónde están, de dónde salieron y cuánto costaron**, y para llevar la **memoria de mis proyectos DIY**: qué quería lograr, qué hice, qué falló, qué funcionó y con qué piezas. Con esa memoria, más adelante, escribir artículos para un blog personal.
+
+Los componentes son pequeños y la memoria es frágil: el sistema es **la memoria externa del taller**. Responde cuatro preguntas:
+
+1. **¿Qué tengo y dónde está?** — Inventario de componentes con su descripción, especificaciones, manuales, imágenes y ubicación física.
+2. **¿Qué me falta comprar?** — Una lista de compras que junta lo que falta para los proyectos y lo que se está acabando.
+3. **¿Qué puedo hacer con lo que tengo?** — Proyectos e ideas cuya lista de componentes se compara con el inventario.
+4. **¿Qué aprendí?** — Una bitácora por proyecto, con errores y aciertos, lista para convertirse en un artículo.
+
+Corre **solo en el equipo personal de la casa** (D-007), para proyectos caseros.
+
+## 2. Principios del producto
+
+| Principio | En la práctica |
+|---|---|
+| **Memoria, no gestión** | Los proyectos **no tienen fecha de término** ni plazos. Solo estado. No hay alertas de atraso ni gráficos de avance |
+| **Registrar debe costar poco** | Agregar una entrada a la bitácora o un componente recién llegado toma menos de un minuto |
+| **El catálogo se escribe una vez** | Un componente (por ejemplo, "ESP32-C3 SuperMini") se describe una sola vez; cada compra y cada proyecto lo referencian |
+| **Lo calculable no se guarda** | El disponible, lo asignado a proyectos y el costo de un proyecto se calculan a partir de las compras y las listas de materiales |
+| **Privado por defecto, publicable a propósito** | Nada sale del sistema sin que el usuario marque qué es publicable. Las fotos pierden sus metadatos (GPS, cámara) al subirlas |
+| **Admin primero** | Lo esporádico (categorías, tiendas, ubicaciones, monedas) vive en el admin de Django. Las pantallas a medida son para el día a día: buscar un componente, ver un proyecto, escribir en la bitácora |
+
+## 3. Usuarios
+
+| Usuario | Descripción | Acceso |
+|---|---|---|
+| **Dueño** | La persona que compra componentes, hace los proyectos y escribe el blog. Experiencia técnica | Todo, incluido el admin |
+| **Lector del blog** (futuro) | Lee los artículos fuera del sistema | **Ninguno.** Solo recibe lo que el dueño exporta |
+
+Es un sistema **de un solo usuario**. El modelo de datos no impide sumar más usuarios después, pero no se diseña para eso (ver §10).
+
+## 4. Glosario
+
+| Término | Significado |
+|---|---|
+| **Componente** | Una ficha de catálogo: un *tipo* de pieza (ESP32-WROOM-32, resistencia 10 kΩ ¼ W, sensor BME280). No es una unidad física |
+| **Existencia** | Cuántas unidades físicas de un componente hay, y dónde |
+| **Pedido** | Una compra a una tienda (un número de orden de AliExpress, un carrito de Amazon, una boleta de tienda local). Tiene una o más líneas |
+| **Línea de pedido** | Un componente dentro de un pedido: cantidad, precio unitario, enlace al producto |
+| **Ubicación** | Lugar físico: estante › caja › compartimento |
+| **Proyecto** | Algo que se quiere construir o ya se construyó. Puede ser solo una idea |
+| **Objetivo** | Lo que el proyecto busca lograr; se marca cumplido o no |
+| **Tarea** | Un trabajo concreto dentro de un proyecto |
+| **Lista de materiales (BOM)** | Los componentes que un proyecto necesita, con cantidad |
+| **Bitácora** | Entradas con fecha dentro de un proyecto: avances, errores, aciertos, aprendizajes |
+| **Adjunto** | Imagen, diagrama, manual, datasheet u otro archivo asociado a un componente, proyecto o entrada de bitácora |
+
+---
+
+## 5. Requisitos
+
+Prioridad: **I** = imprescindible (primera versión usable), **M** = importante (poco después), **D** = deseable (cuando haya tiempo).
+
+### 5.1 Catálogo de componentes (CAT)
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| CAT-1 | Ficha de componente: nombre, categoría, fabricante, modelo o número de parte, descripción breve y **explicación larga en Markdown** (qué es, para qué sirve, cómo se conecta, cuidados) | I |
+| CAT-2 | **Categorías jerárquicas** editables en el admin (p. ej. Microcontroladores › ESP32; Sensores › Ambientales; Pasivos › Resistencias) | I |
+| CAT-3 | **Especificaciones** como pares nombre–valor–unidad (voltaje de operación 3,3 V; flash 4 MB; protocolo I²C) para comparar y buscar | I |
+| CAT-4 | **Etiquetas** libres (wifi, bajo-consumo, 5V-tolerante) | M |
+| CAT-5 | **Adjuntos** por componente: imágenes, pinout, datasheet, manual, esquemas (ver DOC) | I |
+| CAT-6 | **Enlaces** de referencia: datasheet oficial, documentación, repositorio, tutorial | I |
+| CAT-7 | Notas personales sobre el componente ("el regulador se calienta con más de 500 mA") que se suman en el tiempo | M |
+| CAT-8 | Un componente puede tener **equivalentes** o alternativas (un clon puede reemplazar al original) | D |
+| CAT-9 | Desactivar un componente que ya no interesa, sin borrar su historial | I |
+
+### 5.2 Inventario y ubicaciones (INV)
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| INV-1 | Saber **cuántas unidades** hay de cada componente | I |
+| INV-2 | **Ubicaciones jerárquicas** (estante › caja › compartimento), editables en el admin | I |
+| INV-3 | Una existencia indica componente, ubicación, cantidad y estado (nuevo, usado, dañado, para repuesto) | I |
+| INV-4 | **Disponible** = existencias − lo asignado a proyectos en curso (calculado, nunca guardado) | I |
+| INV-5 | Ajustar cantidades a mano (se perdió, se quemó, se regaló) dejando un **motivo** registrado | M |
+| INV-6 | Lista de inventario con búsqueda (nombre, modelo, etiqueta, especificación), filtros (categoría, ubicación, estado, "sin stock") y paginación, según el patrón de listas (metodología §6) | I |
+| INV-7 | Cantidad mínima opcional por componente y aviso de "quedan pocos"; alimenta la lista de compras (FAC-6) | M |
+| INV-8 | Exportar el inventario a Excel y CSV con los mismos filtros de la pantalla | M |
+| INV-9 | Etiqueta imprimible con código QR para cada caja o compartimento, que lleva a su contenido | D |
+
+### 5.3 Compras y orígenes (COM)
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| COM-1 | **Tiendas** editables en el admin (AliExpress, Amazon, Mercado Libre, tienda local…), con su sitio web | I |
+| COM-2 | **Pedido:** tienda, vendedor (en AliExpress importa más el vendedor que la tienda), número de orden, fecha de compra, fecha de recepción, moneda, costo de envío, impuestos o cargos de aduana, estado (pedido, en camino, recibido, con problema, cancelado) | I |
+| COM-3 | **Línea de pedido:** componente, cantidad, precio unitario, **URL del producto**, variante elegida (color, versión, "con pines soldados") y nota | I |
+| COM-4 | Al marcar un pedido como **recibido**, sus líneas se suman al inventario en la ubicación que se indique | I |
+| COM-5 | Ver en la ficha de un componente **todas sus compras**: dónde, cuándo, a qué precio y el enlace para volver a comprarlo | I |
+| COM-6 | Calificar la compra (llegó bien, llegó falso, no funcionó) para recordar a qué vendedor no volver | M |
+| COM-7 | Guardar captura o PDF del producto o del comprobante como adjunto, porque las páginas de AliExpress desaparecen | M |
+| COM-8 | Costo unitario efectivo: precio + parte proporcional de envío e impuestos (calculado) | D |
+| COM-9 | Montos en la moneda original; y el monto en CLP realmente pagado, ingresado a mano (D-003) | M |
+
+> **Fuera de alcance:** leer automáticamente las páginas de AliExpress o Amazon. Cambian seguido, bloquean a los robots y obligarían a una salida a internet con protección SSRF (metodología §8.3). Los datos se ingresan a mano.
+
+### 5.4 Proyectos (PRY)
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| PRY-1 | Ficha de proyecto: nombre, resumen de una línea, **descripción en Markdown**, imagen de portada, etiquetas y enlace a su repositorio de código | I |
+| PRY-2 | **Estado sin fechas límite:** idea, en planificación, en curso, en pausa, funcionando, abandonado. Solo se registra *cuándo cambió* el estado, nunca un plazo | I |
+| PRY-3 | **Objetivos** del proyecto, ordenables, cada uno con su estado (pendiente, cumplido, descartado) y una nota de cómo se logró o por qué se descartó | I |
+| PRY-4 | **Tareas** del proyecto, ordenables, con estado (pendiente, en curso, hecha, descartada), opcionalmente ligadas a un objetivo | I |
+| PRY-5 | **Lista de materiales:** componente, cantidad, rol en el circuito ("sensor de temperatura", "alimentación") y si está *considerado*, *asignado* (reservado del inventario) o *instalado* (ya no vuelve) | I |
+| PRY-6 | Costo estimado del proyecto según los precios de compra (calculado) | M |
+| PRY-7 | La ficha se organiza en **pestañas como páginas propias** (metodología §6): Resumen · Objetivos y tareas · Materiales · Bitácora · Archivos | I |
+| PRY-8 | Al desmontar o abandonar un proyecto, **devolver** al inventario los componentes asignados | M |
+| PRY-9 | Proyectos relacionados ("versión 2 de…", "usa el módulo de…") | D |
+| PRY-10 | Duplicar un proyecto como punto de partida de otro | D |
+
+### 5.5 Factibilidad: ¿qué puedo hacer con lo que tengo? (FAC)
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| FAC-1 | Para cada proyecto en estado *idea* o *en planificación*, indicar si **se puede armar con el inventario disponible**, y si no, **qué falta** y cuánto | I |
+| FAC-2 | Lista de proyectos filtrable por "se puede armar ahora" / "falta poco (1–2 componentes)" / "falta mucho" | M |
+| FAC-3 | Desde lo que falta, un enlace a la última compra de ese componente para volver a pedirlo | M |
+| FAC-4 | Considerar los equivalentes (CAT-8) al calcular la factibilidad | D |
+| FAC-5 | En la ficha de un componente: **en qué proyectos se usó** y en qué ideas se podría usar | I |
+| FAC-6 | **Lista de compras** (calculada): lo que falta para los proyectos en idea, planificación o en curso, más los componentes bajo su cantidad mínima (INV-7). Agrupada por componente, con la cantidad total que falta, para qué proyectos y el enlace a la última compra. Exportable a Excel/CSV | I |
+
+### 5.6 Bitácora (BIT)
+
+El corazón del futuro blog.
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| BIT-1 | Entradas con fecha y hora, título y **texto en Markdown** | I |
+| BIT-2 | **Tipo de entrada:** avance, error, acierto, aprendizaje, decisión, nota. Se muestra con ícono **y texto**, nunca solo color | I |
+| BIT-3 | Una entrada puede tener **imágenes y archivos** (foto del montaje, captura del osciloscopio, salida del monitor serie) | I |
+| BIT-4 | Una entrada puede citar componentes, tareas u objetivos del proyecto | M |
+| BIT-5 | Para los errores: **síntoma, causa y solución** como campos opcionales, para escribir después la sección "lo que salió mal" | M |
+| BIT-6 | Bloques de código con resaltado (fragmentos de Arduino, MicroPython, ESPHome) | M |
+| BIT-7 | Cada entrada y cada imagen tiene una marca **publicable** (por defecto, no) | I |
+| BIT-8 | Vista cronológica de todas las bitácoras, filtrable por tipo ("todos mis errores") | D |
+| BIT-9 | Escribir una entrada rápida en pocos pasos: un formulario corto con lo mínimo (tipo, texto, foto) | I |
+
+### 5.7 Documentos, imágenes y diagramas (DOC)
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| DOC-1 | Adjuntar archivos a componentes, proyectos, entradas de bitácora y pedidos, con título y tipo (foto, diagrama, esquemático, pinout, datasheet, manual, código, otro) | I |
+| DOC-2 | Formatos permitidos: JPG, PNG, WebP, PDF, y como archivo descargable: `.fzz` (Fritzing), `.kicad_*`, `.zip`, `.ino`, `.py`, `.txt`. Tamaño máximo configurable | I |
+| DOC-3 | Las imágenes se **reprocesan al subirlas**: se quitan los metadatos EXIF (GPS), se corrige la orientación y se genera una miniatura | I |
+| DOC-4 | **Diagramas Mermaid** escritos en el Markdown (flujos, máquinas de estado, conexiones simples), dibujados en el navegador con Mermaid servido desde `static/vendor/` | M |
+| DOC-5 | Los adjuntos **se sirven solo con sesión iniciada**, nunca como archivos públicos | I |
+| DOC-6 | SVG solo como descarga (`Content-Disposition: attachment`), nunca mostrado en línea, porque puede contener código | I |
+| DOC-7 | Galería de imágenes por proyecto y por componente | M |
+| DOC-8 | Un mismo datasheet puede servir a varios componentes sin subirlo dos veces | D |
+
+### 5.8 Blog (BLG)
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| BLG-1 | **Exportar un proyecto como borrador de artículo** en Markdown con *front matter* (título, fecha, etiquetas, resumen), compatible con generadores de sitios estáticos (Hugo, Jekyll, Astro) | M |
+| BLG-2 | El borrador incluye **solo lo marcado como publicable**: descripción, objetivos y su resultado, lista de materiales (sin precios ni enlaces de compra, salvo que se pida), entradas de bitácora agrupadas en avances, errores y aciertos | M |
+| BLG-3 | La exportación es un `.zip` con el Markdown y sus imágenes publicables, ya sin metadatos | M |
+| BLG-4 | Vista previa del artículo dentro del sistema antes de exportarlo | D |
+| BLG-5 | Registrar dónde y cuándo se publicó (URL del artículo) | D |
+
+> **Fuera de alcance:** publicar directamente en el blog o hacer del sistema el blog. El sistema es privado; el blog vive aparte y recibe un archivo.
+
+### 5.9 Búsqueda y navegación (BUS)
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| BUS-1 | **Búsqueda global** (componentes, proyectos, bitácora, pedidos) desde el menú | M |
+| BUS-2 | Pantalla de inicio: proyectos en curso, últimas entradas de bitácora, pedidos en camino y proyectos que se pueden armar ahora | M |
+| BUS-3 | Búsqueda por especificación ("3,3 V", "I²C") | D |
+
+### 5.10 Requisitos transversales
+
+| Código | Requisito | Prioridad |
+|---|---|---|
+| AUT-1 | Toda pantalla exige sesión (`LoginRequiredMiddleware`); login propio y una sola puerta de entrada | I |
+| AUT-2 | Protección contra fuerza bruta con `django-axes` | I |
+| SEG-1 | Configuración segura por defecto según metodología §8.1 (CSP estricta, cookies, `DEBUG=False`, clave obligatoria) | I |
+| SEG-2 | Contenido Markdown **sanitizado** al convertirlo a HTML (lista blanca de etiquetas, sin HTML crudo ni `javascript:`) | I |
+| SEG-3 | Las URL de tiendas y referencias se muestran como enlaces externos solo si son `http`/`https`, con `rel="noopener noreferrer"` | I |
+| SEG-4 | Validación de archivos subidos por contenido (no solo por extensión), con tamaño máximo; nombre de archivo generado por el sistema | I |
+| SEG-5 | Exportaciones Excel/CSV con celdas neutralizadas (`=`, `+`, `-`, `@`) | M |
+| SEG-6 | Auditoría con `django-auditlog` de todos los modelos | I |
+| ACC-1 | WCAG 2.2 AA verificado con Playwright + axe-core: 0 violaciones en tema claro, oscuro y celular | I |
+| ACC-2 | Todo funciona sin JavaScript; HTMX solo acelera (mejora progresiva) | I |
+| ACC-3 | Las imágenes tienen texto alternativo obligatorio al subirlas (sirve también para el blog) | I |
+| UI-1 | Interfaz en español de Chile; tema claro, oscuro o automático | I |
+| UI-2 | Usable en un celular de 390 px de ancho, sin desplazamiento horizontal | I |
+| OPE-1 | Respaldos con `pg_dump` **y de la carpeta de archivos** (`data/media`), con restauración de prueba (metodología §12.2) | I |
+| OPE-2 | `/salud/` para monitoreo | I |
+
+---
+
+## 6. Modelo de datos (propuesta)
+
+Todos los modelos heredan de `ModeloBase` (`creado`, `modificado`). Las relaciones con historial usan `PROTECT`; lo normal es desactivar, no borrar.
+
+```mermaid
+erDiagram
+    Categoria ||--o{ Categoria : "contiene"
+    Categoria ||--o{ Componente : "clasifica"
+    Componente ||--o{ Especificacion : "tiene"
+    Componente }o--o{ Etiqueta : "lleva"
+    Componente ||--o{ Existencia : "se guarda en"
+    Ubicacion ||--o{ Ubicacion : "contiene"
+    Ubicacion ||--o{ Existencia : "guarda"
+    Componente ||--o{ AjusteInventario : "registra"
+    Tienda ||--o{ Pedido : "vende"
+    Pedido ||--|{ LineaPedido : "incluye"
+    Componente ||--o{ LineaPedido : "se compra en"
+    Proyecto ||--o{ Objetivo : "busca"
+    Proyecto ||--o{ Tarea : "requiere"
+    Objetivo |o--o{ Tarea : "agrupa"
+    Proyecto ||--o{ Material : "necesita"
+    Componente ||--o{ Material : "se usa en"
+    Proyecto ||--o{ EntradaBitacora : "registra"
+    Proyecto ||--o{ CambioEstado : "historial"
+    Proyecto }o--o{ Etiqueta : "lleva"
+    Adjunto }o--|| Componente : "de"
+    Adjunto }o--|| Proyecto : "de"
+    Adjunto }o--|| EntradaBitacora : "de"
+    Adjunto }o--|| Pedido : "de"
+```
+
+| Modelo | Campos principales | Notas |
+|---|---|---|
+| `Categoria` | nombre, padre, orden | Jerárquica; solo en el admin |
+| `Componente` | nombre, categoria, fabricante, modelo, resumen, explicacion (Markdown), notas, enlaces, cantidad_minima, activo | Ficha de catálogo |
+| `Especificacion` | componente, nombre, valor, unidad, orden | Pares nombre–valor |
+| `Etiqueta` | nombre | Compartida por componentes y proyectos |
+| `Ubicacion` | nombre, padre, descripcion | Jerárquica; solo en el admin |
+| `Existencia` | componente, ubicacion, cantidad, estado | Una fila por componente + ubicación + estado. Por cantidad, no por unidad (D-001) |
+| `AjusteInventario` | componente, ubicacion, diferencia, motivo | INV-5; también las sumas que hace COM-4 |
+| `Tienda` | nombre, sitio_web | Solo en el admin |
+| `Pedido` | tienda, vendedor, numero_orden, fecha_compra, fecha_recepcion, moneda, envio, impuestos, total_clp, estado, calificacion, nota | `total_clp`: lo realmente pagado, a mano (D-003) |
+| `LineaPedido` | pedido, componente, cantidad, precio_unitario, url_producto, variante, nota | |
+| `Proyecto` | nombre, slug, resumen, descripcion (Markdown), estado, portada, repositorio, activo | **Sin fecha de término** |
+| `CambioEstado` | proyecto, estado_anterior, estado_nuevo | Fecha = `creado` |
+| `Objetivo` | proyecto, texto, estado, nota_resultado, orden | |
+| `Tarea` | proyecto, objetivo (opcional), titulo, detalle, estado, orden | |
+| `Material` | proyecto, componente, cantidad, rol, situacion (considerado, asignado, instalado) | Lista de materiales. Solo *instalado* descuenta del inventario (D-002) |
+| `EntradaBitacora` | proyecto, fecha, tipo, titulo, texto (Markdown), sintoma, causa, solucion, publicable | |
+| `Adjunto` | archivo, miniatura, titulo, tipo, texto_alternativo, publicable + componente, proyecto, entrada o pedido | D-005: cuatro claves foráneas opcionales y una restricción "exactamente una" |
+
+**Cálculos (no se guardan):** disponible por componente, asignado a proyectos, factibilidad de un proyecto, costo de un proyecto, costo unitario efectivo.
+
+---
+
+## 7. Pantallas
+
+| Pantalla | Tipo | Contenido |
+|---|---|---|
+| Inicio | A medida | BUS-2 |
+| Inventario | A medida (lista HTMX) | INV-6, exportación INV-8 |
+| Ficha de componente | A medida, con pestañas | Descripción y especificaciones · Existencias · Compras · Proyectos · Archivos |
+| Proyectos | A medida (lista HTMX) | Filtro por estado y factibilidad |
+| Ficha de proyecto | A medida, con pestañas | PRY-7 |
+| Nueva entrada de bitácora | A medida, formulario corto | BIT-1, BIT-3, BIT-9 |
+| Lista de compras | A medida | FAC-6, exportación |
+| Pedidos | A medida (lista HTMX) | Filtro por estado y tienda; "recibir pedido" (COM-4) |
+| Categorías, ubicaciones, tiendas, etiquetas | Admin de Django | Uso esporádico |
+| Auditoría | Admin, solo lectura | SEG-6 |
+
+Menú: **Inicio · Inventario · Proyectos · Pedidos · Admin**.
+
+Apps de Django (una por sección del menú, metodología §3): `core`, `inventario` (categorías, componentes, especificaciones, ubicaciones, existencias), `compras` (tiendas, pedidos, líneas), `proyectos` (proyectos, objetivos, tareas, materiales, bitácora) y `archivos` (adjuntos, compartidos por todas).
+
+---
+
+## 8. Seguridad y privacidad
+
+Además de lo que exige la metodología (§8):
+
+| Riesgo | Mitigación |
+|---|---|
+| Fotos del taller publicadas con la **ubicación GPS de la casa** | DOC-3: EXIF eliminado al subir, no al exportar. El original con metadatos no se guarda |
+| XSS desde Markdown, nombres o URL copiadas de tiendas | SEG-2 (Markdown sanitizado con lista blanca), autoescape de Django, SEG-3 |
+| Archivos maliciosos (SVG con script, PDF, ZIP) | SEG-4 y DOC-6: validación por contenido, nombre generado, SVG solo como descarga, `X-Content-Type-Options: nosniff`, CSP |
+| Acceso a manuales y fotos sin sesión | DOC-5: los archivos no van en `/media/` público; los entrega una vista con sesión |
+| Bomba de descompresión en imágenes | Límite de píxeles de Pillow (`MAX_IMAGE_PIXELS`) y tamaño máximo de archivo |
+| Filtrar precios, vendedores o enlaces de compra al blog | BLG-2: la exportación solo toma lo publicable y omite precios y enlaces por defecto |
+| Pérdida de datos | OPE-1: respaldo de la base **y** de los archivos, que sin la base pierden su contexto. Al correr en un solo equipo (D-007), el respaldo va a **otro disco** (externo o NAS), no al mismo |
+| Acceso desde otros equipos de la red de la casa | D-007: el puerto se publica solo en `127.0.0.1`; sin HTTPS ni proxy, porque nada sale del equipo |
+
+**Datos personales:** el sistema casi no guarda datos personales de terceros (como mucho, nombres de vendedores). No requiere plazos de retención en la primera versión.
+
+---
+
+## 9. Métricas de éxito
+
+Al ser una herramienta personal, el éxito es de uso:
+
+- Registrar un componente recién llegado (pedido → recibido → ubicado) en **menos de 2 minutos**.
+- Escribir una entrada de bitácora en **menos de 1 minuto**.
+- Saber **qué comprar** para un proyecto con un solo clic.
+- Responder "¿tengo un sensor de humedad?" y "¿dónde está?" en **menos de 10 segundos**.
+- Exportar un proyecto a un borrador de artículo que necesite **solo edición**, no reescritura.
+
+---
+
+## 10. Fuera de alcance
+
+- Fechas de término, plazos, diagramas de Gantt o recordatorios de proyectos.
+- Varios usuarios, permisos por usuario o compartir proyectos.
+- Leer datos automáticamente desde AliExpress, Amazon u otras tiendas; seguimiento de envíos.
+- Ser el blog o publicar en él directamente.
+- Editor de esquemáticos dentro del sistema (los diagramas se hacen en Fritzing, KiCad, draw.io o Mermaid y se adjuntan).
+- Acceso desde otros equipos, desde el celular o desde internet (D-007). Si cambia, se reevalúa: HTTPS, proxy y respaldo fuera de la casa.
+- Aplicación móvil nativa.
+- Contenedor `worker` en la primera versión: con un solo usuario, las miniaturas y exportaciones son rápidas y pueden hacerse en la misma petición. Se agrega si medir demuestra que hace falta.
+
+---
+
+## 11. Decisiones tomadas
+
+El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con motivo y consecuencias, está en [`DECISIONES.md`](DECISIONES.md).
+
+| N° | Decisión |
+|---|---|
+| D-001 | Inventario **por cantidad**, no por unidad individual |
+| D-002 | Un material descuenta del inventario solo al quedar **instalado** |
+| D-003 | Montos en la **moneda original** y el **CLP pagado**, ingresado a mano |
+| D-004 | Diagramas como adjuntos; **Mermaid** en una iteración posterior |
+| D-005 | `Adjunto` con **cuatro claves foráneas** opcionales y restricción "exactamente una" |
+| D-006 | Modelo `Etiqueta` **propio**, sin `django-taggit` |
+| D-007 | Corre **solo en el equipo personal de la casa** |
+| D-008 | El proyecto se llama **Bodega** |
+| D-009 | **Lista de compras** como requisito imprescindible (FAC-6) |
+| D-010 | Sin contenedor `worker` en la primera versión |
+
+---
+
+## 12. Propuesta de iteraciones
+
+| Iteración | Contenido | Requisitos |
+|---|---|---|
+| **0** | Esqueleto según la metodología: Docker, settings seguros, login, menú, `/salud/`, errores, front-end en `static/vendor/`, tests de reglas, documentación base | AUT, SEG-1, SEG-6, UI, OPE-2 |
+| **1** | Catálogo e inventario: categorías, componentes, especificaciones, ubicaciones, existencias; lista y ficha | CAT-1…3, CAT-9, INV-1…4, INV-6, FAC-5 (parcial) |
+| **2** | Adjuntos seguros e imágenes sin EXIF; Markdown sanitizado | DOC-1…3, DOC-5, DOC-6, SEG-2, SEG-4, ACC-3, CAT-5 |
+| **3** | Compras: tiendas, pedidos, líneas, recibir pedido | COM-1…5, COM-9 |
+| **4** | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras** | PRY-1…5, PRY-7, FAC-1, FAC-5, FAC-6, INV-7 |
+| **5** | Bitácora con entrada rápida | BIT-1…3, BIT-7, BIT-9 |
+| **6** | Exportación al blog, búsqueda global, inicio, exportación de inventario | BLG-1…3, BUS-1, BUS-2, INV-8, SEG-5 |
+| Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock, vista previa del artículo | D |
+
+Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10).
