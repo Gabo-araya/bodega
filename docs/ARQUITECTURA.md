@@ -29,9 +29,10 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 
 | App | Contenido |
 |---|---|
-| `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, formularios comunes |
+| `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, formularios comunes |
+| `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Por ahora se cargan en el admin (D-014) |
 
-Las apps `inventario`, `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §12).
+Las apps `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §12).
 
 ### `core`
 
@@ -42,7 +43,7 @@ Las apps `inventario`, `compras`, `proyectos` y `archivos` llegan con sus iterac
 | `menu.py` | Única definición del menú: una `dataclass` `Seccion` por sección. Una sección con `iteracion` es provisional y muestra en qué iteración llega |
 | `context_processors.py` | Entrega el menú a `base.html`, con la sección actual marcada |
 | `views.py` | Inicio, sección provisional, `/salud/` y la redirección del login del admin |
-| `models.py` | `ModeloBase` abstracto (`creado`, `modificado`) |
+| `models.py` | `ModeloBase` abstracto (`creado`, `modificado`) y `CampoURL` (solo `http`/`https`; completa `https://`) |
 | `formularios.py` | `EstiloBootstrap`: clase de Bootstrap por control y errores ligados al campo (`is-invalid`, `aria-describedby`). `FormularioEntrar` para el login |
 
 ## Rutas
@@ -111,7 +112,32 @@ flowchart TD
 
 ## Modelo de datos
 
-Por ahora solo los modelos de Django (usuarios, sesiones), de `django-axes` (intentos de acceso) y de `django-auditlog` (auditoría). `ModeloBase` es abstracto: no crea tablas. El modelo propuesto está en el PRD §6.
+Todos los modelos propios heredan de `ModeloBase` y quedan en la auditoría. El modelo completo propuesto está en el PRD §6.
+
+```mermaid
+erDiagram
+    Categoria ||--o{ Categoria : "contiene"
+    Categoria ||--o{ Componente : "clasifica"
+    Componente ||--o{ Especificacion : "tiene"
+    Componente ||--o{ Enlace : "tiene"
+    Componente ||--o{ Existencia : "se guarda en"
+    Ubicacion ||--o{ Ubicacion : "contiene"
+    Ubicacion ||--o{ Existencia : "guarda"
+```
+
+| Modelo | Notas |
+|---|---|
+| `Categoria`, `Ubicacion` | Heredan de `Jerarquia` (abstracta): nombre, padre, orden; `ruta` ("Estante A › Caja 1"); sin ciclos; nombre único entre hermanas, también en el primer nivel. Las categorías iniciales vienen de la migración `0002` |
+| `Componente` | Ficha de catálogo; `activo` para desactivar sin borrar. `Componente.objects.activos()` y `.con_cantidades()` (anota `total` y `disponible`) |
+| `Especificacion` | Nombre, valor y unidad; se borra con su componente |
+| `Enlace` | Título y `CampoURL`; se borra con su componente |
+| `Existencia` | Componente, ubicación, estado (nuevo, usado, dañado, para repuesto) y cantidad. Única por componente + ubicación + estado |
+
+**Cantidades (calculadas, no guardadas):** `total` suma todas las existencias; `disponible` solo las nuevas y usadas (D-015).
+
+**Borrado:** `PROTECT` impide borrar una categoría con componentes, y una ubicación o un componente con existencias. Lo normal es desactivar el componente.
+
+Además están los modelos de Django (usuarios, sesiones), de `django-axes` (intentos de acceso) y de `django-auditlog` (auditoría).
 
 ## Pruebas
 

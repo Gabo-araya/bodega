@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'axes',
     'auditlog',
     'core',
+    'inventario',
 ]
 
 MIDDLEWARE = [
@@ -164,6 +165,12 @@ else:
 AUDITLOG_INCLUDE_TRACKING_MODELS = (
     {'model': 'auth.user', 'exclude_fields': ['password', 'last_login']},
     'auth.group',
+    'inventario.categoria',
+    'inventario.ubicacion',
+    'inventario.componente',
+    'inventario.especificacion',
+    'inventario.enlace',
+    'inventario.existencia',
 )
 
 # --- Idioma y zona horaria ---

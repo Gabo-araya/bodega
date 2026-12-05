@@ -1,0 +1,219 @@
+"""Catálogo de componentes y existencias (PRD §5.1 y §5.2)."""
+
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import Q, Sum
+from django.db.models.functions import Coalesce
+
+from core.models import CampoURL, ModeloBase
+
+SEPARADOR_RUTA = ' › '
+
+
+class Jerarquia(ModeloBase):
+    """Nodo de un árbol editable en el admin: categorías y ubicaciones.
+
+    El árbol es poco profundo (dos o tres niveles), así que la ruta se arma subiendo por los
+    padres, sin bibliotecas de árboles.
+    """
+
+    nombre = models.CharField('nombre', max_length=80)
+    padre = models.ForeignKey(
+        'self',
+        verbose_name='dentro de',
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name='hijas',
+    )
+    orden = models.PositiveSmallIntegerField(
+        'orden', default=0, help_text='Las de menor número aparecen primero.'
+    )
+
+    class Meta:
+        abstract = True
+        ordering = ['orden', 'nombre']
+
+    def __str__(self):
+        return self.ruta
+
+    def ancestros(self):
+        """Del más lejano al padre directo."""
+        cadena = []
+        nodo = self.padre
+        while nodo is not None:
+            cadena.append(nodo)
+            nodo = nodo.padre
+        return cadena[::-1]
+
+    @property
+    def ruta(self):
+        return SEPARADOR_RUTA.join([n.nombre for n in self.ancestros()] + [self.nombre])
+
+    def clean(self):
+        super().clean()
+        # Un nodo no puede quedar dentro de sí mismo ni de uno de sus descendientes.
+        if self.pk and self.padre_id:
+            nodo = self.padre
+            while nodo is not None:
+                if nodo.pk == self.pk:
+                    raise ValidationError({'padre': 'No puede quedar dentro de sí misma.'})
+                nodo = nodo.padre
+
+
+def _nombre_unico_entre_hermanas(modelo):
+    # nulls_distinct=False: tampoco se repite un nombre en el primer nivel (padre vacío).
+    return models.UniqueConstraint(
+        fields=['padre', 'nombre'],
+        nulls_distinct=False,
+        name=f'{modelo}_nombre_unico_entre_hermanas',
+        violation_error_message='Ya existe una con ese nombre en el mismo lugar.',
+    )
+
+
+class Categoria(Jerarquia):
+    class Meta(Jerarquia.Meta):
+        verbose_name = 'categoría'
+        verbose_name_plural = 'categorías'
+        constraints = [_nombre_unico_entre_hermanas('categoria')]
+
+
+class Ubicacion(Jerarquia):
+    descripcion = models.CharField(
+        'descripción', max_length=200, blank=True, help_text='Cómo reconocerla: color, rótulo.'
+    )
+
+    class Meta(Jerarquia.Meta):
+        verbose_name = 'ubicación'
+        verbose_name_plural = 'ubicaciones'
+        constraints = [_nombre_unico_entre_hermanas('ubicacion')]
+
+
+class EstadoExistencia(models.TextChoices):
+    NUEVO = 'nuevo', 'Nuevo'
+    USADO = 'usado', 'Usado'
+    DANADO = 'danado', 'Dañado'
+    REPUESTO = 'repuesto', 'Para repuesto'
+
+
+# D-015: lo que cuenta como disponible.
+ESTADOS_DISPONIBLES = (EstadoExistencia.NUEVO, EstadoExistencia.USADO)
+
+
+class ComponenteQuerySet(models.QuerySet):
+    def activos(self):
+        return self.filter(activo=True)
+
+    def con_cantidades(self):
+        """Agrega `total` (todas las existencias) y `disponible` (D-015)."""
+        return self.annotate(
+            total=Coalesce(Sum('existencias__cantidad'), 0),
+            disponible=Coalesce(
+                Sum(
+                    'existencias__cantidad',
+                    filter=Q(existencias__estado__in=ESTADOS_DISPONIBLES),
+                ),
+                0,
+            ),
+        )
+
+
+class Componente(ModeloBase):
+    """Ficha de catálogo: un tipo de pieza, no una unidad física (PRD §4)."""
+
+    nombre = models.CharField('nombre', max_length=120)
+    categoria = models.ForeignKey(
+        Categoria, verbose_name='categoría', on_delete=models.PROTECT, related_name='componentes'
+    )
+    fabricante = models.CharField('fabricante', max_length=80, blank=True)
+    modelo = models.CharField(
+        'modelo o número de parte', max_length=80, blank=True, help_text='Ej.: ESP32-C3, BME280.'
+    )
+    resumen = models.CharField(
+        'resumen', max_length=200, blank=True, help_text='Una línea: qué es y para qué sirve.'
+    )
+    explicacion = models.TextField(
+        'explicación',
+        blank=True,
+        help_text='En Markdown: cómo funciona, cómo se conecta, cuidados.',
+    )
+    notas = models.TextField(
+        'notas personales', blank=True, help_text='Lo aprendido usándolo. En Markdown.'
+    )
+    activo = models.BooleanField(
+        'activo', default=True, help_text='Desmarcar para ocultarlo sin perder su historial.'
+    )
+
+    objects = ComponenteQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = 'componente'
+        verbose_name_plural = 'componentes'
+        ordering = ['nombre']
+
+    def __str__(self):
+        return f'{self.nombre} ({self.modelo})' if self.modelo else self.nombre
+
+
+class Especificacion(ModeloBase):
+    componente = models.ForeignKey(
+        Componente, on_delete=models.CASCADE, related_name='especificaciones'
+    )
+    nombre = models.CharField('nombre', max_length=60, help_text='Ej.: Voltaje de operación.')
+    valor = models.CharField('valor', max_length=60, help_text='Ej.: 3,3.')
+    unidad = models.CharField('unidad', max_length=20, blank=True, help_text='Ej.: V.')
+    orden = models.PositiveSmallIntegerField('orden', default=0)
+
+    class Meta:
+        verbose_name = 'especificación'
+        verbose_name_plural = 'especificaciones'
+        ordering = ['orden', 'nombre']
+
+    def __str__(self):
+        return f'{self.nombre}: {self.valor} {self.unidad}'.strip()
+
+
+class Enlace(ModeloBase):
+    componente = models.ForeignKey(Componente, on_delete=models.CASCADE, related_name='enlaces')
+    titulo = models.CharField('título', max_length=120, help_text='Ej.: Datasheet oficial.')
+    url = CampoURL('dirección')
+
+    class Meta:
+        verbose_name = 'enlace'
+        verbose_name_plural = 'enlaces'
+        ordering = ['titulo']
+
+    def __str__(self):
+        return self.titulo
+
+
+class Existencia(ModeloBase):
+    """Cuántas unidades de un componente hay en una ubicación y en qué estado (D-001)."""
+
+    componente = models.ForeignKey(Componente, on_delete=models.PROTECT, related_name='existencias')
+    ubicacion = models.ForeignKey(
+        Ubicacion, verbose_name='ubicación', on_delete=models.PROTECT, related_name='existencias'
+    )
+    estado = models.CharField(
+        'estado', max_length=10, choices=EstadoExistencia, default=EstadoExistencia.NUEVO
+    )
+    cantidad = models.PositiveIntegerField('cantidad')
+    nota = models.CharField('nota', max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = 'existencia'
+        verbose_name_plural = 'existencias'
+        ordering = ['ubicacion__orden', 'ubicacion__nombre', 'estado']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['componente', 'ubicacion', 'estado'],
+                name='existencia_unica_por_ubicacion_y_estado',
+                violation_error_message=(
+                    'Ya hay una existencia de este componente en esa ubicación y estado: '
+                    'cambie su cantidad.'
+                ),
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.cantidad} × {self.componente} en {self.ubicacion}'
