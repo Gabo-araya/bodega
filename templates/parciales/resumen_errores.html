@@ -1,12 +1,16 @@
-{# Resumen al inicio del formulario: los errores generales y un enlace a cada campo con error. #}
-{% if formulario.errors %}
+{# Resumen al inicio del formulario: los errores generales y un enlace a cada campo con error.  #}
+{# Opcional: `secciones`, [(id, título)] de las secciones de filas (formsets) que tienen errores. #}
+{% if formulario.errors or secciones %}
 <div class="alert alert-danger" role="alert">
   <h2 class="h6 alert-heading"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Hay errores en el formulario</h2>
   <ul class="mb-0">
     {% for error in formulario.non_field_errors %}<li>{{ error }}</li>{% endfor %}
     {% for campo in formulario %}{% if campo.errors %}
-    <li><a href="#{{ campo.id_for_label }}">{{ campo.label }}</a>: {{ campo.errors|join:' ' }}</li>
+    <li><a class="alert-link" href="#{{ campo.id_for_label }}">{{ campo.label }}</a>: {{ campo.errors|join:' ' }}</li>
     {% endif %}{% endfor %}
+    {% for id, titulo in secciones %}
+    <li><a class="alert-link" href="#{{ id }}">{{ titulo }}</a>: revise las filas marcadas.</li>
+    {% endfor %}
   </ul>
 </div>
 {% endif %}

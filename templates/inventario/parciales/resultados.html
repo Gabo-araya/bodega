@@ -16,7 +16,7 @@
       <th scope="row" class="fw-normal">
         <a class="fw-semibold enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>{% if c.modelo %} <span class="text-body-secondary">{{ c.modelo }}</span>{% endif %}
         {% if c.resumen %}<div class="small text-body-secondary">{{ c.resumen }}</div>{% endif %}
-        <div class="small"><a class="enlace-tactil" href="{% url 'admin:inventario_componente_change' c.pk %}">Editar<span class="visually-hidden"> {{ c.nombre }}</span></a></div>
+        <div class="small"><a class="enlace-tactil" href="{% url 'inventario:editar' c.pk %}">Editar<span class="visually-hidden"> {{ c.nombre }}</span></a></div>
       </th>
       <td class="d-none d-lg-table-cell">{{ c.categoria.ruta }}</td>
       <td>
@@ -36,7 +36,7 @@
 </table>
 {% include 'parciales/paginacion.html' with objetivo='#resultados' enfocar='#resultados-titulo' %}
 {% elif inventario_vacio %}
-<p>Todavía no hay componentes. <a href="{% url 'admin:inventario_componente_add' %}">Agregue el primero</a>.</p>
+<p>Todavía no hay componentes. <a href="{% url 'inventario:nuevo' %}">Agregue el primero</a>.</p>
 {% else %}
 <p>Ningún componente coincide con los filtros. <a href="{% url 'inventario:lista' %}">Ver todo el inventario</a>.</p>
 {% endif %}

@@ -82,6 +82,8 @@ PAGINAS_CON_SESION = (
     # La base se recrea en cada revisión: el ESP32-C3 es siempre el componente 1.
     ('ficha', '/inventario/1/'),
     ('ficha-minima', '/inventario/2/'),
+    ('nuevo', '/inventario/nuevo/'),
+    ('editar', '/inventario/1/editar/'),
 )
 
 
@@ -279,6 +281,13 @@ def revisar_modo(navegador, revisor, modo, clave):
         page.goto(URL + ruta)
         revisor.revisar(page, m, nombre, errores)
 
+    # Formulario enviado vacío: resumen de errores y errores junto a cada campo.
+    page.goto(f'{URL}/inventario/nuevo/')
+    page.click('button:has-text("Guardar y seguir editando")')
+    if 'Hay errores en el formulario' not in page.content():
+        revisor.anotar(m, 'nuevo-con-errores', 'funcional', 'no aparece el resumen de errores')
+    revisor.revisar(page, m, 'nuevo-con-errores', errores)
+
     revisar_teclado_y_tema(page, revisor, m)
     revisar_lista_con_htmx(page, revisor, m)
     contexto.close()
@@ -368,6 +377,15 @@ def revisar_sin_javascript(navegador, revisor, clave):
     page.screenshot(path=CAPTURAS / 'sin-js-inventario.png', full_page=True)
     for error in errores:
         revisor.anotar('sin-js', 'inventario', 'consola', error)
+    # Crear un componente sin JavaScript.
+    page.goto(f'{URL}/inventario/nuevo/')
+    page.fill('#id_nombre', 'Creado sin JavaScript')
+    page.select_option('#id_categoria', label='Pasivos › Resistencias')
+    page.click('button:has-text("Guardar")')
+    if 'Se guardó «Creado sin JavaScript»' not in page.content():
+        revisor.anotar(
+            'sin-js', 'nuevo', 'funcional', 'no se pudo crear un componente sin JavaScript'
+        )
     page.click('button:has-text("Salir")')
     if '/entrar/' not in page.url:
         revisor.anotar('sin-js', 'salir', 'funcional', 'el logout no funciona sin JavaScript')

@@ -30,7 +30,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | App | Contenido |
 |---|---|
 | `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, formularios comunes |
-| `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Por ahora se cargan en el admin (D-014) |
+| `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin |
 
 Las apps `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §12).
 
@@ -61,6 +61,7 @@ Las apps `compras`, `proyectos` y `archivos` llegan con sus iteraciones (PRD §1
 | `/admin/` | Admin de Django | Staff | — |
 | `/inventario/` | `inventario.views.lista` | Con sesión | GET |
 | `/inventario/<id>/` | `inventario.views.componente` (ficha) | Con sesión | GET |
+| `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente` | Con sesión | GET, POST |
 | `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
 
 ## Flujo de una petición
@@ -108,9 +109,10 @@ sequenceDiagram
 | `base_simple.html` | Login y errores; no usa la sesión (la 500 se muestra sin contexto) |
 | `entrar.html`, `bloqueado.html` | Login y bloqueo de `django-axes` |
 | `400`, `403`, `403_csrf`, `404`, `500` | Errores en español, sin detalles internos |
-| `parciales/campo.html`, `resumen_errores.html`, `mensajes.html` | Un campo con su error, el resumen de errores y los mensajes |
+| `parciales/campo.html`, `resumen_errores.html`, `mensajes.html` | Un campo con su error (también casillas), el resumen de errores (con enlaces a campos y a secciones de filas) y los mensajes |
 | `parciales/paginacion.html` | Paginación común: enlaces normales que HTMX acelera, conservando los filtros (`{% querystring %}`) |
 | `inventario/lista.html` y `inventario/parciales/` | La lista de inventario y sus fragmentos HTMX (`resultados`, `total`, `lista`) |
+| `inventario/editar.html` | Formulario del componente (D-016): datos y tres secciones de filas (`inventario/formularios.py`: `SECCIONES`, `formsets_de`), con resumen de errores que enlaza a cada sección. Todo o nada, en una transacción |
 | `inventario/componente.html` | La ficha: cuántos hay y dónde, especificaciones, explicación y notas (Markdown seguro) y enlaces externos (en otra pestaña, avisado) |
 
 **Menú sin JavaScript:** no usa el menú colapsable de Bootstrap; en un celular las secciones se acomodan en dos líneas. El botón de tema aparece solo si hay JavaScript.

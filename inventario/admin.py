@@ -1,4 +1,5 @@
-"""D-014: en la iteración 1, los componentes y sus existencias se crean y editan aquí."""
+"""Admin del inventario: categorías y ubicaciones. Los componentes se cargan en el formulario
+propio (D-016); aquí siguen disponibles para correcciones esporádicas."""
 
 from django.contrib import admin
 

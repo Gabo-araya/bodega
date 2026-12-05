@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-015) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-018) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -345,8 +345,10 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-010 | Sin contenedor `worker` en la primera versión |
 | D-012 | Se ve desde la **red de la casa** en `http://<IP>:8001/`, sin HTTPS. Reemplaza a D-007 |
 | D-013 | **Dos usuarios**, `admin` y `gabo`, sin tipos de usuario. Reemplaza a D-011 |
-| D-014 | En la iteración 1, componentes y existencias se cargan en el **admin**; las pantallas a medida son para consultar |
 | D-015 | **Disponible** = existencias nuevas + usadas |
+| D-016 | Componentes en un **formulario propio**, no en el admin. Reemplaza a D-014 |
+| D-017 | Adjuntos de hasta **50 MB**; imágenes y PDF se muestran; SVG, Fritzing, KiCad, ZIP y código, solo como descarga |
+| D-018 | Fotos desde el celular: cámara o galería, a elección |
 
 ---
 
@@ -385,7 +387,7 @@ Al 2026-12-05, tras la iteración 1. Los que no aparecen están **pendientes**.
 | UI-2 | Hecho | 0, 1 | |
 | OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; falta automatizarlo y elegir el disco de destino |
 | OPE-2 | Hecho | 0 | |
-| CAT-1 | Hecho | 1 | Carga en el admin (D-014) |
+| CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
 | CAT-2 | Hecho | 1 | Con 85 categorías iniciales |
 | CAT-3 | Hecho | 1 | |
 | CAT-6 | Hecho | 1 | |

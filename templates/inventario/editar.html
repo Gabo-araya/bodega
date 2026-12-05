@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block titulo %}{% if componente.pk %}Editar {{ componente.nombre }}{% else %}Nuevo componente{% endif %}{% endblock %}
+{% block contenido %}
+<nav aria-label="Ruta de navegación">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'inventario:lista' %}">Inventario</a></li>
+    {% if componente.pk %}<li class="breadcrumb-item"><a href="{{ componente.get_absolute_url }}">{{ componente.nombre }}</a></li>{% endif %}
+    <li class="breadcrumb-item active" aria-current="page">{% if componente.pk %}Editar{% else %}Nuevo componente{% endif %}</li>
+  </ol>
+</nav>
+
+<h1 class="h3 mb-3">{% if componente.pk %}Editar «{{ componente.nombre }}»{% else %}Nuevo componente{% endif %}</h1>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include 'parciales/resumen_errores.html' with formulario=formulario secciones=secciones_con_errores %}
+
+  <fieldset class="mb-4">
+    <legend class="h5">Datos del componente</legend>
+    <div class="row g-2">
+      <div class="col-12 col-md-6">{% include 'parciales/campo.html' with campo=formulario.nombre %}</div>
+      <div class="col-12 col-md-6">{% include 'parciales/campo.html' with campo=formulario.modelo %}</div>
+      <div class="col-12 col-md-6">{% include 'parciales/campo.html' with campo=formulario.categoria %}</div>
+      <div class="col-12 col-md-6">{% include 'parciales/campo.html' with campo=formulario.fabricante %}</div>
+    </div>
+    {% include 'parciales/campo.html' with campo=formulario.resumen %}
+    {% include 'parciales/campo.html' with campo=formulario.explicacion %}
+    {% include 'parciales/campo.html' with campo=formulario.notas %}
+    {% include 'parciales/campo.html' with campo=formulario.activo %}
+  </fieldset>
+
+  {% for seccion, formset in secciones %}
+  {# tabindex=-1: el resumen de errores enlaza aquí y el foco debe llegar. #}
+  <fieldset id="{{ seccion.prefijo }}" tabindex="-1" class="mb-4">
+    <legend class="h5 mb-1">{{ seccion.titulo }}</legend>
+    <p class="form-text mt-0">{{ seccion.ayuda }} Las filas vacías se ignoran.</p>
+    {% if seccion.prefijo == 'existencias' and not hay_ubicaciones %}
+    <p class="text-body-secondary">Todavía no hay ubicaciones. <a href="{% url 'admin:inventario_ubicacion_add' %}">Cree la primera en el admin</a> y vuelva aquí.</p>
+    {% endif %}
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}
+    <div class="alert alert-danger">{% for error in formset.non_form_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    {% for fila in formset %}
+    <fieldset class="border rounded px-3 pt-2 mb-2">
+      <legend class="h6 fw-normal text-body-secondary">{{ seccion.fila }} {{ forloop.counter }}{% if not fila.instance.pk %} (nueva){% endif %}</legend>
+      {% for oculto in fila.hidden_fields %}{{ oculto }}{% endfor %}
+      {% if fila.non_field_errors %}
+      <div class="alert alert-danger py-2">{% for error in fila.non_field_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
+      {% endif %}
+      <div class="row g-2">
+        {% for campo in fila.visible_fields %}{% if campo.name != 'DELETE' %}
+        <div class="col-12 col-md">{% include 'parciales/campo.html' with campo=campo %}</div>
+        {% endif %}{% endfor %}
+      </div>
+      {% if fila.instance.pk %}{% include 'parciales/campo.html' with campo=fila.DELETE %}{% endif %}
+    </fieldset>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
+    <button type="submit" name="{{ boton_seguir }}" value="1" class="btn btn-outline-secondary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Guardar y seguir editando</button>
+    <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
+  </div>
+  <p class="small text-body-secondary">«Guardar y seguir editando» vuelve a este formulario con filas vacías nuevas, para agregar más especificaciones, existencias o enlaces.</p>
+</form>
+{% endblock %}

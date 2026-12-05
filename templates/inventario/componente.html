@@ -17,8 +17,7 @@
     </p>
     {% if not componente.activo %}<p class="mb-1"><span class="badge text-bg-secondary">Desactivado</span> No aparece en la lista del inventario.</p>{% endif %}
   </div>
-  {# D-014: por ahora se edita en el admin. #}
-  <a class="btn btn-outline-secondary btn-sm" href="{% url 'admin:inventario_componente_change' componente.pk %}">
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:editar' componente.pk %}">
     <i class="bi bi-pencil" aria-hidden="true"></i> Editar
   </a>
 </div>
