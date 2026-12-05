@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-05 |
+| **Estado** | Cerrada (2026-12-05 – 2026-12-05) |
 | **Decisiones** | D-029, D-030, D-031 |
 
 ## Objetivo
@@ -33,7 +33,7 @@ Respuestas a las preguntas del cierre de la iteración 5:
 | 1 | Resaltado de código en todo el Markdown (BIT-6, D-031) | Hecho |
 | 2 | El artículo: reunir lo publicable de un proyecto y la vista previa (BLG-2, BLG-4) | Hecho |
 | 3 | Exportar el `.zip` con Markdown, HTML e imágenes (BLG-1, BLG-3, D-030) | Hecho |
-| 4 | Revisión en navegador, documentación y cierre | Pendiente |
+| 4 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -65,3 +65,37 @@ Respuestas a las preguntas del cierre de la iteración 5:
 - **Sin nada que publicar** no se muestra el botón, y la ruta avisa y vuelve a la vista previa.
 - **Revisión en navegador:** 182 páginas, 0 problemas. Sin JavaScript se descarga el `.zip` y se revisa que traiga el Markdown, el HTML y las fotos; después, ese HTML se descomprime, se sirve por HTTP y pasa por axe en escritorio y celular. axe pidió un `<main>` en el HTML exportado.
 - **Tests:** 488 pasan (16 nuevos); `ruff` limpio; `check --deploy` sin avisos; sin migraciones.
+
+### Paso 4 — Cierre
+
+- **Verificación de punta a punta** con la imagen tal como queda: 488 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes, `check --deploy` sin avisos, contenedores sanos y Pygments funcionando en producción. Desde la IP del WiFi, la pestaña Artículo y la exportación piden sesión; `codigo.css` se sirve como estático. Revisión en navegador sin problemas: 182 páginas en tres modos, el recorrido sin JavaScript (que ahora descarga el `.zip`) y el HTML exportado, servido aparte, en escritorio y celular.
+- **Lectura de seguridad de la exportación:** los nombres de los archivos del `.zip` los arma el sistema (`slugify` del título y el número del adjunto), nunca el nombre original: no hay rutas peligrosas dentro del `.zip`. Solo entra lo publicable, y nunca precios, tiendas ni enlaces de compra (tests que lo buscan en el Markdown, el HTML y la vista previa). La descarga es `no-store`, solo con sesión y no cambia nada (GET). El `.zip` grande se arma en un temporal que se borra al terminar la respuesta. El HTML exportado lleva el Markdown ya sanitizado por `nh3` y los demás textos escapados por Django.
+- **Aviso para el blog:** `articulo.md` lleva el Markdown **tal como lo escribió el usuario**, y el Markdown admite HTML. Si el blog lo convierte, debe sanitizarlo como lo hace Bodega (SEG-2); `articulo.html` ya viene sanitizado.
+- **Documentos:** PRD (§12 y §13: BIT-6 y BLG-1…4 hechos), ARQUITECTURA, HISTORIAL, README y este documento.
+
+## Resultado de la iteración
+
+Un proyecto se convierte en **el borrador de un artículo** con un botón: solo lo publicable, sin precios ni tiendas, en Markdown y en HTML, con sus fotos al lado y el código con colores. La pestaña Artículo muestra antes cómo queda y qué quedó fuera. El código se ve con colores en todo Bodega, con contraste AA en ambos temas y sin abrirle la puerta a clases inyectadas. Quedaron como piezas comunes `proyectos/articulo.py` (qué entra y cómo se exporta), una plantilla del artículo con los niveles de título como parámetro y `correr_titulos_markdown`.
+
+Quedó pendiente y conviene saberlo: **no se registra dónde ni cuándo se publicó** (BLG-5), y la exportación no ofrece incluir precios o enlaces aunque se quiera (BLG-2 dice "salvo que se pida").
+
+## Propuesta para la iteración siguiente
+
+**Iteración 7 — Encontrar** (D-029): búsqueda global, un inicio útil y exportar el inventario (BUS-1, BUS-2, INV-8, SEG-5).
+
+- **Búsqueda global** desde el menú: componentes, proyectos, entradas de bitácora y pedidos en una sola página, agrupados por tipo, con enlaces a cada ficha.
+- **Inicio:** proyectos en curso, últimas entradas de bitácora, pedidos en camino, lo que queda bajo su mínimo y proyectos que se pueden armar ahora con lo disponible. El botón de descargar la base sigue ahí.
+- **Inventario en CSV para Excel** con los mismos filtros de la pantalla (INV-8), con la protección contra fórmulas de la lista de compras (SEG-5).
+
+Preguntas para el usuario antes de empezar:
+
+1. **¿Buscar sin importar tildes** («rele» encuentra «relé»)? Se propone sí, con la búsqueda de PostgreSQL (`unaccent`); también en las listas que ya tienen búsqueda.
+2. **¿Qué más entra en la búsqueda global:** los títulos de los adjuntos (datasheets, pinouts) y las especificaciones (por ejemplo, «3,3 V», que sería adelantar BUS-3)?
+3. **El CSV del inventario:** ¿una fila por componente (totales) o una por cada lugar donde hay (componente, ubicación, estado, cantidad)? Se propone una por componente, con una columna de ubicaciones.
+
+Ideas para más adelante, sin iteración asignada:
+
+- **Registrar la publicación** de un artículo (BLG-5) y la opción de incluir precios o enlaces.
+- **Citar** componentes, tareas u objetivos desde una entrada (BIT-4).
+- **Ajustes a mano** del inventario (INV-5) y **desmontar** un proyecto (PRY-8).
+- **Respaldo automático** semanal (OPE-1).
