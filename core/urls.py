@@ -30,6 +30,7 @@ urlpatterns = [
     path('inventario/', include('inventario.urls')),
     path('archivos/', include('archivos.urls')),
     path('pedidos/', include('compras.urls')),
+    path('por-comprar/lista/', include('proyectos.urls_lista_de_compras')),
     path('por-comprar/', include('compras.urls_por_comprar')),
     path('proyectos/', include('proyectos.urls')),
 ]

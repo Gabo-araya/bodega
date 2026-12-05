@@ -35,7 +35,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 
 | `compras` | Tiendas, pedidos con sus líneas y la lista "por comprar" (D-019…D-021). Las tiendas se editan en el admin; el estado "recibido" solo lo pone `servicios.recibir()`: en una transacción y con el pedido bloqueado (`select_for_update`), suma a las existencias "nuevo" y anota lo recibido en cada línea, así que una segunda recepción no suma nada |
 
-| `proyectos` | Proyectos sin fechas límite, su historial de estados, objetivos, tareas y materiales (D-022, D-023). `servicios.instalar()` descuenta en una transacción con el material y la existencia bloqueados (`select_for_update`), así que un segundo envío no descuenta de nuevo; `servicios.factibilidad()` dice qué falta (FAC-1) con el enlace de la última compra (FAC-3). `inventario.formularios.elegir_componente()` prepara el selector de componentes de pedidos y materiales. `proyectos` depende de `inventario`; la única referencia al revés es un import local en `con_cantidades()` y la clave foránea por nombre de `AjusteInventario.material` |
+| `proyectos` | Proyectos sin fechas límite, su historial de estados, objetivos, tareas y materiales (D-022, D-023). `servicios.instalar()` descuenta en una transacción con el material y la existencia bloqueados (`select_for_update`), así que un segundo envío no descuenta de nuevo; `servicios.factibilidad()` dice qué falta (FAC-1) con el enlace de la última compra (FAC-3, `servicios.ultimas_compras()`, una consulta con `DISTINCT ON`); `servicios.lista_de_compras()` arma la lista calculada (D-026). `inventario.formularios.elegir_componente()` prepara el selector de componentes de pedidos y materiales. `proyectos` depende de `inventario`; la única referencia al revés es un import local en `con_cantidades()` y la clave foránea por nombre de `AjusteInventario.material` |
 
 ### `core`
 
@@ -70,6 +70,8 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/pedidos/<id>/` | `compras.views.pedido` (ficha) | Con sesión | GET |
 | `/pedidos/nuevo/`, `/pedidos/<id>/editar/` | `compras.views.editar` | Con sesión | GET, POST |
 | `/por-comprar/` | `compras.views.por_comprar` (lista, D-019) | Con sesión | GET |
+| `/por-comprar/lista/` | `proyectos.views.lista_de_compras`: lista calculada (FAC-6, D-026), pestaña junto a lo anotado. Vive en `proyectos` (`urls_lista_de_compras.py`) porque `compras` no depende de `proyectos` | Con sesión | GET |
+| `/por-comprar/lista/csv/` | `proyectos.views.lista_de_compras_csv`: la misma lista en CSV para Excel (`proyectos/exportar.py`, D-024) | Con sesión | GET |
 | `/por-comprar/anotar/<id del componente>/` | `compras.views.anotar_por_comprar` (crea o cambia la fila de ese componente) | Con sesión | GET, POST |
 | `/por-comprar/<id>/quitar/` | `compras.views.quitar_por_comprar` | Con sesión | POST |
 | `/pedidos/nuevo/?por_comprar=…` | `compras.views.editar`: pedido armado desde "por comprar"; al guardarlo, los que quedaron en el pedido salen de la lista, en la misma transacción | Con sesión | GET, POST |

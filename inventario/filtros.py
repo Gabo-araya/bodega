@@ -1,7 +1,7 @@
 """Filtros del inventario: la lista y, más adelante, su exportación (INV-8) usan los mismos."""
 
 from django import forms
-from django.db.models import Prefetch, Q
+from django.db.models import F, Prefetch, Q
 
 from core.formularios import EstiloBootstrap
 from core.listas import LARGO_BUSQUEDA
@@ -9,10 +9,12 @@ from inventario.models import Categoria, Componente, Existencia, Ubicacion
 
 STOCK_CON = 'con'
 STOCK_SIN = 'sin'
+STOCK_POCOS = 'pocos'
 OPCIONES_STOCK = [
     ('', 'Todos'),
     (STOCK_CON, 'Con disponible'),
     (STOCK_SIN, 'Sin disponible'),
+    (STOCK_POCOS, 'Bajo su mínimo'),
 ]
 
 
@@ -62,6 +64,8 @@ def filtrar_componentes(valores):
     elif valores['stock'] == STOCK_SIN:
         # Puede quedar bajo 0 si se dañó una pieza ya asignada a un proyecto (D-022).
         consulta = consulta.filter(disponible__lte=0)
+    elif valores['stock'] == STOCK_POCOS:
+        consulta = consulta.filter(disponible__lt=F('cantidad_minima'))  # NULL: sin mínimo
 
     existencias = Existencia.objects.select_related('ubicacion__padre__padre')
     return (

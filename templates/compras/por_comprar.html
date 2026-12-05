@@ -2,8 +2,9 @@
 {% load compras %}
 {% block titulo %}Por comprar{% endblock %}
 {% block contenido %}
-<h1 class="h3 mb-2"><i class="bi bi-bag" aria-hidden="true"></i> Por comprar</h1>
-<p class="text-body-secondary">Lo que falta comprar. Se anota desde la ficha de cada componente. Marque lo que va a pedir y use «Armar pedido»: el pedido se abre con esas líneas, y al guardarlo salen de esta lista.</p>
+<h1 class="h3 mb-3"><i class="bi bi-bag" aria-hidden="true"></i> Por comprar</h1>
+{% include 'compras/parciales/pestanas_por_comprar.html' with actual='anotados' %}
+<p class="text-body-secondary">Lo que se decidió comprar. Se anota desde la ficha de cada componente. Marque lo que va a pedir y use «Armar pedido»: el pedido se abre con esas líneas, y al guardarlo salen de esta lista.</p>
 
 {% if items %}
 {# Casillas con form="armar": así cada fila puede tener su propio formulario para quitar. #}

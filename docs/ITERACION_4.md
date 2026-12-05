@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-05 |
-| **Decisiones** | D-022, D-023, D-024, D-025 |
+| **Decisiones** | D-022, D-023, D-024, D-025, D-026, D-027 |
 
 ## Objetivo
 
@@ -18,6 +18,7 @@ Registrar los **proyectos** DIY (sin fechas límite) con sus objetivos, tareas y
 | P3 | Lista de materiales con considerado, asignado e instalado (PRY-5, D-022) | Disponible = nuevas + usadas | Alta: reservas, descuento con ajuste, sumas sin duplicar |
 | P4 | Factibilidad y "en qué proyectos se usa" (FAC-1, FAC-5) | Nada | Media |
 | P5 | Cantidad mínima y lista de compras calculada, exportable (INV-7, FAC-6, D-024) | Lista "por comprar" manual (D-019) | Media |
+| P6 | Botón para descargar la base en SQLite (pedido durante la iteración, después del paso 4) | Nada | Media: elegir qué sale de la máquina (D-027) |
 
 ## Decisiones del usuario
 
@@ -27,6 +28,8 @@ Respuestas a las preguntas del cierre de la iteración 3 (elegidas entre opcione
 2. **Portada:** una de las fotos adjuntas del proyecto → D-023.
 3. **Exportación:** CSV para Excel → D-024.
 4. **Proyectos de ejemplo:** solo en la base de la revisión en navegador; la base real queda limpia.
+
+Después del paso 4 el usuario pidió descargar la base en SQLite. Eligió: **solo datos** (sin usuarios, contraseñas, sesiones, intentos de acceso ni auditoría), **solo la base** (sin los archivos adjuntos) y **para consultarla**, no para restaurar → D-027.
 
 ## Diseño
 
@@ -56,8 +59,9 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
 | 2 | Lista de proyectos y ficha en pestañas (resumen y archivos), formulario del proyecto | Hecho |
 | 3 | Objetivos y tareas | Hecho |
 | 4 | Materiales: asignar, instalar (con ajuste), factibilidad, "en qué proyectos se usa" | Hecho |
-| 5 | Cantidad mínima y lista de compras calculada, con exportación CSV | Pendiente |
-| 6 | Revisión en navegador, documentación y cierre | Pendiente |
+| 5 | Cantidad mínima y lista de compras calculada, con exportación CSV | Hecho |
+| 6 | Descargar la base en SQLite (pedido nuevo del usuario, D-027) | Pendiente |
+| 7 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
 
@@ -105,3 +109,12 @@ Inventario, pedidos y "por comprar" siguen igual, salvo que **disponible** ahora
   - En el formulario, cinco columnas cortaban el nombre del componente: ahora van tres por fila.
   - La lista del inventario mostraba 3 disponibles con 4 en la caja sin decir por qué: ahora muestra "1 reservado".
 - **Tests:** 370 pasan (20 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (135 páginas en tres modos e instalar un material sin JavaScript).
+
+### Paso 5 — Cantidad mínima y lista de compras calculada
+
+- **Archivos:** `proyectos/servicios.py` (`ultimas_compras`, extraída de `factibilidad`; `lista_de_compras`, `PorComprarCalculado`), `proyectos/exportar.py` (nuevo: CSV para Excel), `proyectos/views.py` (`lista_de_compras`, `lista_de_compras_csv`), `proyectos/urls_lista_de_compras.py` (nuevo), `core/urls.py`, `inventario/models.py` (`quedan_pocos`), `inventario/formularios.py`, `inventario/filtros.py` ("Bajo su mínimo"); plantillas `proyectos/lista_de_compras.html`, `compras/parciales/pestanas_por_comprar.html` (nuevas), `compras/por_comprar.html`, `inventario/editar.html`, `inventario/componente.html`, `inventario/parciales/resultados.html`; `test_files/test_iteracion_4_lista_de_compras.py`, `test_iteracion_3_por_comprar.py`, `revision_navegador.py`.
+- **Cantidad mínima (INV-7):** en el formulario del componente. Con menos disponibles que el mínimo, la ficha y la lista muestran "Quedan pocos"; el filtro "Disponible" suma "Bajo su mínimo".
+- **Lista de compras (FAC-6, D-026)** en "Por comprar", con dos pestañas: **Anotados** (la lista manual de la iteración 3) y **Lista de compras** (calculada). Por componente: cuánto comprar y **por qué** (cada proyecto con su cantidad, el mínimo, lo anotado y su nota), lo disponible y la última compra con enlace. Cuenta lo considerado en proyectos en idea, planificación o en curso; no lo asignado (ya reservado) ni lo instalado. Comprar = el mayor entre lo calculado (proyectos + mínimo − disponible) y lo anotado.
+- **CSV para Excel (D-024):** `;`, UTF-8 con BOM, precio con coma decimal y `no-store`. Las celdas de texto que empiezan con `=`, `+`, `-`, `@`, tabulador o retorno van con `'` delante: un nombre como `=HYPERLINK(…)` no se ejecuta al abrir el archivo. Los números no se tocan.
+- **Lo que encontró la revisión:** el test del menú de la iteración 3 contaba un solo `aria-current="page"`; ahora la pestaña "Anotados" también lo tiene, y el test lo comprueba de forma explícita.
+- **Tests:** 393 pasan (21 nuevos); `ruff` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (141 páginas en tres modos).

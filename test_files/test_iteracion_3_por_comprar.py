@@ -50,7 +50,9 @@ def compra_anterior(componentes):
 def test_en_el_menu(cliente_admin):
     html = cliente_admin.get('/por-comprar/').content.decode()
     assert 'href="/por-comprar/"' in html
-    assert html.count('aria-current="page"') == 1  # Solo "Por comprar", no "Pedidos"
+    # En el menú, solo "Por comprar" (no "Pedidos"); además, la pestaña "Anotados" (iteración 4).
+    assert html.count('aria-current="page"') == 2
+    assert 'aria-current="page">Anotados</a>' in html
 
 
 def test_lista_exige_sesion(client):

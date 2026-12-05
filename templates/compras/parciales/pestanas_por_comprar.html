@@ -1,0 +1,7 @@
+{# Las dos páginas de "Por comprar": lo anotado a mano (D-019) y la lista calculada (D-026). #}
+<nav aria-label="Listas de compras" class="mb-3">
+  <ul class="nav nav-tabs">
+    <li class="nav-item"><a class="nav-link{% if actual == 'anotados' %} active{% endif %}" href="{% url 'por_comprar:lista' %}"{% if actual == 'anotados' %} aria-current="page"{% endif %}>Anotados</a></li>
+    <li class="nav-item"><a class="nav-link{% if actual == 'calculada' %} active{% endif %}" href="{% url 'lista_de_compras:lista' %}"{% if actual == 'calculada' %} aria-current="page"{% endif %}>Lista de compras</a></li>
+  </ul>
+</nav>

@@ -24,6 +24,9 @@
     {% include 'parciales/campo.html' with campo=formulario.resumen %}
     {% include 'parciales/campo.html' with campo=formulario.explicacion %}
     {% include 'parciales/campo.html' with campo=formulario.notas %}
+    <div class="row g-2">
+      <div class="col-12 col-sm-6 col-md-4">{% include 'parciales/campo.html' with campo=formulario.cantidad_minima %}</div>
+    </div>
     {% include 'parciales/campo.html' with campo=formulario.activo %}
   </fieldset>
 

@@ -29,7 +29,8 @@
   <h2 id="titulo-existencias" class="h4">Cuántos hay y dónde</h2>
   <p>
     <strong>{{ componente.disponible }} disponible{{ componente.disponible|pluralize }}</strong>
-    {% if not componente.disponible %}<span class="badge text-bg-warning">Sin disponible</span>{% endif %}
+    {% if componente.disponible <= 0 %}<span class="badge text-bg-warning">Sin disponible</span>{% elif componente.quedan_pocos %}<span class="badge text-bg-warning">Quedan pocos</span>{% endif %}
+    {% if componente.cantidad_minima is not None %}<span class="text-body-secondary">· mínimo {{ componente.cantidad_minima }}</span>{% endif %}
     {% if componente.asignado %}<span class="text-body-secondary">· {{ componente.asignado }} reservado{{ componente.asignado|pluralize }} en proyectos</span>{% endif %}
     {% if componente.total != componente.disponible %}<span class="text-body-secondary">· {{ componente.total }} en total</span>{% endif %}
   </p>

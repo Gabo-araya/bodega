@@ -92,6 +92,9 @@ PAGINAS_CON_SESION = (
     ('por-comprar', '/por-comprar/'),
     ('por-comprar-anotar', '/por-comprar/anotar/1/'),
     ('pedido-armado', '/pedidos/nuevo/?por_comprar=1&por_comprar=2'),
+    # Lista de compras: el riego (Resistencia 01 kΩ), un mínimo (Resistencia 02 kΩ) y lo anotado.
+    ('lista-de-compras', '/por-comprar/lista/'),
+    ('inventario-quedan-pocos', '/inventario/?stock=pocos'),
     ('pedido-recibido', '/pedidos/3/'),
     ('pedido', '/pedidos/1/'),
     ('pedido-nuevo', '/pedidos/nuevo/'),
@@ -332,6 +335,7 @@ def cargar_proyectos_de_prueba():
         cantidad=2,
         rol='Divisor de tensión',
     )
+    Componente.objects.filter(nombre='Resistencia 02 kΩ').update(cantidad_minima=15)
     Material.objects.create(
         proyecto=riego,
         componente=Componente.objects.get(nombre='Resistencia 01 kΩ'),

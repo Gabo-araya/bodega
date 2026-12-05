@@ -1,12 +1,13 @@
 """Materiales y el inventario (D-022): instalar descuenta con un ajuste; factibilidad (FAC-1)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from django.db import transaction
+from django.db.models import Q
 
 from compras.models import LineaPedido
 from inventario.models import ESTADOS_DISPONIBLES, AjusteInventario, Componente, Existencia
-from proyectos.models import Material, Situacion
+from proyectos.models import EstadoProyecto, Material, Situacion
 
 
 class NoSePuedeInstalar(Exception):
@@ -95,9 +96,18 @@ def factibilidad(materiales):
         for pk, n in necesita.items()
         if n > cantidades[pk].disponible
     ]
-    # FAC-3: la última compra con enlace, para volver a pedirlo (una consulta para todos).
-    ultimas = (
-        LineaPedido.objects.filter(componente__in=[f.componente.pk for f in faltantes])
+    ultimas = ultimas_compras([f.componente.pk for f in faltantes])
+    for f in faltantes:
+        f.ultima_compra = ultimas.get(f.componente.pk)
+    return sorted(faltantes, key=lambda f: f.componente.nombre)
+
+
+def ultimas_compras(componentes):
+    """FAC-3: {componente_id: la última línea de pedido con enlace}, en una sola consulta."""
+    if not componentes:
+        return {}
+    lineas = (
+        LineaPedido.objects.filter(componente__in=componentes)
         .exclude(url_producto='')
         .select_related('pedido__tienda')
         # componente_id, no componente: este ordenaría por el nombre (Meta.ordering) y
@@ -105,7 +115,72 @@ def factibilidad(materiales):
         .order_by('componente_id', '-pedido__fecha_compra', '-pk')
         .distinct('componente_id')
     )
-    por_componente = {linea.componente_id: linea for linea in ultimas}
-    for f in faltantes:
-        f.ultima_compra = por_componente.get(f.componente.pk)
-    return sorted(faltantes, key=lambda f: f.componente.nombre)
+    return {linea.componente_id: linea for linea in lineas}
+
+
+# --- Lista de compras calculada (FAC-6, D-026) ---
+
+# Los proyectos cuyos materiales considerados entran a la lista de compras.
+ESTADOS_QUE_COMPRAN = (EstadoProyecto.IDEA, EstadoProyecto.PLANIFICACION, EstadoProyecto.EN_CURSO)
+
+
+@dataclass
+class PorComprarCalculado:
+    componente: Componente  # Con con_cantidades() y por_comprar
+    proyectos: list = field(default_factory=list)  # [(proyecto, cantidad considerada)]
+    ultima_compra: LineaPedido | None = None
+
+    @property
+    def para_proyectos(self):
+        return sum(n for _, n in self.proyectos)
+
+    @property
+    def minimo(self):
+        return self.componente.cantidad_minima or 0
+
+    @property
+    def anotado(self):
+        anotacion = getattr(self.componente, 'por_comprar', None)
+        return anotacion.cantidad if anotacion else 0
+
+    @property
+    def calculado(self):
+        """Lo que falta para los proyectos y para llegar al mínimo, con lo disponible hoy."""
+        return max(self.para_proyectos + self.minimo - self.componente.disponible, 0)
+
+    @property
+    def comprar(self):
+        # D-026: el mayor, no la suma: lo anotado suele cubrir la misma falta.
+        return max(self.calculado, self.anotado)
+
+
+def lista_de_compras():
+    """FAC-6: lo que hay que comprar, por componente, con el porqué de cada cantidad."""
+    considerados = (
+        Material.objects.filter(
+            situacion=Situacion.CONSIDERADO, proyecto__estado__in=ESTADOS_QUE_COMPRAN
+        )
+        .select_related('proyecto')
+        .order_by('proyecto__nombre')
+    )
+    por_componente = {}
+    for m in considerados:
+        por_componente.setdefault(m.componente_id, {})
+        proyectos = por_componente[m.componente_id]
+        proyectos[m.proyecto] = proyectos.get(m.proyecto, 0) + m.cantidad
+    candidatos = (
+        Componente.objects.con_cantidades()
+        .select_related('por_comprar')
+        .filter(
+            Q(pk__in=list(por_componente))
+            | Q(cantidad_minima__isnull=False)
+            | Q(por_comprar__isnull=False)
+        )
+        .order_by('nombre', 'pk')
+    )
+    filas = [PorComprarCalculado(c, list(por_componente.get(c.pk, {}).items())) for c in candidatos]
+    filas = [f for f in filas if f.comprar > 0]
+    ultimas = ultimas_compras([f.componente.pk for f in filas])
+    for f in filas:
+        f.ultima_compra = ultimas.get(f.componente.pk)
+    return filas

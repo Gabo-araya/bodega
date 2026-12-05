@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load compras %}
+{% block titulo %}Lista de compras{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3"><i class="bi bi-bag" aria-hidden="true"></i> Por comprar</h1>
+{% include 'compras/parciales/pestanas_por_comprar.html' with actual='calculada' %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <p class="text-body-secondary mb-0">Calculada: lo que falta para los proyectos en idea, planificación o en curso, lo que quedó bajo su mínimo y lo anotado. De cada componente se compra lo mayor entre lo calculado y lo anotado, no la suma.</p>
+  {% if filas %}
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'lista_de_compras:csv' %}" download>
+    <i class="bi bi-filetype-csv" aria-hidden="true"></i> Descargar para Excel (CSV)
+  </a>
+  {% endif %}
+</div>
+
+{% if filas %}
+<table class="table align-middle tabla-inventario">
+  <caption>{{ filas|length }} componente{{ filas|length|pluralize }} por comprar, por nombre.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Componente</th>
+      <th scope="col">Comprar</th>
+      <th scope="col">Por qué</th>
+      <th scope="col" class="d-none d-md-table-cell">Disponible hoy</th>
+      <th scope="col" class="d-none d-md-table-cell">Última compra</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for f in filas %}
+    <tr>
+      <th scope="row" class="fw-normal"><a class="enlace-tactil" href="{{ f.componente.get_absolute_url }}">{{ f.componente.nombre }}</a></th>
+      <td class="fw-semibold">{{ f.comprar }}</td>
+      <td>
+        <ul class="list-unstyled small mb-0">
+          {% for p, n in f.proyectos %}<li><a href="{% url 'proyectos:materiales' p.pk %}">{{ p.nombre }}</a>: {{ n }}</li>{% endfor %}
+          {% if f.componente.cantidad_minima is not None %}<li>Mínimo: {{ f.componente.cantidad_minima }}</li>{% endif %}
+          {% if f.anotado %}<li>Anotado: {{ f.anotado }}{% if f.componente.por_comprar.nota %} · {{ f.componente.por_comprar.nota }}{% endif %}</li>{% endif %}
+        </ul>
+      </td>
+      <td class="d-none d-md-table-cell">{{ f.componente.disponible }}</td>
+      <td class="d-none d-md-table-cell">
+        {% if f.ultima_compra %}<a href="{{ f.ultima_compra.url_producto }}" target="_blank" rel="noopener noreferrer">{{ f.ultima_compra.pedido.tienda }}, {{ f.ultima_compra.precio_unitario|dinero:f.ultima_compra.pedido.moneda }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (se abre en otra pestaña)</span></a>
+        {% else %}<span class="text-body-secondary">—</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No falta nada: los proyectos tienen lo que necesitan, nada está bajo su mínimo y no hay nada anotado.</p>
+{% endif %}
+{% endblock %}

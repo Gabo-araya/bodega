@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-025) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-027) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -355,6 +355,8 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-023 | La portada de un proyecto es una de sus fotos adjuntas |
 | D-024 | Lista de compras exportable en CSV para Excel, a salvo de inyección de fórmulas |
 | D-025 | Etiquetas en `core`, compartidas |
+| D-026 | Lista de compras: el mayor entre lo calculado y lo anotado |
+| D-027 | Descargar la base en SQLite: solo datos, sin credenciales ni adjuntos |
 
 ---
 

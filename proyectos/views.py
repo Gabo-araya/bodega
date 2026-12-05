@@ -2,8 +2,10 @@
 
 from django.contrib import messages
 from django.db.models import Prefetch
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from archivos import views as archivos
@@ -11,6 +13,7 @@ from core import filas
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.models import ESTADOS_DISPONIBLES, AjusteInventario
+from proyectos.exportar import csv_para_excel
 from proyectos.filtros import FiltrosProyectos, filtrar_proyectos
 from proyectos.formularios import (
     MATERIALES,
@@ -22,6 +25,7 @@ from proyectos.formularios import (
 )
 from proyectos.models import EstadoObjetivo, EstadoTarea, Material, Proyecto, Situacion
 from proyectos.servicios import NoSePuedeInstalar, factibilidad, instalar
+from proyectos.servicios import lista_de_compras as lista_calculada
 
 # PRY-7: (nombre, ruta). Las demás pestañas se suman a medida que existen.
 PESTANAS = [
@@ -257,3 +261,48 @@ def editar(request, pk=None):
         'volver': proyecto.get_absolute_url() if proyecto.pk else reverse('proyectos:lista'),
     }
     return render(request, 'proyectos/editar.html', contexto)
+
+
+# --- Lista de compras calculada (FAC-6, D-026), dentro de "Por comprar" ---
+
+
+@require_GET
+def lista_de_compras(request):
+    return render(request, 'proyectos/lista_de_compras.html', {'filas': lista_calculada()})
+
+
+@require_GET
+def lista_de_compras_csv(request):
+    """D-024: la misma lista, para abrir en Excel."""
+    encabezados = [
+        'Componente', 'Modelo', 'Comprar', 'Para proyectos', 'Proyectos', 'Mínimo',
+        'Anotado', 'Nota', 'Disponible hoy', 'Última tienda', 'Último precio', 'Moneda',
+        'Enlace',
+    ]  # fmt: skip
+    filas_csv = []
+    for f in lista_calculada():
+        c, ultima = f.componente, f.ultima_compra
+        anotacion = getattr(c, 'por_comprar', None)
+        filas_csv.append([
+            c.nombre,
+            c.modelo,
+            f.comprar,
+            f.para_proyectos,
+            ', '.join(f'{p.nombre} ({n})' for p, n in f.proyectos),
+            c.cantidad_minima if c.cantidad_minima is not None else '',
+            f.anotado,
+            anotacion.nota if anotacion else '',
+            c.disponible,
+            ultima.pedido.tienda.nombre if ultima else '',
+            # Coma decimal: Excel en español la lee como número.
+            str(ultima.precio_unitario).replace('.', ',') if ultima else '',
+            ultima.pedido.moneda if ultima else '',
+            ultima.url_producto if ultima else '',
+        ])  # fmt: skip
+    respuesta = HttpResponse(
+        csv_para_excel(encabezados, filas_csv), content_type='text/csv; charset=utf-8'
+    )
+    nombre = f'lista-de-compras-{timezone.localdate():%Y-%m-%d}.csv'
+    respuesta['Content-Disposition'] = f'attachment; filename="{nombre}"'
+    respuesta['Cache-Control'] = 'no-store'
+    return respuesta

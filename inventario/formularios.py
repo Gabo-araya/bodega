@@ -31,6 +31,7 @@ class FormularioComponente(EstiloBootstrap, forms.ModelForm):
             'resumen',
             'explicacion',
             'notas',
+            'cantidad_minima',
             'activo',
         ]
         widgets = {

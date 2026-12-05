@@ -176,6 +176,11 @@ class ComponenteQuerySet(models.QuerySet):
 class Componente(ModeloBase):
     """Ficha de catálogo: un tipo de pieza, no una unidad física (PRD §4)."""
 
+    @property
+    def quedan_pocos(self):
+        """INV-7: hay menos disponibles que el mínimo. Pide `con_cantidades()`."""
+        return self.cantidad_minima is not None and self.disponible < self.cantidad_minima
+
     nombre = models.CharField('nombre', max_length=120)
     categoria = models.ForeignKey(
         Categoria, verbose_name='categoría', on_delete=models.PROTECT, related_name='componentes'
