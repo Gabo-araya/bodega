@@ -1,0 +1,140 @@
+/* Paleta del tema claro (D-032), sacada de un libro japonés de combinaciones de colores:
+   amarillo pálido #F5F5B8, durazno #D99E73, café #5E4017 y azul petróleo #1B3644. Los tonos
+   se ajustaron para el contraste WCAG AA (texto 4,5:1, bordes de campos 3:1):
+   - fondo crema #FCFCEA (el amarillo aclarado); barras, tarjetas y código en amarillo;
+   - texto y botón principal en azul petróleo (12:1 sobre crema);
+   - enlaces en café (9:1); texto secundario café grisáceo #655A3C (6:1);
+   - durazno solo como fondo, con texto azul encima (5,5:1), o en detalles sin texto.
+   :root:not([data-bs-theme=dark]) vale para el tema claro y para la página sin JavaScript (sin
+   data-bs-theme), y pesa más que las reglas de Bootstrap, que van antes. El tema oscuro no
+   cambia. */
+
+:root:not([data-bs-theme=dark]) {
+  --bodega-crema: #fcfcea;
+  --bodega-amarillo: #f5f5b8;
+  --bodega-durazno: #d99e73;
+  --bodega-durazno-claro: #f2d6c0;
+  --bodega-cafe: #5e4017;
+  --bodega-cafe-oscuro: #3d290d;
+  --bodega-azul: #1b3644;
+  --bodega-azul-oscuro: #10222b;
+  --bodega-gris-cafe: #655a3c;
+
+  --bs-body-bg: var(--bodega-crema);
+  --bs-body-bg-rgb: 252, 252, 234;
+  --bs-body-color: var(--bodega-azul);
+  --bs-body-color-rgb: 27, 54, 68;
+  --bs-emphasis-color: var(--bodega-azul-oscuro);
+  --bs-emphasis-color-rgb: 16, 34, 43;
+  --bs-secondary-color: var(--bodega-gris-cafe);
+  --bs-secondary-bg: #ededa6;
+  --bs-tertiary-bg: var(--bodega-amarillo);
+  --bs-tertiary-bg-rgb: 245, 245, 184;
+  --bs-border-color: #d8d19a;
+  --bs-heading-color: var(--bodega-azul);
+
+  --bs-link-color: var(--bodega-cafe);
+  --bs-link-color-rgb: 94, 64, 23;
+  --bs-link-hover-color: var(--bodega-cafe-oscuro);
+  --bs-link-hover-color-rgb: 61, 41, 13;
+
+  --bs-primary: var(--bodega-azul);
+  --bs-primary-rgb: 27, 54, 68;
+  --bs-primary-text-emphasis: var(--bodega-azul);
+  --bs-primary-bg-subtle: var(--bodega-durazno-claro);
+  --bs-primary-border-subtle: var(--bodega-durazno);
+  --bs-secondary-text-emphasis: #4f4630;
+  --bs-focus-ring-color: rgba(27, 54, 68, 0.5);
+
+  /* El rojo de los errores y el rosado del código en línea de Bootstrap no llegan a 4,5:1
+     sobre crema: rojo más oscuro (6,3:1) y código en terracota (6,6:1). */
+  --bs-form-invalid-color: #b02a37;
+  --bs-form-invalid-border-color: #b02a37;
+  --bs-code-color: #8a4a1e;
+
+  accent-color: var(--bodega-azul);
+}
+
+/* Botón principal: azul petróleo con texto crema. */
+:root:not([data-bs-theme=dark]) .btn-primary {
+  --bs-btn-color: var(--bodega-crema);
+  --bs-btn-bg: var(--bodega-azul);
+  --bs-btn-border-color: var(--bodega-azul);
+  --bs-btn-hover-color: var(--bodega-crema);
+  --bs-btn-hover-bg: var(--bodega-azul-oscuro);
+  --bs-btn-hover-border-color: var(--bodega-azul-oscuro);
+  --bs-btn-active-color: var(--bodega-crema);
+  --bs-btn-active-bg: var(--bodega-azul-oscuro);
+  --bs-btn-active-border-color: var(--bodega-azul-oscuro);
+  --bs-btn-disabled-color: var(--bodega-crema);
+  --bs-btn-disabled-bg: var(--bodega-azul);
+  --bs-btn-disabled-border-color: var(--bodega-azul);
+  --bs-btn-focus-shadow-rgb: 27, 54, 68;
+}
+
+/* Menú: la sección actual en azul; al pasar, un fondo durazno claro. */
+:root:not([data-bs-theme=dark]) .nav-pills {
+  --bs-nav-pills-link-active-color: var(--bodega-crema);
+  --bs-nav-pills-link-active-bg: var(--bodega-azul);
+}
+
+:root:not([data-bs-theme=dark]) .nav-pills .nav-link:not(.active):hover {
+  background-color: var(--bodega-durazno-claro);
+}
+
+/* Pestañas: la actual con fondo durazno y texto azul. */
+:root:not([data-bs-theme=dark]) .nav-tabs {
+  --bs-nav-tabs-border-color: var(--bodega-durazno);
+  --bs-nav-tabs-link-active-color: var(--bodega-azul);
+  --bs-nav-tabs-link-active-bg: var(--bodega-durazno-claro);
+  --bs-nav-tabs-link-active-border-color: var(--bodega-durazno) var(--bodega-durazno)
+    var(--bodega-durazno-claro);
+  --bs-nav-link-color: var(--bodega-cafe);
+  --bs-nav-link-hover-color: var(--bodega-cafe-oscuro);
+}
+
+/* Paginación. */
+:root:not([data-bs-theme=dark]) .pagination {
+  --bs-pagination-color: var(--bodega-cafe);
+  --bs-pagination-hover-color: var(--bodega-cafe-oscuro);
+  --bs-pagination-active-color: var(--bodega-crema);
+  --bs-pagination-active-bg: var(--bodega-azul);
+  --bs-pagination-active-border-color: var(--bodega-azul);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(27, 54, 68, 0.35);
+}
+
+/* Campos: el borde con 3:1 sobre el fondo (WCAG 1.4.11) y el foco en azul. */
+:root:not([data-bs-theme=dark]) .form-control,
+:root:not([data-bs-theme=dark]) .form-select,
+:root:not([data-bs-theme=dark]) .form-check-input {
+  border-color: #8c8255;
+}
+
+:root:not([data-bs-theme=dark]) .form-control:focus,
+:root:not([data-bs-theme=dark]) .form-select:focus,
+:root:not([data-bs-theme=dark]) .form-check-input:focus {
+  border-color: var(--bodega-azul);
+  box-shadow: 0 0 0 0.25rem rgba(27, 54, 68, 0.35);
+}
+
+:root:not([data-bs-theme=dark]) .form-check-input:checked {
+  background-color: var(--bodega-azul);
+  border-color: var(--bodega-azul);
+}
+
+/* Filas de tabla al pasar y texto seleccionado: durazno claro. */
+:root:not([data-bs-theme=dark]) .table-hover > tbody > tr:hover > * {
+  --bs-table-bg-state: var(--bodega-durazno-claro);
+}
+
+:root:not([data-bs-theme=dark]) ::selection {
+  background-color: var(--bodega-durazno-claro);
+  color: var(--bodega-azul-oscuro);
+}
+
+/* Un detalle durazno en la barra del menú. */
+/* !important: la utilidad .border-bottom de Bootstrap lo lleva; cambiar --bs-border-width en la
+   barra engrosaría también los bordes de sus botones. */
+:root:not([data-bs-theme=dark]) body > header {
+  border-bottom: 3px solid var(--bodega-durazno) !important;
+}

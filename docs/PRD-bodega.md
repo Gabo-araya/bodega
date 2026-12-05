@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-031) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-033) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -360,7 +360,8 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-028 | Bitácora solo de proyectos, con una página de todas las bitácoras; código sin colores hasta el blog |
 | D-029 | La iteración 6 se parte: blog (6) y encontrar (7); el inventario se exporta en CSV |
 | D-030 | Artículo en `.zip`: Markdown y HTML genéricos, con las imágenes al lado |
-| D-031 | Resaltado de código con Pygments en el servidor, con colores que cumplen AA |
+| D-032 | Tema claro con la paleta del usuario; código coloreado con Pygments en el servidor (reemplaza a D-031) |
+| D-033 | Búsqueda sin tildes, con adjuntos y especificaciones; CSV del inventario por componente |
 
 ---
 
@@ -374,8 +375,8 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **3** ✔ | Compras: tiendas, pedidos, líneas, recibir pedido; lista "por comprar" (D-019); adjuntos en pedidos | COM-1…5, COM-7, COM-9 |
 | **4** ✔ | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras**; además, descargar la base en SQLite (D-027) | PRY-1…5, PRY-7, FAC-1, FAC-3, FAC-5, FAC-6, INV-4, INV-7 |
 | **5** ✔ | Bitácora con entrada rápida y una página de todas las bitácoras (D-028) | BIT-1…3, BIT-5, BIT-7…9 |
-| **6** | Exportación al blog con vista previa y resaltado de código (D-029, D-030, D-031) | BLG-1…4, BIT-6 |
-| **7** | Encontrar: búsqueda global, inicio y exportación del inventario en CSV (D-029) | BUS-1, BUS-2, INV-8, SEG-5 |
+| **6** ✔ | Exportación al blog con vista previa y resaltado de código (D-029, D-030, D-032) | BLG-1…4, BIT-6 |
+| **7** | Tema claro con la paleta del usuario (D-032); encontrar: búsqueda global sin tildes, inicio y exportación del inventario en CSV (D-029, D-033) | UI-2, BUS-1…3, INV-8, SEG-5 |
 | Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock | D |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
@@ -384,22 +385,22 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-05, tras la iteración 5. Los que no aparecen están **pendientes**.
+Al 2026-12-05, tras la iteración 6. Los que no aparecen están **pendientes**.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
 | AUT-1 | Hecho | 0 | |
 | AUT-2 | Hecho | 0 | |
 | SEG-1 | Hecho | 0 | Sin HTTPS por D-012 (riesgo aceptado) |
-| SEG-2 | Hecho | 1 | `core/textos.py` con `nh3` |
+| SEG-2 | Hecho | 1, 6 | `core/textos.py` con `nh3`; desde la iteración 6, solo las clases de Pygments |
 | SEG-3 | Hecho | 1 | `CampoURL`; enlaces externos con `rel="noopener noreferrer"` |
 | SEG-4 | Hecho | 2 | `archivos/revision.py`; además, corte por tamaño mientras el archivo llega |
 | SEG-6 | Hecho | 0–5 | Usuarios, grupos, inventario, adjuntos, compras, proyectos y bitácora |
-| ACC-1 | Hecho | 0–5 | Se revisa en cada iteración |
-| ACC-2 | Hecho | 0–5 | Se revisa en cada iteración |
+| ACC-1 | Hecho | 0–6 | Se revisa en cada iteración |
+| ACC-2 | Hecho | 0–6 | Se revisa en cada iteración |
 | ACC-3 | Hecho | 2, 5 | Al subir y al editar; también en la foto de la entrada rápida |
 | UI-1 | Hecho | 0 | |
-| UI-2 | Hecho | 0–5 | |
+| UI-2 | Hecho | 0–6 | |
 | OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; falta automatizarlo y elegir el disco de destino |
 | OPE-2 | Hecho | 0 | |
 | CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
@@ -432,6 +433,11 @@ Al 2026-12-05, tras la iteración 5. Los que no aparecen están **pendientes**.
 | BIT-5 | Hecho | 5 | Solo en las entradas de tipo «Error» |
 | BIT-7 | Hecho | 5 | En la entrada y en cada adjunto |
 | BIT-8 | Hecho | 5 | `/bitacora/`, con búsqueda y filtros por tipo, proyecto y publicable (D-028) |
+| BIT-6 | Hecho | 6 | Pygments en el servidor, con lenguaje indicado; estilo propio en tema claro y `monokai` en oscuro (contraste AA, D-032) |
+| BLG-1 | Hecho | 6 | `.zip` con Markdown (*front matter* genérico) y HTML genérico (D-030) |
+| BLG-2 | Hecho | 6 | Solo lo publicable; nunca precios, tiendas ni enlaces de compra (todavía no se puede pedir incluirlos) |
+| BLG-3 | Hecho | 6 | Fotos publicables en `imagenes/`, ya sin metadatos (D-017) |
+| BLG-4 | Hecho | 6 | Pestaña Artículo, con lo que queda fuera |
 | BIT-9 | Hecho | 5 | Tipo, texto y foto en la pestaña; la entrada y la foto se guardan juntas o ninguna |
 | COM-1 | Hecho | 3 | En el admin; AliExpress, Amazon y Mercado Libre iniciales |
 | COM-2 | Hecho | 3 | Sin calificación (COM-6) |

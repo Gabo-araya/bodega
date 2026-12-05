@@ -1,9 +1,10 @@
-"""Iteración 6, paso 1: código coloreado en el Markdown (BIT-6, D-031)."""
+"""Iteración 6, paso 1: código coloreado en el Markdown (BIT-6, D-032)."""
 
 from pathlib import Path
 
 import pytest
 from django.conf import settings
+from pygments.style import StyleMeta
 from pygments.styles import get_style_by_name
 
 from core.textos import ESTILO_CLARO, ESTILO_OSCURO, css_del_codigo, markdown_a_html
@@ -64,10 +65,12 @@ def _contraste(a, b):
     return (claro + 0.05) / (oscuro + 0.05)
 
 
-@pytest.mark.parametrize('nombre', [ESTILO_CLARO, ESTILO_OSCURO])
-def test_colores_con_contraste_aa(nombre):
-    """D-031: cada color del estilo alcanza 4,5:1 sobre su fondo (WCAG 1.4.3)."""
-    estilo = get_style_by_name(nombre)
+@pytest.mark.parametrize('estilo', [ESTILO_CLARO, ESTILO_OSCURO], ids=['claro', 'oscuro'])
+def test_colores_con_contraste_aa(estilo):
+    """D-032: cada color del estilo alcanza 4,5:1 sobre su fondo (WCAG 1.4.3)."""
+    nombre = estilo
+    if not isinstance(estilo, StyleMeta):
+        estilo = get_style_by_name(estilo)
     for token, d in estilo:
         if d['color']:
             fondo = d['bgcolor'] or estilo.background_color

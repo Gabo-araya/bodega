@@ -1,0 +1,48 @@
+# Iteración 7 — Paleta y encontrar
+
+| | |
+|---|---|
+| **Estado** | En curso desde el 2026-12-05 |
+| **Decisiones** | D-032, D-033 |
+
+## Objetivo
+
+Que el tema claro tenga los colores que eligió el usuario y que todo se **encuentre**: una búsqueda global desde el menú, un inicio con lo importante del día y el inventario exportable a Excel.
+
+## Pedido y evaluación
+
+| N° | Pedido | Qué había | Dificultad |
+|---|---|---|---|
+| P1 | Tema claro con una paleta de un libro japonés de colores: amarillo pálido, durazno, café y azul petróleo | Los colores de Bootstrap; el código en `xcode` (D-031) | Media: ajustar los tonos para AA sin cambiar el tema oscuro |
+| P2 | Búsqueda global sin tildes, con adjuntos y especificaciones (BUS-1, BUS-3) | Búsqueda por lista, que distingue tildes | Media: `unaccent` en PostgreSQL |
+| P3 | Inicio útil (BUS-2) | Un inicio con accesos y la descarga de la base | Media: reúne consultas que ya existen |
+| P4 | Inventario en CSV con los filtros de la pantalla (INV-8, SEG-5) | El CSV para Excel de la lista de compras (D-024) | Baja |
+
+## Decisiones del usuario
+
+1. **Paleta del tema claro:** toda la interfaz, el durazno como fondo con texto oscuro, y los tonos a criterio mientras cumplan AA → D-032 (reemplaza a D-031).
+2. **Buscar sin importar tildes**, también en las listas → D-033.
+3. **La búsqueda global incluye títulos de adjuntos y especificaciones** → D-033.
+4. **CSV del inventario: una fila por componente**, con una columna de ubicaciones → D-033.
+
+## Plan por pasos
+
+| Paso | Contenido | Estado |
+|---|---|---|
+| 1 | Tema claro con la paleta del usuario (interfaz y código) | Hecho |
+| 2 | Búsqueda sin tildes en las listas y búsqueda global desde el menú (BUS-1, BUS-3) | Pendiente |
+| 3 | Inicio: proyectos en curso, últimas entradas, pedidos en camino, bajo su mínimo y proyectos que se pueden armar (BUS-2) | Pendiente |
+| 4 | Inventario en CSV con los filtros de la pantalla (INV-8) | Pendiente |
+| 5 | Revisión en navegador, documentación y cierre | Pendiente |
+
+## Resultado de cada paso
+
+### Paso 1 — Paleta del tema claro
+
+- **Archivos:** `static/css/paleta.css` (nuevo), `templates/base_comun.html`, `core/textos.py` (`EstiloClaro`), `static/css/codigo.css` (regenerado), `static/css/bodega.css`; `test_files/test_iteracion_6_codigo.py` (el test de contraste acepta un estilo propio).
+- **Colores** (de la imagen del usuario: #F5F5B8, #D99E73, #5E4017, #1B3644): fondo crema #FCFCEA (el amarillo aclarado); barra del menú, tarjetas y bloques de código en amarillo; texto, botón principal, sección actual del menú e insignias «primarias» en azul petróleo; enlaces en café; la pestaña actual y el paso del mouse en durazno claro con texto azul; una línea durazno bajo la barra del menú. Contrastes: texto 12:1, enlaces 9:1, texto secundario 6,6:1, azul sobre durazno 5,5:1, bordes de los campos 3,7:1 (WCAG 1.4.11; los de Bootstrap no llegaban).
+- **Ajustes que pidió axe:** el rojo de los errores de formulario (#DC3545) y el rosado del código en línea no llegaban a 4,5:1 sobre crema: rojo #B02A37 y código en terracota #8A4A1E.
+- **Código coloreado:** un estilo de Pygments propio con la paleta (palabras clave en café, funciones y tipos en azul, textos en terracota, comentarios en café grisáceo), todos sobre 4,5:1; el test de contraste lo revisa como a `monokai`.
+- **Sin cambios:** el tema oscuro, y el artículo exportado salvo los colores de su código.
+- **Revisión en navegador:** 182 páginas, 0 problemas; capturas revisadas (bitácora, inventario y un formulario con errores en celular).
+- **Tests:** 488 pasan; `ruff` limpio; `check --deploy` sin avisos; sin migraciones.

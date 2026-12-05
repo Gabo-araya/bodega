@@ -85,7 +85,7 @@ main:focus {
   overflow-wrap: anywhere;
 }
 
-/* Código coloreado (D-031): el fondo es el del estilo de Pygments (codigo.css), que es con el
+/* Código coloreado (D-032): el fondo es el del estilo de Pygments (codigo.css), que es con el
    que se midió el contraste; el borde lo separa de la página en el tema claro. */
 .contenido-markdown .codigo {
   margin-bottom: 1rem;

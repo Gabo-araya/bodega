@@ -6,7 +6,7 @@ blanca de etiquetas y atributos. Sin imágenes externas (la CSP las bloquearía 
 sin `id` (podrían chocar con los de la página) y enlaces solo http, https o mailto.
 
 Los bloques de código con lenguaje (```arduino) se colorean en el servidor con Pygments (BIT-6,
-D-031). nh3 solo deja pasar las clases que genera Pygments: nunca una clase cualquiera (por
+D-032). nh3 solo deja pasar las clases que genera Pygments: nunca una clase cualquiera (por
 ejemplo, de Bootstrap) escrita a mano en el texto.
 """
 
@@ -15,7 +15,19 @@ import re
 import markdown
 import nh3
 from pygments.formatters import HtmlFormatter
-from pygments.token import STANDARD_TYPES
+from pygments.style import Style
+from pygments.token import (
+    STANDARD_TYPES,
+    Comment,
+    Error,
+    Generic,
+    Keyword,
+    Name,
+    Number,
+    Operator,
+    String,
+    Token,
+)
 
 # Los títulos del texto empiezan en <h3>: la página ya tiene su <h1> y sus secciones <h2>. Se
 # cuenta desde el título más alto que se usó: quien empieza con `###` también obtiene <h3>, sin
@@ -42,8 +54,49 @@ CONFIGURACION = {
     'codehilite': {'css_class': CLASE_CODIGO, 'guess_lang': False},
 }
 
-# D-031: los únicos estilos de Pygments cuyos colores alcanzan 4,5:1 sobre su fondo.
-ESTILO_CLARO = 'xcode'
+
+class EstiloClaro(Style):
+    """El código en el tema claro, con la paleta de la interfaz (D-032): fondo amarillo, palabras
+    clave en café, funciones y tipos en azul petróleo, textos en terracota (el durazno oscurecido)
+    y comentarios en café grisáceo. Todos sobre 4,5:1 con el fondo (lo revisa un test)."""
+
+    name = 'bodega-claro'
+    background_color = '#f5f5b8'
+    highlight_color = '#f2d6c0'
+    styles = {
+        Token: '#1b3644',
+        Comment: 'italic #655a3c',
+        Comment.Preproc: 'noitalic #7a5a1a',
+        Comment.PreprocFile: 'noitalic #8a4a1e',
+        Keyword: 'bold #5e4017',
+        Keyword.Type: 'nobold #245063',
+        Operator: '#5e4017',
+        Operator.Word: 'bold #5e4017',
+        Name.Builtin: '#245063',
+        Name.Function: '#245063',
+        Name.Class: 'bold #245063',
+        Name.Decorator: '#7a5a1a',
+        Name.Constant: '#6b3a5a',
+        Name.Tag: 'bold #5e4017',
+        Name.Attribute: '#245063',
+        String: '#8a4a1e',
+        String.Escape: 'bold #6b3a5a',
+        Number: '#6b3a5a',
+        Generic.Deleted: '#8a4a1e',
+        Generic.Inserted: '#4f5e1e',
+        Generic.Heading: 'bold #1b3644',
+        Generic.Subheading: 'bold #5e4017',
+        Generic.Emph: 'italic',
+        Generic.Strong: 'bold',
+        Generic.Prompt: 'bold #655a3c',
+        Generic.Output: '#655a3c',
+        Error: '#8a4a1e',
+    }
+
+
+# D-032: en el tema claro, el estilo propio; en el oscuro, monokai, el estilo de Pygments que
+# alcanza 4,5:1 en todos sus colores.
+ESTILO_CLARO = EstiloClaro
 ESTILO_OSCURO = 'monokai'
 
 
@@ -85,7 +138,7 @@ def _ajustar_titulos(html, nivel=NIVEL_TITULOS):
 def css_del_codigo():
     """La hoja de estilos del código coloreado: static/css/codigo.css se genera con esto
     (un test revisa que estén al día). Tema claro por defecto; el oscuro, con data-bs-theme."""
-    partes = ['/* Generado por core.textos.css_del_codigo(): no editar a mano (D-031). */']
+    partes = ['/* Generado por core.textos.css_del_codigo(): no editar a mano (D-032). */']
     for estilo, selector in (
         (ESTILO_CLARO, f':root:not([data-bs-theme=dark]) .{CLASE_CODIGO}'),
         (ESTILO_OSCURO, f'[data-bs-theme=dark] .{CLASE_CODIGO}'),
