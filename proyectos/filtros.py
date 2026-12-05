@@ -1,10 +1,9 @@
 """Filtros de la lista de proyectos y de todas las bitácoras (BIT-8)."""
 
 from django import forms
-from django.db.models import Q
 
 from core.formularios import EstiloBootstrap
-from core.listas import LARGO_BUSQUEDA
+from core.listas import LARGO_BUSQUEDA, contiene
 from core.models import Etiqueta
 from proyectos.models import EntradaBitacora, EstadoProyecto, Proyecto, TipoEntrada
 
@@ -34,11 +33,7 @@ def filtrar_proyectos(valores):
     """Proyectos según los filtros, los modificados más recientemente primero."""
     consulta = Proyecto.objects.prefetch_related('etiquetas')
     if texto := valores['q']:
-        consulta = consulta.filter(
-            Q(nombre__icontains=texto)
-            | Q(resumen__icontains=texto)
-            | Q(descripcion__icontains=texto)
-        )
+        consulta = consulta.filter(contiene(texto, 'nombre', 'resumen', 'descripcion'))
     if estado := valores['estado']:
         consulta = consulta.filter(estado=estado)
     if etiqueta := valores['etiqueta']:
@@ -85,11 +80,7 @@ def filtrar_entradas(valores):
     consulta = EntradaBitacora.objects.select_related('proyecto')
     if texto := valores['q']:
         consulta = consulta.filter(
-            Q(titulo__icontains=texto)
-            | Q(texto__icontains=texto)
-            | Q(sintoma__icontains=texto)
-            | Q(causa__icontains=texto)
-            | Q(solucion__icontains=texto)
+            contiene(texto, 'titulo', 'texto', 'sintoma', 'causa', 'solucion')
         )
     if tipo := valores['tipo']:
         consulta = consulta.filter(tipo=tipo)

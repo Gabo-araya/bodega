@@ -6,7 +6,7 @@ from django.db.models.functions import Coalesce
 
 from compras.models import ESTADOS_POR_RECIBIR, EstadoPedido, LineaPedido, Pedido, Tienda
 from core.formularios import EstiloBootstrap
-from core.listas import LARGO_BUSQUEDA
+from core.listas import LARGO_BUSQUEDA, contiene
 
 PENDIENTES = 'pendientes'
 
@@ -41,14 +41,11 @@ def filtrar_pedidos(valores):
     consulta = Pedido.objects.select_related('tienda')
     if texto := valores['q']:
         # Subconsulta: un join con las líneas duplicaría pedidos y alteraría las sumas.
-        con_componente = LineaPedido.objects.filter(componente__nombre__icontains=texto).values(
+        con_componente = LineaPedido.objects.filter(contiene(texto, 'componente__nombre')).values(
             'pedido'
         )
         consulta = consulta.filter(
-            Q(numero_orden__icontains=texto)
-            | Q(vendedor__icontains=texto)
-            | Q(nota__icontains=texto)
-            | Q(pk__in=con_componente)
+            contiene(texto, 'numero_orden', 'vendedor', 'nota') | Q(pk__in=con_componente)
         )
     if estado := valores['estado']:
         if estado == PENDIENTES:

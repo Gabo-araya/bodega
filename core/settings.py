@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres',  # Búsqueda sin tildes: el lookup unaccent (D-033)
     'django_htmx',
     'csp',
     'axes',

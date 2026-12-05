@@ -4,10 +4,20 @@ Los filtros viajan en la URL (?q=…&pagina=…): una búsqueda se comparte y el
 La entrada siempre queda acotada: un valor desconocido o inválido vale lo mismo que no darlo.
 """
 
+from functools import reduce
+from operator import or_
+
 from django.core.paginator import Paginator
+from django.db.models import Q
 
 POR_PAGINA = 25  # Filas por página en todas las listas
 LARGO_BUSQUEDA = 100  # Largo máximo del texto de búsqueda
+
+
+def contiene(texto, *campos):
+    """Q: `texto` aparece en alguno de los campos, sin distinguir mayúsculas ni tildes
+    («rele» encuentra «Relé», D-033). Usa unaccent de PostgreSQL (migración core.0002)."""
+    return reduce(or_, (Q(**{f'{campo}__unaccent__icontains': texto}) for campo in campos))
 
 
 def valores_de_filtros(formulario):

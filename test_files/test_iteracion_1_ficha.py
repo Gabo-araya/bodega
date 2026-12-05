@@ -48,7 +48,7 @@ def test_markdown_conserva_el_formato_util():
     assert '<strong>VCC</strong>' in html and '<em>3,3 V</em>' in html
     assert '<li>uno</li>' in html
     assert '<td>SDA</td>' in html
-    assert '<code>Wire.begin();' in html  # Sin lenguaje: sin colores (D-032)
+    assert '<code>Wire.begin();' in html  # Sin lenguaje: sin colores (D-034)
     assert 'href="https://ejemplo.cl/ds.pdf"' in html
     assert 'rel="noopener noreferrer nofollow"' in html
 

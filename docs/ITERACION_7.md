@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-05 |
-| **Decisiones** | D-032, D-033 |
+| **Decisiones** | D-033, D-034 |
 
 ## Objetivo
 
-Que el tema claro tenga los colores que eligió el usuario y que todo se **encuentre**: una búsqueda global desde el menú, un inicio con lo importante del día y el inventario exportable a Excel.
+Que los temas claro y oscuro tengan los colores que eligió el usuario y que todo se **encuentre**: una búsqueda global desde el menú, un inicio con lo importante del día y el inventario exportable a Excel.
 
 ## Pedido y evaluación
 
@@ -17,10 +17,12 @@ Que el tema claro tenga los colores que eligió el usuario y que todo se **encue
 | P2 | Búsqueda global sin tildes, con adjuntos y especificaciones (BUS-1, BUS-3) | Búsqueda por lista, que distingue tildes | Media: `unaccent` en PostgreSQL |
 | P3 | Inicio útil (BUS-2) | Un inicio con accesos y la descarga de la base | Media: reúne consultas que ya existen |
 | P4 | Inventario en CSV con los filtros de la pantalla (INV-8, SEG-5) | El CSV para Excel de la lista de compras (D-024) | Baja |
+| P5 | Tema oscuro sobrio, con una paleta elegida de otra imagen del mismo libro | Los colores oscuros de Bootstrap; el código en `monokai` | Media, como P1 |
 
 ## Decisiones del usuario
 
-1. **Paleta del tema claro:** toda la interfaz, el durazno como fondo con texto oscuro, y los tonos a criterio mientras cumplan AA → D-032 (reemplaza a D-031).
+1. **Paleta del tema claro:** toda la interfaz, el durazno como fondo con texto oscuro, y los tonos a criterio mientras cumplan AA → D-032 (reemplaza a D-031), que después pasó a D-034.
+5. **Paleta del tema oscuro, sobria,** elegida entre las de una imagen del mismo libro → D-034 (reemplaza a D-032).
 2. **Buscar sin importar tildes**, también en las listas → D-033.
 3. **La búsqueda global incluye títulos de adjuntos y especificaciones** → D-033.
 4. **CSV del inventario: una fila por componente**, con una columna de ubicaciones → D-033.
@@ -30,10 +32,11 @@ Que el tema claro tenga los colores que eligió el usuario y que todo se **encue
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Tema claro con la paleta del usuario (interfaz y código) | Hecho |
-| 2 | Búsqueda sin tildes en las listas y búsqueda global desde el menú (BUS-1, BUS-3) | Pendiente |
-| 3 | Inicio: proyectos en curso, últimas entradas, pedidos en camino, bajo su mínimo y proyectos que se pueden armar (BUS-2) | Pendiente |
-| 4 | Inventario en CSV con los filtros de la pantalla (INV-8) | Pendiente |
-| 5 | Revisión en navegador, documentación y cierre | Pendiente |
+| 2 | Tema oscuro con su paleta; búsqueda sin tildes en las listas | Hecho |
+| 3 | Búsqueda global desde el menú, con adjuntos y especificaciones (BUS-1, BUS-3) | Pendiente |
+| 4 | Inicio: proyectos en curso, últimas entradas, pedidos en camino, bajo su mínimo y proyectos que se pueden armar (BUS-2) | Pendiente |
+| 5 | Inventario en CSV con los filtros de la pantalla (INV-8) | Pendiente |
+| 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
 
@@ -46,3 +49,12 @@ Que el tema claro tenga los colores que eligió el usuario y que todo se **encue
 - **Sin cambios:** el tema oscuro, y el artículo exportado salvo los colores de su código.
 - **Revisión en navegador:** 182 páginas, 0 problemas; capturas revisadas (bitácora, inventario y un formulario con errores en celular).
 - **Tests:** 488 pasan; `ruff` limpio; `check --deploy` sin avisos; sin migraciones.
+
+### Paso 2 — Tema oscuro y búsqueda sin tildes
+
+- **Archivos:** `static/css/paleta.css` (sección del tema oscuro), `core/textos.py` (`EstiloOscuro`, en vez de `monokai`), `static/css/codigo.css` (regenerado); `core/settings.py` (`django.contrib.postgres`), `core/migrations/0002_unaccent.py` (esqueleto de `makemigrations --empty` con `UnaccentExtension`), `core/listas.py` (`contiene`), `inventario/filtros.py`, `compras/filtros.py`, `proyectos/filtros.py`; `test_files/test_iteracion_7_tildes.py`.
+- **Tema oscuro** (paleta de la fila 7, columna 3 de la imagen: #B85E00, #F59994, #C0B490, #0D2B52): fondo azul marino oscuro #0E1A2B y barras #152640; texto beige claro #E8E0C9 (13:1); texto secundario #ADA184 (5,9:1 sobre las barras); enlaces, botón principal, sección actual del menú, página actual e insignias «primarias» en salmón, con texto azul marino encima (8:1); la pestaña actual en un azul algo más claro con borde naranja; una línea naranja bajo la barra del menú. El naranja quemado no llega a 4,5:1 con ningún texto, claro u oscuro: queda solo en detalles. `text-bg-primary` de Bootstrap pone texto blanco; en este tema, azul marino.
+- **Código en el tema oscuro:** estilo propio (palabras clave en salmón, funciones y tipos en celeste grisáceo, textos en naranja aclarado, números en dorado, comentarios en beige), todos sobre 4,5:1; el test de contraste lo revisa.
+- **Búsqueda sin tildes (D-033):** las listas de inventario, pedidos, proyectos y bitácora encuentran «Módulo relé» con «modulo rele» (y al revés). Una sola función, `core.listas.contiene(texto, *campos)`, arma la condición con `unaccent` de PostgreSQL; la extensión la crea la migración `core.0002` (es una extensión «trusted»: no necesita superusuario). Aplicada en la base real: «electronica» encuentra «Electrónica».
+- **Revisión en navegador:** 182 páginas, 0 problemas; capturas revisadas en el tema oscuro (bitácora, inventario y un formulario con errores).
+- **Tests:** 496 pasan (8 nuevos); `ruff` limpio; `check --deploy` sin avisos; migración aplicada.

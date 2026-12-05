@@ -6,7 +6,7 @@ blanca de etiquetas y atributos. Sin imágenes externas (la CSP las bloquearía 
 sin `id` (podrían chocar con los de la página) y enlaces solo http, https o mailto.
 
 Los bloques de código con lenguaje (```arduino) se colorean en el servidor con Pygments (BIT-6,
-D-032). nh3 solo deja pasar las clases que genera Pygments: nunca una clase cualquiera (por
+D-034). nh3 solo deja pasar las clases que genera Pygments: nunca una clase cualquiera (por
 ejemplo, de Bootstrap) escrita a mano en el texto.
 """
 
@@ -56,7 +56,7 @@ CONFIGURACION = {
 
 
 class EstiloClaro(Style):
-    """El código en el tema claro, con la paleta de la interfaz (D-032): fondo amarillo, palabras
+    """El código en el tema claro, con la paleta de la interfaz (D-034): fondo amarillo, palabras
     clave en café, funciones y tipos en azul petróleo, textos en terracota (el durazno oscurecido)
     y comentarios en café grisáceo. Todos sobre 4,5:1 con el fondo (lo revisa un test)."""
 
@@ -94,10 +94,48 @@ class EstiloClaro(Style):
     }
 
 
-# D-032: en el tema claro, el estilo propio; en el oscuro, monokai, el estilo de Pygments que
-# alcanza 4,5:1 en todos sus colores.
+class EstiloOscuro(Style):
+    """El código en el tema oscuro, con su paleta (D-034): fondo de las barras, palabras clave
+    en salmón, funciones y tipos en celeste grisáceo, textos en naranja (el quemado aclarado),
+    números en dorado y comentarios en beige. Todos sobre 4,5:1 con el fondo."""
+
+    name = 'bodega-oscuro'
+    background_color = '#152640'
+    highlight_color = '#1c3050'
+    styles = {
+        Token: '#e8e0c9',
+        Comment: 'italic #a39a80',
+        Comment.Preproc: 'noitalic #c9a27a',
+        Comment.PreprocFile: 'noitalic #f0a35e',
+        Keyword: 'bold #f59994',
+        Keyword.Type: 'nobold #8fb8c9',
+        Operator: '#f59994',
+        Operator.Word: 'bold #f59994',
+        Name.Builtin: '#8fb8c9',
+        Name.Function: '#8fb8c9',
+        Name.Class: 'bold #8fb8c9',
+        Name.Decorator: '#c9a27a',
+        Name.Constant: '#e2c17a',
+        Name.Tag: 'bold #f59994',
+        Name.Attribute: '#8fb8c9',
+        String: '#f0a35e',
+        String.Escape: 'bold #e2c17a',
+        Number: '#e2c17a',
+        Generic.Deleted: '#f59994',
+        Generic.Inserted: '#a9cf8f',
+        Generic.Heading: 'bold #e8e0c9',
+        Generic.Subheading: 'bold #f59994',
+        Generic.Emph: 'italic',
+        Generic.Strong: 'bold',
+        Generic.Prompt: 'bold #a39a80',
+        Generic.Output: '#a39a80',
+        Error: '#f59994',
+    }
+
+
+# D-034: cada tema con un estilo propio, de su paleta.
 ESTILO_CLARO = EstiloClaro
-ESTILO_OSCURO = 'monokai'
+ESTILO_OSCURO = EstiloOscuro
 
 
 def markdown_a_html(texto, nivel=NIVEL_TITULOS):
@@ -138,7 +176,7 @@ def _ajustar_titulos(html, nivel=NIVEL_TITULOS):
 def css_del_codigo():
     """La hoja de estilos del código coloreado: static/css/codigo.css se genera con esto
     (un test revisa que estén al día). Tema claro por defecto; el oscuro, con data-bs-theme."""
-    partes = ['/* Generado por core.textos.css_del_codigo(): no editar a mano (D-032). */']
+    partes = ['/* Generado por core.textos.css_del_codigo(): no editar a mano (D-034). */']
     for estilo, selector in (
         (ESTILO_CLARO, f':root:not([data-bs-theme=dark]) .{CLASE_CODIGO}'),
         (ESTILO_OSCURO, f'[data-bs-theme=dark] .{CLASE_CODIGO}'),

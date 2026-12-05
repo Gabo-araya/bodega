@@ -1,4 +1,4 @@
-"""Iteración 6, paso 1: código coloreado en el Markdown (BIT-6, D-032)."""
+"""Iteración 6, paso 1: código coloreado en el Markdown (BIT-6, D-034)."""
 
 from pathlib import Path
 
@@ -67,7 +67,7 @@ def _contraste(a, b):
 
 @pytest.mark.parametrize('estilo', [ESTILO_CLARO, ESTILO_OSCURO], ids=['claro', 'oscuro'])
 def test_colores_con_contraste_aa(estilo):
-    """D-032: cada color del estilo alcanza 4,5:1 sobre su fondo (WCAG 1.4.3)."""
+    """D-034: cada color del estilo alcanza 4,5:1 sobre su fondo (WCAG 1.4.3)."""
     nombre = estilo
     if not isinstance(estilo, StyleMeta):
         estilo = get_style_by_name(estilo)

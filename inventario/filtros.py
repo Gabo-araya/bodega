@@ -1,10 +1,10 @@
 """Filtros del inventario: la lista y, más adelante, su exportación (INV-8) usan los mismos."""
 
 from django import forms
-from django.db.models import F, Prefetch, Q
+from django.db.models import F, Prefetch
 
 from core.formularios import EstiloBootstrap
-from core.listas import LARGO_BUSQUEDA
+from core.listas import LARGO_BUSQUEDA, contiene
 from inventario.models import Categoria, Componente, Existencia, Ubicacion
 
 STOCK_CON = 'con'
@@ -43,12 +43,7 @@ def filtrar_componentes(valores):
     consulta = Componente.objects.activos()
 
     if texto := valores['q']:
-        consulta = consulta.filter(
-            Q(nombre__icontains=texto)
-            | Q(modelo__icontains=texto)
-            | Q(fabricante__icontains=texto)
-            | Q(resumen__icontains=texto)
-        )
+        consulta = consulta.filter(contiene(texto, 'nombre', 'modelo', 'fabricante', 'resumen'))
     if categoria := valores['categoria']:
         consulta = consulta.filter(categoria__in=Categoria.con_descendientes(categoria))
     if ubicacion := valores['ubicacion']:
