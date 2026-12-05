@@ -4,12 +4,18 @@ El texto lo escribe el usuario, pero puede venir pegado de una página web: se t
 Python-Markdown deja pasar HTML crudo, así que el resultado siempre pasa por nh3, con una lista
 blanca de etiquetas y atributos. Sin imágenes externas (la CSP las bloquearía de todos modos),
 sin `id` (podrían chocar con los de la página) y enlaces solo http, https o mailto.
+
+Los bloques de código con lenguaje (```arduino) se colorean en el servidor con Pygments (BIT-6,
+D-031). nh3 solo deja pasar las clases que genera Pygments: nunca una clase cualquiera (por
+ejemplo, de Bootstrap) escrita a mano en el texto.
 """
 
 import re
 
 import markdown
 import nh3
+from pygments.formatters import HtmlFormatter
+from pygments.token import STANDARD_TYPES
 
 # Los títulos del texto empiezan en <h3>: la página ya tiene su <h1> y sus secciones <h2>. Se
 # cuenta desde el título más alto que se usó: quien empieza con `###` también obtiene <h3>, sin
@@ -25,18 +31,38 @@ ETIQUETAS = {
 ATRIBUTOS = {'a': {'href', 'title'}, 'th': {'scope'}, 'ol': {'start'}}
 ESQUEMAS = {'http', 'https', 'mailto'}
 
+# BIT-6: el bloque coloreado es <div class="codigo"><pre><code><span class="k">…
+CLASE_CODIGO = 'codigo'
+CLASES = {'div': {CLASE_CODIGO}, 'span': {c for c in STANDARD_TYPES.values() if c}}
+EXTENSIONES = ['extra', 'sane_lists', 'codehilite']
+CONFIGURACION = {
+    # Sin adivinar: un bloque sin lenguaje queda sin colores, como lo escribió el usuario.
+    'codehilite': {'css_class': CLASE_CODIGO, 'guess_lang': False},
+}
+
+# D-031: los únicos estilos de Pygments cuyos colores alcanzan 4,5:1 sobre su fondo.
+ESTILO_CLARO = 'xcode'
+ESTILO_OSCURO = 'monokai'
+
 
 def markdown_a_html(texto, nivel=NIVEL_TITULOS):
     """`nivel`: dónde empiezan los títulos del texto (4 si el texto va bajo un <h3> propio)."""
     if not texto:
         return ''
     html = _ajustar_titulos(
-        markdown.markdown(texto, extensions=['extra', 'sane_lists'], output_format='html'), nivel
+        markdown.markdown(
+            texto,
+            extensions=EXTENSIONES,
+            extension_configs=CONFIGURACION,
+            output_format='html',
+        ),
+        nivel,
     )
     return nh3.clean(
         html,
-        tags=ETIQUETAS,
+        tags=ETIQUETAS | CLASES.keys(),
         attributes=ATRIBUTOS,
+        allowed_classes=CLASES,
         url_schemes=ESQUEMAS,
         link_rel='noopener noreferrer nofollow',
     )
@@ -52,3 +78,17 @@ def _ajustar_titulos(html, nivel=NIVEL_TITULOS):
         return html
     desplazamiento = nivel - min(niveles)
     return TITULO.sub(lambda m: f'<{m[1]}h{min(int(m[2]) + desplazamiento, 6)}', html)
+
+
+def css_del_codigo():
+    """La hoja de estilos del código coloreado: static/css/codigo.css se genera con esto
+    (un test revisa que estén al día). Tema claro por defecto; el oscuro, con data-bs-theme."""
+    partes = ['/* Generado por core.textos.css_del_codigo(): no editar a mano (D-031). */']
+    for estilo, selector in (
+        (ESTILO_CLARO, f':root:not([data-bs-theme=dark]) .{CLASE_CODIGO}'),
+        (ESTILO_OSCURO, f'[data-bs-theme=dark] .{CLASE_CODIGO}'),
+    ):
+        formato = HtmlFormatter(style=estilo)
+        partes += formato.get_background_style_defs(selector)
+        partes += formato.get_token_style_defs(selector)
+    return '\n'.join(partes) + '\n'

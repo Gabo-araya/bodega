@@ -6,7 +6,6 @@ pytest==9.2.0                   # Ejecuta los tests de test_files/
 pytest-django==4.14.0           # Integra pytest con Django
 iniconfig==2.3.1                # Dependencia de pytest
 pluggy==1.7.0                   # Dependencia de pytest
-Pygments==2.21.0                # Dependencia de pytest (colorea los errores)
 
 # --- Revisión en navegador (test_files/revision_navegador.py) ---
 playwright==1.65.3              # Controla Chromium; el navegador se instala con `playwright install chromium`

@@ -78,6 +78,24 @@ main:focus {
   padding: 0.75rem;
   background-color: var(--bs-tertiary-bg);
   border-radius: var(--bs-border-radius);
+  /* Las líneas largas se parten en vez de desplazarse de lado: un recuadro con desplazamiento
+     no se alcanza con el teclado (axe: scrollable-region-focusable) y en el celular esconde el
+     final de la línea. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Código coloreado (D-031): el fondo es el del estilo de Pygments (codigo.css), que es con el
+   que se midió el contraste; el borde lo separa de la página en el tema claro. */
+.contenido-markdown .codigo {
+  margin-bottom: 1rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.contenido-markdown .codigo pre {
+  margin-bottom: 0;
+  background-color: transparent;
 }
 
 /* WCAG 2.2, 2.5.8: enlaces apilados (nombre y "Editar") con al menos 24 px de alto, para que

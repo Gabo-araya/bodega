@@ -373,7 +373,11 @@ def cargar_proyectos_de_prueba():
         titulo='El ESP32 se reinicia al activar la bomba',
         texto=(
             '## Qué pasó\n\nAl encender la bomba, la placa se reinicia.\n\n'
-            '```c\ndigitalWrite(BOMBA, HIGH);\n```'
+            '```arduino\n#define BOMBA 5\n\nvoid loop() {\n'
+            '  int humedad = analogRead(A0);  // 0 a 4095\n'
+            '  if (humedad > 2800) {\n'
+            '    Serial.println("Regando");\n'
+            '    digitalWrite(BOMBA, HIGH);\n  }\n}\n```'
         ),
         sintoma='Reinicio con «Brownout detector was triggered»',
         causa='La bomba hace caer la tensión de la fuente compartida',

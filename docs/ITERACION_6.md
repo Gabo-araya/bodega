@@ -1,0 +1,48 @@
+# Iteración 6 — Blog
+
+| | |
+|---|---|
+| **Estado** | En curso desde el 2026-12-05 |
+| **Decisiones** | D-029, D-030, D-031 |
+
+## Objetivo
+
+Convertir un proyecto en el **borrador de un artículo** para el blog: solo lo publicable, sin precios ni enlaces de compra, con sus fotos, en un archivo que el blog del usuario pueda recibir. Revisarlo antes dentro de Bodega, y ver el código con colores.
+
+## Pedido y evaluación
+
+| N° | Pedido | Qué había | Dificultad |
+|---|---|---|---|
+| P1 | Código con colores (BIT-6) | Bloques de código sin colores (D-028) | Media: sin JavaScript por la CSP, y el sanitizador debe dejar pasar las clases sin abrir la puerta a otras |
+| P2 | Vista previa del artículo (BLG-4) | Nada | Media: reunir lo publicable de un proyecto en un orden de artículo |
+| P3 | Exportar el borrador en `.zip`: Markdown y HTML genéricos, imágenes al lado (BLG-1…3) | Las fotos ya se guardan sin EXIF (D-017) | Media |
+
+## Decisiones del usuario
+
+Respuestas a las preguntas del cierre de la iteración 5:
+
+1. **Partir la iteración 6 en dos:** blog ahora, búsqueda e inicio en la 7 → D-029.
+2. **El blog es propio, en Django,** tipo WordPress, y guarda sus imágenes: un Markdown genérico y un HTML genérico, con las imágenes al lado → D-030.
+3. **Resaltado de código ahora** → D-031.
+4. **Exportar el inventario en CSV** (iteración 7) → D-029.
+
+## Plan por pasos
+
+| Paso | Contenido | Estado |
+|---|---|---|
+| 1 | Resaltado de código en todo el Markdown (BIT-6, D-031) | Hecho |
+| 2 | El artículo: reunir lo publicable de un proyecto y la vista previa (BLG-2, BLG-4) | Pendiente |
+| 3 | Exportar el `.zip` con Markdown, HTML e imágenes (BLG-1, BLG-3, D-030) | Pendiente |
+| 4 | Revisión en navegador, documentación y cierre | Pendiente |
+
+## Resultado de cada paso
+
+### Paso 1 — Código con colores
+
+- **Archivos:** `core/textos.py` (extensión `codehilite`, `CLASES`, `css_del_codigo`), `static/css/codigo.css` (generado), `static/css/bodega.css`, `templates/base_comun.html`, `requirements.txt` (Pygments pasa de desarrollo a producción) y `requirements-dev.txt`; `test_files/test_iteracion_6_codigo.py`; `test_iteracion_1_ficha.py` (el bloque de código ahora va dentro de `<div class="codigo">`); `revision_navegador.py` (un bloque de Arduino de varias líneas en la bitácora de ejemplo).
+- **Cómo funciona:** un bloque con lenguaje (` ```arduino `, ` ```python `, ` ```yaml `, ` ```cpp `…) se colorea en el servidor; sin lenguaje, o con uno que Pygments no conoce, queda como antes, sin adivinar. Vale para todo el Markdown del sistema: explicaciones y notas de componentes, descripciones de proyectos y bitácora. No usa JavaScript, así que la CSP no cambia.
+- **Seguridad:** nh3 deja pasar `class` solo en `<span>` y `<div>`, y solo con las clases que genera Pygments (y `codigo`): una clase de Bootstrap escrita a mano en el texto (`position-fixed`, `d-none`, `alert`) se borra, así el texto no puede tapar ni esconder partes de la página.
+- **Colores y contraste:** `xcode` en tema claro (también sin JavaScript) y `monokai` en oscuro, los únicos estilos de Pygments con todos sus colores sobre 4,5:1. Un test lo revisa en cada actualización de Pygments, y otro que `codigo.css` coincida con lo que genera `css_del_codigo()`.
+- **Líneas largas:** se parten en vez de desplazarse de lado. axe marcó en el celular que un bloque con desplazamiento no se alcanza con el teclado; además, así no queda escondido el final de la línea.
+- **Revisión en navegador:** 174 páginas, 0 problemas; capturas revisadas (entrada en claro, oscuro y celular).
+- **Tests:** 463 pasan (11 nuevos); `ruff` limpio; `check --deploy` sin avisos; contenedor reconstruido con Pygments; sin migraciones.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-028) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-031) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -358,6 +358,9 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-026 | Lista de compras: el mayor entre lo calculado y lo anotado |
 | D-027 | Descargar la base en SQLite: solo datos, sin credenciales ni adjuntos |
 | D-028 | Bitácora solo de proyectos, con una página de todas las bitácoras; código sin colores hasta el blog |
+| D-029 | La iteración 6 se parte: blog (6) y encontrar (7); el inventario se exporta en CSV |
+| D-030 | Artículo en `.zip`: Markdown y HTML genéricos, con las imágenes al lado |
+| D-031 | Resaltado de código con Pygments en el servidor, con colores que cumplen AA |
 
 ---
 
@@ -370,9 +373,10 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **2** ✔ | Formulario propio de componentes (D-016); adjuntos seguros e imágenes sin EXIF | DOC-1…3, DOC-5, DOC-6, SEG-4, ACC-3, CAT-5 |
 | **3** ✔ | Compras: tiendas, pedidos, líneas, recibir pedido; lista "por comprar" (D-019); adjuntos en pedidos | COM-1…5, COM-7, COM-9 |
 | **4** ✔ | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras**; además, descargar la base en SQLite (D-027) | PRY-1…5, PRY-7, FAC-1, FAC-3, FAC-5, FAC-6, INV-4, INV-7 |
-| **5** | Bitácora con entrada rápida y una página de todas las bitácoras (D-028) | BIT-1…3, BIT-5, BIT-7…9 |
-| **6** | Exportación al blog, búsqueda global, inicio, exportación de inventario | BLG-1…3, BUS-1, BUS-2, INV-8, SEG-5 |
-| Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock, vista previa del artículo | D |
+| **5** ✔ | Bitácora con entrada rápida y una página de todas las bitácoras (D-028) | BIT-1…3, BIT-5, BIT-7…9 |
+| **6** | Exportación al blog con vista previa y resaltado de código (D-029, D-030, D-031) | BLG-1…4, BIT-6 |
+| **7** | Encontrar: búsqueda global, inicio y exportación del inventario en CSV (D-029) | BUS-1, BUS-2, INV-8, SEG-5 |
+| Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock | D |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
