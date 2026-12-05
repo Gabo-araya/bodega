@@ -11,7 +11,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from core import exportar_sqlite
+from core import busqueda, exportar_sqlite
+from core.listas import LARGO_BUSQUEDA
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +20,22 @@ logger = logging.getLogger(__name__)
 @require_GET
 def inicio(request):
     return render(request, 'core/inicio.html')
+
+
+@require_GET
+def buscar(request):
+    """BUS-1: buscar en todo Bodega (core/busqueda.py). El texto viaja en la URL (?q=)."""
+    texto = request.GET.get('q', '')[:LARGO_BUSQUEDA].strip()
+    grupos = busqueda.buscar(texto)
+    contexto = {
+        'texto': texto,
+        'grupos': grupos,
+        'total': sum(len(g.resultados) for g in grupos),
+        'hay_mas': any(g.hay_mas for g in grupos),
+        'corto': 0 < len(texto) < busqueda.LARGO_MINIMO,
+        'largo_busqueda': LARGO_BUSQUEDA,
+    }
+    return render(request, 'core/buscar.html', contexto)
 
 
 @require_POST  # D-027: un enlace o una imagen ajena no la disparan (con CSRF)

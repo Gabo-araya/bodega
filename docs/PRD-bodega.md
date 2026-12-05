@@ -416,7 +416,7 @@ Al 2026-12-05, tras la iteración 6. Los que no aparecen están **pendientes**.
 | INV-4 | Hecho | 1, 4 | Disponible = nuevas + usadas − asignado en proyectos no abandonados (D-015, D-022) |
 | INV-5 | Parcial | 4 | `AjusteInventario` con motivo; hoy lo crea solo la instalación de un material. Falta el ajuste a mano (se perdió, se quemó) |
 | INV-7 | Hecho | 4 | Aviso "Quedan pocos" y filtro "Bajo su mínimo" |
-| INV-6 | Hecho | 1 | Sin búsqueda por especificación (BUS-3) |
+| INV-6 | Hecho | 1 | La búsqueda por especificación (BUS-3) llegó en la iteración 7, en la búsqueda global |
 | FAC-5 | Parcial | 1, 4 | "En proyectos" en la ficha; falta "en qué ideas se podría usar" (sugerencias) |
 | FAC-1 | Hecho | 4 | En la pestaña Materiales, con lo que falta y cuánto |
 | FAC-3 | Hecho | 4 | Enlace de la última compra en lo que falta y en la lista de compras |

@@ -34,6 +34,7 @@ SECCIONES = (
     Seccion('Pedidos', 'compras:lista', 'cart', '/pedidos/'),
     Seccion('Proyectos', 'proyectos:lista', 'tools', '/proyectos/'),
     Seccion('Bitácora', 'bitacora:lista', 'journal-text', '/bitacora/'),
+    Seccion('Buscar', 'buscar', 'search', '/buscar/'),  # BUS-1
     Seccion('Admin', 'admin:index', 'gear', '/admin/', solo_admin=True),
 )
 

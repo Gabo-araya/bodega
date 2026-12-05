@@ -33,7 +33,7 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 |---|---|---|
 | 1 | Tema claro con la paleta del usuario (interfaz y código) | Hecho |
 | 2 | Tema oscuro con su paleta; búsqueda sin tildes en las listas | Hecho |
-| 3 | Búsqueda global desde el menú, con adjuntos y especificaciones (BUS-1, BUS-3) | Pendiente |
+| 3 | Búsqueda global desde el menú, con adjuntos y especificaciones (BUS-1, BUS-3) | Hecho |
 | 4 | Inicio: proyectos en curso, últimas entradas, pedidos en camino, bajo su mínimo y proyectos que se pueden armar (BUS-2) | Pendiente |
 | 5 | Inventario en CSV con los filtros de la pantalla (INV-8) | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
@@ -58,3 +58,12 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 - **Búsqueda sin tildes (D-033):** las listas de inventario, pedidos, proyectos y bitácora encuentran «Módulo relé» con «modulo rele» (y al revés). Una sola función, `core.listas.contiene(texto, *campos)`, arma la condición con `unaccent` de PostgreSQL; la extensión la crea la migración `core.0002` (es una extensión «trusted»: no necesita superusuario). Aplicada en la base real: «electronica» encuentra «Electrónica».
 - **Revisión en navegador:** 182 páginas, 0 problemas; capturas revisadas en el tema oscuro (bitácora, inventario y un formulario con errores).
 - **Tests:** 496 pasan (8 nuevos); `ruff` limpio; `check --deploy` sin avisos; migración aplicada.
+
+### Paso 3 — Búsqueda global
+
+- **Archivos:** `core/busqueda.py` (nuevo), `core/views.py` (`buscar`), `core/urls.py` (`/buscar/`), `core/menu.py` (sección «Buscar»), `templates/core/buscar.html`, `templates/base.html` y `static/css/bodega.css` (espaciado del menú); `test_files/test_iteracion_7_buscar.py`; `test_files/revision_navegador.py` (3 páginas más).
+- **Qué hace:** `/buscar/?q=…`, desde el menú, busca sin tildes ni mayúsculas en componentes (nombre, modelo, fabricante, resumen, explicación y notas; los inactivos al final), especificaciones (BUS-3: «3,3 V», «3,3v» o «voltaje de operacion»), proyectos, bitácora, pedidos (número, vendedor, nota, tienda o un componente de sus líneas) y archivos (título y texto alternativo; el resultado lleva a la sección de archivos de su dueño). Agrupado por tipo, hasta 10 por grupo, con aviso si hay más; desde 2 letras. Una consulta por grupo.
+- **Por qué una página y no un buscador en la barra:** con ocho secciones, un campo en la barra no cabía en una línea a 1280 px. La página funciona sin JavaScript, enfoca el campo al abrirla vacía, y el texto queda en la URL (se puede guardar o compartir el enlace). Para caber, el relleno del menú bajó a 0,4 rem.
+- **Accesibilidad:** formulario con `role="search"` y su nombre, el total en una región `status`, un `h2` por grupo enlazado a su sección.
+- **Revisión en navegador:** 191 páginas, 0 problemas; capturas revisadas (claro con resultados, oscuro sin resultados, celular).
+- **Tests:** 512 pasan (16 nuevos), incluido el texto hostil escapado y el número de consultas; `ruff` limpio; `check --deploy` sin avisos.
