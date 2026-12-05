@@ -9,4 +9,5 @@ urlpatterns = [
     path('nuevo/', views.editar_componente, name='nuevo'),
     path('<int:pk>/', views.componente, name='componente'),
     path('<int:pk>/editar/', views.editar_componente, name='editar'),
+    path('<int:pk>/adjuntos/nuevo/', views.agregar_adjunto, name='agregar_adjunto'),
 ]

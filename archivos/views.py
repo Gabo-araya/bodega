@@ -1,11 +1,17 @@
 """Entrega de adjuntos, siempre con sesión (DOC-5): los archivos no tienen una URL pública."""
 
 from csp.decorators import csp_update
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import FileResponse
-from django.shortcuts import get_object_or_404
-from django.views.decorators.http import require_GET
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_GET, require_http_methods
 
+from archivos.formularios import FormularioAdjunto, FormularioSubida
 from archivos.models import Adjunto
+from archivos.servicios import crear_adjunto
+from archivos.subidas import excedidos
 
 
 def _entregar(archivo, tipo_contenido, nombre, adjunto_forzado):
@@ -45,3 +51,80 @@ def descargar(request, pk):
 def miniatura(request, pk):
     adjunto = get_object_or_404(Adjunto.objects.exclude(miniatura=''), pk=pk)
     return _entregar(adjunto.miniatura, 'image/webp', 'miniatura.webp', adjunto_forzado=False)
+
+
+# --- Gestión desde la ficha del dueño ---
+
+
+def contexto_adjuntos(adjuntos, url_agregar):
+    """Lo que necesita archivos/parciales/adjuntos.html: imágenes en galería, el resto en tabla."""
+    adjuntos = list(adjuntos)
+    return {
+        'imagenes': [a for a in adjuntos if a.es_imagen],
+        'documentos': [a for a in adjuntos if not a.es_imagen],
+        'url_agregar': url_agregar,
+    }
+
+
+def _pagina_formulario(request, formulario, titulo, dueno):
+    contexto = {
+        'formulario': formulario,
+        'titulo': titulo,
+        'migas': dueno.migas(),
+        'volver': f'{dueno.get_absolute_url()}#adjuntos',
+    }
+    return render(request, 'archivos/formulario.html', contexto)
+
+
+def subir(request, **dueno):
+    """Subir un adjunto a un dueño (componente=…). La llama la vista del dueño, que ya lo
+    buscó y decoró; así cada dueño nuevo (proyecto, bitácora) solo agrega su ruta."""
+    (objeto,) = dueno.values()
+    if request.method == 'POST':
+        formulario = FormularioSubida(request.POST, request.FILES, excedidos=excedidos(request))
+        if formulario.is_valid():
+            datos = {
+                campo: formulario.cleaned_data[campo] for campo in FormularioAdjunto.Meta.fields
+            }
+            try:
+                adjunto = crear_adjunto(
+                    formulario.cleaned_data['archivo'],
+                    revisado=formulario.revisado,
+                    **dueno,
+                    **datos,
+                )
+            except ValidationError as error:
+                formulario.add_error(None, error)
+            else:
+                messages.success(request, f'Se agregó «{adjunto.titulo}».')
+                return redirect(adjunto.url_dueno())
+    else:
+        formulario = FormularioSubida()
+    return _pagina_formulario(request, formulario, 'Agregar archivo', objeto)
+
+
+@require_http_methods(['GET', 'POST'])
+def editar(request, pk):
+    """Corregir título, tipo, texto alternativo o "publicable". El archivo no se cambia."""
+    adjunto = get_object_or_404(Adjunto.objects.select_related('componente'), pk=pk)
+    formulario = FormularioAdjunto(request.POST or None, instance=adjunto)
+    if request.method == 'POST' and formulario.is_valid():
+        formulario.save()
+        messages.success(request, f'Se guardó «{adjunto.titulo}».')
+        return redirect(adjunto.url_dueno())
+    return _pagina_formulario(request, formulario, f'Editar «{adjunto.titulo}»', adjunto.dueno)
+
+
+@require_http_methods(['GET', 'POST'])
+def quitar(request, pk):
+    """GET pide confirmación; POST borra el adjunto y sus archivos."""
+    adjunto = get_object_or_404(Adjunto.objects.select_related('componente'), pk=pk)
+    volver = adjunto.url_dueno()
+    if request.method == 'POST':
+        titulo = adjunto.titulo
+        with transaction.atomic():  # Los archivos se borran al confirmar (models.borrar_archivos)
+            adjunto.delete()
+        messages.success(request, f'Se quitó «{titulo}».')
+        return redirect(volver)
+    contexto = {'adjunto': adjunto, 'migas': adjunto.dueno.migas(), 'volver': volver}
+    return render(request, 'archivos/quitar.html', contexto)

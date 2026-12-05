@@ -1,0 +1,47 @@
+{# Adjuntos de un dueño: `imagenes`, `documentos` y `url_agregar` (archivos.views.contexto_adjuntos). #}
+{# tabindex=-1: los mensajes de éxito vuelven aquí con #adjuntos.                                    #}
+<section id="adjuntos" tabindex="-1" aria-labelledby="titulo-adjuntos" class="mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 id="titulo-adjuntos" class="h4 mb-0">Fotos y documentos</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_agregar }}"><i class="bi bi-paperclip" aria-hidden="true"></i> Agregar archivo</a>
+  </div>
+
+  {% if imagenes %}
+  <ul class="list-unstyled row g-3 mb-3">
+    {% for a in imagenes %}
+    <li class="col-6 col-md-4 col-lg-3">
+      <figure class="mb-1">
+        <a href="{{ a.get_absolute_url }}"><img class="adjunto-miniatura rounded border" src="{{ a.url_miniatura }}" alt="{{ a.texto_alternativo }}" loading="lazy"></a>
+        <figcaption class="small mt-1">{{ a.titulo }} <span class="text-body-secondary">· {{ a.get_tipo_display }}{% if a.publicable %} · publicable{% endif %}</span></figcaption>
+      </figure>
+      {% include 'archivos/parciales/acciones.html' %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if documentos %}
+  <table class="table table-sm align-middle tabla-inventario">
+    <caption>Documentos y archivos para descargar.</caption>
+    <thead><tr><th scope="col">Título</th><th scope="col">Tipo</th><th scope="col">Tamaño</th><th scope="col">Acciones</th></tr></thead>
+    <tbody>
+      {% for a in documentos %}
+      <tr>
+        <th scope="row" class="fw-normal">
+          {% if a.forma == 'pdf' %}<a class="enlace-tactil" href="{{ a.get_absolute_url }}">{{ a.titulo }}</a> <span class="small text-body-secondary">(PDF)</span>
+          {% else %}{{ a.titulo }} <span class="small text-body-secondary">(.{{ a.extension }})</span>{% endif %}
+          {% if a.publicable %}<div class="small text-body-secondary">Publicable</div>{% endif %}
+        </th>
+        <td>{{ a.get_tipo_display }}</td>
+        <td>{{ a.tamano|filesizeformat }}</td>
+        <td>{% include 'archivos/parciales/acciones.html' %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if not imagenes and not documentos %}
+  <p class="text-body-secondary">Todavía no hay fotos ni documentos: datasheets, pinouts, diagramas, manuales.</p>
+  {% endif %}
+</section>

@@ -7,15 +7,20 @@ from archivos.models import Adjunto
 from archivos.revision import revisar
 
 
-def crear_adjunto(archivo_subido, **datos):
+def crear_adjunto(archivo_subido, revisado=None, **datos):
     """Revisa el archivo (archivos.revision) y lo guarda con un nombre generado.
 
-    `datos`: el dueño (componente=…) y los campos del adjunto. Lanza ArchivoRechazado o
+    `revisado`: el resultado de revisar(), si el formulario ya lo hizo (así no se procesa dos
+    veces). `datos`: el dueño (componente=…) y los campos del adjunto. Lanza ArchivoRechazado o
     ValidationError; en ambos casos no queda nada en el disco ni en la base.
     """
-    revisado = revisar(
-        archivo_subido, archivo_subido.name, archivo_subido.size, settings.ADJUNTOS_TAMANO_MAXIMO
-    )
+    if revisado is None:
+        revisado = revisar(
+            archivo_subido,
+            archivo_subido.name,
+            archivo_subido.size,
+            settings.ADJUNTOS_TAMANO_MAXIMO,
+        )
     adjunto = Adjunto(
         forma=revisado.forma,
         extension=revisado.extension,

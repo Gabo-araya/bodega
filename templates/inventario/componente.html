@@ -2,12 +2,7 @@
 {% load textos %}
 {% block titulo %}{{ componente.nombre }}{% endblock %}
 {% block contenido %}
-<nav aria-label="Ruta de navegación">
-  <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{% url 'inventario:lista' %}">Inventario</a></li>
-    <li class="breadcrumb-item active" aria-current="page">{{ componente.nombre }}</li>
-  </ol>
-</nav>
+{% include 'parciales/migas.html' with migas=componente.migas|slice:':-1' actual=componente.nombre %}
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
   <div>
@@ -69,6 +64,8 @@
   </table>
 </section>
 {% endif %}
+
+{% include 'archivos/parciales/adjuntos.html' %}
 
 {% if componente.explicacion %}
 <section aria-labelledby="titulo-explicacion" class="mb-4">

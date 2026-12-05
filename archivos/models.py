@@ -86,6 +86,14 @@ class Adjunto(ModeloBase):
         return self.titulo
 
     @property
+    def dueno(self):
+        """El objeto al que pertenece. Cada dueño ofrece get_absolute_url() y migas()."""
+        return self.componente
+
+    def url_dueno(self):
+        return f'{self.dueno.get_absolute_url()}#adjuntos'
+
+    @property
     def es_imagen(self):
         return self.forma == IMAGEN
 

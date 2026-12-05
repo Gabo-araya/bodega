@@ -17,9 +17,11 @@ Qué hace (metodología §7 y §10):
 Sale con código 0 solo si no encontró ningún problema.
 """
 
+import io
 import json
 import os
 import secrets
+import shutil
 import subprocess
 import sys
 import time
@@ -84,6 +86,10 @@ PAGINAS_CON_SESION = (
     ('ficha-minima', '/inventario/2/'),
     ('nuevo', '/inventario/nuevo/'),
     ('editar', '/inventario/1/editar/'),
+    # Adjuntos del ESP32-C3: 1 foto, 2 PDF, 3 código.
+    ('subir', '/inventario/1/adjuntos/nuevo/'),
+    ('editar-adjunto', '/archivos/1/editar/'),
+    ('quitar-adjunto', '/archivos/3/quitar/'),
 )
 
 
@@ -107,6 +113,7 @@ def preparar_base():
         nombre = sql.Identifier(BASE_PRUEBAS)
         conexion.execute(sql.SQL('DROP DATABASE IF EXISTS {} WITH (FORCE)').format(nombre))
         conexion.execute(sql.SQL('CREATE DATABASE {}').format(nombre))
+    shutil.rmtree(settings.MEDIA_ROOT, ignore_errors=True)
     call_command('migrate', verbosity=0)
     clave = secrets.token_urlsafe(24)
     get_user_model().objects.create_superuser('admin', password=clave)
@@ -141,6 +148,7 @@ def cargar_inventario_de_prueba():
     c3.especificaciones.create(nombre='Flash', valor='4', unidad='MB')
     c3.enlaces.create(titulo='Datasheet', url='https://ejemplo.cl/esp32-c3.pdf')
     Existencia.objects.create(componente=c3, ubicacion=cajon, cantidad=3)
+    cargar_adjuntos_de_prueba(c3)
     Existencia.objects.create(
         componente=c3, ubicacion=caja, estado=EstadoExistencia.DANADO, cantidad=1
     )
@@ -149,6 +157,49 @@ def cargar_inventario_de_prueba():
         r = Componente.objects.create(nombre=f'Resistencia {i + 1:02} kΩ', categoria=resistencias)
         if i % 3:
             Existencia.objects.create(componente=r, ubicacion=caja, cantidad=10)
+
+
+def imagen_de_prueba(ancho=800, alto=600):
+    """Una "placa" azul con pines: bytes PNG."""
+    from PIL import Image, ImageDraw
+
+    imagen = Image.new('RGB', (ancho, alto), '#1d3f8f')
+    dibujo = ImageDraw.Draw(imagen)
+    for x in range(60, ancho - 40, 60):
+        dibujo.ellipse((x - 12, 30, x + 12, 54), fill='#d4af37')
+        dibujo.ellipse((x - 12, alto - 54, x + 12, alto - 30), fill='#d4af37')
+    dibujo.rectangle((ancho // 3, alto // 3, ancho * 2 // 3, alto * 2 // 3), fill='#222')
+    datos = io.BytesIO()
+    imagen.save(datos, format='PNG')
+    return datos.getvalue()
+
+
+def cargar_adjuntos_de_prueba(componente):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from archivos.servicios import crear_adjunto
+
+    if settings.MEDIA_ROOT == settings.BASE_DIR / 'data' / 'media':
+        sys.exit('Se niega a correr: los adjuntos de prueba irían a data/media.')
+    crear_adjunto(
+        SimpleUploadedFile('placa.png', imagen_de_prueba()),
+        componente=componente,
+        titulo='Vista superior',
+        texto_alternativo='Placa azul con dos filas de pines dorados y el chip al centro',
+        publicable=True,
+    )
+    crear_adjunto(
+        SimpleUploadedFile('ds.pdf', b'%PDF-1.4\n%%EOF'),
+        componente=componente,
+        titulo='Datasheet ESP32-C3',
+        tipo='datasheet',
+    )
+    crear_adjunto(
+        SimpleUploadedFile('blink.ino', b'void setup() { pinMode(8, OUTPUT); }'),
+        componente=componente,
+        titulo='Blink en el GPIO 8',
+        tipo='codigo',
+    )
 
 
 def levantar_servidor():
@@ -288,6 +339,13 @@ def revisar_modo(navegador, revisor, modo, clave):
         revisor.anotar(m, 'nuevo-con-errores', 'funcional', 'no aparece el resumen de errores')
     revisor.revisar(page, m, 'nuevo-con-errores', errores)
 
+    # Subida enviada sin archivo ni título.
+    page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
+    page.click('button:has-text("Guardar")')
+    if 'vuelva a elegirlo' not in page.content():
+        revisor.anotar(m, 'subir-con-errores', 'funcional', 'no aparece el aviso del archivo')
+    revisor.revisar(page, m, 'subir-con-errores', errores)
+
     revisar_teclado_y_tema(page, revisor, m)
     revisar_lista_con_htmx(page, revisor, m)
     contexto.close()
@@ -386,6 +444,20 @@ def revisar_sin_javascript(navegador, revisor, clave):
         revisor.anotar(
             'sin-js', 'nuevo', 'funcional', 'no se pudo crear un componente sin JavaScript'
         )
+    # Subir una foto sin JavaScript: llega a la ficha y se ve su miniatura.
+    page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
+    page.set_input_files(
+        '#id_archivo',
+        files=[{'name': 'foto.png', 'mimeType': 'image/png', 'buffer': imagen_de_prueba(400, 300)}],
+    )
+    page.fill('#id_titulo', 'Subida sin JavaScript')
+    page.fill('#id_texto_alternativo', 'Otra placa azul')
+    page.click('button:has-text("Guardar")')
+    miniatura = page.locator('img[alt="Otra placa azul"]')
+    if 'Se agregó «Subida sin JavaScript»' not in page.content() or not miniatura.evaluate(
+        'img => img.complete && img.naturalWidth > 0'
+    ):
+        revisor.anotar('sin-js', 'subir', 'funcional', 'no se pudo subir una foto sin JavaScript')
     page.click('button:has-text("Salir")')
     if '/entrar/' not in page.url:
         revisor.anotar('sin-js', 'salir', 'funcional', 'el logout no funciona sin JavaScript')

@@ -193,6 +193,11 @@ MEDIA_ROOT = BASE_DIR / 'data' / 'media'
 # D-017: tamaño máximo de un adjunto. Las subidas de más de 2,5 MB pasan por /tmp (tmpfs en
 # el contenedor).
 ADJUNTOS_TAMANO_MAXIMO = 50 * 1024 * 1024
+FILE_UPLOAD_HANDLERS = [
+    'archivos.subidas.LimiteDeTamano',  # Corta lo que pasa del máximo mientras llega
+    'django.core.files.uploadhandler.MemoryFileUploadHandler',
+    'django.core.files.uploadhandler.TemporaryFileUploadHandler',
+]
 
 STORAGES = {
     # Adjuntos legibles solo por el usuario del contenedor y su grupo. Solo aquí y no con

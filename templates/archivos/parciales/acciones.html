@@ -1,0 +1,6 @@
+{# Acciones de un adjunto `a`. El título oculto distingue cada enlace para un lector de pantalla. #}
+<ul class="list-inline small mb-0">
+  <li class="list-inline-item"><a class="enlace-tactil" href="{{ a.url_descarga }}">Descargar<span class="visually-hidden"> {{ a.titulo }}</span></a></li>
+  <li class="list-inline-item"><a class="enlace-tactil" href="{% url 'archivos:editar' a.pk %}">Editar<span class="visually-hidden"> {{ a.titulo }}</span></a></li>
+  <li class="list-inline-item"><a class="enlace-tactil" href="{% url 'archivos:quitar' a.pk %}">Quitar<span class="visually-hidden"> {{ a.titulo }}</span></a></li>
+</ul>

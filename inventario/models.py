@@ -192,6 +192,10 @@ class Componente(ModeloBase):
         # También da al admin su botón "Ver en el sitio".
         return reverse('inventario:componente', args=[self.pk])
 
+    def migas(self):
+        """Ruta de navegación hasta este componente: [(texto, url)]."""
+        return [('Inventario', reverse('inventario:lista')), (self.nombre, self.get_absolute_url())]
+
 
 class Especificacion(ModeloBase):
     componente = models.ForeignKey(

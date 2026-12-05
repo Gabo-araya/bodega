@@ -8,4 +8,6 @@ urlpatterns = [
     path('<int:pk>/', views.ver, name='ver'),
     path('<int:pk>/descargar/', views.descargar, name='descargar'),
     path('<int:pk>/miniatura/', views.miniatura, name='miniatura'),
+    path('<int:pk>/editar/', views.editar, name='editar'),
+    path('<int:pk>/quitar/', views.quitar, name='quitar'),
 ]

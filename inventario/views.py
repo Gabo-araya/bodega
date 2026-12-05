@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 
+from archivos import views as archivos
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.filtros import FiltrosInventario, filtrar_componentes
@@ -35,11 +36,25 @@ def componente(request, pk):
         Componente.objects.con_cantidades()
         .select_related('categoria__padre__padre')
         .prefetch_related(
-            'especificaciones', 'enlaces', Prefetch('existencias', queryset=existencias)
+            'especificaciones',
+            'enlaces',
+            'adjuntos',
+            Prefetch('existencias', queryset=existencias),
         ),
         pk=pk,
     )
-    return render(request, 'inventario/componente.html', {'componente': componente})
+    contexto = {
+        'componente': componente,
+        **archivos.contexto_adjuntos(
+            componente.adjuntos.all(), reverse('inventario:agregar_adjunto', args=[pk])
+        ),
+    }
+    return render(request, 'inventario/componente.html', contexto)
+
+
+@require_http_methods(['GET', 'POST'])
+def agregar_adjunto(request, pk):
+    return archivos.subir(request, componente=get_object_or_404(Componente, pk=pk))
 
 
 BOTON_SEGUIR = 'seguir'  # name del botón "Guardar y seguir editando"
@@ -79,5 +94,6 @@ def editar_componente(request, pk=None):
         'boton_seguir': BOTON_SEGUIR,
         'volver': componente.get_absolute_url() if componente.pk else reverse('inventario:lista'),
         'hay_ubicaciones': Ubicacion.objects.exists(),
+        'migas_nuevo': [('Inventario', reverse('inventario:lista'))],
     }
     return render(request, 'inventario/editar.html', contexto)

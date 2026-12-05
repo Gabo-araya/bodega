@@ -1,0 +1,7 @@
+{# Ruta de navegación: `migas` = [(texto, url)] hasta la página anterior; `actual` = esta página. #}
+<nav aria-label="Ruta de navegación">
+  <ol class="breadcrumb">
+    {% for texto, url in migas %}<li class="breadcrumb-item"><a href="{{ url }}">{{ texto }}</a></li>{% endfor %}
+    <li class="breadcrumb-item active" aria-current="page">{{ actual }}</li>
+  </ol>
+</nav>

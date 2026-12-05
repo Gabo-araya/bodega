@@ -112,6 +112,7 @@ Sin hacer nada, un bloqueo se levanta solo después de una hora.
 | `web` queda `unhealthy` | La base no responde o la aplicación no arranca | `docker compose logs web` y `docker compose logs db` |
 | "DJANGO_SECRET_KEY es de ejemplo o demasiado corta" | Falta completar `.env` | Generar una clave (ver [DESARROLLO.md](DESARROLLO.md)) |
 | "El formulario venció" | La página quedó abierta mucho tiempo | Recargar y volver a enviar |
+| Una subida dice "El archivo pesa más de 50 MB" | El límite de D-017 | Reducir el archivo (un PDF escaneado se puede comprimir) o dividirlo. Para subir el límite: `ADJUNTOS_TAMANO_MAXIMO` en `settings.py` y, si las subidas tardan más de 2 minutos, `--timeout` en el `Dockerfile` |
 | `web` se reinicia en bucle con `Permission denied: '/app/staticfiles/'` | Se puso `FILE_UPLOAD_PERMISSIONS` en `settings.py`: también alcanza a `collectstatic`, que corre como root al construir la imagen | Los permisos de los adjuntos van solo en `STORAGES['default']['OPTIONS']` |
 
 ## Mantenimiento

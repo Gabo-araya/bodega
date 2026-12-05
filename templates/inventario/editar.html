@@ -1,13 +1,11 @@
 {% extends 'base.html' %}
 {% block titulo %}{% if componente.pk %}Editar {{ componente.nombre }}{% else %}Nuevo componente{% endif %}{% endblock %}
 {% block contenido %}
-<nav aria-label="Ruta de navegación">
-  <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{% url 'inventario:lista' %}">Inventario</a></li>
-    {% if componente.pk %}<li class="breadcrumb-item"><a href="{{ componente.get_absolute_url }}">{{ componente.nombre }}</a></li>{% endif %}
-    <li class="breadcrumb-item active" aria-current="page">{% if componente.pk %}Editar{% else %}Nuevo componente{% endif %}</li>
-  </ol>
-</nav>
+{% if componente.pk %}
+{% include 'parciales/migas.html' with migas=componente.migas actual='Editar' %}
+{% else %}
+{% include 'parciales/migas.html' with migas=migas_nuevo actual='Nuevo componente' %}
+{% endif %}
 
 <h1 class="h3 mb-3">{% if componente.pk %}Editar «{{ componente.nombre }}»{% else %}Nuevo componente{% endif %}</h1>
 

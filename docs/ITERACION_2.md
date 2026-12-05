@@ -49,7 +49,7 @@ La lista y la ficha del inventario; el admin sigue disponible para todo.
 |---|---|---|
 | 1 | Formulario propio de componentes, con especificaciones, existencias y enlaces | Hecho |
 | 2 | App `archivos`: modelo `Adjunto`, validación por contenido, imágenes sin EXIF y miniaturas, entrega con sesión | Hecho |
-| 3 | Adjuntos en la ficha y en el formulario: subir, ver, descargar y quitar | Pendiente |
+| 3 | Adjuntos en la ficha: subir, ver, descargar, editar y quitar | Hecho |
 | 4 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -75,3 +75,14 @@ La lista y la ficha del inventario; el admin sigue disponible para todo.
 - **Lo que encontró la verificación:** con `FILE_UPLOAD_PERMISSIONS` en `settings.py`, el contenedor no arrancaba: `collectstatic` (como root, al construir la imagen) dejaba `staticfiles/` sin permiso de lectura para el usuario `app`. Los permisos pasaron a `STORAGES['default']`, que solo alcanza a los adjuntos; quedó en los problemas comunes de OPERACION.md. Una prueba real dentro del contenedor guardó y borró un adjunto: permisos 640/750, dueño `gabo` en el equipo (el respaldo de `data/media` no necesita `sudo`).
 - **Todavía no se ve en pantalla:** subir, ver y quitar adjuntos desde la ficha es el paso 3.
 - **Tests:** 182 pasan (40 nuevos); `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (sin pantallas nuevas en este paso).
+
+### Paso 3 — Adjuntos en la ficha
+
+- **Archivos:** `archivos/subidas.py` (corte por tamaño), `archivos/formularios.py`, `archivos/views.py` (`subir`, `editar`, `quitar`, `contexto_adjuntos`), `archivos/urls.py`, `archivos/servicios.py` (acepta la revisión ya hecha), `archivos/models.py` (`dueno`, `url_dueno`), `inventario/models.py` (`migas`), `inventario/views.py` (`agregar_adjunto`; la ficha trae los adjuntos), `inventario/urls.py`; plantillas `archivos/formulario.html`, `quitar.html`, `parciales/adjuntos.html`, `parciales/acciones.html` y `parciales/migas.html` (la ruta de navegación de la ficha y del formulario de componentes pasó a esta parcial); `static/css/bodega.css` (`.adjunto-miniatura`); `core/settings.py` (`FILE_UPLOAD_HANDLERS`); `Dockerfile` (`--no-control-socket`); `test_files/ajustes_revision.py` (adjuntos en una carpeta temporal), `revision_navegador.py` y `test_iteracion_2_interfaz_adjuntos.py`.
+- **En la ficha**, sección "Fotos y documentos": galería de miniaturas (cada una enlaza a la imagen completa y lleva su texto alternativo) y tabla de documentos con tipo y tamaño; el PDF se abre, el resto se descarga. Cada adjunto: descargar, editar, quitar.
+- **Subir:** el campo acepta `image/*` y las extensiones de D-017, así que el celular ofrece cámara o galería (D-018). Texto alternativo obligatorio si el contenido es una imagen (ACC-3), también al editar. Si hay errores, un aviso explica que hay que volver a elegir el archivo (el navegador no lo conserva).
+- **Corte por tamaño:** `LimiteDeTamano` cuenta los bytes mientras llegan; al pasar de 50 MB descarta el resto de ese archivo sin escribirlo, conserva los demás campos y el formulario dice "El archivo pesa más de 50 MB".
+- **Editar** cambia título, tipo, texto alternativo y "publicable"; el archivo no (se quita y se sube otro). **Quitar** pide confirmación, ofrece descargarlo antes y borra el archivo del disco.
+- **Prueba real en el contenedor** (por `http://192.168.1.4:8001`, a través de Gunicorn): un PDF de 49 MB se guardó; uno de 51 MB se rechazó en 0,1 s con el mensaje y sin dejar nada en `/tmp`; el contenedor quedó en 165 MiB. Los datos de prueba (componente, adjunto, sesión) se borraron.
+- **Lo que encontró la revisión:** en el celular, el título "Agregar archivo a «…»" ocupaba tres líneas y repetía la ruta de navegación: quedó en "Agregar archivo" (el componente sigue en la ruta y en el título de la pestaña). En los logs, Gunicorn 27 registraba un `ERROR` en cada arranque al intentar crear un *socket* de control en `/home/app` (solo lectura); no se usa y quedó desactivado.
+- **Tests:** 203 pasan (16 nuevos); `ruff check .` limpio; `check --deploy` sin avisos; revisión en navegador sin problemas (60 páginas en tres modos, incluida la subida con errores, y una foto subida sin JavaScript que se ve en la ficha).

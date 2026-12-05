@@ -31,7 +31,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 |---|---|
 | `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, formularios comunes |
 | `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin |
-| `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. El admin no sube archivos |
+| `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. `subidas.LimiteDeTamano` corta un archivo excesivo mientras llega. El admin no sube archivos. **Para dar adjuntos a un dueño nuevo** (proyecto, bitácora): su clave foránea en `Adjunto` (y en la restricción y en `Adjunto.dueno`), `migas()` en el modelo dueño, una ruta que llame a `archivos.views.subir(request, proyecto=…)` y la parcial `archivos/parciales/adjuntos.html` en su ficha con `contexto_adjuntos()` |
 
 Las apps `compras` y `proyectos` llegan con sus iteraciones (PRD §12).
 
@@ -63,6 +63,8 @@ Las apps `compras` y `proyectos` llegan con sus iteraciones (PRD §12).
 | `/inventario/` | `inventario.views.lista` | Con sesión | GET |
 | `/inventario/<id>/` | `inventario.views.componente` (ficha) | Con sesión | GET |
 | `/archivos/<id>/`, `/archivos/<id>/descargar/`, `/archivos/<id>/miniatura/` | `archivos.views.ver`, `descargar`, `miniatura` | Con sesión | GET |
+| `/archivos/<id>/editar/`, `/archivos/<id>/quitar/` | `archivos.views.editar`, `quitar` (GET confirma, POST borra) | Con sesión | GET, POST |
+| `/inventario/<id>/adjuntos/nuevo/` | `inventario.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente` | Con sesión | GET, POST |
 | `/proyectos/`, `/pedidos/` | `core.views.provisional` | Con sesión | GET |
 
@@ -112,6 +114,9 @@ sequenceDiagram
 | `entrar.html`, `bloqueado.html` | Login y bloqueo de `django-axes` |
 | `400`, `403`, `403_csrf`, `404`, `500` | Errores en español, sin detalles internos |
 | `parciales/campo.html`, `resumen_errores.html`, `mensajes.html` | Un campo con su error (también casillas), el resumen de errores (con enlaces a campos y a secciones de filas) y los mensajes |
+| `parciales/migas.html` | Ruta de navegación desde `migas` = [(texto, url)] (`Componente.migas()`) y `actual` |
+| `archivos/parciales/adjuntos.html`, `acciones.html` | "Fotos y documentos" en la ficha del dueño: galería de miniaturas (con su texto alternativo) y tabla de documentos, con descargar, editar y quitar |
+| `archivos/formulario.html`, `quitar.html` | Subir o editar un adjunto (el campo acepta `image/*`: cámara o galería, D-018); confirmar antes de quitar |
 | `parciales/paginacion.html` | Paginación común: enlaces normales que HTMX acelera, conservando los filtros (`{% querystring %}`) |
 | `inventario/lista.html` y `inventario/parciales/` | La lista de inventario y sus fragmentos HTMX (`resultados`, `total`, `lista`) |
 | `inventario/editar.html` | Formulario del componente (D-016): datos y tres secciones de filas (`inventario/formularios.py`: `SECCIONES`, `formsets_de`), con resumen de errores que enlaza a cada sección. Todo o nada, en una transacción |
@@ -146,6 +151,8 @@ sequenceDiagram
 | Imágenes **reprocesadas** desde cero: sin EXIF (ni GPS), orientación aplicada, como máximo 4096 px; bombas de descompresión rechazadas (80 MP) | `archivos/revision.py` (Pillow) |
 | Nombre en disco generado (`adjuntos/AAAA/MM/<uuid>.<ext>`); el del usuario nunca toca el disco | `archivos/models.py` |
 | Adjuntos sin URL pública: solo por vistas con sesión, `Cache-Control: no-store`; SVG y código siempre como descarga | `archivos/views.py`, D-017 |
+| Un archivo de más de 50 MB se corta **mientras llega**: el resto se descarta sin escribirlo en `/tmp` (memoria del contenedor) | `archivos/subidas.py`, `FILE_UPLOAD_HANDLERS` |
+| Texto alternativo obligatorio en imágenes, al subir y al editar (ACC-3) | `archivos/formularios.py` |
 | Archivos con permisos 640 y carpetas 750 | `STORAGES['default']` |
 | PostgreSQL solo en `127.0.0.1` | `compose.yaml` |
 | Sin HTTPS: riesgo aceptado en la red de la casa | [DECISIONES.md](DECISIONES.md#riesgos-aceptados) |
