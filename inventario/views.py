@@ -85,6 +85,7 @@ def componente(request, pk):
             Prefetch('existencias', queryset=existencias),
             Prefetch('compras', queryset=COMPRAS),
             'materiales__proyecto',  # FAC-5: en qué proyectos se usa
+            'citado_en__proyecto',  # BIT-4: qué entradas de bitácora lo citan
         ),
         pk=pk,
     )

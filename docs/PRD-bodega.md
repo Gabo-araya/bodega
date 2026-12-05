@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-039) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-040) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -367,6 +367,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-037 | Ajustes a mano desde la ficha, con un motivo de una lista fija y una nota |
 | D-038 | Etiquetas en los componentes, las mismas de los proyectos |
 | D-039 | Costo de un proyecto con la última compra, todo incluido, por semestre y sin inflación |
+| D-040 | Citas en la bitácora con casillas, con enlaces de ida y vuelta |
 
 ---
 
@@ -439,6 +440,7 @@ Al 2026-12-05, tras la iteración 7 y los primeros pasos de la 8. Los que no apa
 | BIT-1 | Hecho | 5 | Fecha y hora editables; título opcional (si falta, la primera línea del texto) |
 | BIT-2 | Hecho | 5 | Ícono y texto por tipo |
 | BIT-3 | Hecho | 5 | Fotos y archivos en la página de la entrada |
+| BIT-4 | Hecho | 8 | Con casillas en la entrada completa; lo citado muestra las entradas que lo citan (D-040) |
 | BIT-5 | Hecho | 5 | Solo en las entradas de tipo «Error» |
 | BIT-7 | Hecho | 5 | En la entrada y en cada adjunto |
 | BIT-8 | Hecho | 5 | `/bitacora/`, con búsqueda y filtros por tipo, proyecto y publicable (D-028) |

@@ -2,7 +2,7 @@
 
 from django import forms
 from django.db import transaction
-from django.db.models import Max, Sum
+from django.db.models import Max, Q, Sum
 from django.forms import BaseInlineFormSet
 
 from archivos.formularios import RevisaArchivo
@@ -265,20 +265,49 @@ FECHA_Y_HORA = forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-
 LARGO_TITULO_ADJUNTO = Adjunto._meta.get_field('titulo').max_length
 
 
+CITAS = ('componentes', 'objetivos', 'tareas')  # BIT-4, D-040
+
+
 class FormularioEntrada(EstiloBootstrap, forms.ModelForm):
     """La entrada completa. Síntoma, causa y solución solo valen en los errores (el modelo lo
-    revisa en clean)."""
+    revisa en clean). Las citas solo ofrecen lo del mismo proyecto: lo demás no se acepta."""
 
     class Meta:
         model = EntradaBitacora
-        fields = ['fecha', 'tipo', 'titulo', 'texto', 'sintoma', 'causa', 'solucion', 'publicable']
+        fields = [
+            'fecha', 'tipo', 'titulo', 'texto', 'sintoma', 'causa', 'solucion', 'publicable',
+            *CITAS,
+        ]  # fmt: skip
         widgets = {
             'fecha': FECHA_Y_HORA,
             'texto': forms.Textarea(attrs={'rows': 8}),
             'sintoma': forms.Textarea(attrs={'rows': 3}),
             'causa': forms.Textarea(attrs={'rows': 3}),
             'solucion': forms.Textarea(attrs={'rows': 3}),
+            **{campo: forms.CheckboxSelectMultiple for campo in CITAS},
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        proyecto = self.instance.proyecto
+        # Los componentes de sus materiales y los ya citados (aunque ya no sean materiales).
+        citados = self.instance.componentes.all() if self.instance.pk else Componente.objects.none()
+        opciones = {
+            'componentes': Componente.objects.filter(
+                Q(materiales__proyecto=proyecto) | Q(pk__in=citados.values('pk'))
+            )
+            .distinct()
+            .order_by('nombre'),
+            'objetivos': proyecto.objetivos.all(),
+            'tareas': proyecto.tareas.all(),
+        }
+        for campo, consulta in opciones.items():
+            if consulta.exists():
+                self.fields[campo].queryset = consulta
+            else:
+                del self.fields[campo]  # Nada que citar: no se muestra
+        if 'componentes' in self.fields:
+            self.fields['componentes'].label_from_instance = lambda c: c.nombre
 
 
 class FormularioEntradaRapida(RevisaArchivo, EstiloBootstrap, forms.ModelForm):

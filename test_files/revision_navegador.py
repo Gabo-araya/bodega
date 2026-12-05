@@ -407,6 +407,10 @@ def cargar_proyectos_de_prueba():
         solucion='Fuente aparte para la bomba y un condensador de 470 µF',
         publicable=True,
     )
+    # BIT-4: la entrada cita el componente, un objetivo y una tarea.
+    error.componentes.add(Componente.objects.get(nombre='ESP32-C3 SuperMini'))
+    error.objetivos.add(medir)
+    error.tareas.add(Tarea.objects.get(titulo='Probar una semana en la maceta'))
     crear_adjunto(
         SimpleUploadedFile('osciloscopio.png', imagen_de_prueba(640, 480)),
         entrada=error,

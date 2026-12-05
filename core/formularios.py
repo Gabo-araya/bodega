@@ -13,6 +13,7 @@ CLASES_WIDGET = {
     forms.CheckboxInput: 'form-check-input',
     forms.Select: 'form-select',
     forms.SelectMultiple: 'form-select',
+    forms.CheckboxSelectMultiple: 'form-check-input',
 }
 CLASE_POR_DEFECTO = 'form-control'
 

@@ -17,6 +17,19 @@
 
 {# Los títulos del texto quedan bajo el <h1>: empiezan en <h2>. #}
 <div class="contenido-markdown contenido-simple mb-4">{{ entrada.texto|markdown_seguro:2 }}</div>
+{% with componentes=entrada.componentes.all objetivos=entrada.objetivos.all tareas=entrada.tareas.all %}
+{% if componentes or objetivos or tareas %}
+{# BIT-4, D-040 #}
+<section aria-labelledby="titulo-cita" class="mb-4 contenido-simple">
+  <h2 id="titulo-cita" class="h5">Cita</h2>
+  <dl class="mb-0">
+    {% if componentes %}<dt>Componentes</dt><dd><ul class="list-unstyled mb-0">{% for c in componentes %}<li><a class="enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a></li>{% endfor %}</ul></dd>{% endif %}
+    {% if objetivos %}<dt>Objetivos</dt><dd><ul class="list-unstyled mb-0">{% for o in objetivos %}<li><a class="enlace-tactil" href="{% url 'proyectos:objetivos' entrada.proyecto_id %}#objetivo-{{ o.pk }}">{{ o.texto }}</a></li>{% endfor %}</ul></dd>{% endif %}
+    {% if tareas %}<dt>Tareas</dt><dd><ul class="list-unstyled mb-0">{% for t in tareas %}<li><a class="enlace-tactil" href="{% url 'proyectos:objetivos' entrada.proyecto_id %}#tarea-{{ t.pk }}">{{ t.titulo }}</a></li>{% endfor %}</ul></dd>{% endif %}
+  </dl>
+</section>
+{% endif %}
+{% endwith %}
 {% if entrada.sintoma or entrada.causa or entrada.solucion %}
 <section aria-labelledby="titulo-error" class="mb-4 contenido-simple">
   <h2 id="titulo-error" class="h5">El error</h2>

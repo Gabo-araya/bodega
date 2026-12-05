@@ -1,8 +1,9 @@
 {% load proyectos %}
-<li class="list-group-item">
+<li class="list-group-item" id="tarea-{{ t.pk }}">
   <div class="d-flex flex-wrap align-items-baseline gap-2">
     <span class="badge {{ t.estado|clase_avance }}">{{ t.get_estado_display }}</span>
     <span{% if t.estado == 'descartada' %} class="text-body-secondary"{% endif %}>{{ t.titulo }}</span>
   </div>
   {% if t.detalle %}<p class="small text-body-secondary mb-0 mt-1">{{ t.detalle|linebreaksbr }}</p>{% endif %}
+  {% include 'proyectos/parciales/citado_en.html' with entradas=t.citada_en.all %}
 </li>

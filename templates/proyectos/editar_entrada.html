@@ -20,6 +20,17 @@
     {% include 'parciales/campo.html' with campo=formulario.publicable %}
   </fieldset>
 
+  {# BIT-4, D-040: solo lo del proyecto; sin nada que citar, la sección no aparece. #}
+  {% if formulario.componentes or formulario.objetivos or formulario.tareas %}
+  <fieldset class="mb-3">
+    <legend class="h5">Lo que cita</legend>
+    <p class="small text-body-secondary">Componentes de los materiales, objetivos y tareas del proyecto. Cada uno mostrará las entradas que lo citan.</p>
+    {% if formulario.componentes %}{% include 'parciales/casillas.html' with campo=formulario.componentes %}{% endif %}
+    {% if formulario.objetivos %}{% include 'parciales/casillas.html' with campo=formulario.objetivos %}{% endif %}
+    {% if formulario.tareas %}{% include 'parciales/casillas.html' with campo=formulario.tareas %}{% endif %}
+  </fieldset>
+  {% endif %}
+
   <fieldset class="mb-3">
     <legend class="h5">Si es un error</legend>
     <p class="small text-body-secondary">Solo para las entradas de tipo «Error»: sirven para escribir después lo que salió mal.</p>

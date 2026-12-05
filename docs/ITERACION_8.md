@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-05 |
-| **Decisiones** | D-036, D-037, D-038, D-039 |
+| **Decisiones** | D-036, D-037, D-038, D-039, D-040 |
 
 ## Objetivo
 
@@ -28,9 +28,8 @@ Que lo registrado **siga siendo cierto** (ajustes a mano con su motivo) y comple
 4. **Etiquetas en los componentes,** las mismas de los proyectos → D-038.
 5. **Costo de un proyecto:** con la última compra de cada componente, todo incluido (envío e impuestos repartidos según lo pagado en pesos); todos los materiales, desglosados por situación; en la pestaña Materiales, y el total en el Resumen. **Sin lidiar con la inflación:** cada precio queda asociado al semestre de su compra; y que sea lo más genérico posible → D-039.
 
-6. **Citas en la bitácora:** se eligen en el formulario de la entrada completa (componentes de los materiales, tareas y objetivos), se ven como enlaces en la entrada, y lo citado muestra las entradas que lo citan → se registra en el paso 5.
-
-Antes del paso 6 queda una pregunta: cómo se ven los diagramas sin JavaScript.
+6. **Citas en la bitácora:** se eligen en el formulario de la entrada completa (componentes de los materiales, tareas y objetivos), se ven como enlaces en la entrada, y lo citado muestra las entradas que lo citan → D-040.
+7. **Diagramas Mermaid en el navegador:** la biblioteca servida desde Bodega, solo en las páginas con un diagrama y con el tema claro u oscuro; sin JavaScript se ve el código; el artículo exportado conserva el bloque para el blog → se registra en el paso 6.
 
 ## Plan por pasos
 
@@ -40,7 +39,7 @@ Antes del paso 6 queda una pregunta: cómo se ven los diagramas sin JavaScript.
 | 2 | Filtro de factibilidad en la lista de proyectos (FAC-2) | Hecho |
 | 3 | Etiquetas en los componentes (CAT-4) | Hecho |
 | 4 | Costo estimado de un proyecto (PRY-6) | Hecho |
-| 5 | Citas en la bitácora (BIT-4) | Pendiente |
+| 5 | Citas en la bitácora (BIT-4) | Hecho |
 | 6 | Diagramas Mermaid (DOC-4) | Pendiente |
 | 7 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -82,3 +81,12 @@ Antes del paso 6 queda una pregunta: cómo se ven los diagramas sin JavaScript.
 - **Consultas:** una sola para los precios de todos los materiales.
 - **Revisión en navegador:** 199 páginas, 0 problemas; capturas revisadas (Materiales en oscuro y en el celular, Resumen en claro).
 - **Tests:** 568 pasan (7 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 5 — Citas en la bitácora
+
+- **Archivos:** `proyectos/models.py` (`EntradaBitacora.componentes`, `.objetivos`, `.tareas`), migración `proyectos/0003`, `proyectos/formularios.py` (`FormularioEntrada` con las citas del proyecto), `proyectos/views.py` (la entrada y la pestaña Objetivos traen las citas), `inventario/views.py` (la ficha trae las entradas que citan el componente), `core/formularios.py` (casillas con la clase de Bootstrap); plantillas `parciales/casillas.html` (nueva: un grupo de casillas con su leyenda), `proyectos/parciales/citado_en.html` (nueva), `proyectos/{editar_entrada,entrada,objetivos}.html`, `proyectos/parciales/{tarea,proyectos_de_componente}.html`; `test_files/test_iteracion_8_citas.py`; `test_files/revision_navegador.py` (la entrada del error cita el ESP32, un objetivo y una tarea).
+- **Qué hace:** la entrada completa tiene «Lo que cita», con casillas para los componentes de los materiales, los objetivos y las tareas del proyecto. La entrada muestra «Cita» con enlaces (a la ficha, o al objetivo o la tarea dentro de su pestaña). La ficha del componente muestra «En la bitácora» con las entradas que lo citan, de cualquier proyecto; cada objetivo y tarea, «En la bitácora: …».
+- **Seguridad:** el formulario solo ofrece lo del mismo proyecto, y lo ajeno no se acepta aunque se envíe a mano (test). Un componente citado sigue apareciendo aunque ya no sea material. Sin nada que citar, la sección no aparece.
+- **Accesibilidad:** cada grupo de casillas es un `fieldset` con su leyenda dentro del grupo «Lo que cita»; cada tarea tiene un `id` para llegar a ella desde la cita.
+- **Revisión en navegador:** 199 páginas, 0 problemas; capturas revisadas (el formulario en oscuro, la entrada en claro).
+- **Tests:** 577 pasan (7 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.

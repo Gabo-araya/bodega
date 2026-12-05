@@ -25,6 +25,7 @@
       <span>{{ o.texto }}</span>
     </h3>
     {% if o.nota_resultado %}<p class="mb-2"><span class="fw-semibold">Cómo resultó:</span> {{ o.nota_resultado|linebreaksbr }}</p>{% endif %}
+    {% with entradas=o.citado_en.all %}{% if entradas %}<div class="mb-2">{% include 'proyectos/parciales/citado_en.html' %}</div>{% endif %}{% endwith %}
     {% if tareas %}
     <ul class="list-group list-group-flush" aria-label="Tareas del objetivo">
       {% for t in tareas %}{% include 'proyectos/parciales/tarea.html' %}{% endfor %}

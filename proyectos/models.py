@@ -231,6 +231,16 @@ class EntradaBitacora(ModeloBase):
     publicable = models.BooleanField(
         'publicable', default=False, help_text='Puede salir en un artículo del blog.'
     )
+    # BIT-4, D-040: lo que la entrada cita, del mismo proyecto (lo revisa el formulario).
+    componentes = models.ManyToManyField(
+        'inventario.Componente', verbose_name='componentes', blank=True, related_name='citado_en'
+    )
+    objetivos = models.ManyToManyField(
+        Objetivo, verbose_name='objetivos', blank=True, related_name='citado_en'
+    )
+    tareas = models.ManyToManyField(
+        Tarea, verbose_name='tareas', blank=True, related_name='citada_en'
+    )
 
     class Meta:
         verbose_name = 'entrada de bitácora'

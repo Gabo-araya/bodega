@@ -125,7 +125,8 @@ def objetivos(request, pk):
         pk,
         'Objetivos y tareas',
         'proyectos/objetivos.html',
-        Proyecto.objects.prefetch_related('objetivos', 'tareas'),
+        # BIT-4: con las entradas que citan cada objetivo y tarea.
+        Proyecto.objects.prefetch_related('objetivos__citado_en', 'tareas__citada_en'),
         plan=_plan,
     )
 
@@ -321,8 +322,12 @@ def _entrada(pk, entrada_pk, consulta=EntradaBitacora.objects):
 
 @require_GET
 def entrada(request, pk, entrada_pk):
-    """Una entrada con sus fotos y archivos."""
-    e = _entrada(pk, entrada_pk, EntradaBitacora.objects.prefetch_related('adjuntos'))
+    """Una entrada con sus fotos y archivos, y lo que cita (BIT-4)."""
+    e = _entrada(
+        pk,
+        entrada_pk,
+        EntradaBitacora.objects.prefetch_related('adjuntos', 'componentes', 'objetivos', 'tareas'),
+    )
     contexto = {
         'entrada': e,
         'migas': e.migas()[:-1],
