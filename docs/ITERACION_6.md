@@ -32,7 +32,7 @@ Respuestas a las preguntas del cierre de la iteración 5:
 |---|---|---|
 | 1 | Resaltado de código en todo el Markdown (BIT-6, D-031) | Hecho |
 | 2 | El artículo: reunir lo publicable de un proyecto y la vista previa (BLG-2, BLG-4) | Hecho |
-| 3 | Exportar el `.zip` con Markdown, HTML e imágenes (BLG-1, BLG-3, D-030) | Pendiente |
+| 3 | Exportar el `.zip` con Markdown, HTML e imágenes (BLG-1, BLG-3, D-030) | Hecho |
 | 4 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -55,3 +55,13 @@ Respuestas a las preguntas del cierre de la iteración 5:
 - **Una sola plantilla** (`articulo/cuerpo.html`) para la vista previa y para la exportación del paso 3: los niveles de título son un parámetro. En la vista previa empiezan en `<h3>`, bajo el nombre del proyecto; en la exportación, en `<h1>`.
 - **Revisión en navegador:** 180 páginas, 0 problemas. En la primera captura los títulos de sección se veían como texto común y las fotos ocupaban toda la pantalla: la vista previa tiene ahora sus propios tamaños de título y fotos de hasta 24 rem de alto.
 - **Tests:** 472 pasan (9 nuevos); `ruff` limpio; `check --deploy` sin avisos; sin migraciones.
+
+### Paso 3 — Exportar el artículo
+
+- **Archivos:** `proyectos/articulo.py` (`markdown`, `html`, `exportar`, `nombre_zip`, `ruta_exportada`), `proyectos/views.py` (`exportar_articulo`), `proyectos/urls.py`, `core/textos.py` (`correr_titulos_markdown`); plantillas `proyectos/articulo/documento.html` y `articulo.css`, y el botón en `proyectos/articulo.html`; `test_files/test_iteracion_6_exportar.py`; `revision_navegador.py`.
+- **El `.zip`** (`<proyecto>-articulo-<fecha>.zip`): `articulo.md`, `articulo.html`, `articulo.css`, `codigo.css` e `imagenes/`, con las fotos publicables tal como se guardaron (ya sin metadatos, D-017) y nombres legibles (`caida-de-tension-12.jpg`). Markdown y HTML las enlazan con rutas relativas.
+- **`articulo.md`:** *front matter* genérico (`title`, `date`, `tags`, `summary`, `image`, `image_alt`, `draft: true`), con los textos en JSON, que también es YAML válido: comillas o dos puntos en un nombre no lo rompen. Sin `#` de título (va en el *front matter*); las secciones en `##`, las entradas en `###` y los títulos del texto de cada entrada desde `####`, sin tocar los `#` de un bloque de código. Las tablas escapan `|`.
+- **`articulo.html`:** un documento completo con `<main>` y `<article>`, generado con la misma plantilla que la vista previa (`cuerpo.html`), código coloreado y nada que apunte a Bodega. `articulo.css` es lo mínimo para leerlo por sí solo; el blog usará sus propios estilos.
+- **Sin nada que publicar** no se muestra el botón, y la ruta avisa y vuelve a la vista previa.
+- **Revisión en navegador:** 182 páginas, 0 problemas. Sin JavaScript se descarga el `.zip` y se revisa que traiga el Markdown, el HTML y las fotos; después, ese HTML se descomprime, se sirve por HTTP y pasa por axe en escritorio y celular. axe pidió un `<main>` en el HTML exportado.
+- **Tests:** 488 pasan (16 nuevos); `ruff` limpio; `check --deploy` sin avisos; sin migraciones.

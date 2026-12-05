@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Prefetch
-from django.http import HttpResponse
+from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -385,6 +385,23 @@ def articulo(request, pk):
         articulo=blog.armar,
         niveles=NIVELES_VISTA_PREVIA,
     )
+
+
+@require_GET
+def exportar_articulo(request, pk):
+    """BLG-1, BLG-3: el .zip con el artículo en Markdown y HTML, y sus fotos (D-030)."""
+    proyecto = get_object_or_404(blog.consulta(), pk=pk)
+    if blog.armar(proyecto).vacio:
+        messages.info(request, 'Todavía no hay qué publicar en este proyecto.')
+        return redirect('proyectos:articulo', pk=pk)
+    respuesta = FileResponse(
+        blog.exportar(proyecto),
+        as_attachment=True,
+        filename=blog.nombre_zip(proyecto),
+        content_type='application/zip',
+    )
+    respuesta['Cache-Control'] = 'no-store'
+    return respuesta
 
 
 @require_GET

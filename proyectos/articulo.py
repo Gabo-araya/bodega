@@ -8,14 +8,25 @@ como vista previa y lo exportan. Entra solo lo publicable (BLG-2):
   agrupadas por tipo, con sus fotos publicables;
 - fotos: la portada y las demás fotos del proyecto, si son publicables.
 Las tareas, las notas de los materiales y los archivos que no son fotos no entran.
+
+`exportar()` arma el .zip (BLG-1, BLG-3, D-030): articulo.md (Markdown con front matter),
+articulo.html (el mismo artículo, con la plantilla de la vista previa), articulo.css (lo mínimo
+para leerlo por sí solo), codigo.css y las fotos en
+imagenes/, enlazadas con rutas relativas. Las fotos ya se guardaron sin metadatos (D-017).
 """
 
+import json
+import shutil
+import tempfile
+import zipfile
 from dataclasses import dataclass, field
 
 from django.db.models import Prefetch
-from django.utils import timezone
+from django.template.loader import render_to_string
+from django.utils import dateformat, timezone
 from django.utils.text import slugify
 
+from core.textos import correr_titulos_markdown, css_del_codigo
 from proyectos.models import EntradaBitacora, Material, Proyecto, TipoEntrada
 
 # El orden de las secciones del artículo, con su título.
@@ -83,6 +94,10 @@ class Articulo:
     imagenes: list = field(default_factory=list)  # Todas, para exportarlas
 
     @property
+    def etiquetas(self):
+        return [e.nombre for e in self.proyecto.etiquetas.all()]
+
+    @property
     def entradas_dentro(self):
         return sum(len(entradas) for _, entradas in self.secciones)
 
@@ -129,3 +144,123 @@ def armar(proyecto, src=None):
         portada_fuera=bool(proyecto.portada) and portada is None,
         imagenes=imagenes,
     )
+
+
+# --- Exportación (BLG-1, BLG-3, D-030) ---
+
+CARPETA_IMAGENES = 'imagenes'
+# Niveles de título del HTML exportado: el artículo es la página entera.
+NIVELES_EXPORTACION = {'titulo': 1, 'seccion': 2, 'entrada': 3, 'texto': 4}
+TAMANO_EN_MEMORIA = 10 * 1024 * 1024  # Más grande, el .zip se arma en /tmp
+
+
+def ruta_exportada(adjunto):
+    return f'{CARPETA_IMAGENES}/{nombre_imagen(adjunto)}'
+
+
+def _yaml(valor):
+    """Un texto o una lista en JSON, que también es YAML válido: comillas, dos puntos o saltos
+    de línea en el texto no rompen el front matter."""
+    return json.dumps(valor, ensure_ascii=False)
+
+
+def _imagen_md(i):
+    alt = i.alt.replace('[', '\\[').replace(']', '\\]')
+    titulo = i.titulo.replace('"', '\\"')
+    return f'![{alt}]({i.src} "{titulo}")'
+
+
+def _celda(texto):
+    return str(texto).replace('|', '\\|').replace('\n', ' ')
+
+
+def _fecha(valor):
+    return dateformat.format(timezone.localtime(valor), r'j \d\e F \d\e Y')
+
+
+def markdown(articulo):
+    """articulo.md: front matter genérico (title, date, tags, summary, image) y el cuerpo. Sin
+    título <h1>: el título va en el front matter, como lo esperan los generadores de blogs."""
+    a, p = articulo, articulo.proyecto
+    lineas = [
+        '---',
+        f'title: {_yaml(p.nombre)}',
+        f'date: {a.fecha:%Y-%m-%d}',
+        f'tags: {_yaml(a.etiquetas)}',
+        f'summary: {_yaml(p.resumen)}',
+    ]
+    if a.portada:
+        lineas += [f'image: {_yaml(a.portada.src)}', f'image_alt: {_yaml(a.portada.alt)}']
+    lineas += ['draft: true', '---', '']
+    if a.portada:
+        lineas += [_imagen_md(a.portada), '']
+    if p.descripcion:
+        lineas += [correr_titulos_markdown(p.descripcion.strip(), 2), '']
+    if a.objetivos:
+        lineas += ['## Objetivos', '']
+        for o in a.objetivos:
+            resultado = f'. {" ".join(o.nota_resultado.split())}' if o.nota_resultado else ''
+            lineas.append(f'- **{o.get_estado_display()}:** {o.texto}{resultado}')
+        lineas.append('')
+    if a.materiales:
+        lineas += ['## Materiales', '', '| Componente | Cantidad | Para qué |', '|---|---|---|']
+        lineas += [
+            f'| {_celda(m.componente.nombre)} | {m.cantidad} | {_celda(m.rol)} |'
+            for m in a.materiales
+        ]
+        lineas.append('')
+    for titulo, entradas in a.secciones:
+        lineas += [f'## {titulo}', '']
+        for x in entradas:
+            e = x.entrada
+            lineas += [f'### {e}', '', f'*{_fecha(e.fecha)}*', '']
+            if e.texto_mas_que_resumen:
+                lineas += [correr_titulos_markdown(e.texto.strip(), 4), '']
+            for campo, nombre in (
+                ('sintoma', 'Síntoma'),
+                ('causa', 'Causa'),
+                ('solucion', 'Solución'),
+            ):
+                if valor := getattr(e, campo).strip():
+                    lineas += [f'**{nombre}:** {valor}', '']
+            lineas += [linea for i in x.imagenes for linea in (_imagen_md(i), '')]
+    if a.galeria:
+        lineas += ['## Fotos', '']
+        lineas += [linea for i in a.galeria for linea in (_imagen_md(i), '')]
+    return '\n'.join(lineas).rstrip() + '\n'
+
+
+def html(articulo):
+    """articulo.html: un documento completo, con la misma plantilla que la vista previa."""
+    return render_to_string(
+        'proyectos/articulo/documento.html',
+        {'articulo': articulo, 'niveles': NIVELES_EXPORTACION},
+    )
+
+
+def nombre_zip(proyecto):
+    return f'{slugify(proyecto.nombre) or "proyecto"}-articulo-{timezone.localdate():%Y-%m-%d}.zip'
+
+
+def exportar(proyecto):
+    """El .zip del artículo de `proyecto` (traído con consulta()), listo para leer desde el
+    comienzo. Hasta 10 MB se arma en memoria; más grande, en un archivo temporal que se borra
+    al cerrarlo."""
+    articulo = armar(proyecto, src=ruta_exportada)
+    salida = tempfile.SpooledTemporaryFile(max_size=TAMANO_EN_MEMORIA)
+    with zipfile.ZipFile(salida, 'w', zipfile.ZIP_DEFLATED) as zip_:
+        zip_.writestr('articulo.md', markdown(articulo))
+        zip_.writestr('articulo.html', html(articulo))
+        zip_.writestr('articulo.css', render_to_string('proyectos/articulo/articulo.css'))
+        zip_.writestr('codigo.css', css_del_codigo())
+        for imagen in articulo.imagenes:
+            # Las fotos ya vienen comprimidas: se guardan tal cual.
+            with (
+                imagen.adjunto.archivo.open('rb') as origen,
+                zip_.open(
+                    zipfile.ZipInfo(imagen.src, articulo.fecha.timetuple()[:6]), 'w'
+                ) as destino,
+            ):
+                shutil.copyfileobj(origen, destino)
+    salida.seek(0)
+    return salida

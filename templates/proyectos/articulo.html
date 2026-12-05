@@ -13,6 +13,10 @@
         <li>Fotos: {{ articulo.imagenes|length }} {% if articulo.imagenes|length == 1 %}entra{% else %}entran{% endif %}{% if articulo.fotos_fuera %}; {{ articulo.fotos_fuera }} no {% if articulo.fotos_fuera == 1 %}es publicable{% else %}son publicables{% endif %}{% endif %}.</li>
         {% if articulo.portada_fuera %}<li>La portada no es publicable: el artículo sale sin portada.</li>{% endif %}
       </ul>
+      {% if not articulo.vacio %}
+      <p class="mt-3 mb-2"><a class="btn btn-primary" href="{% url 'proyectos:exportar_articulo' proyecto.pk %}" download><i class="bi bi-file-earmark-zip" aria-hidden="true"></i> Exportar (.zip)</a></p>
+      <p class="small">Un archivo con el artículo en Markdown y en HTML, y sus fotos en una carpeta al lado.</p>
+      {% endif %}
       <p class="small mt-2 mb-0">Para sumar algo, márquelo como publicable en la <a href="{% url 'proyectos:bitacora' proyecto.pk %}">bitácora</a> o en los <a href="{% url 'proyectos:archivos' proyecto.pk %}">archivos</a>.</p>
     </section>
   </div>

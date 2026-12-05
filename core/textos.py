@@ -22,6 +22,8 @@ from pygments.token import STANDARD_TYPES
 # saltos de nivel (WCAG 1.3.1).
 NIVEL_TITULOS = 3
 TITULO = re.compile(r'<(/?)h([1-6])\b')
+TITULO_MD = re.compile(r'^(#{1,6})(?=\s|$)')  # Título ATX: «## Texto»
+CERCA_MD = re.compile(r'^ {0,3}(`{3,}|~{3,})')  # Apertura o cierre de un bloque de código
 
 ETIQUETAS = {
     'p', 'br', 'hr', 'strong', 'em', 'del', 'sub', 'sup', 'code', 'pre', 'blockquote',
@@ -92,3 +94,26 @@ def css_del_codigo():
         partes += formato.get_background_style_defs(selector)
         partes += formato.get_token_style_defs(selector)
     return '\n'.join(partes) + '\n'
+
+
+def correr_titulos_markdown(texto, nivel):
+    """Como _ajustar_titulos, pero sobre el Markdown mismo (para exportarlo): el título más alto
+    del texto queda en `nivel` (máximo ######). Las líneas dentro de un bloque de código no se
+    tocan: en un script, «# comentario» no es un título."""
+    lineas = texto.splitlines()
+    titulos, cerca = [], None
+    for i, linea in enumerate(lineas):
+        if m := CERCA_MD.match(linea):
+            marca = m[1]
+            if cerca is None:
+                cerca = marca
+            elif marca[0] == cerca[0] and len(marca) >= len(cerca):
+                cerca = None
+        elif cerca is None and (m := TITULO_MD.match(linea)):
+            titulos.append((i, len(m[1])))
+    if not titulos:
+        return texto
+    desplazamiento = nivel - min(n for _, n in titulos)
+    for i, n in titulos:
+        lineas[i] = '#' * min(n + desplazamiento, 6) + lineas[i][n:]
+    return '\n'.join(lineas)

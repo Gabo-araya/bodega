@@ -17,6 +17,8 @@ Qué hace (metodología §7 y §10):
 Sale con código 0 solo si no encontró ningún problema.
 """
 
+import functools
+import http.server
 import io
 import json
 import os
@@ -25,9 +27,12 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -686,7 +691,7 @@ def revisar_teclado_y_tema(page, revisor, modo):
         revisor.anotar(modo, 'inicio', 'tema', 'el tema elegido no se conserva al recargar')
 
 
-def revisar_sin_javascript(navegador, revisor, clave):
+def revisar_sin_javascript(navegador, revisor, clave, carpeta):
     """Mejora progresiva: sin JavaScript se entra, se navega y el botón de tema no aparece."""
     modo = MODOS[0]
     contexto, page, errores = abrir_contexto(navegador, modo, javascript=False)
@@ -771,6 +776,19 @@ def revisar_sin_javascript(navegador, revisor, clave):
     ).evaluate('img => img.complete && img.naturalWidth > 0'):
         revisor.anotar('sin-js', 'bitacora', 'funcional', 'no se pudo anotar con foto')
 
+    # Exportar el artículo del riego sin JavaScript (BLG-1, BLG-3): el .zip queda en `carpeta`
+    # para revisar después el HTML exportado.
+    page.goto(f'{URL}/proyectos/1/articulo/')
+    with page.expect_download() as descarga:
+        page.click('a:has-text("Exportar (.zip)")')
+    descarga.value.save_as(carpeta / 'articulo.zip')
+    with zipfile.ZipFile(carpeta / 'articulo.zip') as zip_:
+        nombres = set(zip_.namelist())
+    if not {'articulo.md', 'articulo.html'} <= nombres or not any(
+        n.startswith('imagenes/') for n in nombres
+    ):
+        revisor.anotar('sin-js', 'exportar-articulo', 'funcional', sorted(nombres))
+
     # Objetivos de un proyecto sin JavaScript.
     page.goto(f'{URL}/proyectos/2/objetivos/editar/')
     page.fill('#id_objetivos-0-texto', 'Medir temperatura y presión')
@@ -799,6 +817,34 @@ def revisar_sin_javascript(navegador, revisor, clave):
     contexto.close()
 
 
+def revisar_articulo_exportado(navegador, revisor, ruta_zip):
+    """El HTML exportado (D-030) también se lee bien: axe, sin desplazamiento y con sus fotos.
+    Se sirve por HTTP desde la carpeta descomprimida, como lo serviría el blog (desde file://, el
+    navegador no deja que axe lea las hojas de estilo)."""
+    if not ruta_zip.exists():
+        return  # Ya se anotó en el recorrido sin JavaScript
+    carpeta = ruta_zip.parent / 'articulo'
+    with zipfile.ZipFile(ruta_zip) as zip_:
+        zip_.extractall(carpeta)
+
+    class Silencioso(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    servidor = http.server.ThreadingHTTPServer(
+        ('127.0.0.1', 0), functools.partial(Silencioso, directory=carpeta)
+    )
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    try:
+        for modo in (MODOS[0], MODOS[2]):  # Sin tema oscuro: el archivo no tiene ese tema
+            contexto, page, errores = abrir_contexto(navegador, modo)
+            page.goto(f'http://127.0.0.1:{servidor.server_port}/articulo.html')
+            revisor.revisar(page, modo.nombre, 'articulo-exportado', errores)
+            contexto.close()
+    finally:
+        servidor.shutdown()
+
+
 # --- Programa ---
 
 
@@ -813,7 +859,9 @@ def main():
             navegador = p.chromium.launch()
             for modo in MODOS:
                 revisar_modo(navegador, revisor, modo, clave)
-            revisar_sin_javascript(navegador, revisor, clave)
+            with tempfile.TemporaryDirectory() as carpeta:
+                revisar_sin_javascript(navegador, revisor, clave, Path(carpeta))
+                revisar_articulo_exportado(navegador, revisor, Path(carpeta) / 'articulo.zip')
             navegador.close()
     finally:
         servidor.terminate()

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+{# El artículo exportado (D-030): un HTML genérico, sin nada de Bodega; los .css van al lado. #}
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ articulo.proyecto.nombre }}</title>
+  {% if articulo.proyecto.resumen %}<meta name="description" content="{{ articulo.proyecto.resumen }}">{% endif %}
+  <link rel="stylesheet" href="articulo.css">
+  <link rel="stylesheet" href="codigo.css">
+</head>
+<body>
+<main>
+<article>
+{% include 'proyectos/articulo/cuerpo.html' with n=niveles %}
+</article>
+</main>
+</body>
+</html>

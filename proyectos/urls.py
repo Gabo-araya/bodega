@@ -29,6 +29,7 @@ urlpatterns = [
     ),
     path('<int:pk>/archivos/', views.archivos_proyecto, name='archivos'),
     path('<int:pk>/articulo/', views.articulo, name='articulo'),
+    path('<int:pk>/articulo/exportar/', views.exportar_articulo, name='exportar_articulo'),
     path('<int:pk>/editar/', views.editar, name='editar'),
     path('<int:pk>/adjuntos/nuevo/', views.agregar_adjunto, name='agregar_adjunto'),
 ]
