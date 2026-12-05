@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-05 |
+| **Estado** | Cerrada el 2026-12-05 |
 | **Decisiones** | D-033, D-034, D-035 |
 
 ## Objetivo
@@ -22,11 +22,11 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 ## Decisiones del usuario
 
 1. **Paleta del tema claro:** toda la interfaz, el durazno como fondo con texto oscuro, y los tonos a criterio mientras cumplan AA → D-032 (reemplaza a D-031), que después pasó a D-034.
-5. **Paleta del tema oscuro, sobria,** elegida entre las de una imagen del mismo libro → D-034 (reemplaza a D-032).
-6. **Menú de hamburguesa en el celular:** sí, con `<details>` sin JavaScript y la sección actual en el botón, dentro del paso 4 → D-035.
 2. **Buscar sin importar tildes**, también en las listas → D-033.
 3. **La búsqueda global incluye títulos de adjuntos y especificaciones** → D-033.
 4. **CSV del inventario: una fila por componente**, con una columna de ubicaciones → D-033.
+5. **Paleta del tema oscuro, sobria,** elegida entre las de una imagen del mismo libro → D-034 (reemplaza a D-032).
+6. **Menú de hamburguesa en el celular:** sí, con `<details>` sin JavaScript y la sección actual en el botón, dentro del paso 4 → D-035.
 
 ## Plan por pasos
 
@@ -37,7 +37,7 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 | 3 | Búsqueda global desde el menú, con adjuntos y especificaciones (BUS-1, BUS-3) | Hecho |
 | 4 | Inicio: proyectos en curso, últimas entradas, pedidos en camino, bajo su mínimo y proyectos que se pueden armar (BUS-2); menú plegable en el celular (D-035) | Hecho |
 | 5 | Inventario en CSV con los filtros de la pantalla (INV-8) | Hecho |
-| 6 | Revisión en navegador, documentación y cierre | Pendiente |
+| 6 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -88,3 +88,38 @@ Que los temas claro y oscuro tengan los colores que eligió el usuario y que tod
 - **Seguridad (SEG-5):** las celdas que Excel tomaría por fórmula (`=`, `+`, `-`, `@`) llevan un apóstrofo; `Cache-Control: no-store`; solo GET y con sesión. Consultas fijas, no una por fila.
 - **Revisión en navegador:** 192 páginas, 0 problemas; el recorrido sin JavaScript descarga el CSV de «resistencia» y revisa que traiga las 30, no solo una página.
 - **Tests:** 532 pasan (11 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 6 — Cierre
+
+- **Verificación de punta a punta** con la imagen tal como queda: 532 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes, `check --deploy` sin avisos, contenedores sanos y la extensión `unaccent` 1.1 instalada en la base real. Desde la IP del WiFi, el inicio, `/buscar/` y `/inventario/csv/` piden sesión; `paleta.css` se sirve como estático. Revisión en navegador sin problemas: 192 páginas en tres modos, el menú plegable abierto en el celular, el recorrido sin JavaScript (que ahora descarga el CSV del inventario) y el artículo exportado.
+- **Lectura de seguridad de la búsqueda:** el texto se corta a 100 caracteres, viaja por GET (no cambia nada) y se escapa al mostrarse (test con `<script>`). Los comodines de SQL se toman como texto: en la base real, `%` y `__` no encuentran nada. Una consulta por grupo y hasta 10 resultados por grupo: buscar no puede pedir toda la base de una vez. Los archivos encontrados llevan a la ficha de su dueño, no al archivo, que se sigue entregando solo con sesión (DOC-5).
+- **Documentos:** PRD (§12 y §13: BUS-1…3, INV-8 y SEG-5 hechos), ARQUITECTURA, HISTORIAL, README y este documento.
+
+## Resultado de la iteración
+
+Bodega tiene **los colores del usuario** en sus dos temas, con contraste AA medido en cada página y un estilo de código para cada uno. Todo **se encuentra**: la búsqueda global llega a componentes, especificaciones, proyectos, bitácora, pedidos y archivos sin importar tildes, y las listas también buscan sin tildes. El **inicio** cuenta qué está pasando en el taller y qué se puede armar hoy. El **inventario se descarga en CSV** con los filtros de la pantalla. En el celular, el menú se pliega y deja la pantalla al contenido. Quedaron como piezas comunes `core.listas.contiene` (buscar sin tildes), `core/csv_excel.py` (el CSV para Excel de cualquier lista), `proyectos.servicios.armables` (la factibilidad de muchos proyectos en dos consultas) y `parciales/menu.html`.
+
+Conviene saber: «se pueden armar ahora» evalúa cada proyecto por separado, así que dos pueden aparecer aunque compitan por las mismas piezas (la página lo dice). Y la búsqueda no ordena por relevancia: dentro de cada grupo va por nombre o por fecha.
+
+## Propuesta para la iteración siguiente
+
+**Iteración 8 — Cuidar el inventario:** que lo registrado siga siendo cierto y que no se pierda.
+
+- **Respaldos automáticos** (OPE-1, **imprescindible** y hoy solo documentado): la base y la carpeta de archivos, con rotación y una restauración de prueba.
+- **Ajustes a mano** (INV-5): «se perdió, se quemó, se regaló» desde la ficha del componente, con su motivo, sobre el `AjusteInventario` que ya existe.
+- **Devolver al inventario** lo asignado o instalado al desmontar o abandonar un proyecto (PRY-8).
+- **Filtro «se puede armar ahora / falta poco / falta mucho»** en la lista de proyectos (FAC-2), con `armables` de esta iteración.
+- **Calificar una compra** (COM-6) para recordar a qué vendedor no volver.
+
+Preguntas para el usuario antes de empezar:
+
+1. **¿Dónde quedan los respaldos?** Por ejemplo, otra carpeta del mismo disco, un disco USB o un servidor de la red. ¿Cada cuánto, y cuántos se guardan? Se propone uno diario a las 3 de la mañana, guardando 7 diarios y 4 semanales.
+2. **Desmontar un proyecto:** ¿lo instalado vuelve como «usado» y lo asignado simplemente se libera? ¿Se pregunta pieza por pieza o todo de una vez?
+3. **Calificar una compra:** ¿por pedido o por cada línea? Un pedido puede traer una pieza buena y otra falsa.
+
+Ideas para más adelante, sin iteración asignada:
+
+- **Etiquetas en los componentes** (CAT-4), como las de los proyectos.
+- **Costo estimado de un proyecto** (PRY-6) con los precios de compra.
+- **Diagramas Mermaid** en el Markdown (DOC-4) y la **galería** por proyecto y componente (DOC-7).
+- **Citar** componentes, tareas u objetivos desde una entrada (BIT-4) y **registrar la publicación** de un artículo (BLG-5).

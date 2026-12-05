@@ -377,7 +377,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **4** ✔ | Proyectos: ficha con pestañas, objetivos, tareas, lista de materiales, factibilidad y **lista de compras**; además, descargar la base en SQLite (D-027) | PRY-1…5, PRY-7, FAC-1, FAC-3, FAC-5, FAC-6, INV-4, INV-7 |
 | **5** ✔ | Bitácora con entrada rápida y una página de todas las bitácoras (D-028) | BIT-1…3, BIT-5, BIT-7…9 |
 | **6** ✔ | Exportación al blog con vista previa y resaltado de código (D-029, D-030, D-034) | BLG-1…4, BIT-6 |
-| **7** | Temas claro y oscuro con paletas del usuario (D-034); encontrar: búsqueda global sin tildes, inicio, menú plegable en el celular y exportación del inventario en CSV (D-029, D-033, D-035) | UI-2, BUS-1…3, INV-8, SEG-5 |
+| **7** ✔ | Temas claro y oscuro con paletas del usuario (D-034); encontrar: búsqueda global sin tildes, inicio, menú plegable en el celular y exportación del inventario en CSV (D-029, D-033, D-035) | UI-2, BUS-1…3, INV-8, SEG-5 |
 | Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock | D |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
@@ -397,11 +397,11 @@ Al 2026-12-05, tras la iteración 6. Los que no aparecen están **pendientes**.
 | SEG-3 | Hecho | 1 | `CampoURL`; enlaces externos con `rel="noopener noreferrer"` |
 | SEG-4 | Hecho | 2 | `archivos/revision.py`; además, corte por tamaño mientras el archivo llega |
 | SEG-6 | Hecho | 0–5 | Usuarios, grupos, inventario, adjuntos, compras, proyectos y bitácora |
-| ACC-1 | Hecho | 0–6 | Se revisa en cada iteración |
-| ACC-2 | Hecho | 0–6 | Se revisa en cada iteración |
+| ACC-1 | Hecho | 0–7 | Se revisa en cada iteración |
+| ACC-2 | Hecho | 0–7 | Se revisa en cada iteración |
 | ACC-3 | Hecho | 2, 5 | Al subir y al editar; también en la foto de la entrada rápida |
 | UI-1 | Hecho | 0 | |
-| UI-2 | Hecho | 0–6 | |
+| UI-2 | Hecho | 0–7 | Desde la iteración 7, el menú se pliega en el celular (D-035) |
 | OPE-1 | Parcial | 0 | Documentado y probado en `OPERACION.md`; falta automatizarlo y elegir el disco de destino |
 | OPE-2 | Hecho | 0 | |
 | CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
@@ -452,3 +452,8 @@ Al 2026-12-05, tras la iteración 6. Los que no aparecen están **pendientes**.
 | DOC-3 | Hecho | 2 | Además, máximo 4096 px |
 | DOC-5 | Hecho | 2 | |
 | DOC-6 | Hecho | 2 | También el código y los archivos de Fritzing y KiCad |
+| BUS-1 | Hecho | 7 | `/buscar/`, sin tildes (D-033): componentes, proyectos, bitácora, pedidos y también títulos de archivos |
+| BUS-2 | Hecho | 7 | Además, lo que está bajo su mínimo; los pedidos por recibir incluyen los «con problema» |
+| BUS-3 | Hecho | 7 | En la búsqueda global: «3,3 V», «3,3v» o el nombre de la especificación |
+| INV-8 | Hecho | 7 | Solo CSV para Excel (D-029), una fila por componente (D-033) |
+| SEG-5 | Hecho | 4, 7 | `core/csv_excel.py`, en la lista de compras y el inventario |
