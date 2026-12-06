@@ -7,12 +7,14 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Prefetch, Q
+from django.db.models.functions import Coalesce
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from archivos import views as archivos
+from archivos.models import fotos, primera_foto
 from archivos.subidas import excedidos
 from core import filas, pares
 from core.csv_excel import numero_decimal, respuesta_csv
@@ -69,7 +71,11 @@ NIVELES_VISTA_PREVIA = {'titulo': 3, 'seccion': 4, 'entrada': 5, 'texto': 6}
 @require_GET
 def lista(request):
     filtros = FiltrosProyectos(request.GET)
-    pagina = paginar(request, filtrar_proyectos(valores_de_filtros(filtros)))
+    # D-062: con la miniatura de su portada, o de su primera foto si no se eligió.
+    proyectos = filtrar_proyectos(valores_de_filtros(filtros)).annotate(
+        portada_lista_id=Coalesce('portada_id', primera_foto('proyecto'))
+    )
+    pagina = paginar(request, proyectos)
     pagina.object_list = list(pagina.object_list)
     faltan = cuanto_falta([p.pk for p in pagina.object_list])  # FAC-2, en cada fila
     for p in pagina.object_list:
@@ -118,6 +124,8 @@ def proyecto(request, pk):
         'proyectos/proyecto.html',
         Proyecto.objects.prefetch_related('cambios_de_estado', 'materiales'),
         costo=lambda p: costo(p.materiales.all()),  # PRY-6: aquí, solo el total
+        # D-062: sin portada elegida, la primera de sus fotos.
+        portada=lambda p: p.portada or fotos(p.adjuntos.all()).first(),
         relacionados=lambda p: servicios.relacionados.de(p, Proyecto.objects.all()),  # PRY-9
     )
 

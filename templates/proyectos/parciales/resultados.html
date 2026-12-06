@@ -15,8 +15,15 @@
     {% for p in pagina.object_list %}
     <tr>
       <th scope="row" class="fw-normal">
+        <div class="d-flex gap-2 align-items-start">
+        {% comment %}D-062: su portada, o la primera de sus fotos. Decorativa: el nombre está al lado.{% endcomment %}
+        {% if p.portada_lista_id %}<img class="miniatura-lista rounded border" src="{% url 'archivos:miniatura' p.portada_lista_id %}" alt="" width="56" height="56" loading="lazy">
+        {% else %}<span class="miniatura-lista miniatura-vacia rounded border d-none d-sm-flex" aria-hidden="true"><i class="bi bi-tools"></i></span>{% endif %}
+        <div class="min-w-0">
         <a class="enlace-tactil" href="{{ p.get_absolute_url }}">{{ p.nombre }}</a>
         {% if p.resumen %}<div class="small text-body-secondary">{{ p.resumen }}</div>{% endif %}
+        </div>
+        </div>
       </th>
       <td><span class="badge {{ p.estado|clase_estado_proyecto }}">{{ p.get_estado_display }}</span>
         {# FAC-2: solo si tiene materiales por revisar (None: no hay nada que armar). #}

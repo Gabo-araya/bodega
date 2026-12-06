@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-060, D-061 |
+| **Decisiones** | D-060, D-061, D-062 |
 
 ## Objetivo
 
@@ -14,6 +14,8 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | N° | Pedido | Qué había | Dificultad |
 |---|---|---|---|
 | P1 | Poner imágenes en las ubicaciones (pedido con «necesito», en `/config/ubicaciones/<id>/`) | Una ubicación solo tenía nombre, lugar, descripción y orden | Baja: la ubicación pasa a ser un dueño más de adjuntos (D-005) |
+| P3 | Imágenes de los proyectos en `/proyectos/` y en `/proyectos/<id>/` (pedido durante la iteración) | La portada solo si se elegía, y solo en el resumen | Baja: como la foto representativa (D-057) |
+| P4 | En el inventario, una pestaña con la lista de ubicaciones y su foto (pedido durante el paso 2) | Las ubicaciones solo en Config | Baja |
 | P2 | Ver los `.md` formateados (idea 1 de la propuesta de la iteración 11, elegida por el usuario) | Solo se descargaban (D-059) | Baja: el mismo Markdown saneado de la explicación |
 
 ## Decisiones del usuario
@@ -22,6 +24,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 2. **Dónde verlas:** en su página de Config y en la ficha del componente, junto a cada existencia; no en el árbol → D-060.
 3. **Cómo ver un `.md`:** un enlace a una página que lo muestra formateado, como hoy se abre un PDF → D-061.
 4. **En qué dueños:** en todos → D-061.
+5. **Portadas de los proyectos:** como en el inventario (D-057), sin preguntar más: la elegida o la primera de sus fotos, también en la lista → D-062.
 
 ## Diseño
 
@@ -33,8 +36,10 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Fotos y documentos en las ubicaciones (D-060) | Hecho |
-| 2 | Ver los `.md` formateados (D-061) | Pendiente |
-| 3 | Revisión en navegador, documentación y cierre | Pendiente |
+| 2 | Portadas de los proyectos en la lista y en el resumen (D-062) | Hecho |
+| 3 | Pestaña «Ubicaciones» en el inventario, con su foto | Pendiente |
+| 4 | Ver los `.md` formateados (D-061) | Pendiente |
+| 5 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
 
@@ -46,3 +51,12 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 - **También:** la búsqueda global encuentra esos archivos («Foto de Estante A › Caja») y lleva a la ubicación. Una ubicación con archivos no se quita («1 adjunto»), como lo demás que la usa.
 - **Revisión en navegador:** 294 páginas, 0 problemas (nuevas: la ubicación con su foto y subir a una ubicación). Capturas revisadas (la caja con su foto en Config; la ficha en oscuro con la foto junto a la existencia).
 - **Tests:** 740 pasan (9 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.
+
+### Paso 2 — Portadas de los proyectos
+
+- **Archivos:** `archivos/models.py` (`fotos()`: las fotos en el orden de su página, la base de `primera_foto()` y de la portada por defecto); `proyectos/views.py` (la lista con `portada_lista_id`; el resumen con `portada`); `proyectos/formularios.py` (la portada sin elegir dice «La primera de sus fotos»); plantillas `proyectos/parciales/resultados.html`, `proyectos/proyecto.html` y `proyectos/archivos.html`; `test_files/test_iteracion_12_portada.py`.
+- **En la lista:** la miniatura de su portada, o de su primera foto, a la izquierda del nombre, como en el inventario; sin fotos, un cuadrado con el ícono de proyectos (oculto en el celular). Una sola subconsulta para todas las filas (test).
+- **En el resumen:** sin portada elegida, se muestra la primera de sus fotos, con «la primera de sus fotos; elija la portada». Solo cuentan las fotos de su pestaña «Archivos», las mismas que se pueden elegir; las de la bitácora no. El artículo del blog sigue usando solo la portada elegida (test).
+- **Tests cambiados:** dos tests de consultas del resumen suben su máximo en una (la primera foto, cuando no hay portada elegida), con el motivo anotado.
+- **Revisión en navegador:** 294 páginas, 0 problemas, en dos pasadas. Se corrigió una prueba frágil de la revisión: devolver el orden del primer nivel arrastrando dependía de la altura de la pantalla del celular (cada elemento de ese nivel lleva sus hijas y es muy alto); ahora se devuelve con «Subir» y arrastrar se prueba dentro de un nodo. Capturas revisadas (lista en oscuro y en el celular).
+- **Tests:** 746 pasan (6 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

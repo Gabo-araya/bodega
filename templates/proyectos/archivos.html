@@ -6,6 +6,6 @@
 {% include 'archivos/parciales/adjuntos.html' %}
 {% endwith %}
 {% if adjuntos.imagenes and not proyecto.portada %}
-<p class="text-body-secondary">Puede elegir una de estas fotos como portada en <a href="{% url 'proyectos:editar' proyecto.pk %}">Editar</a>.</p>
+<p class="text-body-secondary">Sin elegir, la primera se usa como portada en el resumen y en la lista; puede elegir otra en <a href="{% url 'proyectos:editar' proyecto.pk %}">Editar</a>.</p>
 {% endif %}
 {% endblock %}

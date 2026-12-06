@@ -6,10 +6,11 @@
 
 <div class="row g-4">
   <div class="col-12 col-lg-8">
-    {% if proyecto.portada %}
+    {% if portada %}
+    {% comment %}D-062: la portada elegida o, si no, la primera de sus fotos.{% endcomment %}
     <figure class="mb-4">
-      <a href="{{ proyecto.portada.get_absolute_url }}"><img class="portada-proyecto rounded border" src="{{ proyecto.portada.url_miniatura }}" alt="{{ proyecto.portada.texto_alternativo }}"></a>
-      <figcaption class="small text-body-secondary mt-1">{{ proyecto.portada.titulo }}</figcaption>
+      <a href="{{ portada.get_absolute_url }}"><img class="portada-proyecto rounded border" src="{{ portada.url_miniatura }}" alt="{{ portada.texto_alternativo }}"></a>
+      <figcaption class="small text-body-secondary mt-1">{{ portada.titulo }}{% if not proyecto.portada %} · la primera de sus fotos; <a href="{% url 'proyectos:editar' proyecto.pk %}">elija la portada</a>{% endif %}</figcaption>
     </figure>
     {% endif %}
 

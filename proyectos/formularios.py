@@ -39,9 +39,12 @@ class FormularioProyecto(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
         if self.instance.pk:
             portada = self.fields['portada']
             portada.queryset = self.instance.adjuntos.filter(forma=IMAGEN).order_by('titulo')
-            portada.empty_label = 'Sin portada'
+            portada.empty_label = 'La primera de sus fotos'
             portada.label_from_instance = lambda a: a.titulo
-            portada.help_text = 'Una de las fotos del proyecto (pestaña «Archivos»).'
+            portada.help_text = (
+                'Una de las fotos del proyecto (pestaña «Archivos»). Se ve en el resumen y en la '
+                'lista; el artículo del blog usa solo la elegida.'
+            )
             if not portada.queryset.exists():
                 del self.fields['portada']
         else:

@@ -105,6 +105,7 @@ def test_consultas_acotadas(cliente_admin, tienda, componentes, django_assert_ma
     for c in componentes:
         compra(tienda, c, 100, datetime.date(2026, 1, 1))
         Material.objects.create(proyecto=p, componente=c, cantidad=1)
-    # Una sola para los precios de todos; desde la iteración 9, otra para los relacionados.
-    with django_assert_max_num_queries(8):
+    # Una sola para los precios de todos; desde la iteración 9, otra para los relacionados; desde
+    # la 12, sin portada elegida, otra para su primera foto (D-062).
+    with django_assert_max_num_queries(9):
         cliente_admin.get(f'/proyectos/{p.pk}/')

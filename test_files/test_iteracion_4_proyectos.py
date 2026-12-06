@@ -211,6 +211,7 @@ def test_pestanas_en_consultas_acotadas(
     cliente_admin, riego, pestana, django_assert_max_num_queries
 ):
     # Sesión, usuario, proyecto y sus prefetch: el proyecto se consulta una sola vez. Desde la
-    # iteración 8, el Resumen trae también los materiales y sus precios (PRY-6).
-    with django_assert_max_num_queries(7):
+    # iteración 8, el Resumen trae también los materiales y sus precios (PRY-6). Desde la 12, sin
+    # portada elegida, también su primera foto (D-062).
+    with django_assert_max_num_queries(8):
         cliente_admin.get(f'/proyectos/{riego.pk}/{pestana}')

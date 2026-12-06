@@ -920,14 +920,15 @@ def revisar_ordenar(page, revisor, modo, errores):
     despues = nombres(primer_nivel)
     if despues[:2] != [antes[1], antes[0]] or enfocado != '1':
         revisor.anotar(modo, 'ordenar-arbol', 'funcional', f'Bajar: {despues[:2]}, foco {enfocado}')
-    # Arrastrar por el asa la que quedó primera debajo de la segunda: vuelve al orden original.
+    # «Subir» la que quedó segunda: vuelve al orden original. (Arrastrar se prueba dentro de un
+    # nodo: en el primer nivel cada elemento lleva sus hijas y es muy alto para soltarlo con
+    # precisión en la pantalla del celular.)
     page.evaluate("document.querySelector('[data-estado-orden]').textContent = ''")
-    asas = page.locator(f'{primer_nivel} > .arbol-nodo .asa')
-    arrastrar(page, asas.nth(0), page.locator(f'{primer_nivel} > .arbol-nodo').nth(1), abajo=True)
+    page.locator(f'{primer_nivel}:nth-child(2) > .arbol-nodo [data-mover="-1"]').click()
     esperar_guardado()
     page.reload()
     if nombres(primer_nivel) != antes:
-        revisor.anotar(modo, 'ordenar-arbol', 'funcional', 'arrastrar no devolvió el orden')
+        revisor.anotar(modo, 'ordenar-arbol', 'funcional', 'Subir no devolvió el orden')
     # Dentro de un nodo, arrastrar solo ordena a sus hermanas.
     page.evaluate("document.querySelector('[data-estado-orden]').textContent = ''")
     asas = page.locator(f'{microcontroladores} > .arbol-nodo .asa')

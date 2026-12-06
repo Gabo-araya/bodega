@@ -165,17 +165,18 @@ class Adjunto(ModeloBase):
         return reverse('archivos:miniatura', args=[self.pk]) if self.miniatura else ''
 
 
-def primera_foto(dueno, referencia='pk'):
-    """Subconsulta: el id de la primera foto (con miniatura) de cada `dueno` (p. ej.,
-    'componente'), en el orden en que su página muestra sus adjuntos. `referencia`: el campo de
-    la consulta de afuera que apunta al dueño. La usan la foto representativa de un componente
-    (D-057) y la de una ubicación en la ficha (D-060)."""
-    return Subquery(
-        Adjunto.objects.filter(**{dueno: OuterRef(referencia)}, forma=IMAGEN)
-        .exclude(miniatura='')
-        .order_by(*Adjunto._meta.ordering, 'pk')
-        .values('pk')[:1]
+def fotos(adjuntos):
+    """Las fotos (con miniatura) de `adjuntos`, en el orden en que su página las muestra: la
+    primera es la que se usa cuando no se eligió una (D-057, D-060, D-062)."""
+    return (
+        adjuntos.filter(forma=IMAGEN).exclude(miniatura='').order_by(*Adjunto._meta.ordering, 'pk')
     )
+
+
+def primera_foto(dueno, referencia='pk'):
+    """Subconsulta: el id de la primera foto de cada `dueno` (p. ej., 'componente').
+    `referencia`: el campo de la consulta de afuera que apunta al dueño."""
+    return Subquery(fotos(Adjunto.objects.filter(**{dueno: OuterRef(referencia)})).values('pk')[:1])
 
 
 @receiver(post_delete, sender=Adjunto)
