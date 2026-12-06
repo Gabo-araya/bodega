@@ -10,7 +10,7 @@
    :root:not([data-bs-theme=dark]) vale para el tema claro y para la página sin JavaScript (sin
    data-bs-theme), y pesa más que las reglas de Bootstrap, que van antes.
 
-   TEMA OSCURO (al final del archivo): naranja quemado #B85E00, salmón #F59994, beige #C0B490 y
+   TEMA OSCURO (al final del archivo): naranja quemado #B85E00, mandarina #F5A04B (D-053; antes, salmón #F59994), beige #C0B490 y
    azul marino #0D2B52, sobrio. Ver allí sus contrastes. */
 
 :root:not([data-bs-theme=dark]) {
@@ -144,11 +144,12 @@
 }
 
 
-/* --- Tema oscuro (D-034) ---
+/* --- Tema oscuro (D-034, D-053) ---
    - fondo azul marino oscuro #0E1A2B (el #0D2B52 oscurecido); barras, tarjetas y código #152640;
    - texto beige claro #E8E0C9 (13:1); texto secundario beige #ADA184 (5,9:1 sobre las barras);
-   - enlaces, botón principal y sección actual en salmón: como fondo, con texto azul marino
-     encima (8:1);
+   - enlaces, botón principal y sección actual en naranjo mandarina #F5A04B (D-053; antes,
+     salmón): 8,3:1 sobre el fondo, 6,3:1 sobre las barras, y como fondo, con texto azul marino
+     encima (8,3:1). El código coloreado conserva sus colores (core/textos.py);
    - naranja quemado solo en detalles sin texto (línea bajo el menú, borde de la pestaña actual):
      con texto, en ningún sentido llega a 4,5:1. */
 
@@ -158,8 +159,8 @@
   --bodega-barra-2: #1c3050;
   --bodega-texto: #e8e0c9;
   --bodega-beige: #ada184;
-  --bodega-salmon: #f59994;
-  --bodega-salmon-claro: #f8b5b1;
+  --bodega-mandarina: #f5a04b;
+  --bodega-mandarina-claro: #f8b26a;
   --bodega-naranja: #b85e00;
 
   --bs-body-bg: var(--bodega-fondo);
@@ -175,46 +176,46 @@
   --bs-border-color: #2b3f5f;
   --bs-heading-color: var(--bodega-texto);
 
-  --bs-link-color: var(--bodega-salmon);
-  --bs-link-color-rgb: 245, 153, 148;
-  --bs-link-hover-color: var(--bodega-salmon-claro);
-  --bs-link-hover-color-rgb: 248, 181, 177;
+  --bs-link-color: var(--bodega-mandarina);
+  --bs-link-color-rgb: 245, 160, 75;
+  --bs-link-hover-color: var(--bodega-mandarina-claro);
+  --bs-link-hover-color-rgb: 248, 178, 106;
 
-  --bs-primary: var(--bodega-salmon);
-  --bs-primary-rgb: 245, 153, 148;
-  --bs-primary-text-emphasis: var(--bodega-salmon);
+  --bs-primary: var(--bodega-mandarina);
+  --bs-primary-rgb: 245, 160, 75;
+  --bs-primary-text-emphasis: var(--bodega-mandarina);
   --bs-primary-bg-subtle: var(--bodega-barra-2);
   --bs-primary-border-subtle: var(--bodega-naranja);
   --bs-secondary-text-emphasis: #d4cab0;
-  --bs-focus-ring-color: rgba(245, 153, 148, 0.5);
+  --bs-focus-ring-color: rgba(245, 160, 75, 0.5);
 
-  accent-color: var(--bodega-salmon);
+  accent-color: var(--bodega-mandarina);
 }
 
 :root[data-bs-theme=dark] .btn-primary {
   --bs-btn-color: var(--bodega-fondo);
-  --bs-btn-bg: var(--bodega-salmon);
-  --bs-btn-border-color: var(--bodega-salmon);
+  --bs-btn-bg: var(--bodega-mandarina);
+  --bs-btn-border-color: var(--bodega-mandarina);
   --bs-btn-hover-color: var(--bodega-fondo);
-  --bs-btn-hover-bg: var(--bodega-salmon-claro);
-  --bs-btn-hover-border-color: var(--bodega-salmon-claro);
+  --bs-btn-hover-bg: var(--bodega-mandarina-claro);
+  --bs-btn-hover-border-color: var(--bodega-mandarina-claro);
   --bs-btn-active-color: var(--bodega-fondo);
-  --bs-btn-active-bg: var(--bodega-salmon-claro);
-  --bs-btn-active-border-color: var(--bodega-salmon-claro);
+  --bs-btn-active-bg: var(--bodega-mandarina-claro);
+  --bs-btn-active-border-color: var(--bodega-mandarina-claro);
   --bs-btn-disabled-color: var(--bodega-fondo);
-  --bs-btn-disabled-bg: var(--bodega-salmon);
-  --bs-btn-disabled-border-color: var(--bodega-salmon);
-  --bs-btn-focus-shadow-rgb: 245, 153, 148;
+  --bs-btn-disabled-bg: var(--bodega-mandarina);
+  --bs-btn-disabled-border-color: var(--bodega-mandarina);
+  --bs-btn-focus-shadow-rgb: 245, 160, 75;
 }
 
-/* text-bg-primary de Bootstrap pone texto blanco: sobre salmón no se leería (1,6:1). */
+/* text-bg-primary de Bootstrap pone texto blanco: sobre mandarina no se leería. */
 :root[data-bs-theme=dark] .text-bg-primary {
   color: var(--bodega-fondo) !important;
 }
 
 :root[data-bs-theme=dark] .nav-pills {
   --bs-nav-pills-link-active-color: var(--bodega-fondo);
-  --bs-nav-pills-link-active-bg: var(--bodega-salmon);
+  --bs-nav-pills-link-active-bg: var(--bodega-mandarina);
 }
 
 :root[data-bs-theme=dark] .nav-pills .nav-link:not(.active):hover {
@@ -227,20 +228,20 @@
   --bs-nav-tabs-link-active-bg: var(--bodega-barra-2);
   --bs-nav-tabs-link-active-border-color: var(--bodega-naranja) var(--bodega-naranja)
     var(--bodega-barra-2);
-  --bs-nav-link-color: var(--bodega-salmon);
-  --bs-nav-link-hover-color: var(--bodega-salmon-claro);
+  --bs-nav-link-color: var(--bodega-mandarina);
+  --bs-nav-link-hover-color: var(--bodega-mandarina-claro);
 }
 
 :root[data-bs-theme=dark] .pagination {
-  --bs-pagination-color: var(--bodega-salmon);
-  --bs-pagination-hover-color: var(--bodega-salmon-claro);
+  --bs-pagination-color: var(--bodega-mandarina);
+  --bs-pagination-hover-color: var(--bodega-mandarina-claro);
   --bs-pagination-active-color: var(--bodega-fondo);
-  --bs-pagination-active-bg: var(--bodega-salmon);
-  --bs-pagination-active-border-color: var(--bodega-salmon);
-  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(245, 153, 148, 0.35);
+  --bs-pagination-active-bg: var(--bodega-mandarina);
+  --bs-pagination-active-border-color: var(--bodega-mandarina);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(245, 160, 75, 0.35);
 }
 
-/* Bordes de los campos con 3:1 sobre las barras (WCAG 1.4.11); foco en salmón. */
+/* Bordes de los campos con 3:1 sobre las barras (WCAG 1.4.11); foco en mandarina. */
 :root[data-bs-theme=dark] .form-control,
 :root[data-bs-theme=dark] .form-select,
 :root[data-bs-theme=dark] .form-check-input {
@@ -250,13 +251,13 @@
 :root[data-bs-theme=dark] .form-control:focus,
 :root[data-bs-theme=dark] .form-select:focus,
 :root[data-bs-theme=dark] .form-check-input:focus {
-  border-color: var(--bodega-salmon);
-  box-shadow: 0 0 0 0.25rem rgba(245, 153, 148, 0.35);
+  border-color: var(--bodega-mandarina);
+  box-shadow: 0 0 0 0.25rem rgba(245, 160, 75, 0.35);
 }
 
 :root[data-bs-theme=dark] .form-check-input:checked {
-  background-color: var(--bodega-salmon);
-  border-color: var(--bodega-salmon);
+  background-color: var(--bodega-mandarina);
+  border-color: var(--bodega-mandarina);
 }
 
 :root[data-bs-theme=dark] .table-hover > tbody > tr:hover > * {
@@ -264,7 +265,7 @@
 }
 
 :root[data-bs-theme=dark] ::selection {
-  background-color: var(--bodega-salmon);
+  background-color: var(--bodega-mandarina);
   color: var(--bodega-fondo);
 }
 

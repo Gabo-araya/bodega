@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-052, D-053, D-054, D-055, D-056, D-057, D-058 |
+| **Decisiones** | D-052, D-053, D-054, D-055, D-056, D-057, D-058, D-059 |
 
 ## Objetivo
 
@@ -20,6 +20,7 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 | P5 | Crear una categoría o una ubicación al vuelo, en una ventana, y recargar la lista con HTMX | Nada | Media |
 | P6 | Una miniatura de la foto de cada componente en el inventario, y elegir cuál si hay varias | Nada | Baja |
 | P7 | «Publicable» marcado al subir una imagen (pedido durante el paso 1) | Desmarcado | Baja |
+| P8 | Subir archivos `.md` a los componentes, urgente (pedido durante el paso 2) | No se aceptaban | Baja: es texto, como el código |
 
 ## Decisiones del usuario
 
@@ -30,6 +31,7 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 5. **Crear al vuelo** solo categorías y ubicaciones, no componentes → D-056.
 6. **Foto representativa:** la miniatura de la foto elegida, o de la primera si no se eligió → D-057.
 7. **Publicable por defecto** al subir, también la foto de la entrada rápida; va con el paso 1 → D-058.
+8. **Markdown como adjunto**, urgente; va con el paso 2 → D-059.
 
 ## Diseño
 
@@ -45,7 +47,7 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Navegación: menú, cabecera, Config y pestañas del inventario (D-052); «publicable» al subir (D-058) | Hecho |
-| 2 | Naranjo en el tema oscuro (D-053) | Pendiente |
+| 2 | Naranjo en el tema oscuro (D-053); archivos Markdown (D-059) | Hecho |
 | 3 | Categorías, ubicaciones y tiendas en Config (D-054) | Pendiente |
 | 4 | Ordenar arrastrando (D-055) | Pendiente |
 | 5 | Crear categorías y ubicaciones al vuelo (D-056) | Pendiente |
@@ -62,3 +64,11 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 - **Accesibilidad:** la búsqueda tiene su etiqueta; Salir y el logo dicen qué hacen al lector de pantalla; «+ Nuevo» es un `<details>` que funciona sin JavaScript y, con él, se cierra con Escape devolviendo el foco. Los contadores dicen qué cuentan.
 - **Revisión en navegador:** 255 páginas, 0 problemas; capturas revisadas (Pedidos con sus pestañas en claro, el inventario en el celular, Config en oscuro).
 - **Tests:** 673 pasan (12 nuevos; las secciones del menú pasan de ocho a cuatro, y con ellas sus tests por sección); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 2 — Naranjo en el tema oscuro y archivos Markdown
+
+- **Archivos:** `static/css/paleta.css` (el salmón pasa a mandarina, `--bodega-mandarina`); `archivos/revision.py` (`md` entre los textos) y `archivos/formularios.py` (la ayuda del campo); `test_files/test_iteracion_11_markdown.py`.
+- **Naranjo (D-053):** en el tema oscuro, el menú y la pestaña actuales, los botones principales, los enlaces, la paginación, el foco y las casillas marcadas son mandarina `#F5A04B`: 8,3:1 sobre el fondo, 6,3:1 sobre las barras y 8,3:1 con el texto azul marino encima. El naranja quemado sigue solo en detalles sin texto. El código coloreado conserva sus colores: en él, el naranjo ya es el de los textos, y las palabras clave se confundirían con ellos.
+- **Markdown (D-059):** «Agregar archivo» acepta `.md` en componentes, pedidos, proyectos y entradas. Se revisa como texto UTF-8 (un binario con esa extensión se rechaza: test) y se entrega como `text/plain`, siempre como descarga: el HTML que traiga no se ejecuta (test). Se desplegó apenas pasaron los tests, por la urgencia.
+- **Revisión en navegador:** 255 páginas, 0 problemas; capturas revisadas (Pedidos en oscuro).
+- **Tests:** 676 pasan (3 nuevos); `ruff` limpio; `check --deploy` sin avisos.

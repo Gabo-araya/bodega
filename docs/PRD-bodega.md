@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-058) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-059) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -386,6 +386,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-056 | Crear categorías y ubicaciones al vuelo, en una ventana con HTMX |
 | D-057 | Foto representativa del componente, con su miniatura en el inventario |
 | D-058 | Lo que se sube llega marcado como publicable |
+| D-059 | Archivos Markdown (`.md`) como adjuntos, para descargar |
 
 ---
 
@@ -483,7 +484,7 @@ Al 2026-12-06, tras la iteración 10. Los que no aparecen están **pendientes**;
 | COM-7 | Hecho | 3 | Adjuntos en el pedido; tipos "comprobante" y "captura del producto" |
 | COM-9 | Hecho | 3 | CLP y USD (D-020) |
 | FAC-6 | Hecho | 3, 4 | Lista anotada (D-019) y calculada (D-026), con CSV para Excel (D-024) |
-| DOC-2 | Hecho | 2 | Más `.svg` y `.kicad_*`; 50 MB (`ADJUNTOS_TAMANO_MAXIMO`, D-017) |
+| DOC-2 | Hecho | 2, 11 | Más `.svg`, `.kicad_*` y, desde la iteración 11, `.md` (D-059); 50 MB (`ADJUNTOS_TAMANO_MAXIMO`, D-017) |
 | DOC-3 | Hecho | 2 | Además, máximo 4096 px |
 | DOC-4 | Hecho | 8 | En un marco aparte con su propia CSP; sin JavaScript se ve el código (D-041) |
 | DOC-7 | Hecho | 9 | Pestaña Galería en el proyecto, con las fotos de la bitácora; en el componente, las de las entradas que lo citan (D-043) |
