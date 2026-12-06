@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from compras.models import ESTADOS_ELEGIBLES, LineaPedido, Pedido, PorComprar
 from core.filas import Seccion, filas
-from core.formularios import EstiloBootstrap
+from core.formularios import EstiloBootstrap, buscable
 from inventario.formularios import elegir_componente
 from inventario.models import ESTADOS_DISPONIBLES, Ubicacion
 
@@ -98,6 +98,7 @@ class FilaRecepcion(EstiloBootstrap, forms.Form):
         cantidad.validators.append(MaxValueValidator(linea.cantidad))
         cantidad.widget.attrs.update({'min': 0, 'max': linea.cantidad})
         self.fields['ubicacion'].choices = [('', 'Elija una ubicación')] + opciones
+        buscable(self.fields['ubicacion'])
 
     def clean(self):
         datos = super().clean()

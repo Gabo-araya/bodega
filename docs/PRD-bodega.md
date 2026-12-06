@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-048) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-051) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -376,6 +376,9 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-046 | Un componente usa el documento de otro, sin copiarlo; solo su dueño lo quita, y de todos |
 | D-047 | Una URL del artículo publicado y su fecha, en la pestaña Artículo |
 | D-048 | Sin sugerencias de uso (FAC-5) ni diagramas con la paleta de Bodega |
+| D-049 | Arrastrar y soltar el archivo en la página de subida; el título toma el nombre del archivo |
+| D-050 | Buscar al escribir en categoría, ubicación y componente, sin tildes |
+| D-051 | Clonar un componente: el formulario nuevo con su ficha copiada, sin cantidades |
 
 ---
 
@@ -393,7 +396,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **7** ✔ | Temas claro y oscuro con paletas del usuario (D-034); encontrar: búsqueda global sin tildes, inicio, menú plegable en el celular y exportación del inventario en CSV (D-029, D-033, D-035) | UI-2, BUS-1…3, INV-8, SEG-5 |
 | **8** ✔ | Mantener el inventario al día y completar: ajustes a mano (D-037), filtro de factibilidad, etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid. Sin respaldos automáticos, desmontar ni calificar compras (D-036) | INV-5, FAC-2, CAT-4, PRY-6, BIT-4, DOC-4 |
 | **9** ✔ | Ver y reutilizar: galería, equivalentes en la factibilidad, duplicar y relacionar proyectos, costo unitario efectivo a la vista. Sin QR (D-042) | DOC-7, CAT-8, FAC-4, PRY-9, PRY-10, COM-8 |
-| **10** | Terminar lo pendiente: un documento para varios componentes y registrar la publicación. Sin sugerencias de uso ni diagramas con la paleta de Bodega (D-048) | DOC-8, BLG-5 |
+| **10** | Terminar lo pendiente: un documento para varios componentes, arrastrar y soltar archivos (D-049), buscar al escribir (D-050), clonar componentes (D-051) y registrar la publicación. Sin sugerencias de uso ni diagramas con la paleta de Bodega (D-048) | DOC-8, BLG-5 |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 

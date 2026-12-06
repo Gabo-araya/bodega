@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-046, D-047, D-048 |
+| **Decisiones** | D-046, D-047, D-048, D-049, D-050, D-051 |
 
 ## Objetivo
 
@@ -17,12 +17,18 @@ Cerrar lo que queda del PRD: que un mismo datasheet sirva a varios componentes s
 | P2 | Registrar la publicación (BLG-5) | La pestaña Artículo, con la vista previa y la exportación | Baja |
 | P3 | En qué ideas se podría usar un componente (FAC-5) | «En proyectos» en la ficha | — (descartado) |
 | P4 | Diagramas con la paleta de Bodega | Los temas neutro y oscuro de Mermaid (D-041) | — (descartado) |
+| P5 | Arrastrar el archivo a la página de subida (pedido durante el paso 1) | El campo de archivo del navegador | Baja: un script aparte, sin tocar la CSP |
+| P6 | Escribir las primeras letras de la categoría o la ubicación y ver las opciones (pedido durante el paso 2) | Listas desplegables: el navegador solo salta por la primera letra | Media: un buscador accesible propio |
+| P7 | Clonar un componente (pedido durante el paso 2) | Nada | Baja: el formulario de siempre, lleno |
 
 ## Decisiones del usuario
 
 1. **Datasheet compartido:** se elige el documento de otro componente, sin una biblioteca aparte → D-046.
 2. **Publicación:** basta con una URL (y su fecha) → D-047.
 3. **Sin sugerencias** de en qué ideas se podría usar un componente, y **los diagramas siguen con los colores de Mermaid** → D-048.
+4. **Arrastrar y soltar** el archivo, como paso 2; el título toma el nombre del archivo → D-049.
+5. **Buscar al escribir:** un buscador propio, sin tildes, también para los componentes → D-050.
+6. **Clonar:** abre el formulario nuevo con la ficha copiada, sin cantidades, fotos ni compras; los documentos se usan sin copiarlos → D-051.
 
 ## Diseño
 
@@ -34,8 +40,11 @@ Cerrar lo que queda del PRD: que un mismo datasheet sirva a varios componentes s
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Un documento para varios componentes (DOC-8) | Hecho |
-| 2 | Registrar la publicación (BLG-5) | Pendiente |
-| 3 | Revisión en navegador, documentación y cierre | Pendiente |
+| 2 | Arrastrar y soltar archivos (D-049) | Hecho |
+| 3 | Buscar al escribir en las listas largas (D-050) | Hecho |
+| 4 | Clonar un componente (D-051) | Pendiente |
+| 5 | Registrar la publicación (BLG-5) | Pendiente |
+| 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
 
@@ -47,3 +56,21 @@ Cerrar lo que queda del PRD: que un mismo datasheet sirva a varios componentes s
 - **Consultas:** la ficha trae los propios y los compartidos en la misma consulta que antes traía los propios: ningún test de consultas cambió.
 - **Revisión en navegador:** 240 páginas, 0 problemas; capturas revisadas (la página en claro, la ficha del clon en el celular, la confirmación de quitar en oscuro). Si ya no quedaban documentos por elegir, un envío a mano no mostraba su error: ahora el formulario aparece cuando hay errores (test).
 - **Tests:** 645 pasan (10 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.
+
+### Paso 2 — Arrastrar y soltar archivos
+
+- **Archivos:** `static/js/soltar_archivo.js` (nuevo), `static/css/bodega.css` (`.zona-soltar`), `templates/base_comun.html` (lo carga), `archivos/formularios.py` y `proyectos/formularios.py` (los campos de archivo llevan `data-soltar`); `test_files/test_iteracion_10_soltar.py`; `test_files/revision_navegador.py` (suelta un PDF en la página de subida y revisa el campo, el título y el aviso).
+- **Qué hace:** en «Agregar archivo» (de un componente, un pedido, un proyecto o una entrada), el campo queda en un recuadro que dice «Arrastre el archivo a esta página o elíjalo con el botón», y se resalta al arrastrar un archivo sobre la página. Al soltarlo en cualquier parte, llega al campo y se anuncia «Archivo listo: …»; si se sueltan varios, se usa el primero y se avisa. Si el título está vacío, toma el nombre del archivo sin su extensión (también al elegirlo con el botón); si se cambia el archivo, el título cambia solo si nadie lo escribió. La entrada rápida de la bitácora también acepta la foto soltada.
+- **Seguridad:** el script no envía nada: solo pone el archivo en el campo, y el servidor lo revisa igual que siempre. Sin código ni estilos en línea; la CSP no cambia.
+- **Accesibilidad:** el campo de siempre sigue siendo el camino del teclado y del lector de pantalla; el aviso de lo soltado va en una región `role="status"`. Sin JavaScript, la página es la de antes.
+- **Revisión en navegador:** 243 páginas, 0 problemas; capturas revisadas (con el archivo soltado en claro, y en oscuro).
+- **Tests:** 648 pasan (3 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 3 — Buscar al escribir
+
+- **Archivos:** `static/js/buscador.js` (nuevo), `static/css/bodega.css` (`.buscador`), `templates/base_comun.html` (lo carga), `core/formularios.py` (`buscable()`), `inventario/formularios.py` (categoría, ubicación y `elegir_componente`), `proyectos/formularios.py` (el componente de los materiales) y `compras/formularios.py` (la ubicación al recibir); `test_files/test_iteracion_10_buscador.py`; `test_files/revision_navegador.py` (escribe «potenciometro», elige con las flechas y Enter, y pasa axe con la lista abierta).
+- **Qué hace:** la categoría y la ubicación del componente, el componente de las líneas de pedido y de los materiales, y la ubicación al recibir un pedido son un cuadro con la flecha de una lista: al escribir, muestra las opciones que tienen cada palabra en cualquier parte, sin tildes («potenciometro» encuentra «Pasivos › Potenciómetros»), hasta 50 a la vez. Se elige con el mouse o con las flechas y Enter (Enter no envía el formulario); Escape cierra la lista. Si al salir del cuadro lo escrito deja una sola opción, queda elegida. Los filtros de las listas siguen siendo listas comunes.
+- **Accesibilidad:** patrón «combobox» de ARIA 1.2: la etiqueta del campo nombra el cuadro y la lista, la opción activa se anuncia con `aria-activedescendant`, y la ayuda y los errores siguen ligados. El resumen de errores lleva al cuadro. Cada opción mide 44 px de alto para el dedo.
+- **Seguridad:** el `<select>` oculto es lo que se envía, y el servidor valida como siempre; lo escrito que no es una opción deja el campo vacío. Sin código ni estilos en línea.
+- **Revisión en navegador:** 246 páginas, 0 problemas; capturas revisadas (la lista abierta en claro y en oscuro, el formulario en el celular). Sin JavaScript se crea un componente y un pedido con las listas de siempre.
+- **Tests:** 652 pasan (4 nuevos); `ruff` limpio; `check --deploy` sin avisos.

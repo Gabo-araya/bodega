@@ -723,6 +723,45 @@ def revisar_modo(navegador, revisor, modo, clave):
         revisor.anotar(m, 'documentos-con-errores', 'funcional', 'no aparece el resumen')
     revisor.revisar(page, m, 'documentos-con-errores', errores)
 
+    # Soltar un archivo en la página de subida: llega al campo y llena el título (paso 2 de la
+    # iteración 10). Se simula el arrastre con un DataTransfer del propio navegador.
+    page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
+    page.evaluate(
+        """() => {
+            const datos = new DataTransfer();
+            datos.items.add(new File(['%PDF-1.4'], 'hoja-de-datos.pdf', {type: 'application/pdf'}));
+            for (const tipo of ['dragenter', 'dragover', 'drop']) {
+                document.body.dispatchEvent(
+                    new DragEvent(tipo, {dataTransfer: datos, bubbles: true, cancelable: true}));
+            }
+        }"""
+    )
+    soltado = page.evaluate(
+        """() => [document.getElementById('id_archivo').files.length,
+                  document.getElementById('id_titulo').value,
+                  document.querySelector('[role=status]').textContent]"""
+    )
+    if soltado != [1, 'hoja-de-datos', 'Archivo listo: hoja-de-datos.pdf.']:
+        revisor.anotar(m, 'subir-soltado', 'funcional', f'al soltar un archivo: {soltado}')
+    revisor.revisar(page, m, 'subir-soltado', errores)
+
+    # Buscar la categoría al escribir (D-050): sin tildes, con el teclado, y la lista abierta
+    # pasa por axe.
+    page.goto(f'{URL}/inventario/nuevo/')
+    page.fill('#id_categoria-buscar', 'potenciometro')
+    revisor.revisar(page, m, 'buscador-abierto', errores)
+    page.keyboard.press('ArrowDown')
+    page.keyboard.press('Enter')
+    elegida = page.evaluate(
+        """() => {
+            const s = document.getElementById('id_categoria');
+            return [s.options[s.selectedIndex].textContent,
+                    document.getElementById('id_categoria-buscar').value];
+        }"""
+    )
+    if not elegida[0].endswith('Potenciómetros') or elegida[0] != elegida[1]:
+        revisor.anotar(m, 'buscador-abierto', 'funcional', f'no elige al escribir: {elegida}')
+
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')
     page.click('button:has-text("Guardar y seguir editando")')

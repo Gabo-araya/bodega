@@ -3,7 +3,7 @@
 from django import forms
 
 from core.filas import MAXIMO_FILAS, Seccion, filas
-from core.formularios import ConEtiquetas, EstiloBootstrap
+from core.formularios import ConEtiquetas, EstiloBootstrap, buscable
 from inventario.models import (
     Categoria,
     Componente,
@@ -26,6 +26,7 @@ def elegir_componente(campo, incluir=()):
     campo.queryset = activos.order_by('nombre')
     campo.empty_label = 'Elija un componente'
     campo.label_from_instance = lambda c: f'{c.nombre} ({c.modelo})' if c.modelo else c.nombre
+    buscable(campo)
 
 
 class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
@@ -55,6 +56,7 @@ class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
         self.fields['categoria'].choices = [('', 'Elija una categoría')] + (
             Categoria.en_orden_de_arbol()
         )
+        buscable(self.fields['categoria'])
 
 
 class FormularioEspecificacion(EstiloBootstrap, forms.ModelForm):
@@ -73,6 +75,7 @@ class FormularioExistencia(EstiloBootstrap, forms.ModelForm):
         self.fields['ubicacion'].choices = [('', 'Elija una ubicación')] + (
             Ubicacion.en_orden_de_arbol()
         )
+        buscable(self.fields['ubicacion'])
 
 
 class FormularioEnlace(EstiloBootstrap, forms.ModelForm):

@@ -10,7 +10,7 @@ from archivos.models import Adjunto, TipoAdjunto
 from archivos.revision import IMAGEN
 from archivos.servicios import crear_adjunto
 from core.filas import Seccion, filas
-from core.formularios import ConEtiquetas, EstiloBootstrap
+from core.formularios import ConEtiquetas, EstiloBootstrap, buscable
 from inventario.formularios import elegir_componente
 from inventario.models import Componente
 from proyectos.models import (
@@ -198,6 +198,7 @@ class FilasDeMateriales(BaseInlineFormSet):
         campo = formulario.fields['componente']
         campo.queryset = self.componentes
         campo.choices = self.opciones
+        buscable(campo)
 
     def clean(self):
         super().clean()
@@ -330,7 +331,8 @@ class FormularioEntradaRapida(RevisaArchivo, EstiloBootstrap, forms.ModelForm):
         required=False,
         help_text='Opcional. Puede sacarla con la cámara del celular.',
         # Sin capture: el celular ofrece la cámara o la galería (D-018).
-        widget=forms.FileInput(attrs={'accept': 'image/*'}),
+        # data-soltar vacío: se puede arrastrar a la página, sin título que llenar.
+        widget=forms.FileInput(attrs={'accept': 'image/*', 'data-soltar': ''}),
     )
     texto_alternativo = forms.CharField(
         label='Qué muestra la foto',

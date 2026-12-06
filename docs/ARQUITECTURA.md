@@ -184,6 +184,8 @@ sequenceDiagram
 - `static/css/bodega.css`: estilos propios, incluidos los ajustes de contraste de Bootstrap.
 - `static/js/tema.js`: tema claro, oscuro o automático, guardado en `localStorage`.
 - `static/js/listas.js`: después de un cambio de página con HTMX, el foco va al elemento que indica `data-enfocar` (el título "Resultados").
+- `static/js/soltar_archivo.js` (D-049): un `<input type="file" data-soltar>`, si es el único de la página, recibe el archivo que se suelta en cualquier parte de ella; si `data-soltar` nombra el campo del título y este está vacío, lo llena con el nombre del archivo sin su extensión. Lo usan la subida de adjuntos y la entrada rápida de la bitácora.
+- `static/js/buscador.js` (D-050): cada `<select data-buscable>` (`core.formularios.buscable()`) se cambia por un cuadro que filtra sus opciones al escribir, sin tildes, con el patrón «combobox» de ARIA 1.2; el `<select>` oculto es lo que se envía. Lo usan la categoría y la ubicación del componente, el componente de líneas de pedido y materiales, y la ubicación al recibir.
 
 ## Seguridad
 

@@ -18,6 +18,11 @@ CLASES_WIDGET = {
 CLASE_POR_DEFECTO = 'form-control'
 
 
+def buscable(campo):
+    """D-050: la lista del campo se busca al escribir (static/js/buscador.js)."""
+    campo.widget.attrs['data-buscable'] = ''
+
+
 class EstiloBootstrap:
     """Da a cada campo su clase de Bootstrap y, si tiene errores, los liga al campo.
 
