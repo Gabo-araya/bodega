@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-05 |
+| **Estado** | Cerrada el 2026-12-05 |
 | **Decisiones** | D-036, D-037, D-038, D-039, D-040, D-041 |
 
 ## Objetivo
@@ -41,7 +41,7 @@ Que lo registrado **siga siendo cierto** (ajustes a mano con su motivo) y comple
 | 4 | Costo estimado de un proyecto (PRY-6) | Hecho |
 | 5 | Citas en la bitácora (BIT-4) | Hecho |
 | 6 | Diagramas Mermaid (DOC-4) | Hecho |
-| 7 | Revisión en navegador, documentación y cierre | Pendiente |
+| 7 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -100,3 +100,43 @@ Que lo registrado **siga siendo cierto** (ajustes a mano con su motivo) y comple
 - **Problemas encontrados:** codehilite perdía el lenguaje (Pygments no conoce Mermaid), y la marca del bloque apartado se borraba si la extensión corría antes de `normalize_whitespace`. Achicado a la columna, el diagrama quedaba con letra de unos 10 px.
 - **Revisión en navegador:** 204 páginas, 0 problemas; capturas revisadas (claro, oscuro, celular). En una pasada apareció una vez «no aparece el resumen de errores» en el pedido con errores, sin relación con este paso; en la siguiente, no.
 - **Tests:** 588 pasan (10 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 7 — Cierre
+
+- **Verificación de punta a punta** con la imagen tal como queda: 588 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes (todas aplicadas en la base real), `check --deploy` sin avisos y contenedores sanos. Desde la IP del WiFi, el inicio, el ajuste de una existencia, una entrada de bitácora y el marco de los diagramas piden sesión; Mermaid y `diagramas.js` se sirven como estáticos. Revisión en navegador sin problemas: 204 páginas en tres modos, el recorrido sin JavaScript y el artículo exportado.
+- **Lectura de seguridad de la iteración:** los ajustes corren en una transacción con la existencia bloqueada y no dejan sacar más de lo que hay; las etiquetas se limitan en cantidad y largo; las citas solo aceptan lo del mismo proyecto aunque se envíe otra cosa a mano; los costos solo se ven con sesión y no salen en el artículo exportado. La única excepción a la CSP estricta es el marco de los diagramas (D-041): solo lo puede contener Bodega, solo habla con su página y no muestra nada propio.
+- **Requisitos:** COM-8 (costo unitario efectivo) quedó a medias sin buscarlo: el costo de un proyecto ya lo calcula, pero no se muestra en el pedido ni en la ficha.
+- **Documentos:** PRD (§12 y §13: INV-5, FAC-2, CAT-4, PRY-6, BIT-4 y DOC-4 hechos; COM-8 parcial), HISTORIAL, README y este documento.
+
+## Resultado de la iteración
+
+Lo registrado **puede seguir siendo cierto**: cada pieza que se pierde, se quema o se regala se descuenta desde la ficha, con su motivo y una nota, y queda en la lista de ajustes. La lista de proyectos dice **cuáles se pueden armar** con lo disponible y a cuáles les falta poco. Los componentes tienen **etiquetas**, las mismas de los proyectos, para filtrar, buscar y exportar. Cada proyecto muestra su **costo estimado**, con la última compra de cada componente (envío e impuestos incluidos) y el semestre de cada precio, sin ajustar por inflación. Una entrada de bitácora **cita** componentes, objetivos y tareas, y lo citado muestra las entradas que lo citan. Y el Markdown dibuja **diagramas Mermaid**, sin aflojar la CSP de las páginas. Quedaron como piezas comunes `inventario.servicios.ajustar`, `proyectos.servicios.cuanto_falta`, `proyectos/costos.py`, `core.formularios.ConEtiquetas` y `parciales/casillas.html`.
+
+Por decisión del usuario (D-036), no hay respaldos automáticos (sigue documentado cómo hacerlos a mano en `OPERACION.md`), los proyectos no se desmontan y las compras no se califican.
+
+Conviene saber: el costo usa el último precio pagado; un componente que nunca se compró aparece como «sin precio» y el total lo avisa. Los diagramas se dibujan con los colores de Mermaid (neutro y oscuro), no con la paleta de Bodega. Un diagrama ancho se desplaza de lado en vez de achicarse, para que la letra se lea. Y en una pasada de la revisión en navegador apareció una sola vez «no aparece el resumen de errores» en el pedido con errores; no se repitió en las pasadas siguientes, y conviene mirarlo si vuelve.
+
+## Propuesta para la iteración siguiente
+
+Solo queda un requisito de prioridad media (DOC-7); el resto es deseable. Se propone:
+
+**Iteración 9 — Ver y reutilizar:** sacarle más provecho a lo que ya está guardado.
+
+- **Galería** de imágenes por proyecto y por componente (DOC-7): todas las fotos juntas, incluidas las de la bitácora, con su descripción y a pantalla completa.
+- **Equivalentes** (CAT-8) y su uso en la factibilidad (FAC-4): que un clon cuente al ver si un proyecto se puede armar.
+- **Duplicar un proyecto** (PRY-10) como punto de partida de otro, y **proyectos relacionados** (PRY-9).
+- **Etiqueta con código QR** para cada caja o compartimento (INV-9), que lleva a lo que contiene.
+- **Costo unitario efectivo** visible en el pedido y en la ficha del componente (COM-8, ya calculado).
+
+Preguntas para el usuario antes de empezar:
+
+1. **Galería:** ¿en una pestaña propia del proyecto o en la pestaña Archivos? ¿Las fotos de la bitácora entran?
+2. **Equivalentes:** ¿la relación va en los dos sentidos (A reemplaza a B y B a A) o puede ser de un solo sentido (un original reemplaza a un clon, pero no al revés)?
+3. **Duplicar un proyecto:** ¿qué se copia? Se propone copiar la descripción, los objetivos, las tareas (sin terminar) y los materiales (como «por revisar», sin reservar), sin la bitácora ni los archivos.
+4. **QR:** ¿con qué se imprimen? Por ejemplo, una hoja A4 con varias etiquetas, o una impresora de etiquetas de un ancho fijo.
+
+Ideas para más adelante, sin iteración asignada:
+
+- **Un datasheet para varios componentes** (DOC-8), sin subirlo dos veces.
+- **Registrar la publicación** de un artículo (BLG-5).
+- Diagramas con los colores de la paleta de Bodega.

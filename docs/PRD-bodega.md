@@ -384,8 +384,8 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **5** ✔ | Bitácora con entrada rápida y una página de todas las bitácoras (D-028) | BIT-1…3, BIT-5, BIT-7…9 |
 | **6** ✔ | Exportación al blog con vista previa y resaltado de código (D-029, D-030, D-034) | BLG-1…4, BIT-6 |
 | **7** ✔ | Temas claro y oscuro con paletas del usuario (D-034); encontrar: búsqueda global sin tildes, inicio, menú plegable en el celular y exportación del inventario en CSV (D-029, D-033, D-035) | UI-2, BUS-1…3, INV-8, SEG-5 |
-| **8** | Mantener el inventario al día y completar: ajustes a mano (D-037), filtro de factibilidad, etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid. Sin respaldos automáticos, desmontar ni calificar compras (D-036) | INV-5, FAC-2, CAT-4, PRY-6, BIT-4, DOC-4 |
-| Después | Lo deseable: Mermaid, QR, equivalentes, alertas de stock | D |
+| **8** ✔ | Mantener el inventario al día y completar: ajustes a mano (D-037), filtro de factibilidad, etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid. Sin respaldos automáticos, desmontar ni calificar compras (D-036) | INV-5, FAC-2, CAT-4, PRY-6, BIT-4, DOC-4 |
+| Después | Lo deseable: QR, equivalentes, alertas de stock | D |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
@@ -393,7 +393,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-05, tras la iteración 7 y los primeros pasos de la 8. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
+Al 2026-12-05, tras la iteración 8. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
@@ -471,3 +471,4 @@ Al 2026-12-05, tras la iteración 7 y los primeros pasos de la 8. Los que no apa
 | SEG-5 | Hecho | 4, 7 | `core/csv_excel.py`, en la lista de compras y el inventario |
 | PRY-8 | Descartado | 8 | Los proyectos no se desmontan (D-036) |
 | COM-6 | Descartado | 8 | D-036 |
+| COM-8 | Parcial | 8 | Se calcula para el costo de un proyecto (D-039), con envío e impuestos repartidos según lo pagado; no se muestra en el pedido ni en la ficha |
