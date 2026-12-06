@@ -43,7 +43,7 @@ Cerrar lo que queda del PRD: que un mismo datasheet sirva a varios componentes s
 | 2 | Arrastrar y soltar archivos (D-049) | Hecho |
 | 3 | Buscar al escribir en las listas largas (D-050) | Hecho |
 | 4 | Clonar un componente (D-051) | Hecho |
-| 5 | Registrar la publicación (BLG-5) | Pendiente |
+| 5 | Registrar la publicación (BLG-5) | Hecho |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -82,3 +82,11 @@ Cerrar lo que queda del PRD: que un mismo datasheet sirva a varios componentes s
 - **Reglas:** solo se aceptan documentos del original (otro, enviado a mano, no se guarda: test); el original no cambia (test); un original que no existe es un 404.
 - **Revisión en navegador:** 247 páginas, 0 problemas; capturas revisadas (la página en claro).
 - **Tests:** 658 pasan (6 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 5 — Registrar la publicación
+
+- **Archivos:** `proyectos/models.py` (`Proyecto.url_publicacion`, con `CampoURL`, y `fecha_publicacion`), migración `proyectos/0005`, `proyectos/formularios.py` (`FormularioPublicacion`), `proyectos/views.py` (`articulo` acepta POST), `proyectos/admin.py`; plantillas `proyectos/articulo.html`, `proyectos/proyecto.html` y `proyectos/parciales/publicacion.html` (nueva); `test_files/test_iteracion_10_publicacion.py`; `test_files/revision_navegador.py` (el riego publicado el 30 de noviembre; la publicación con fecha y sin dirección).
+- **Qué hace:** la pestaña Artículo tiene «Publicación», con «Publicado el 30 de noviembre de 2026 en …» y un formulario con la dirección y la fecha. Sin fecha, es la de hoy; con fecha y sin dirección, avisa. Borrar ambas la quita. El Resumen muestra «Artículo» con el enlace, solo si se publicó.
+- **Reglas:** la dirección pasa por `CampoURL` (solo http y https; sin esquema, se completa con https://: test); el formulario solo toca esos dos campos (test). Duplicar un proyecto no copia la publicación (test). El artículo exportado no la incluye. Bodega sigue sin publicar nada.
+- **Revisión en navegador:** 252 páginas, 0 problemas; capturas revisadas (el Artículo publicado en claro, el error en el celular).
+- **Tests:** 667 pasan (8 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.

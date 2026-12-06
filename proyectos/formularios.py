@@ -4,6 +4,7 @@ from django import forms
 from django.db import transaction
 from django.db.models import Max, Q, Sum
 from django.forms import BaseInlineFormSet
+from django.utils import timezone
 
 from archivos.formularios import RevisaArchivo
 from archivos.models import Adjunto, TipoAdjunto
@@ -45,6 +46,24 @@ class FormularioProyecto(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
                 del self.fields['portada']
         else:
             del self.fields['portada']  # Un proyecto nuevo todavía no tiene fotos
+
+
+class FormularioPublicacion(EstiloBootstrap, forms.ModelForm):
+    """BLG-5, D-047: la URL del artículo publicado y su fecha. Ambas vacías: sin publicar."""
+
+    class Meta:
+        model = Proyecto
+        fields = ['url_publicacion', 'fecha_publicacion']
+        widgets = {'fecha_publicacion': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')}
+
+    def clean(self):
+        datos = super().clean()
+        url, fecha = datos.get('url_publicacion'), datos.get('fecha_publicacion')
+        if fecha and not url and 'url_publicacion' not in self.errors:
+            self.add_error('url_publicacion', 'Falta la dirección del artículo.')
+        elif url and not fecha and 'fecha_publicacion' not in self.errors:
+            datos['fecha_publicacion'] = timezone.localdate()
+        return datos
 
 
 class FormularioDuplicar(EstiloBootstrap, forms.Form):

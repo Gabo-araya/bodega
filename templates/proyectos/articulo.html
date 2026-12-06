@@ -19,6 +19,24 @@
       {% endif %}
       <p class="small mt-2 mb-0">Para sumar algo, márquelo como publicable en la <a href="{% url 'proyectos:bitacora' proyecto.pk %}">bitácora</a> o en los <a href="{% url 'proyectos:archivos' proyecto.pk %}">archivos</a>.</p>
     </section>
+
+    {# BLG-5, D-047: Bodega no publica; solo anota dónde y cuándo se publicó. #}
+    <section id="publicacion" aria-labelledby="titulo-publicacion" class="card card-body mt-3">
+      <h2 id="titulo-publicacion" class="h5" tabindex="-1">Publicación</h2>
+      {% if proyecto.url_publicacion %}
+      <p class="small">{% include 'proyectos/parciales/publicacion.html' %}</p>
+      {% else %}
+      <p class="small">Todavía no se anota dónde se publicó.</p>
+      {% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'parciales/resumen_errores.html' with formulario=publicacion %}
+        {% include 'parciales/campo.html' with campo=publicacion.url_publicacion %}
+        {% include 'parciales/campo.html' with campo=publicacion.fecha_publicacion %}
+        <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar<span class="visually-hidden"> la publicación</span></button>
+      </form>
+      <p class="small mt-2 mb-0">Para quitarla, borre la dirección y la fecha, y guarde.</p>
+    </section>
   </div>
 
   <div class="col-12 col-lg-8 order-lg-1">

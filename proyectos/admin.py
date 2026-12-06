@@ -43,7 +43,10 @@ class ProyectoAdmin(admin.ModelAdmin):
     list_filter = ['estado', 'etiquetas']
     search_fields = ['nombre', 'resumen']
     filter_horizontal = ['etiquetas']
-    fields = ['nombre', 'resumen', 'descripcion', 'estado', 'repositorio', 'etiquetas']
+    fields = [
+        'nombre', 'resumen', 'descripcion', 'estado', 'repositorio', 'etiquetas',
+        'url_publicacion', 'fecha_publicacion',
+    ]  # fmt: skip
     inlines = [ObjetivoEnLinea, TareaEnLinea, MaterialEnLinea, CambioEstadoEnLinea]
 
 

@@ -1,0 +1,2 @@
+{# BLG-5, D-047: dónde y cuándo se publicó `proyecto`. #}
+Publicado el <time datetime="{{ proyecto.fecha_publicacion|date:'Y-m-d' }}">{{ proyecto.fecha_publicacion|date:'j \d\e F \d\e Y' }}</time> en <a class="text-break" href="{{ proyecto.url_publicacion }}" target="_blank" rel="noopener noreferrer">{{ proyecto.url_publicacion }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (se abre en otra pestaña)</span></a>

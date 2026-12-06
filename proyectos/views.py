@@ -37,6 +37,7 @@ from proyectos.formularios import (
     FormularioEntradaRapida,
     FormularioInstalar,
     FormularioProyecto,
+    FormularioPublicacion,
     FormularioSoloProyecto,
 )
 from proyectos.models import (
@@ -446,9 +447,23 @@ def agregar_adjunto_entrada(request, pk, entrada_pk):
     return archivos.subir(request, entrada=_entrada(pk, entrada_pk))
 
 
-@require_GET
+@require_http_methods(['GET', 'POST'])
 def articulo(request, pk):
-    """Pestaña Artículo (BLG-4): la vista previa del borrador para el blog y qué queda fuera."""
+    """Pestaña Artículo (BLG-4): la vista previa del borrador para el blog y qué queda fuera.
+    Con POST, anota dónde y cuándo se publicó (BLG-5, D-047)."""
+    publicacion = None
+    if request.method == 'POST':
+        proyecto = get_object_or_404(Proyecto, pk=pk)
+        publicacion = FormularioPublicacion(request.POST, instance=proyecto)
+        if publicacion.is_valid():
+            publicacion.save()
+            messages.success(
+                request,
+                'Se anotó dónde se publicó.'
+                if proyecto.url_publicacion
+                else 'Se quitó la publicación.',
+            )
+            return redirect(f'{reverse("proyectos:articulo", args=[pk])}#titulo-publicacion')
     return _ficha(
         request,
         pk,
@@ -457,6 +472,7 @@ def articulo(request, pk):
         blog.consulta(),
         articulo=blog.armar,
         niveles=NIVELES_VISTA_PREVIA,
+        publicacion=publicacion or (lambda p: FormularioPublicacion(instance=p)),
     )
 
 

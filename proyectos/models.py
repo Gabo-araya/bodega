@@ -36,6 +36,13 @@ class Proyecto(ModeloBase):
         'estado', max_length=14, choices=EstadoProyecto, default=EstadoProyecto.IDEA
     )
     repositorio = CampoURL('repositorio', blank=True, help_text='Dónde está su código.')
+    # BLG-5, D-047: dónde y cuándo se publicó su artículo. Bodega no publica: solo lo anota.
+    url_publicacion = CampoURL(
+        'dónde se publicó', blank=True, help_text='La dirección del artículo publicado.'
+    )
+    fecha_publicacion = models.DateField(
+        'cuándo se publicó', null=True, blank=True, help_text='Vacía: hoy.'
+    )
     etiquetas = models.ManyToManyField(
         'core.Etiqueta', verbose_name='etiquetas', blank=True, related_name='proyectos'
     )

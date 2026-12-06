@@ -465,6 +465,7 @@ Al 2026-12-06, tras la iteración 9. Los que no aparecen están **pendientes**; 
 | BLG-2 | Hecho | 6 | Solo lo publicable; nunca precios, tiendas ni enlaces de compra (todavía no se puede pedir incluirlos) |
 | BLG-3 | Hecho | 6 | Fotos publicables en `imagenes/`, ya sin metadatos (D-017) |
 | BLG-4 | Hecho | 6 | Pestaña Artículo, con lo que queda fuera |
+| BLG-5 | Hecho | 10 | Una URL y su fecha en la pestaña Artículo, también en el Resumen; Bodega no publica (D-047) |
 | BIT-9 | Hecho | 5 | Tipo, texto y foto en la pestaña; la entrada y la foto se guardan juntas o ninguna |
 | COM-1 | Hecho | 3 | En el admin; AliExpress, Amazon y Mercado Libre iniciales |
 | COM-2 | Hecho | 3 | Sin calificación (COM-6) |

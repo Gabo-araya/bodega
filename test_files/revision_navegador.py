@@ -17,6 +17,7 @@ Qué hace (metodología §7 y §10):
 Sale con código 0 solo si no encontró ningún problema.
 """
 
+import datetime
 import functools
 import http.server
 import io
@@ -477,6 +478,11 @@ def cargar_proyectos_de_prueba():
     Material.objects.create(
         proyecto=sensor, componente=esp32, cantidad=max(esp32.disponible, 0) + 2, rol='Cerebro'
     )
+    # BLG-5: el riego ya se publicó; la estación, no.
+    Proyecto.objects.filter(nombre='Riego automático').update(
+        url_publicacion='https://blog.ejemplo.cl/riego-automatico',
+        fecha_publicacion=datetime.date(2026, 11, 30),
+    )
 
 
 def imagen_de_prueba(ancho=800, alto=600):
@@ -762,6 +768,14 @@ def revisar_modo(navegador, revisor, modo, clave):
     )
     if not elegida[0].endswith('Potenciómetros') or elegida[0] != elegida[1]:
         revisor.anotar(m, 'buscador-abierto', 'funcional', f'no elige al escribir: {elegida}')
+
+    # Publicación con fecha y sin dirección (BLG-5).
+    page.goto(f'{URL}/proyectos/2/articulo/')
+    page.fill('#id_fecha_publicacion', '2026-11-30')
+    page.click('button:has-text("Guardar")')
+    if 'Falta la dirección del artículo.' not in page.content():
+        revisor.anotar(m, 'publicacion-con-errores', 'funcional', 'no aparece el error')
+    revisor.revisar(page, m, 'publicacion-con-errores', errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')

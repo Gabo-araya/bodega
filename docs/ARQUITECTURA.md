@@ -105,7 +105,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/proyectos/<id>/bitacora/<entrada>/quitar/` | `proyectos.views.quitar_entrada`: confirmar y borrar la entrada con sus archivos | Con sesión | GET, POST |
 | `/proyectos/<id>/bitacora/<entrada>/adjuntos/nuevo/` | Subir un archivo a la entrada (`archivos.views.subir`) | Con sesión | GET, POST |
 | `/proyectos/<id>/archivos/` | `proyectos.views.archivos_proyecto`: pestaña Archivos | Con sesión | GET |
-| `/proyectos/<id>/articulo/` | `proyectos.views.articulo`: pestaña Artículo, la vista previa del borrador para el blog (BLG-4) y qué queda fuera | Con sesión | GET |
+| `/proyectos/<id>/articulo/` | `proyectos.views.articulo`: pestaña Artículo, la vista previa del borrador para el blog (BLG-4) y qué queda fuera; con POST, anota dónde y cuándo se publicó (BLG-5, D-047, `FormularioPublicacion`) | Con sesión | GET, POST |
 | `/proyectos/<id>/articulo/exportar/` | `proyectos.views.exportar_articulo` → `proyectos.articulo.exportar`: el `.zip` con `articulo.md`, `articulo.html`, `articulo.css`, `codigo.css` e `imagenes/` (D-030). `no-store`; hasta 10 MB se arma en memoria, más grande en un temporal | Con sesión | GET |
 | `/proyectos/<id>/adjuntos/nuevo/` | `proyectos.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 
