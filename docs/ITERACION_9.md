@@ -41,7 +41,7 @@ Sacarle más provecho a lo que ya está guardado: **ver** todas las fotos de un 
 |---|---|---|
 | 1 | Galería del proyecto y del componente (DOC-7) | Hecho |
 | 2 | Equivalentes (CAT-8) | Hecho |
-| 3 | Factibilidad con equivalentes (FAC-4) | Pendiente |
+| 3 | Factibilidad con equivalentes (FAC-4) | Hecho |
 | 4 | Duplicar un proyecto y proyectos relacionados (PRY-10, PRY-9) | Pendiente |
 | 5 | Costo unitario efectivo en el pedido y en la ficha (COM-8) | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
@@ -63,3 +63,12 @@ Sacarle más provecho a lo que ya está guardado: **ver** todas las fotos de un 
 - **Reglas:** el par vale en ambos sentidos y se guarda una vez; la base rechaza un par repetido, desordenado o de un componente consigo mismo (test). Sin cadenas (test). Quitar es por POST y solo un par del componente de la URL (desde otro, 404).
 - **Revisión en navegador:** 216 páginas, 0 problemas; capturas revisadas (la página en claro, el error en el celular, la ficha en oscuro). Faltaban las migas hasta el componente: se agregaron, con un test. El clon de los datos de prueba no lleva «ESP32» en el nombre, porque la prueba de búsqueda con HTMX espera un solo resultado.
 - **Tests:** 606 pasan (8 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.
+
+### Paso 3 — Factibilidad con equivalentes
+
+- **Archivos:** `inventario/equivalentes.py` (`mapa`: los equivalentes de muchos componentes en una consulta), `proyectos/servicios.py` (`_cubrir`, `_con_equivalentes`, `Factibilidad` con `faltan` y `cubiertos`; `Faltante` con `cubierto` y `sin_equivalentes`; `factibilidad` y `cuanto_falta` los usan, y con ellas `armables`, el filtro «Con lo disponible» y el inicio), `templates/proyectos/materiales.html`; `test_files/test_iteracion_9_factibilidad.py`; `test_iteracion_8_factibilidad.py` (una consulta más por cálculo); `test_files/revision_navegador.py` (un tercer proyecto que se arma con el clon, y su pestaña Materiales).
+- **Qué hace:** lo que falta de un material se cubre con lo que sobra de sus equivalentes directos. La pestaña Materiales dice «Se puede armar…, contando los equivalentes» y, en «Con equivalentes», cuánto falta de cada componente y cuánto hay de cada equivalente, con un enlace a Editar materiales para cambiarlo. Si ni así alcanza, la advertencia dice lo que falta y que los equivalentes cubren parte.
+- **Reglas:** un equivalente aporta lo que le sobra después de lo que el mismo proyecto necesita de él, y lo que aporta a un componente no se lo aporta a otro (test). Lo reservado en otros proyectos no está disponible (test). Sin cadenas (test). El reparto va en orden de `pk`: es predecible, pero no busca el mejor reparto posible cuando varios componentes comparten equivalentes.
+- **Lo que no cambia:** reservar, instalar, la lista de compras y el costo siguen usando el componente del material.
+- **Revisión en navegador:** 219 páginas, 0 problemas; capturas revisadas (Materiales con equivalentes en claro y en el celular).
+- **Tests:** 615 pasan (9 nuevos); `ruff` limpio; `check --deploy` sin avisos.

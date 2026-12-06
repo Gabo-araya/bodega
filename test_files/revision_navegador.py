@@ -148,6 +148,7 @@ PAGINAS_CON_SESION = (
     ('proyecto-minimo', '/proyectos/2/'),
     ('proyecto-minimo-archivos', '/proyectos/2/archivos/'),
     ('proyecto-minimo-galeria', '/proyectos/2/galeria/'),
+    ('proyecto-con-equivalentes', '/proyectos/3/materiales/'),  # FAC-4
     ('proyecto-editar', '/proyectos/1/editar/'),
     ('proyecto-nuevo', '/proyectos/nuevo/'),
     ('proyectos-sin-resultados', '/proyectos/?estado=abandonado'),
@@ -441,7 +442,7 @@ def cargar_proyectos_de_prueba():
     )
     Proyecto.objects.create(nombre='Estación meteorológica')
     # CAT-8: al final, para no cambiar los números de las páginas de arriba.
-    from inventario.models import Equivalencia
+    from inventario.models import Equivalencia, Existencia, Ubicacion
 
     clon = Componente.objects.create(
         nombre='Placa C3 SuperMini genérica',  # Sin «esp32»: la búsqueda HTMX espera uno
@@ -449,6 +450,15 @@ def cargar_proyectos_de_prueba():
     )
     a, b = sorted((clon.pk, Componente.objects.get(nombre='ESP32-C3 SuperMini').pk))
     Equivalencia.objects.create(componente_a_id=a, componente_b_id=b, nota='Mismo pinout')
+    # FAC-4: un proyecto que se puede armar contando el clon.
+    Existencia.objects.create(
+        componente=clon, ubicacion=Ubicacion.objects.get(nombre='Cajón 3'), cantidad=3
+    )
+    esp32 = Componente.objects.con_cantidades().get(nombre='ESP32-C3 SuperMini')
+    sensor = Proyecto.objects.create(nombre='Sensor de humedad portátil')
+    Material.objects.create(
+        proyecto=sensor, componente=esp32, cantidad=max(esp32.disponible, 0) + 2, rol='Cerebro'
+    )
 
 
 def imagen_de_prueba(ancho=800, alto=600):

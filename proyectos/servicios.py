@@ -1,4 +1,5 @@
-"""Materiales y el inventario (D-022): instalar descuenta con un ajuste; factibilidad (FAC-1)."""
+"""Materiales y el inventario (D-022): instalar descuenta con un ajuste; factibilidad (FAC-1),
+con los equivalentes de cada componente (FAC-4, D-044)."""
 
 from dataclasses import dataclass, field
 
@@ -6,6 +7,7 @@ from django.db import transaction
 from django.db.models import Q
 
 from compras.models import LineaPedido
+from inventario import equivalentes as equivalencias
 from inventario.models import (
     ESTADOS_DISPONIBLES,
     AjusteInventario,
@@ -77,10 +79,17 @@ class Faltante:
     necesita: int  # Lo considerado, sin reservar
     disponible: int
     ultima_compra: LineaPedido | None = None
+    # FAC-4, D-044: [(equivalente con con_cantidades(), cuántas cubre)]
+    cubierto: list = field(default_factory=list)
+
+    @property
+    def sin_equivalentes(self):
+        return max(self.necesita - self.disponible, 0)
 
     @property
     def falta(self):
-        return max(self.necesita - self.disponible, 0)
+        """Lo que falta aun contando los equivalentes."""
+        return max(self.sin_equivalentes - sum(n for _, n in self.cubierto), 0)
 
 
 def _necesita(materiales):
@@ -100,21 +109,70 @@ def _con_cantidades(componentes):
     return Componente.objects.con_cantidades().in_bulk(list(componentes))
 
 
+class Factibilidad(list):
+    """Los faltantes de un proyecto, por componente (una lista, como antes de FAC-4)."""
+
+    @property
+    def faltan(self):
+        """Lo que falta aun con los equivalentes: si está vacío, se puede armar."""
+        return [f for f in self if f.falta]
+
+    @property
+    def cubiertos(self):
+        """Lo que cubren, entero o en parte, los equivalentes (FAC-4)."""
+        return [f for f in self if f.cubierto]
+
+
+def _con_equivalentes(necesita):
+    """Los equivalentes de lo necesario y las cantidades de todos: dos consultas."""
+    equivalentes = equivalencias.mapa(necesita)
+    todos = set(necesita).union(*equivalentes.values())
+    return equivalentes, _con_cantidades(todos)
+
+
+def _cubrir(necesita, cantidades, equivalentes):
+    """FAC-4, D-044: {componente_id: [(equivalente_id, cuántas)]} para lo que falta.
+
+    Cada equivalente aporta lo que le sobra después de lo que el mismo proyecto necesita de él,
+    y lo que aporta a uno ya no lo aporta a otro: nada se cuenta dos veces. En orden de `pk`,
+    para que el resultado no dependa del azar; no busca el mejor reparto posible.
+    """
+    sobra = {pk: max(c.disponible - necesita.get(pk, 0), 0) for pk, c in cantidades.items()}
+    cubierto = {}
+    for pk in sorted(necesita):
+        falta = necesita[pk] - cantidades[pk].disponible
+        for otro in sorted(equivalentes.get(pk, ())):
+            if falta <= 0:
+                break
+            if n := min(falta, sobra[otro]):
+                cubierto.setdefault(pk, []).append((otro, n))
+                sobra[otro] -= n
+                falta -= n
+    return cubierto
+
+
 def factibilidad(materiales):
-    """FAC-1: lo que falta para armar el proyecto con lo disponible, por componente."""
+    """FAC-1: lo que falta para armar el proyecto con lo disponible, por componente. Incluye lo
+    que cubren los equivalentes (FAC-4), con `falta` en 0 si lo cubren entero."""
     necesita = _necesita(materiales)
     if not necesita:
-        return []
-    cantidades = _con_cantidades(necesita)
+        return Factibilidad()
+    equivalentes, cantidades = _con_equivalentes(necesita)
+    cubierto = _cubrir(necesita, cantidades, equivalentes)
     faltantes = [
-        Faltante(cantidades[pk], n, cantidades[pk].disponible)
+        Faltante(
+            cantidades[pk],
+            n,
+            cantidades[pk].disponible,
+            cubierto=[(cantidades[e], c) for e, c in cubierto.get(pk, [])],
+        )
         for pk, n in necesita.items()
         if n > cantidades[pk].disponible
     ]
     ultimas = ultimas_compras([f.componente.pk for f in faltantes])
     for f in faltantes:
         f.ultima_compra = ultimas.get(f.componente.pk)
-    return sorted(faltantes, key=lambda f: f.componente.nombre)
+    return Factibilidad(sorted(faltantes, key=lambda f: f.componente.nombre))
 
 
 FALTA_POCO = 2  # FAC-2: «falta poco» es que falten 1 o 2 componentes distintos
@@ -125,8 +183,8 @@ def cuanto_falta(proyectos):
 
     `proyectos`: pks o una consulta de proyectos (va como subconsulta). Cada proyecto se evalúa
     por separado: dos pueden competir por las mismas piezas. Solo aparecen los que tienen algo
-    que revisar (materiales considerados o asignados): sin materiales no hay qué armar. Dos
-    consultas en total, no una por proyecto.
+    que revisar (materiales considerados o asignados): sin materiales no hay qué armar. Lo que
+    falta se cubre con los equivalentes (FAC-4). Tres consultas en total, no una por proyecto.
     """
     materiales = Material.objects.filter(
         proyecto__in=proyectos, situacion__in=(Situacion.CONSIDERADO, Situacion.ASIGNADO)
@@ -135,11 +193,18 @@ def cuanto_falta(proyectos):
     for m in materiales:
         por_proyecto.setdefault(m.proyecto_id, []).append(m)
     necesidades = {pk: _necesita(ms) for pk, ms in por_proyecto.items()}
-    cantidades = _con_cantidades({c for necesita in necesidades.values() for c in necesita})
-    return {
-        pk: sum(1 for c, n in necesita.items() if n > cantidades[c].disponible)
-        for pk, necesita in necesidades.items()
-    }
+    equivalentes, cantidades = _con_equivalentes(
+        {c for necesita in necesidades.values() for c in necesita}
+    )
+    resultado = {}
+    for pk, necesita in necesidades.items():
+        cubierto = _cubrir(necesita, cantidades, equivalentes)  # FAC-4
+        resultado[pk] = sum(
+            1
+            for c, n in necesita.items()
+            if n - cantidades[c].disponible > sum(x for _, x in cubierto.get(c, []))
+        )
+    return resultado
 
 
 def armables(proyectos):

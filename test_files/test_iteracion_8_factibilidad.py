@@ -35,7 +35,8 @@ def proyectos():
 
 
 def test_cuanto_falta(proyectos, django_assert_num_queries):
-    with django_assert_num_queries(2):  # Materiales y cantidades, para todos
+    # Materiales, equivalentes (desde la iteración 9) y cantidades, para todos.
+    with django_assert_num_queries(3):
         faltan = cuanto_falta(Proyecto.objects.values('pk'))
     p = proyectos
     assert faltan == {p['ahora'].pk: 0, p['uno'].pk: 1, p['dos'].pk: 2, p['tres'].pk: 3}
@@ -75,5 +76,6 @@ def test_cada_fila_dice_cuanto_falta(cliente_admin, proyectos):
 
 
 def test_consultas_acotadas(cliente_admin, proyectos, django_assert_max_num_queries):
-    with django_assert_max_num_queries(12):
+    # Iteración 9: más los equivalentes, en el filtro y en las filas (FAC-4).
+    with django_assert_max_num_queries(14):
         cliente_admin.get('/proyectos/', {'armar': 'poco'})

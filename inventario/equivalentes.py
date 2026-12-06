@@ -46,3 +46,21 @@ def quitar(componente, equivalencia_pk):
         _del_componente(componente.pk), pk=equivalencia_pk
     ).delete()
     return bool(borrados)
+
+
+def mapa(componentes):
+    """{pk: {pks de sus equivalentes directos}} de los `componentes` que tienen alguno, en una
+    sola consulta (FAC-4)."""
+    componentes = set(componentes)
+    if not componentes:
+        return {}
+    pares = Equivalencia.objects.filter(
+        Q(componente_a__in=componentes) | Q(componente_b__in=componentes)
+    ).values_list('componente_a', 'componente_b')
+    resultado = {}
+    for a, b in pares:
+        if a in componentes:
+            resultado.setdefault(a, set()).add(b)
+        if b in componentes:
+            resultado.setdefault(b, set()).add(a)
+    return resultado
