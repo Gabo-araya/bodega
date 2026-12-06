@@ -114,7 +114,7 @@ def test_entrada_rapida_sin_foto(cliente_admin, riego):
     'datos, error',
     [
         ({'tipo': 'nota', 'texto': ''}, 'Este campo es obligatorio'),
-        ({'tipo': 'nota', 'texto': 'x', 'archivo': 'foto'}, 'texto alternativo'),
+        # Iteración 12 (D-064): una foto sin texto alternativo ya no es error (toma el título).
         (
             {
                 'tipo': 'nota',

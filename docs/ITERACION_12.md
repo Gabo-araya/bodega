@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-060, D-061, D-062, D-063 |
+| **Decisiones** | D-060, D-061, D-062, D-063, D-064 |
 
 ## Objetivo
 
@@ -17,6 +17,8 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | P3 | Imágenes de los proyectos en `/proyectos/` y en `/proyectos/<id>/` (pedido durante la iteración) | La portada solo si se elegía, y solo en el resumen | Baja: como la foto representativa (D-057) |
 | P4 | En el inventario, una pestaña con la lista de ubicaciones y su foto (pedido durante el paso 2) | Las ubicaciones solo en Config | Baja |
 | P5 | El texto alternativo se completa solo con el título, en todos los lugares donde se agregan archivos (pedido durante el paso 3) | Se escribe a mano; es obligatorio en imágenes | Baja |
+| P6 | Usar la foto de la ubicación en «Fotos y documentos» de la ficha del componente (pedido durante el paso 4) | Solo se ve, junto a la cantidad | Media |
+| P7 | Al guardar o cancelar una ubicación, volver a donde vino (pedido durante el paso 4) | Vuelve a Config | Baja |
 | P2 | Ver los `.md` formateados (idea 1 de la propuesta de la iteración 11, elegida por el usuario) | Solo se descargaban (D-059) | Baja: el mismo Markdown saneado de la explicación |
 
 ## Decisiones del usuario
@@ -25,6 +27,8 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 2. **Dónde verlas:** en su página de Config y en la ficha del componente, junto a cada existencia; no en el árbol → D-060.
 3. **Cómo ver un `.md`:** un enlace a una página que lo muestra formateado, como hoy se abre un PDF → D-061.
 4. **En qué dueños:** en todos → D-061.
+8. **Foto de la ubicación en la ficha:** «Ambas cosas (Recomendado)»: aparecen en «Fotos y documentos», marcadas «de la ubicación X», y se pueden elegir como foto representativa.
+9. **Volver tras editar una ubicación:** «A donde vino (Recomendado)»: a la pestaña del inventario (con sus filtros) o a Config.
 6. **Pestaña Ubicaciones:** «similar a la de inventario» (el usuario corrigió una primera versión en tarjetas) → D-063.
 5. **Portadas de los proyectos:** como en el inventario (D-057), sin preguntar más: la elegida o la primera de sus fotos, también en la lista → D-062.
 
@@ -40,9 +44,10 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | 1 | Fotos y documentos en las ubicaciones (D-060) | Hecho |
 | 2 | Portadas de los proyectos en la lista y en el resumen (D-062) | Hecho |
 | 3 | Pestaña «Ubicaciones» en el inventario, con su foto (D-063) | Hecho |
-| 4 | El texto alternativo, desde el título | Pendiente |
-| 5 | Ver los `.md` formateados (D-061) | Pendiente |
-| 6 | Revisión en navegador, documentación y cierre | Pendiente |
+| 4 | El texto alternativo, desde el título (D-064) | Hecho |
+| 5 | Fotos de la ubicación en la ficha del componente, y volver a donde vino al editar una ubicación | Pendiente |
+| 6 | Ver los `.md` formateados (D-061) | Pendiente |
+| 7 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
 
@@ -71,3 +76,11 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 - **Corrección del usuario:** una primera versión en tarjetas no se entregó; el usuario pidió que fuera «similar a la de inventario».
 - **Revisión en navegador:** 300 páginas, 0 problemas (nuevas: la pestaña, con y sin filtro). Capturas revisadas (claro y celular).
 - **Tests:** 758 pasan (12 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 4 — El texto alternativo, desde el título
+
+- **Archivos:** `archivos/formularios.py` (`FormularioSubida`: `data-alternativo-de`, ayuda nueva y `clean_texto_alternativo`); `static/js/alternativo.js` (nuevo, cargado en `base_comun.html`); `static/js/soltar_archivo.js` (avisa el título que pone); `proyectos/formularios.py` (entrada rápida); `test_files/test_iteracion_12_alternativo.py`.
+- **Cómo es:** en todos los formularios de subida (comparten `FormularioSubida`), el texto alternativo repite el título mientras se escribe o al soltar un archivo, hasta que se escriba otro; si se borra, vuelve a copiar. Sin JavaScript, una imagen sin texto alternativo toma el título. Los documentos no lo reciben. Al editar un adjunto se sigue exigiendo (ACC-3).
+- **Tests cambiados:** `test_imagen_sin_texto_alternativo_rechazada` pasa a `..._usa_el_titulo` (y el aviso «vuelva a elegirlo» se prueba sin título); la entrada rápida ya no tiene el error de texto alternativo.
+- **Revisión en navegador:** 0 problemas. Nuevo: escribir el título lo copia, uno escrito a mano se respeta, y soltar un archivo también lo llena.
+- **Tests:** 766 pasan (8 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

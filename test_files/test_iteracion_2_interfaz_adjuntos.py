@@ -60,11 +60,18 @@ def test_subir_imagen(cliente_admin, componente, url_subir):
     )
 
 
-def test_imagen_sin_texto_alternativo_rechazada(cliente_admin, url_subir):
-    r = subir(cliente_admin, url_subir, jpg(), 'f.jpg')
+def test_imagen_sin_texto_alternativo_usa_el_titulo(cliente_admin, url_subir):
+    # Iteración 12 (D-064): antes se rechazaba; ahora toma el título.
+    assert subir(cliente_admin, url_subir, jpg(), 'f.jpg').status_code == 302
+    assert Adjunto.objects.get().texto_alternativo == 'Pinout'
+
+
+def test_imagen_con_errores_pide_elegirla_de_nuevo(cliente_admin, url_subir):
+    # Antes se probaba con el texto alternativo vacío (ya no es error, D-064); ahora, sin título.
+    r = subir(cliente_admin, url_subir, jpg(), 'f.jpg', titulo='')
     html = r.content.decode()
     assert r.status_code == 200
-    assert 'href="#id_texto_alternativo"' in html
+    assert 'href="#id_titulo"' in html
     assert 'vuelva a elegirlo' in html  # El navegador no conserva el archivo
     assert not Adjunto.objects.exists()
 

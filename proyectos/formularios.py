@@ -344,7 +344,9 @@ class FormularioEntradaRapida(RevisaArchivo, EstiloBootstrap, forms.ModelForm):
         label='Qué muestra la foto',
         required=False,
         max_length=Adjunto._meta.get_field('texto_alternativo').max_length,
-        help_text='Obligatorio si sube una foto: para quien no la ve.',
+        help_text=(
+            'Para quien no la ve. Si lo deja vacío, se usa el comienzo del texto de la entrada.'
+        ),
     )
 
     class Meta:
@@ -363,12 +365,6 @@ class FormularioEntradaRapida(RevisaArchivo, EstiloBootstrap, forms.ModelForm):
 
     def clean(self):
         datos = super().clean()
-        # ACC-3: toda imagen necesita su texto alternativo.
-        if self.revisado is not None and not datos.get('texto_alternativo'):
-            self.add_error(
-                'texto_alternativo',
-                'Las fotos necesitan un texto alternativo: describa qué muestra.',
-            )
         return datos
 
     def save(self):
@@ -382,7 +378,11 @@ class FormularioEntradaRapida(RevisaArchivo, EstiloBootstrap, forms.ModelForm):
                     entrada=entrada,
                     titulo=str(entrada)[:LARGO_TITULO_ADJUNTO],
                     tipo=TipoAdjunto.FOTO,
-                    texto_alternativo=self.cleaned_data['texto_alternativo'],
+                    # D-064: sin texto alternativo, el mismo título que recibe la foto.
+                    texto_alternativo=(
+                        self.cleaned_data['texto_alternativo']
+                        or str(entrada)[: Adjunto._meta.get_field('texto_alternativo').max_length]
+                    ),
                     publicable=True,  # D-058; sale en el artículo solo si la entrada es publicable
                 )
         return entrada

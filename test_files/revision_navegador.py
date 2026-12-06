@@ -768,11 +768,24 @@ def revisar_modo(navegador, revisor, modo, clave):
     soltado = page.evaluate(
         """() => [document.getElementById('id_archivo').files.length,
                   document.getElementById('id_titulo').value,
-                  document.querySelector('[role=status]').textContent]"""
+                  document.querySelector('[role=status]').textContent,
+                  document.getElementById('id_texto_alternativo').value]"""
     )
-    if soltado != [1, 'hoja-de-datos', 'Archivo listo: hoja-de-datos.pdf.']:
+    # D-064: el texto alternativo también toma el título.
+    esperado = [1, 'hoja-de-datos', 'Archivo listo: hoja-de-datos.pdf.', 'hoja-de-datos']
+    if soltado != esperado:
         revisor.anotar(m, 'subir-soltado', 'funcional', f'al soltar un archivo: {soltado}')
     revisor.revisar(page, m, 'subir-soltado', errores)
+
+    # D-064: escribir el título lo copia al texto alternativo; uno escrito a mano se respeta.
+    page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
+    page.fill('#id_titulo', 'Vista inferior')
+    copiado = page.input_value('#id_texto_alternativo')
+    page.fill('#id_texto_alternativo', 'Placa por debajo, con las soldaduras')
+    page.fill('#id_titulo', 'Otra cosa')
+    respetado = page.input_value('#id_texto_alternativo')
+    if [copiado, respetado] != ['Vista inferior', 'Placa por debajo, con las soldaduras']:
+        revisor.anotar(m, 'subir-alternativo', 'funcional', f'{copiado!r}, {respetado!r}')
 
     # Buscar la categoría al escribir (D-050): sin tildes, con el teclado, y la lista abierta
     # pasa por axe.

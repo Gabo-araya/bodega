@@ -39,6 +39,8 @@
       if (titulo.value === '' || titulo.value === titulo.dataset.delArchivo) {
         titulo.value = sinExtension(archivo.name).slice(0, LARGO_TITULO);
         titulo.dataset.delArchivo = titulo.value;
+        // Como si se hubiera escrito: el texto alternativo lo copia (alternativo.js, D-064).
+        titulo.dispatchEvent(new Event('input', { bubbles: true }));
       }
     });
 

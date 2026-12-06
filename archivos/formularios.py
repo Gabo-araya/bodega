@@ -78,6 +78,21 @@ class FormularioSubida(RevisaArchivo, FormularioAdjunto):
         super().__init__(*args, **kwargs)
         # D-058: lo nuevo llega marcado como publicable; se desmarca lo que no debe salir.
         self.fields['publicable'].initial = True
+        # D-064: el texto alternativo copia el título mientras no se escriba otro
+        # (static/js/alternativo.js); sin JavaScript, clean_texto_alternativo hace lo mismo.
+        alternativo = self.fields['texto_alternativo']
+        alternativo.widget.attrs['data-alternativo-de'] = 'id_titulo'
+        alternativo.help_text = (
+            'Qué muestra la imagen, para quien no la ve. Se completa con el título: '
+            'corríjalo si la imagen muestra algo más.'
+        )
+
+    def clean_texto_alternativo(self):
+        """D-064: una imagen sin texto alternativo toma su título (ya limpio: va antes)."""
+        texto = self.cleaned_data['texto_alternativo']
+        if not texto and self.es_imagen():
+            return self.cleaned_data.get('titulo', '')
+        return texto
 
     def es_imagen(self):
         return self.revisado is not None and self.revisado.forma == IMAGEN
