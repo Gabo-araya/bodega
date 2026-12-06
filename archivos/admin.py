@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from archivos.models import Adjunto
+from archivos.views import CON_DUENO
 
 
 @admin.register(Adjunto)
@@ -21,10 +22,11 @@ class AdjuntoAdmin(admin.ModelAdmin):
         'pedido',
         'proyecto',
         'entrada',
+        'ubicacion',
         'ver_archivo',
     ]
-    readonly_fields = ['componente', 'pedido', 'proyecto', 'entrada', 'ver_archivo']
-    list_select_related = ['componente', 'pedido__tienda', 'proyecto', 'entrada__proyecto']
+    readonly_fields = ['componente', 'pedido', 'proyecto', 'entrada', 'ubicacion', 'ver_archivo']
+    list_select_related = CON_DUENO
 
     @admin.display(description='de')
     def de(self, obj):

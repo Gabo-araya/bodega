@@ -1,0 +1,48 @@
+# Iteración 12 — Fotos de las ubicaciones y Markdown a la vista
+
+| | |
+|---|---|
+| **Estado** | En curso desde el 2026-12-06 |
+| **Decisiones** | D-060, D-061 |
+
+## Objetivo
+
+Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer los archivos Markdown sin descargarlos.
+
+## Pedido y evaluación
+
+| N° | Pedido | Qué había | Dificultad |
+|---|---|---|---|
+| P1 | Poner imágenes en las ubicaciones (pedido con «necesito», en `/config/ubicaciones/<id>/`) | Una ubicación solo tenía nombre, lugar, descripción y orden | Baja: la ubicación pasa a ser un dueño más de adjuntos (D-005) |
+| P2 | Ver los `.md` formateados (idea 1 de la propuesta de la iteración 11, elegida por el usuario) | Solo se descargaban (D-059) | Baja: el mismo Markdown saneado de la explicación |
+
+## Decisiones del usuario
+
+1. **Cuántas fotos:** varias, como adjuntos, con documentos también si hace falta → D-060.
+2. **Dónde verlas:** en su página de Config y en la ficha del componente, junto a cada existencia; no en el árbol → D-060.
+3. **Cómo ver un `.md`:** un enlace a una página que lo muestra formateado, como hoy se abre un PDF → D-061.
+4. **En qué dueños:** en todos → D-061.
+
+## Diseño
+
+- **Ubicaciones (D-060):** `Adjunto.ubicacion`, con su nombre en `DUENOS` (la restricción «un solo dueño» la incluye). `Ubicacion.get_absolute_url()` es su página de Config y `migas()` llega a ella. La página de editar muestra «Fotos y documentos» bajo el formulario (la parcial común) y la ruta `/config/ubicaciones/<id>/adjuntos/nuevo/` usa `archivos.views.subir`. En la ficha, la consulta de existencias trae la primera foto de cada ubicación con `archivos.models.primera_foto()`, la misma subconsulta que la foto representativa (D-057).
+- **Markdown (D-061):** el título de un `.md` en la tabla de documentos lleva a una página con el contenido pasado por `core/textos.py`; la descarga sigue igual.
+
+## Plan por pasos
+
+| Paso | Contenido | Estado |
+|---|---|---|
+| 1 | Fotos y documentos en las ubicaciones (D-060) | Hecho |
+| 2 | Ver los `.md` formateados (D-061) | Pendiente |
+| 3 | Revisión en navegador, documentación y cierre | Pendiente |
+
+## Resultado de cada paso
+
+### Paso 1 — Fotos y documentos en las ubicaciones
+
+- **Archivos:** `archivos/models.py` (`Adjunto.ubicacion`, `DUENOS`, `primera_foto()`); migración `archivos/0006_adjuntos_de_ubicaciones`; `archivos/views.py` (`CON_DUENO`) y `archivos/admin.py` (lo usa también); `inventario/models.py` (`Ubicacion.get_absolute_url`, `migas`; `con_foto()` usa `primera_foto()`); `inventario/config.py` (`agregar_adjunto`, y los adjuntos en la página de editar); `core/catalogos.py` (`editar` acepta contexto extra); `core/urls_config.py`; `inventario/views.py` (existencias con la foto de su ubicación); plantillas `core/catalogo_editar.html` e `inventario/componente.html`; `test_files/test_iteracion_12_ubicaciones.py`.
+- **En Config:** la página de una ubicación (no la de una nueva, ni la de una categoría) tiene «Fotos y documentos» con «Agregar archivo»: fotos sin EXIF y con miniatura, documentos, arrastrar y soltar, editar y quitar, como en un componente. Al subir, vuelve a esa página.
+- **En la ficha del componente:** junto a cada existencia, la primera foto de su ubicación (56 px), que lleva a verla grande; el nombre de la ubicación ahora lleva a su página. Sin consultas de más: la foto viene en la misma consulta de las existencias (test con el máximo de siempre, 14).
+- **También:** la búsqueda global encuentra esos archivos («Foto de Estante A › Caja») y lleva a la ubicación. Una ubicación con archivos no se quita («1 adjunto»), como lo demás que la usa.
+- **Revisión en navegador:** 294 páginas, 0 problemas (nuevas: la ubicación con su foto y subir a una ubicación). Capturas revisadas (la caja con su foto en Config; la ficha en oscuro con la foto junto a la existencia).
+- **Tests:** 740 pasan (9 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.

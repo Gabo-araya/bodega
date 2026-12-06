@@ -5,6 +5,7 @@ from functools import reduce
 from operator import or_
 
 from django.db import models, transaction
+from django.db.models import OuterRef, Subquery
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.urls import reverse
@@ -47,7 +48,7 @@ class FormaAdjunto(models.TextChoices):
 
 
 # D-005: los dueños posibles de un adjunto, cada uno con su clave foránea en Adjunto.
-DUENOS = ('componente', 'pedido', 'proyecto', 'entrada')
+DUENOS = ('componente', 'pedido', 'proyecto', 'entrada', 'ubicacion')  # ubicacion: D-060
 
 
 def _solo_uno_de(campos):
@@ -88,6 +89,15 @@ class Adjunto(ModeloBase):
         blank=True,
         related_name='adjuntos',
     )
+    # D-060: fotos de una ubicación (la caja, el cajón), para encontrarla en el taller.
+    ubicacion = models.ForeignKey(
+        'inventario.Ubicacion',
+        verbose_name='ubicación',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='adjuntos',
+    )
     titulo = models.CharField('título', max_length=120, help_text='Ej.: Pinout, Datasheet.')
     tipo = models.CharField('tipo', max_length=12, choices=TipoAdjunto, default=TipoAdjunto.FOTO)
     texto_alternativo = models.CharField(
@@ -115,8 +125,8 @@ class Adjunto(ModeloBase):
                 condition=_solo_uno_de(DUENOS),
                 name='adjunto_con_un_solo_dueno',
                 violation_error_message=(
-                    'Un adjunto pertenece a un solo dueño: un componente, un pedido, un proyecto '
-                    'o una entrada de bitácora.'
+                    'Un adjunto pertenece a un solo dueño: un componente, un pedido, un proyecto, '
+                    'una entrada de bitácora o una ubicación.'
                 ),
             )
         ]
@@ -153,6 +163,19 @@ class Adjunto(ModeloBase):
 
     def url_miniatura(self):
         return reverse('archivos:miniatura', args=[self.pk]) if self.miniatura else ''
+
+
+def primera_foto(dueno, referencia='pk'):
+    """Subconsulta: el id de la primera foto (con miniatura) de cada `dueno` (p. ej.,
+    'componente'), en el orden en que su página muestra sus adjuntos. `referencia`: el campo de
+    la consulta de afuera que apunta al dueño. La usan la foto representativa de un componente
+    (D-057) y la de una ubicación en la ficha (D-060)."""
+    return Subquery(
+        Adjunto.objects.filter(**{dueno: OuterRef(referencia)}, forma=IMAGEN)
+        .exclude(miniatura='')
+        .order_by(*Adjunto._meta.ordering, 'pk')
+        .values('pk')[:1]
+    )
 
 
 @receiver(post_delete, sender=Adjunto)

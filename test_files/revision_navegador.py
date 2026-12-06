@@ -90,6 +90,9 @@ PAGINAS_CON_SESION = (
     ('config-categoria-editar', '/config/categorias/1/'),
     ('config-ubicacion-nueva', '/config/ubicaciones/nueva/?padre=1'),
     ('config-ubicacion-no-se-quita', '/config/ubicaciones/1/quitar/'),
+    # D-060: la caja (2) tiene una foto; subir otra.
+    ('config-ubicacion-con-fotos', '/config/ubicaciones/2/'),
+    ('config-ubicacion-subir', '/config/ubicaciones/2/adjuntos/nuevo/'),
     ('inventario', '/inventario/'),
     ('proyectos', '/proyectos/'),
     ('proyectos-falta-poco', '/proyectos/?armar=poco'),
@@ -512,6 +515,7 @@ def cargar_adjuntos_de_prueba(componente):
     from django.core.files.uploadedfile import SimpleUploadedFile
 
     from archivos.servicios import crear_adjunto
+    from inventario.models import Ubicacion
 
     if settings.MEDIA_ROOT == settings.BASE_DIR / 'data' / 'media':
         sys.exit('Se niega a correr: los adjuntos de prueba irían a data/media.')
@@ -533,6 +537,13 @@ def cargar_adjuntos_de_prueba(componente):
         componente=componente,
         titulo='Blink en el GPIO 8',
         tipo='codigo',
+    )
+    # D-060: una foto de la ubicación donde está (la caja), para la ficha y su página.
+    crear_adjunto(
+        SimpleUploadedFile('caja.png', imagen_de_prueba(600, 400)),
+        ubicacion=Ubicacion.objects.get(nombre='Caja de microcontroladores'),
+        titulo='Caja abierta',
+        texto_alternativo='Caja plástica con separadores y placas en cada uno',
     )
 
 

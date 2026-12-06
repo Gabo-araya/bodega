@@ -24,6 +24,7 @@ from django.utils.cache import patch_vary_headers
 from django.utils.html import format_html
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from archivos import views as archivos
 from core import catalogos
 from core.filas import ConOrden
 from core.formularios import EstiloBootstrap, buscable
@@ -139,7 +140,12 @@ def editar(request, catalogo, pk=None):
     if al_vuelo:
         respuesta = _al_vuelo(request, modelo, formulario, textos, catalogo)
     else:
-        respuesta = catalogos.editar(request, nodo, formulario, textos)
+        extra = None
+        if pk and modelo is Ubicacion:  # D-060: sus fotos y documentos, bajo el formulario
+            extra = archivos.contexto_adjuntos(
+                nodo.adjuntos.all(), reverse('config:ubicacion_adjunto', args=[pk])
+            )
+        respuesta = catalogos.editar(request, nodo, formulario, textos, extra)
     # La misma dirección entrega la página o la ventana: que el caché no las mezcle.
     patch_vary_headers(respuesta, ['HX-Request'])
     return respuesta
@@ -235,3 +241,9 @@ def ordenar(request, catalogo):
         return HttpResponse(texto)
     (messages.success if exito else messages.error)(request, texto)
     return redirect(textos.ruta_lista)
+
+
+@require_http_methods(['GET', 'POST'])
+def agregar_adjunto(request, pk):
+    """D-060: subir una foto o un documento a una ubicación."""
+    return archivos.subir(request, ubicacion=get_object_or_404(Ubicacion, pk=pk))

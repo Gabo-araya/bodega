@@ -12,4 +12,6 @@
     <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
   </div>
 </form>
+{% comment %}D-060: las fotos y documentos de una ubicación; se guardan aparte del formulario.{% endcomment %}
+{% if url_agregar %}<div class="mt-5">{% include 'archivos/parciales/adjuntos.html' %}</div>{% endif %}
 {% endblock %}

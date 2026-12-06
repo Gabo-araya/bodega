@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-059) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-061) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -387,6 +387,8 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-057 | Foto representativa del componente, con su miniatura en el inventario |
 | D-058 | Lo que se sube llega marcado como publicable |
 | D-059 | Archivos Markdown (`.md`) como adjuntos, para descargar |
+| D-060 | Fotos y documentos en las ubicaciones |
+| D-061 | Los `.md` se ven formateados |
 
 ---
 
@@ -406,6 +408,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **9** ✔ | Ver y reutilizar: galería, equivalentes en la factibilidad, duplicar y relacionar proyectos, costo unitario efectivo a la vista. Sin QR (D-042) | DOC-7, CAT-8, FAC-4, PRY-9, PRY-10, COM-8 |
 | **10** ✔ | Terminar lo pendiente: un documento para varios componentes, arrastrar y soltar archivos (D-049), buscar al escribir (D-050), clonar componentes (D-051) y registrar la publicación. Sin sugerencias de uso ni diagramas con la paleta de Bodega (D-048) | DOC-8, BLG-5 |
 | **11** ✔ | Ordenar la casa: navegación, naranjo en el oscuro, categorías, ubicaciones y tiendas en Config, ordenar arrastrando, crear al vuelo y foto representativa (D-052 a D-057); además, «publicable» al subir (D-058) y archivos Markdown (D-059) | DOC-2 (`.md`) |
+| **12** | Fotos en las ubicaciones (D-060) y ver los `.md` formateados (D-061) | DOC-2 |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 

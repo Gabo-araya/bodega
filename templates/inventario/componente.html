@@ -49,8 +49,14 @@
       {% for e in componente.existencias.all %}
       <tr>
         <th scope="row" class="fw-normal">
-          {{ e.ubicacion.ruta }}
+          <div class="d-flex gap-2 align-items-start">
+          {% comment %}D-060: la primera foto de la ubicación; lleva a verla grande.{% endcomment %}
+          {% if e.foto_ubicacion_id %}<a class="flex-shrink-0" href="{% url 'archivos:ver' e.foto_ubicacion_id %}"><img class="miniatura-lista rounded border" src="{% url 'archivos:miniatura' e.foto_ubicacion_id %}" alt="Ver la foto de {{ e.ubicacion.nombre }}" width="56" height="56" loading="lazy"></a>{% endif %}
+          <div class="min-w-0">
+          <a class="enlace-tactil" href="{{ e.ubicacion.get_absolute_url }}">{{ e.ubicacion.ruta }}</a>
           {% if e.nota %}<div class="small text-body-secondary">{{ e.nota }}</div>{% endif %}
+          </div>
+          </div>
         </th>
         <td>{{ e.get_estado_display }}</td>
         <td>{{ e.cantidad }}</td>

@@ -48,8 +48,9 @@ def impedimentos(objeto):
     return []
 
 
-def editar(request, objeto, formulario, textos):
-    """Crear (objeto sin pk) o editar uno, con `formulario` ya construido (con POST o no)."""
+def editar(request, objeto, formulario, textos, extra=None):
+    """Crear (objeto sin pk) o editar uno, con `formulario` ya construido (con POST o no).
+    `extra`: más contexto para la página (los adjuntos de una ubicación, D-060)."""
     if request.method == 'POST' and formulario.is_valid():
         guardado = formulario.save()
         messages.success(request, f'Se guardó {textos.articulo} {textos.singular} «{guardado}».')
@@ -60,6 +61,7 @@ def editar(request, objeto, formulario, textos):
         'titulo': titulo,
         'migas': migas(textos),
         'volver': reverse(textos.ruta_lista),
+        **(extra or {}),
     }
     return render(request, 'core/catalogo_editar.html', contexto)
 

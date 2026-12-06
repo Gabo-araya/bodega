@@ -34,6 +34,8 @@ def _arbol(catalogo, singular):
 urlpatterns = [
     *_arbol('categorias', 'categoria'),
     *_arbol('ubicaciones', 'ubicacion'),
+    # D-060: fotos y documentos de una ubicación.
+    path('ubicaciones/<int:pk>/adjuntos/nuevo/', arboles.agregar_adjunto, name='ubicacion_adjunto'),
     path('tiendas/', tiendas.lista, name='tiendas'),
     path('tiendas/nueva/', tiendas.editar, name='tienda_nueva'),
     path('tiendas/<int:pk>/', tiendas.editar, name='tienda'),

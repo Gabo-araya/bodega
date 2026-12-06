@@ -122,6 +122,18 @@ class Ubicacion(Jerarquia):
         verbose_name_plural = 'ubicaciones'
         constraints = [_nombre_unico_entre_hermanas('ubicacion')]
 
+    def get_absolute_url(self):
+        """Su página en Config, con sus fotos (D-054, D-060)."""
+        return reverse('config:ubicacion', args=[self.pk])
+
+    def migas(self):
+        """Ruta de navegación hasta esta ubicación, para sus adjuntos: [(texto, url)]."""
+        return [
+            ('Config', reverse('config')),
+            ('Ubicaciones', reverse('config:ubicaciones')),
+            (self.nombre, self.get_absolute_url()),
+        ]
+
 
 class EstadoExistencia(models.TextChoices):
     NUEVO = 'nuevo', 'Nuevo'
@@ -175,16 +187,9 @@ class ComponenteQuerySet(models.QuerySet):
     def con_foto(self):
         """Agrega `foto_lista_id` (D-057): la foto elegida o, si no hay, la primera de sus
         imágenes en el orden de su ficha. Solo las que tienen miniatura."""
-        from archivos.models import Adjunto  # archivos depende de inventario, no al revés
-        from archivos.revision import IMAGEN
+        from archivos.models import primera_foto  # archivos depende de inventario, no al revés
 
-        primera = (
-            Adjunto.objects.filter(componente=OuterRef('pk'), forma=IMAGEN)
-            .exclude(miniatura='')
-            .order_by(*Adjunto._meta.ordering, 'pk')
-            .values('pk')[:1]
-        )
-        return self.annotate(foto_lista_id=Coalesce('foto_id', Subquery(primera)))
+        return self.annotate(foto_lista_id=Coalesce('foto_id', primera_foto('componente')))
 
 
 class Componente(ModeloBase):

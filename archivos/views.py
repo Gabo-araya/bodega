@@ -64,6 +64,7 @@ CON_DUENO = [
     'pedido__tienda',
     'proyecto',
     'entrada__proyecto',
+    'ubicacion__padre__padre',  # D-060; su ruta sube por sus padres
 ]
 
 

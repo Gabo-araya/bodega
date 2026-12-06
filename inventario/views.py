@@ -8,6 +8,7 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from archivos import views as archivos
+from archivos.models import primera_foto
 from compras.costos import con_subtotal_del_pedido
 from compras.models import LineaPedido
 from core import filas, pares
@@ -88,7 +89,10 @@ AJUSTES_EN_LA_FICHA = 10  # Los más recientes; todos están en el admin
 @require_GET
 def componente(request, pk):
     """Ficha del componente: qué es, cómo es, cuántos hay y dónde. También los desactivados."""
-    existencias = Existencia.objects.select_related('ubicacion__padre__padre')
+    # D-060: con la primera foto de cada ubicación, para encontrarla en el taller.
+    existencias = Existencia.objects.select_related('ubicacion__padre__padre').annotate(
+        foto_ubicacion_id=primera_foto('ubicacion', 'ubicacion')
+    )
     componente = get_object_or_404(
         Componente.objects.con_cantidades()
         .con_foto()  # D-057: cuál de sus fotos se ve en la lista
