@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from agentes import config as agentes
 from compras import config as tiendas
 from inventario import config as arboles
 
@@ -40,4 +41,8 @@ urlpatterns = [
     path('tiendas/nueva/', tiendas.editar, name='tienda_nueva'),
     path('tiendas/<int:pk>/', tiendas.editar, name='tienda'),
     path('tiendas/<int:pk>/quitar/', tiendas.quitar, name='tienda_quitar'),
+    # D-069: los agentes de IA.
+    path('agentes/', agentes.lista, name='agentes'),
+    path('agentes/historial/', agentes.historial, name='agentes_historial'),
+    path('agentes/<int:pk>/revocar/', agentes.revocar, name='agente_revocar'),
 ]

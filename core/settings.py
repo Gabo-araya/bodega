@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'archivos',
     'compras',
     'proyectos',
+    'agentes',  # D-069: tokens de agentes de IA y su historial
 ]
 
 MIDDLEWARE = [

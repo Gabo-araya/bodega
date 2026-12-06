@@ -14,6 +14,7 @@ CLASES_WIDGET = {
     forms.Select: 'form-select',
     forms.SelectMultiple: 'form-select',
     forms.CheckboxSelectMultiple: 'form-check-input',
+    forms.RadioSelect: 'form-check-input',  # D-069: el primero (permiso de un token)
 }
 CLASE_POR_DEFECTO = 'form-control'
 

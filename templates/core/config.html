@@ -45,6 +45,17 @@
   </section>
 
   {% if user.is_staff %}
+  <section class="col-md-6 col-lg-4" aria-labelledby="titulo-agentes">
+    <div class="card card-body h-100">
+      <h2 id="titulo-agentes" class="h5"><i class="bi bi-robot" aria-hidden="true"></i> Agentes de IA</h2>
+      <p class="small text-body-secondary">Tokens para que un agente como Claude Code use Bodega, y el historial de todo lo que hace.</p>
+      <ul class="list-unstyled mb-0">
+        <li class="mb-2"><a class="enlace-tactil" href="{% url 'config:agentes' %}">Tokens</a></li>
+        <li><a class="enlace-tactil" href="{% url 'config:agentes_historial' %}">Historial de acciones</a></li>
+      </ul>
+    </div>
+  </section>
+
   <section class="col-md-6 col-lg-4" aria-labelledby="titulo-admin">
     <div class="card card-body h-100">
       <h2 id="titulo-admin" class="h5"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</h2>

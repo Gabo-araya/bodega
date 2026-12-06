@@ -1,0 +1,20 @@
+<h2 id="resultados-titulo" class="h5 visually-hidden" tabindex="-1">Acciones</h2>
+{% if pagina.object_list %}
+<table class="table table-sm align-middle tabla-inventario">
+  <caption>Cada llamada a la API, también las rechazadas. No se cambia ni se borra.</caption>
+  <thead><tr><th scope="col">Cuándo</th><th scope="col">Agente</th><th scope="col">Qué</th><th scope="col">Resultado</th></tr></thead>
+  <tbody>
+    {% for a in pagina.object_list %}
+    <tr>
+      <td class="text-nowrap"><time datetime="{{ a.cuando|date:'c' }}">{{ a.cuando|date:'j M, H:i:s' }}</time></td>
+      <td>{% if a.token %}{{ a.token.nombre }}{% else %}<span class="text-body-secondary">Sin token válido</span>{% endif %}{% if a.ip %}<div class="small text-body-secondary">{{ a.ip }}</div>{% endif %}</td>
+      <th scope="row" class="fw-normal"><span class="font-monospace">{{ a.herramienta }}</span>{% if a.parametros %}<div class="small text-body-secondary text-break font-monospace">{% for k, v in a.parametros.items %}{{ k }}={{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}</th>
+      <td>{% if a.exitosa %}<i class="bi bi-check-circle" aria-hidden="true"></i>{% else %}<i class="bi bi-x-circle" aria-hidden="true"></i>{% endif %} {{ a.estado }}{% if a.resultado %}<div class="small text-body-secondary">{{ a.resultado }}</div>{% endif %}<div class="small text-body-secondary">{{ a.duracion_ms }} ms</div></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include 'parciales/paginacion.html' with objetivo='#resultados' enfocar='#resultados-titulo' %}
+{% else %}
+<p class="text-body-secondary">Todavía no hay acciones{% if request.GET %} con estos filtros{% endif %}.</p>
+{% endif %}

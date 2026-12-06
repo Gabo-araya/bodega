@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{# D-069: los tokens de los agentes de IA (agentes/config.py). #}
+{% block titulo %}Agentes · Config{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Agentes' %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-robot" aria-hidden="true"></i> Agentes de IA</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'config:agentes_historial' %}"><i class="bi bi-clock-history" aria-hidden="true"></i> Historial de acciones</a>
+</div>
+<p class="contenido-simple">Un <strong>token</strong> deja que un agente de IA, como Claude Code, use Bodega por su API. Cada cosa que hace queda en el historial. Un token se revoca cuando ya no se usa o si se pudo haber filtrado; nunca puede eliminar nada.</p>
+
+{% if secreto %}
+<section class="alert alert-warning contenido-simple" aria-labelledby="titulo-secreto" tabindex="-1" id="secreto">
+  <h2 id="titulo-secreto" class="h5">Copie el token de «{{ token_nuevo.nombre }}» ahora</h2>
+  <p>Es la única vez que se muestra: Bodega guarda solo su huella. Si se pierde, revóquelo y cree otro. No lo pegue en el código ni en un repositorio.</p>
+  <label class="form-label" for="token-secreto">Token</label>
+  <input class="form-control font-monospace mb-2" id="token-secreto" type="text" value="{{ secreto }}" readonly autocomplete="off" spellcheck="false">
+  <p class="small mb-0">Para el servidor MCP, en la variable de entorno <code>BODEGA_TOKEN</code>, con <code>BODEGA_URL={{ url_mcp }}</code> (en el M720q, <code>http://localhost:8001/</code>).</p>
+</section>
+{% endif %}
+
+<section aria-labelledby="titulo-tokens" class="mb-4">
+  <h2 id="titulo-tokens" class="h5">Tokens</h2>
+  {% if tokens %}
+  <table class="table align-middle tabla-inventario">
+    <caption>Los activos primero; los revocados quedan para su historial.</caption>
+    <thead><tr><th scope="col">Nombre</th><th scope="col">Permiso</th><th scope="col">Último uso</th><th scope="col">Estado</th></tr></thead>
+    <tbody>
+      {% for t in tokens %}
+      <tr>
+        <th scope="row" class="fw-normal">{{ t.nombre }}<div class="small text-body-secondary font-monospace">{{ t.prefijo }}…</div></th>
+        <td>{{ t.get_permiso_display }}</td>
+        <td>{% if t.ultimo_uso %}<time datetime="{{ t.ultimo_uso|date:'c' }}">{{ t.ultimo_uso|date:'j \d\e F, H:i' }}</time>{% else %}Nunca{% endif %}</td>
+        <td>{% if t.activo %}Activo · <a class="enlace-tactil small" href="{% url 'config:agente_revocar' t.pk %}">Revocar<span class="visually-hidden"> {{ t.nombre }}</span></a>{% else %}Revocado el <time datetime="{{ t.revocado|date:'c' }}">{{ t.revocado|date:'j \d\e F' }}</time>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-body-secondary">Todavía no hay tokens.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="titulo-nuevo" class="contenido-simple">
+  <h2 id="titulo-nuevo" class="h5">Nuevo token</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+    {% include 'parciales/campo.html' with campo=formulario.nombre %}
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6">{{ formulario.permiso.label }}</legend>
+      {% for opcion in formulario.permiso %}
+      <div class="form-check">{{ opcion.tag }}<label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label></div>
+      {% endfor %}
+      <div class="form-text">Empiece con solo lectura. Uno de escritura, mejor usarlo solo en el M720q: desde otro equipo viaja por el WiFi sin cifrar.</div>
+    </fieldset>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-key" aria-hidden="true"></i> Crear token</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{# D-069: todo lo que hicieron los agentes, lo más reciente primero (agentes/config.py). #}
+{% block titulo %}Historial de agentes · Config{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Historial' %}
+<h1 class="h3 mb-3"><i class="bi bi-clock-history" aria-hidden="true"></i> Historial de los agentes</h1>
+
+<form method="get" action="{% url 'config:agentes_historial' %}" role="search" aria-label="Filtrar el historial"
+      hx-get="{% url 'config:agentes_historial' %}" hx-target="#resultados" hx-push-url="true"
+      hx-trigger="change from:select, submit">
+  <div class="row g-2">
+    <div class="col-12 col-sm-6 col-lg-4">{% include 'parciales/campo.html' with campo=filtros.token %}</div>
+    <div class="col-12 col-sm-6 col-lg-3">{% include 'parciales/campo.html' with campo=filtros.resultado %}</div>
+  </div>
+  <div class="d-flex gap-2 mb-3">
+    <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+    <a class="btn btn-link btn-sm" href="{% url 'config:agentes_historial' %}">Limpiar filtros</a>
+  </div>
+</form>
+
+<p id="total-resultados" role="status" class="text-body-secondary">{% include 'parciales/total.html' %}</p>
+<div id="resultados">
+{% include plantilla_resultados %}
+</div>
+{% endblock %}

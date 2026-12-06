@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{# D-069: revocar un token (agentes/config.py). #}
+{% block titulo %}Revocar «{{ token.nombre }}» · Config{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Revocar' %}
+<h1 class="h3 mb-3">Revocar «{{ token.nombre }}»</h1>
+<div class="contenido-simple">
+  <p>El agente que lo use ya no podrá entrar a Bodega. No se puede deshacer: para volver a darle acceso, se crea otro token. Su historial queda.</p>
+  <form method="post" class="d-flex flex-wrap gap-2">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger"><i class="bi bi-x-octagon" aria-hidden="true"></i> Revocar</button>
+    <a class="btn btn-link" href="{% url 'config:agentes' %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

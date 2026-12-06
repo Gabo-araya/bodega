@@ -98,6 +98,10 @@ PAGINAS_CON_SESION = (
     ('ayuda', '/ayuda/'),
     ('ayuda-tema', '/ayuda/fotos-y-documentos/'),
     ('mapa', '/mapa/'),
+    # D-069: los agentes de IA.
+    ('config-agentes', '/config/agentes/'),
+    ('config-agentes-historial', '/config/agentes/historial/'),
+    ('config-agente-revocar', '/config/agentes/1/revocar/'),
     ('buscar-en-la-ayuda', '/buscar/?q=estrella'),
     # D-063: la pestaña Ubicaciones del inventario, con y sin filtro.
     ('inventario-ubicaciones', '/inventario/ubicaciones/'),
@@ -206,10 +210,36 @@ def preparar_base():
     shutil.rmtree(settings.MEDIA_ROOT, ignore_errors=True)
     call_command('migrate', verbosity=0)
     clave = secrets.token_urlsafe(24)
-    get_user_model().objects.create_superuser('admin', password=clave)
+    admin = get_user_model().objects.create_superuser('admin', password=clave)
     cargar_inventario_de_prueba()
+    cargar_agentes_de_prueba(admin)
     connections.close_all()
     return clave
+
+
+def cargar_agentes_de_prueba(admin):
+    """D-069: un token activo, uno revocado y algunas acciones, para Config › Agentes."""
+    from agentes.models import AccionAgente, Permiso, TokenAgente
+
+    activo, _ = TokenAgente.crear('Claude Code en el M720q', Permiso.LECTURA, admin)
+    revocado, _ = TokenAgente.crear('Notebook (perdido)', Permiso.LECTURA, admin)
+    revocado.revocar()
+    for herramienta, parametros, estado, resultado in (
+        ('buscar', {'q': 'esp32'}, 200, '4 resultados'),
+        ('componente', {'id': 1}, 200, 'ESP32-C3 SuperMini'),
+        ('buscar', {'q': 'rele'}, 401, 'Token inválido o revocado'),
+    ):
+        AccionAgente.objects.create(
+            token=activo if estado < 400 else None,
+            herramienta=herramienta,
+            metodo='GET',
+            ruta=f'/api/v1/{herramienta}/',
+            parametros=parametros,
+            estado=estado,
+            resultado=resultado,
+            ip='127.0.0.1',
+            duracion_ms=12,
+        )
 
 
 def cargar_inventario_de_prueba():
@@ -842,6 +872,16 @@ def revisar_modo(navegador, revisor, modo, clave):
     page.wait_for_load_state()
     if [marcada, page.locator(estrella).first.get_attribute('aria-pressed')] != ['true', 'false']:
         revisor.anotar(m, 'estrella', 'funcional', f'marcada: {marcada}')
+
+    # D-069: crear un token muestra su secreto una vez.
+    page.goto(f'{URL}/config/agentes/')
+    page.fill('#id_nombre', f'Prueba {m}')
+    page.click('button:has-text("Crear token")')
+    page.wait_for_load_state()
+    secreto = page.input_value('#token-secreto')
+    if not secreto.startswith('bdg_'):
+        revisor.anotar(m, 'agente-creado', 'funcional', 'no se ve el token')
+    revisor.revisar(page, m, 'agente-creado', errores)
 
     # D-065: desde la pestaña Ubicaciones, Editar y Cancelar vuelven a ella, con su filtro.
     page.goto(f'{URL}/inventario/ubicaciones/?q=caja')
