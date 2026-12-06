@@ -4,7 +4,7 @@
   <h2 id="titulo-compras" class="h4">Compras</h2>
   {% if componente.compras.all %}
   <table class="table table-sm align-middle tabla-inventario">
-    <caption>Dónde, cuándo y a qué precio se compró, la más reciente primero. Precios en la moneda de cada pedido.</caption>
+    <caption>Dónde, cuándo y a qué precio se compró, la más reciente primero. Precios en la moneda de cada pedido; «todo incluido», en pesos con su parte del envío y los impuestos.</caption>
     <thead>
       <tr><th scope="col">Pedido</th><th scope="col">Cantidad</th><th scope="col">Precio unitario</th><th scope="col">Volver a comprar</th></tr>
     </thead>
@@ -17,7 +17,7 @@
           {% if l.pedido.vendedor %}<div class="small text-body-secondary">{{ l.pedido.vendedor }}</div>{% endif %}
         </th>
         <td>{{ l.cantidad }}</td>
-        <td>{{ l.precio_unitario|dinero:l.pedido.moneda }}</td>
+        <td>{{ l.precio_unitario|dinero:l.pedido.moneda }}{% include 'compras/parciales/costo_efectivo.html' with subtotal=None %}</td>
         <td>{% if l.url_producto %}<a class="enlace-tactil" href="{{ l.url_producto }}" target="_blank" rel="noopener noreferrer">En la tienda <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (compra del {{ l.pedido.fecha_compra|date:'j \d\e F \d\e Y' }}, se abre en otra pestaña)</span></a>{% else %}<span class="text-body-secondary">Sin enlace</span>{% endif %}</td>
       </tr>
       {% endfor %}

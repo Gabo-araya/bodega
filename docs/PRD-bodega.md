@@ -482,4 +482,4 @@ Al 2026-12-05, tras la iteración 8. Los que no aparecen están **pendientes**; 
 | PRY-8 | Descartado | 8 | Los proyectos no se desmontan (D-036) |
 | COM-6 | Descartado | 8 | D-036 |
 | INV-9 | Descartado | 9 | D-042 |
-| COM-8 | Parcial | 8 | Se calcula para el costo de un proyecto (D-039), con envío e impuestos repartidos según lo pagado; no se muestra en el pedido ni en la ficha |
+| COM-8 | Hecho | 8, 9 | «Todo incluido» bajo el precio de cada línea del pedido y de cada compra en la ficha, si difiere; también lo usa el costo de un proyecto (D-039) |

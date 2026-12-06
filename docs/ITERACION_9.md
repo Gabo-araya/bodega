@@ -43,7 +43,7 @@ Sacarle más provecho a lo que ya está guardado: **ver** todas las fotos de un 
 | 2 | Equivalentes (CAT-8) | Hecho |
 | 3 | Factibilidad con equivalentes (FAC-4) | Hecho |
 | 4 | Duplicar un proyecto y proyectos relacionados (PRY-10, PRY-9) | Hecho |
-| 5 | Costo unitario efectivo en el pedido y en la ficha (COM-8) | Pendiente |
+| 5 | Costo unitario efectivo en el pedido y en la ficha (COM-8) | Hecho |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -81,3 +81,10 @@ Sacarle más provecho a lo que ya está guardado: **ver** todas las fotos de un 
 - **Reglas:** todo o nada (test que falla a mitad de camino); el inventario no cambia (test); el nombre no puede repetirse, sin distinguir mayúsculas. Los pares de proyectos siguen las mismas reglas que los equivalentes: la base rechaza repetidos y desordenados, y quitar es por POST y solo de un par propio.
 - **Revisión en navegador:** 228 páginas, 0 problemas; capturas revisadas (el Resumen con «Relacionados» en claro, el error de nombre en el celular, la página de relacionados en oscuro).
 - **Tests:** 628 pasan (11 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.
+
+### Paso 5 — Costo unitario efectivo a la vista
+
+- **Archivos:** `compras/costos.py` (nuevo: `precio_efectivo`, `con_subtotal_del_pedido` y `pesos`, que estaban en `proyectos/costos.py`: así `compras` no depende de `proyectos`), `proyectos/costos.py` (los usa desde ahí), `compras/templatetags/compras.py` (filtro `costo_efectivo`), `inventario/views.py` (las compras de la ficha traen el subtotal de su pedido, en la misma consulta); plantillas `compras/parciales/costo_efectivo.html` (nueva), `compras/parciales/lineas.html` y `compras/parciales/compras_de_componente.html`; `test_files/test_iteracion_9_costo_efectivo.py`.
+- **Qué hace:** bajo el precio unitario de cada línea del pedido, y de cada compra en la ficha del componente, dice «$ 2.194 todo incluido»: cuánto costó cada unidad en pesos, con su parte del envío y los impuestos. Si es igual al precio (un pedido en pesos sin envío ni impuestos), no se repite; en un pedido en dólares sin lo pagado en pesos no se inventa (test). El texto de la tabla lo explica.
+- **Revisión en navegador:** 228 páginas, 0 problemas; capturas revisadas (el pedido en dólares en claro y en el celular; en el celular el texto no se dejaba partir y apretaba la columna del componente: ahora se parte).
+- **Tests:** 635 pasan (6 nuevos); `ruff` limpio; `check --deploy` sin avisos.

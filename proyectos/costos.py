@@ -1,18 +1,16 @@
 """Costo estimado de un proyecto (PRY-6, D-039).
 
-Cada material vale lo que costó **la última compra** de su componente, **todo incluido**: el
-envío y los impuestos del pedido se reparten en proporción al precio de cada línea, y si se
-anotó lo pagado en pesos (total_clp), manda eso (también convierte los dólares). Sin ajustar
+Cada material vale lo que costó **la última compra** de su componente, **todo incluido**: su
+costo unitario efectivo (compras/costos.py, COM-8). Sin ajustar
 por inflación: cada precio dice de qué **semestre** es, y el total, de qué semestres son sus
 precios.
 """
 
 from dataclasses import dataclass, field
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
-from django.db.models import DecimalField, ExpressionWrapper, F, OuterRef, Subquery, Sum
-
-from compras.models import EstadoPedido, LineaPedido, Moneda
+from compras.costos import con_subtotal_del_pedido, pesos, precio_efectivo
+from compras.models import EstadoPedido, LineaPedido
 from proyectos.models import Situacion
 
 # El desglose del total, en este orden: lo que ya está puesto, lo apartado y lo que falta decidir.
@@ -47,39 +45,14 @@ class Precio:
         return semestre(self.linea.pedido.fecha_compra) if self.linea else ''
 
 
-def precio_efectivo(linea, subtotal_pedido):
-    """Pesos por unidad, con su parte de envío e impuestos; None si falta el dato."""
-    pedido = linea.pedido
-    total = subtotal_pedido + pedido.envio + pedido.impuestos
-    if pedido.total_clp is not None and total > 0:
-        return linea.precio_unitario * Decimal(pedido.total_clp) / total
-    if pedido.moneda == Moneda.CLP and subtotal_pedido > 0:
-        return linea.precio_unitario * total / subtotal_pedido
-    if pedido.moneda == Moneda.CLP:
-        return linea.precio_unitario
-    return None
-
-
 def precios(componentes):
     """{componente_id: Precio} de la última compra no cancelada; una consulta."""
     if not componentes:
         return {}
-    importe = ExpressionWrapper(
-        F('cantidad') * F('precio_unitario'),
-        output_field=DecimalField(max_digits=14, decimal_places=2),
-    )
-    subtotal = (
-        LineaPedido.objects.filter(pedido=OuterRef('pedido'))
-        .order_by()
-        .values('pedido')
-        .annotate(s=Sum(importe))
-        .values('s')
-    )
     lineas = (
-        LineaPedido.objects.filter(componente__in=componentes)
+        con_subtotal_del_pedido(LineaPedido.objects.filter(componente__in=componentes))
         .exclude(pedido__estado=EstadoPedido.CANCELADO)
         .select_related('pedido__tienda')
-        .annotate(subtotal_pedido=Subquery(subtotal, output_field=importe.output_field))
         # componente_id: DISTINCT ON exige el mismo orden (ver ultimas_compras).
         .order_by('componente_id', '-pedido__fecha_compra', '-pk')
         .distinct('componente_id')
@@ -127,11 +100,6 @@ class Costo:
         if self.desde == self.hasta:
             return f'precios del {self.desde}'
         return f'precios del {self.desde} al {self.hasta}'
-
-
-def pesos(valor):
-    """Redondeado al peso."""
-    return int(valor.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 def costo(materiales):

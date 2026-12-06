@@ -3,6 +3,7 @@
 from django import template
 from django.template.defaultfilters import floatformat
 
+from compras.costos import pesos, precio_efectivo
 from compras.models import EstadoPedido, Moneda
 
 register = template.Library()
@@ -31,6 +32,16 @@ def dinero(valor, moneda):
         return ''
     decimales = '2g' if moneda in CON_CENTAVOS or valor != int(valor) else '0g'
     return f'{SIMBOLOS.get(moneda, moneda)}\xa0{floatformat(valor, decimales)}'
+
+
+@register.filter
+def costo_efectivo(linea, subtotal_pedido=None):
+    """COM-8: pesos por unidad, todo incluido (None si falta lo pagado en pesos). Sin
+    `subtotal_pedido`, lo toma de la anotación de compras.costos.con_subtotal_del_pedido."""
+    if subtotal_pedido is None:
+        subtotal_pedido = linea.subtotal_pedido or 0
+    valor = precio_efectivo(linea, subtotal_pedido)
+    return None if valor is None else pesos(valor)
 
 
 @register.filter

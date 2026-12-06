@@ -6,6 +6,7 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from archivos import views as archivos
+from compras.costos import con_subtotal_del_pedido
 from compras.models import LineaPedido
 from core import filas, pares
 from core.csv_excel import respuesta_csv
@@ -63,8 +64,11 @@ def lista_csv(request):
 
 
 # COM-5: las compras de un componente, la más reciente primero, con su pedido y tienda.
-COMPRAS = LineaPedido.objects.select_related('pedido__tienda').order_by(
-    '-pedido__fecha_compra', '-pk'
+# COM-8: con el subtotal de su pedido, para el costo unitario efectivo.
+COMPRAS = (
+    con_subtotal_del_pedido(LineaPedido.objects)
+    .select_related('pedido__tienda')
+    .order_by('-pedido__fecha_compra', '-pk')
 )
 
 

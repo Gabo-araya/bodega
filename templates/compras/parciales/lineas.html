@@ -1,8 +1,9 @@
 {# Líneas de un `pedido` con sus totales. La usan la ficha y el formulario de un pedido recibido. #}
 {% load compras %}
 {% if pedido.lineas.all %}
+{% with subtotal=pedido.subtotal %}
 <table class="table table-sm align-middle tabla-inventario">
-  <caption>Montos en {{ pedido.moneda|nombre_moneda }}.</caption>
+  <caption>Montos en {{ pedido.moneda|nombre_moneda }}. «Todo incluido»: cuánto costó cada unidad en pesos, con su parte del envío y los impuestos.</caption>
   <thead>
     <tr>
       <th scope="col">Componente</th>
@@ -23,7 +24,7 @@
         {% if l.url_producto %}<div class="small"><a class="enlace-tactil" href="{{ l.url_producto }}" target="_blank" rel="noopener noreferrer">Ver en la tienda <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> {{ l.componente.nombre }} (se abre en otra pestaña)</span></a></div>{% endif %}
       </th>
       <td>{{ l.cantidad }}</td>
-      <td>{{ l.precio_unitario|dinero:pedido.moneda }}</td>
+      <td>{{ l.precio_unitario|dinero:pedido.moneda }}{% include 'compras/parciales/costo_efectivo.html' %}</td>
       <td>{{ l.subtotal|dinero:pedido.moneda }}</td>
     </tr>
     {% endfor %}
@@ -36,6 +37,7 @@
     {% if pedido.total_clp is not None %}<tr><th scope="row" colspan="3" class="fw-normal text-end">Pagado en pesos</th><td>{{ pedido.total_clp|dinero:'CLP' }}</td></tr>{% endif %}
   </tfoot>
 </table>
+{% endwith %}
 {% else %}
 <p class="text-body-secondary">Este pedido no tiene líneas. <a href="{% url 'compras:editar' pedido.pk %}">Agréguelas</a>.</p>
 {% endif %}

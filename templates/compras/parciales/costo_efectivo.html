@@ -1,0 +1,1 @@
+{% load compras %}{# COM-8: bajo el precio de una línea `l`, si difiere: en pesos, todo incluido. #}{% with e=l|costo_efectivo:subtotal %}{% if e is not None and e != l.precio_unitario %}<div class="small text-body-secondary">{{ e|dinero:'CLP' }} todo incluido</div>{% endif %}{% endwith %}
