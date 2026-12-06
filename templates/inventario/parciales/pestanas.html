@@ -1,7 +1,8 @@
-{# D-052: las tres páginas de Inventario (compras.templatetags.compras.pestanas_inventario). #}
+{# D-052: las páginas de Inventario (compras.templatetags.compras.pestanas_inventario); Ubicaciones, D-063. #}
 <nav aria-label="Secciones del inventario" class="mb-3">
   <ul class="nav nav-tabs">
     <li class="nav-item"><a class="nav-link{% if actual == 'componentes' %} active{% endif %}" href="{% url 'inventario:lista' %}"{% if actual == 'componentes' %} aria-current="page"{% endif %}><i class="bi bi-box-seam" aria-hidden="true"></i> Componentes</a></li>
+    <li class="nav-item"><a class="nav-link{% if actual == 'ubicaciones' %} active{% endif %}" href="{% url 'inventario:ubicaciones' %}"{% if actual == 'ubicaciones' %} aria-current="page"{% endif %}><i class="bi bi-geo-alt" aria-hidden="true"></i> Ubicaciones</a></li>
     <li class="nav-item"><a class="nav-link{% if actual == 'por_comprar' %} active{% endif %}" href="{% url 'por_comprar:lista' %}"{% if actual == 'por_comprar' %} aria-current="page"{% endif %}><i class="bi bi-bag" aria-hidden="true"></i> Por comprar{% if por_comprar %} <span class="badge text-bg-secondary">{{ por_comprar }}<span class="visually-hidden"> anotado{{ por_comprar|pluralize }}</span></span>{% endif %}</a></li>
     <li class="nav-item"><a class="nav-link{% if actual == 'pedidos' %} active{% endif %}" href="{% url 'compras:lista' %}"{% if actual == 'pedidos' %} aria-current="page"{% endif %}><i class="bi bi-cart" aria-hidden="true"></i> Pedidos{% if por_recibir %} <span class="badge text-bg-secondary">{{ por_recibir }}<span class="visually-hidden"> por recibir</span></span>{% endif %}</a></li>
   </ul>

@@ -56,7 +56,8 @@ def clase_estado(estado):
 
 @register.inclusion_tag('inventario/parciales/pestanas.html')
 def pestanas_inventario(actual):
-    """D-052: Componentes · Por comprar · Pedidos, con lo pendiente contado (dos consultas)."""
+    """D-052: Componentes · Ubicaciones (D-063) · Por comprar · Pedidos, con lo pendiente
+    contado (dos consultas)."""
     return {
         'actual': actual,
         'por_comprar': PorComprar.objects.count(),

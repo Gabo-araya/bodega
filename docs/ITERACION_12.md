@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-060, D-061, D-062 |
+| **Decisiones** | D-060, D-061, D-062, D-063 |
 
 ## Objetivo
 
@@ -16,6 +16,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | P1 | Poner imágenes en las ubicaciones (pedido con «necesito», en `/config/ubicaciones/<id>/`) | Una ubicación solo tenía nombre, lugar, descripción y orden | Baja: la ubicación pasa a ser un dueño más de adjuntos (D-005) |
 | P3 | Imágenes de los proyectos en `/proyectos/` y en `/proyectos/<id>/` (pedido durante la iteración) | La portada solo si se elegía, y solo en el resumen | Baja: como la foto representativa (D-057) |
 | P4 | En el inventario, una pestaña con la lista de ubicaciones y su foto (pedido durante el paso 2) | Las ubicaciones solo en Config | Baja |
+| P5 | El texto alternativo se completa solo con el título, en todos los lugares donde se agregan archivos (pedido durante el paso 3) | Se escribe a mano; es obligatorio en imágenes | Baja |
 | P2 | Ver los `.md` formateados (idea 1 de la propuesta de la iteración 11, elegida por el usuario) | Solo se descargaban (D-059) | Baja: el mismo Markdown saneado de la explicación |
 
 ## Decisiones del usuario
@@ -24,6 +25,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 2. **Dónde verlas:** en su página de Config y en la ficha del componente, junto a cada existencia; no en el árbol → D-060.
 3. **Cómo ver un `.md`:** un enlace a una página que lo muestra formateado, como hoy se abre un PDF → D-061.
 4. **En qué dueños:** en todos → D-061.
+6. **Pestaña Ubicaciones:** «similar a la de inventario» (el usuario corrigió una primera versión en tarjetas) → D-063.
 5. **Portadas de los proyectos:** como en el inventario (D-057), sin preguntar más: la elegida o la primera de sus fotos, también en la lista → D-062.
 
 ## Diseño
@@ -37,9 +39,10 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 |---|---|---|
 | 1 | Fotos y documentos en las ubicaciones (D-060) | Hecho |
 | 2 | Portadas de los proyectos en la lista y en el resumen (D-062) | Hecho |
-| 3 | Pestaña «Ubicaciones» en el inventario, con su foto | Pendiente |
-| 4 | Ver los `.md` formateados (D-061) | Pendiente |
-| 5 | Revisión en navegador, documentación y cierre | Pendiente |
+| 3 | Pestaña «Ubicaciones» en el inventario, con su foto (D-063) | Hecho |
+| 4 | El texto alternativo, desde el título | Pendiente |
+| 5 | Ver los `.md` formateados (D-061) | Pendiente |
+| 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
 
@@ -60,3 +63,11 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 - **Tests cambiados:** dos tests de consultas del resumen suben su máximo en una (la primera foto, cuando no hay portada elegida), con el motivo anotado.
 - **Revisión en navegador:** 294 páginas, 0 problemas, en dos pasadas. Se corrigió una prueba frágil de la revisión: devolver el orden del primer nivel arrastrando dependía de la altura de la pantalla del celular (cada elemento de ese nivel lleva sus hijas y es muy alto); ahora se devuelve con «Subir» y arrastrar se prueba dentro de un nodo. Capturas revisadas (lista en oscuro y en el celular).
 - **Tests:** 746 pasan (6 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 3 — Pestaña Ubicaciones en el inventario
+
+- **Archivos:** `inventario/filtros.py` (`FiltrosUbicaciones`, `filtrar_ubicaciones`); `inventario/views.py` (`ubicaciones`) e `inventario/urls.py` (`/inventario/ubicaciones/`); plantillas `inventario/ubicaciones.html`, `inventario/parciales/resultados_ubicaciones.html` e `inventario/parciales/pestanas.html`; `parciales/total.html` (acepta un `plural`: «3 ubicaciones», no «ubicacións»); `test_files/test_iteracion_12_pestana_ubicaciones.py`.
+- **Cómo es:** como la lista de componentes. Búsqueda sin tildes en el nombre y la descripción, «Dentro de» (esa ubicación y lo de adentro), el total anunciado, paginación y HTMX. Cada fila, en el orden del árbol: la primera foto (lleva a verla grande) o un cuadrado con el ícono, la ruta, la descripción, «Agregar foto» si no tiene, «Editar» (su página en Config), cuántos componentes tiene y «Ver qué hay» (el inventario filtrado por ella). La ruta llega armada desde el árbol: sin subir por los padres de cada una (test de consultas).
+- **Corrección del usuario:** una primera versión en tarjetas no se entregó; el usuario pidió que fuera «similar a la de inventario».
+- **Revisión en navegador:** 300 páginas, 0 problemas (nuevas: la pestaña, con y sin filtro). Capturas revisadas (claro y celular).
+- **Tests:** 758 pasan (12 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

@@ -93,6 +93,9 @@ PAGINAS_CON_SESION = (
     # D-060: la caja (2) tiene una foto; subir otra.
     ('config-ubicacion-con-fotos', '/config/ubicaciones/2/'),
     ('config-ubicacion-subir', '/config/ubicaciones/2/adjuntos/nuevo/'),
+    # D-063: la pestaña Ubicaciones del inventario, con y sin filtro.
+    ('inventario-ubicaciones', '/inventario/ubicaciones/'),
+    ('inventario-ubicaciones-filtradas', '/inventario/ubicaciones/?q=caja'),
     ('inventario', '/inventario/'),
     ('proyectos', '/proyectos/'),
     ('proyectos-falta-poco', '/proyectos/?armar=poco'),

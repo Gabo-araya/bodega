@@ -77,3 +77,44 @@ def filtrar_componentes(valores):
         .prefetch_related(Prefetch('existencias', queryset=existencias), 'etiquetas')
         .order_by('nombre', 'pk')
     )
+
+
+class FiltrosUbicaciones(EstiloBootstrap, forms.Form):
+    """D-063: los filtros de la pestaña Ubicaciones."""
+
+    marcar_errores = False
+
+    q = forms.CharField(
+        label='Buscar',
+        required=False,
+        max_length=LARGO_BUSQUEDA,
+        help_text='Nombre o descripción.',
+        widget=forms.TextInput(attrs={'type': 'search', 'autocomplete': 'off'}),
+    )
+    dentro = forms.TypedChoiceField(label='Dentro de', required=False, coerce=int)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['dentro'].choices = [('', 'Todas')] + Ubicacion.en_orden_de_arbol()
+
+
+def filtrar_ubicaciones(valores):
+    """Las ubicaciones según los filtros, en el orden del árbol y con su ruta ya armada
+    (`ruta_completa`), su primera foto (`foto_id`) y cuántos componentes tiene. Dos consultas."""
+    from archivos.models import primera_foto  # archivos depende de inventario, no al revés
+    from inventario.config import CONTAR
+
+    consulta = Ubicacion.objects.annotate(
+        componentes_n=CONTAR[Ubicacion], foto_id=primera_foto('ubicacion')
+    ).order_by()
+    if texto := valores['q']:
+        consulta = consulta.filter(contiene(texto, 'nombre', 'descripcion'))
+    if dentro := valores['dentro']:
+        consulta = consulta.filter(pk__in=Ubicacion.con_descendientes(dentro))
+    datos = {u.pk: u for u in consulta}
+    lista = []
+    for pk, ruta in Ubicacion.en_orden_de_arbol():
+        if pk in datos:
+            datos[pk].ruta_completa = ruta  # Sin subir por los padres de cada una
+            lista.append(datos[pk])
+    return lista

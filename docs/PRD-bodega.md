@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-062) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-063) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -390,6 +390,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-060 | Fotos y documentos en las ubicaciones |
 | D-061 | Los `.md` se ven formateados |
 | D-062 | La portada de cada proyecto en la lista y en su resumen; sin elegir, la primera foto |
+| D-063 | Pestaña «Ubicaciones» en el inventario, como la lista de componentes |
 
 ---
 

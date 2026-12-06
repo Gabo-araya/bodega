@@ -18,7 +18,12 @@ from core.listas import paginar, valores_de_filtros
 from inventario import clonar
 from inventario import documentos as documentos_compartidos
 from inventario import equivalentes as equivalencias
-from inventario.filtros import FiltrosInventario, filtrar_componentes
+from inventario.filtros import (
+    FiltrosInventario,
+    FiltrosUbicaciones,
+    filtrar_componentes,
+    filtrar_ubicaciones,
+)
 from inventario.formularios import (
     SECCIONES,
     FormularioAjuste,
@@ -44,6 +49,23 @@ def lista(request):
         'plantilla_resultados': 'inventario/parciales/resultados.html',
     }
     return render_htmx(request, 'inventario/lista.html', 'parciales/lista_htmx.html', contexto)
+
+
+@require_GET
+def ubicaciones(request):
+    """Pestaña Ubicaciones (D-063): como la de componentes, con filtros y su primera foto."""
+    filtros = FiltrosUbicaciones(request.GET)
+    contexto = {
+        'filtros': filtros,
+        'pagina': paginar(request, filtrar_ubicaciones(valores_de_filtros(filtros))),
+        'sin_ubicaciones': not Ubicacion.objects.exists(),
+        'sustantivo': 'ubicación',
+        'plural': 'ubicaciones',
+        'plantilla_resultados': 'inventario/parciales/resultados_ubicaciones.html',
+    }
+    return render_htmx(
+        request, 'inventario/ubicaciones.html', 'parciales/lista_htmx.html', contexto
+    )
 
 
 @require_GET
