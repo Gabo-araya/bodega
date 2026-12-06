@@ -1,0 +1,6 @@
+{% comment %}D-056: la ventana para crear al vuelo una categoría o una ubicación. Va fuera del
+formulario de la página (un formulario no puede ir dentro de otro). HTMX la llena con
+core/parciales/catalogo_dialogo.html y static/js/crear_al_vuelo.js la abre y la cierra.{% endcomment %}
+<dialog id="dialogo-crear" class="dialogo" aria-labelledby="dialogo-crear-titulo">
+  <div id="dialogo-crear-contenido"></div>
+</dialog>

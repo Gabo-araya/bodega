@@ -1,0 +1,9 @@
+{# D-056: el formulario de crear al vuelo, dentro de la ventana (inventario.config._al_vuelo). #}
+<h2 class="h4 mb-3" id="dialogo-crear-titulo">{{ titulo }}</h2>
+<form method="post" action="{{ url }}" hx-post="{{ url }}" hx-target="#dialogo-crear-contenido" hx-swap="innerHTML" novalidate>
+  {% include 'core/parciales/catalogo_campos.html' %}
+  <div class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Crear y elegir</button>
+    <button type="button" class="btn btn-link" data-cerrar-dialogo>Cancelar</button>
+  </div>
+</form>

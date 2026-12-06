@@ -4,6 +4,8 @@
 // palabra en cualquier parte del texto y sin distinguir tildes ni mayúsculas: «rele» encuentra
 // «Relés», «esp c3» encuentra «Microcontroladores › ESP32-C3». El <select> queda oculto y es lo
 // que se envía: sin JavaScript, la página muestra la lista de siempre.
+// Si sus opciones cambian (crear al vuelo, D-056), el evento «buscable:actualizar» en el <select>
+// las vuelve a leer. También prepara los que llegan con HTMX (la ventana de crear al vuelo).
 (function () {
   'use strict';
 
@@ -14,15 +16,23 @@
     return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   }
 
-  function preparar(select) {
-    const id = select.id || 'buscable-' + ++siguiente;
-    const opciones = Array.from(select.options)
+  function leerOpciones(select) {
+    return Array.from(select.options)
       .filter(function (o) {
         return o.value !== '';
       })
       .map(function (o) {
         return { valor: o.value, texto: o.textContent, clave: normalizar(o.textContent) };
       });
+  }
+
+  function preparar(select) {
+    if (select.dataset.buscableListo) {
+      return;
+    }
+    select.dataset.buscableListo = '1';
+    const id = select.id || 'buscable-' + ++siguiente;
+    let opciones = leerOpciones(select);
     const vacia = Array.from(select.options).find(function (o) {
       return o.value === '';
     });
@@ -82,6 +92,12 @@
       return elegida && elegida.value !== '' ? elegida.textContent : '';
     }
     entrada.value = textoElegido();
+
+    select.addEventListener('buscable:actualizar', function () {
+      opciones = leerOpciones(select);
+      entrada.value = textoElegido();
+      cerrar();
+    });
 
     function cerrar() {
       lista.hidden = true;
@@ -207,5 +223,8 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('select[data-buscable]').forEach(preparar);
+  });
+  document.addEventListener('htmx:load', function (evento) {
+    evento.detail.elt.querySelectorAll('select[data-buscable]').forEach(preparar);
   });
 })();

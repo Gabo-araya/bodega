@@ -8,6 +8,11 @@
   {{ campo }}
   {% endif %}
   {% if campo.help_text %}<div class="form-text" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</div>{% endif %}
+  {% if campo.field.crear_al_vuelo %}{% with crear=campo.field.crear_al_vuelo %}
+  {% comment %}D-056: con JavaScript abre una ventana (static/js/crear_al_vuelo.js); sin él, la
+  página de Config en otra pestaña, para no perder lo que ya se escribió aquí.{% endcomment %}
+  <a class="d-inline-block small mt-1 enlace-tactil" href="{{ crear.1 }}" target="_blank" rel="noopener" hx-get="{{ crear.1 }}" hx-target="#dialogo-crear-contenido" hx-swap="innerHTML" aria-haspopup="dialog" data-crear-en="{{ campo.id_for_label }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ crear.0 }}</a>
+  {% endwith %}{% endif %}
   {% if campo.errors %}
   <div class="invalid-feedback d-block" id="{{ campo.auto_id }}_errores">
     {% for error in campo.errors %}<p class="mb-0">{{ error }}</p>{% endfor %}

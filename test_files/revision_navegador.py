@@ -793,6 +793,7 @@ def revisar_modo(navegador, revisor, modo, clave):
     revisor.revisar(page, m, 'config-categoria-con-errores', errores)
 
     revisar_ordenar(page, revisor, m, errores)
+    revisar_crear_al_vuelo(page, revisor, m, errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')
@@ -811,6 +812,56 @@ def revisar_modo(navegador, revisor, modo, clave):
     revisar_teclado_y_tema(page, revisor, m)
     revisar_lista_con_htmx(page, revisor, m)
     contexto.close()
+
+
+def revisar_crear_al_vuelo(page, revisor, modo, errores):
+    """D-056: «Nueva categoría» abre una ventana; Escape la cierra y devuelve el foco; al crear,
+    la lista se recarga con la nueva elegida y el foco vuelve al campo."""
+    nombre = f'Ópticos {modo}'  # Una por modo: los nombres no se repiten entre hermanas
+    page.goto(f'{URL}/inventario/nuevo/')
+    enlace = page.locator('[data-crear-en="id_categoria"]')
+    enlace.click()
+    if not esperar(page, "document.getElementById('dialogo-crear').open"):
+        revisor.anotar(modo, 'crear-al-vuelo', 'funcional', 'no se abre la ventana')
+        return
+    if page.evaluate('document.activeElement.id') != 'id_nueva-nombre':
+        revisor.anotar(modo, 'crear-al-vuelo', 'funcional', 'el foco no va al nombre')
+    revisor.revisar(page, modo, 'crear-al-vuelo', errores)
+    page.keyboard.press('Escape')
+    cerrada = esperar(page, "!document.getElementById('dialogo-crear').open")
+    if not cerrada or page.evaluate('document.activeElement.dataset.crearEn') != 'id_categoria':
+        revisor.anotar(modo, 'crear-al-vuelo', 'funcional', 'Escape no cierra o pierde el foco')
+    # Con error: la ventana vuelve con el resumen.
+    enlace.click()
+    esperar(page, "document.getElementById('dialogo-crear').open")
+    page.click('#dialogo-crear button[type=submit]')
+    esperar(page, "document.querySelector('#dialogo-crear .alert-danger') !== null")
+    revisor.revisar(page, modo, 'crear-al-vuelo-con-errores', errores)
+    # Crearla dentro de «Sensores».
+    page.fill('#id_nueva-nombre', nombre)
+    page.fill('#id_nueva-padre-buscar', 'Sensores')
+    page.keyboard.press('ArrowDown')
+    page.keyboard.press('Enter')
+    page.click('#dialogo-crear button[type=submit]')
+    if not esperar(page, "!document.getElementById('dialogo-crear').open"):
+        revisor.anotar(modo, 'crear-al-vuelo', 'funcional', 'no se cierra al crear')
+        return
+    estado = page.evaluate(
+        """() => {
+            const s = document.getElementById('id_categoria');
+            const u = document.getElementById('id_existencias-0-ubicacion');
+            return [s.options[s.selectedIndex].textContent,
+                    document.getElementById('id_categoria-buscar').value,
+                    document.activeElement.id, u.value, u.options.length > 1];
+        }"""
+    )
+    esperado = [f'Sensores › {nombre}', f'Sensores › {nombre}', 'id_categoria-buscar', '', True]
+    if estado != esperado:
+        revisor.anotar(modo, 'crear-al-vuelo', 'funcional', f'tras crear: {estado}')
+    # El buscador ya la encuentra.
+    page.fill('#id_categoria-buscar', 'optic ' + modo)
+    if page.locator('#id_categoria-opciones [role=option]').count() != 1:
+        revisor.anotar(modo, 'crear-al-vuelo', 'funcional', 'el buscador no la encuentra')
 
 
 def arrastrar(page, asa, destino, abajo):

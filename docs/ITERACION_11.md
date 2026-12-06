@@ -50,7 +50,7 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 | 2 | Naranjo en el tema oscuro (D-053); archivos Markdown (D-059) | Hecho |
 | 3 | Categorías, ubicaciones y tiendas en Config (D-054) | Hecho |
 | 4 | Ordenar arrastrando (D-055) | Hecho |
-| 5 | Crear categorías y ubicaciones al vuelo (D-056) | Pendiente |
+| 5 | Crear categorías y ubicaciones al vuelo (D-056) | Hecho |
 | 6 | Foto representativa en el inventario (D-057) | Pendiente |
 | 7 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -93,3 +93,12 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 - **Hallazgo:** Django no aplica `Meta.ordering` a las consultas con agregados (`annotate` con `Count`): el árbol de Config y la lista de tiendas salían sin orden. Ahora llevan `order_by` explícito.
 - **Revisión en navegador:** 282 páginas, 0 problemas. Nuevas verificaciones: el botón «Bajar» guarda sin recargar y deja el foco en el botón; arrastrar por el asa (en pasos, también en el modo celular) devuelve el orden; arrastrar dentro de un nodo no mueve a los de afuera; en las filas, «Subir» renumera y el orden se guarda con el formulario. Capturas revisadas (árbol claro, filas en oscuro, ubicaciones en celular).
 - **Tests:** 712 pasan (15 nuevos); un test del paso 3 compara ahora sin espacios, porque la plantilla del árbol cambió su sangría. `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 5 — Crear categorías y ubicaciones al vuelo
+
+- **Archivos:** `inventario/config.py` (`crear_al_vuelo`, `_al_vuelo`; `FormularioNodo` con `ConOrden`); `inventario/formularios.py` (los campos categoría y ubicación); plantillas `parciales/campo.html` (el enlace), `parciales/dialogo_crear.html`, `core/parciales/catalogo_dialogo.html` y `core/parciales/catalogo_campos.html` (los campos, comunes a la página de Config y a la ventana); `static/js/crear_al_vuelo.js`; `static/js/buscador.js` (vuelve a leer sus opciones con `buscable:actualizar` y prepara lo que llega con HTMX); CSS `.dialogo`; `test_files/test_iteracion_11_al_vuelo.py`.
+- **Cómo funciona:** bajo «Categoría» y bajo cada «Ubicación» de las existencias hay «Nueva categoría» o «Nueva ubicación». Abre una ventana (`<dialog>` modal, fuera del formulario del componente) con nombre, «Dentro de» y, en las ubicaciones, la descripción; la nueva va al final de sus hermanas. Al crearla, se recargan todas las listas de ese catálogo en la página, conservando lo elegido en cada una; la del campo de origen queda con la nueva y el foco vuelve a ese campo. Con errores, la ventana vuelve con el resumen y el foco en el campo con error. Escape o «Cancelar» cierran sin crear nada y devuelven el foco al enlace.
+- **Sin JavaScript:** el enlace abre la página de Config en otra pestaña, para no perder lo ya escrito en el formulario.
+- **Detalles:** en la ventana los campos llevan el prefijo `nueva-`, para que sus ids no choquen con los del componente; la misma dirección entrega la página o la ventana según `HX-Request`, con `Vary` para el caché. Una categoría o ubicación nueva creada en Config sin número de orden ahora también va al final (antes, con 0, quedaba primera). La ayuda de «Dentro de» dice «Dónde va» al crear y «Para moverla» al editar.
+- **Revisión en navegador:** 288 páginas, 0 problemas. Nuevas verificaciones: la ventana se abre con el foco en el nombre (y pasa axe, también con errores); Escape la cierra y devuelve el foco al enlace; al crear, la categoría queda elegida, el buscador la muestra y la encuentra, el foco vuelve al campo y las listas de ubicaciones siguen sin elegir. Capturas revisadas (oscuro con errores, celular).
+- **Tests:** 723 pasan (11 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

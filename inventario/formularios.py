@@ -4,6 +4,7 @@ from django import forms
 
 from core.filas import MAXIMO_FILAS, ConOrden, Seccion, filas
 from core.formularios import ConEtiquetas, EstiloBootstrap, buscable
+from inventario.config import crear_al_vuelo
 from inventario.models import (
     Categoria,
     Componente,
@@ -57,6 +58,7 @@ class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
             Categoria.en_orden_de_arbol()
         )
         buscable(self.fields['categoria'])
+        crear_al_vuelo(self.fields['categoria'], 'categorias')
 
 
 class FormularioEspecificacion(ConOrden, EstiloBootstrap, forms.ModelForm):
@@ -78,6 +80,7 @@ class FormularioExistencia(EstiloBootstrap, forms.ModelForm):
             Ubicacion.en_orden_de_arbol()
         )
         buscable(self.fields['ubicacion'])
+        crear_al_vuelo(self.fields['ubicacion'], 'ubicaciones')
 
 
 class FormularioEnlace(EstiloBootstrap, forms.ModelForm):

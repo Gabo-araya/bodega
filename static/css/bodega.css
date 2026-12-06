@@ -391,3 +391,19 @@ main:focus {
     border: 0 !important;
   }
 }
+
+/* La ventana de crear al vuelo (D-056): del ancho de un formulario corto, con los colores del
+   tema; el fondo de atrás se oscurece. */
+.dialogo {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1.5rem;
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.dialogo::backdrop {
+  background-color: rgb(0 0 0 / 50%);
+}

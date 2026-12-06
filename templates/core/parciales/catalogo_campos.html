@@ -1,0 +1,6 @@
+{# Los campos de una categoría, una ubicación o una tienda: en su página y en la ventana de crear al vuelo. #}
+{% csrf_token %}
+{% include 'parciales/resumen_errores.html' with formulario=formulario %}
+{% for campo in formulario.visible_fields %}
+{% include 'parciales/campo.html' with campo=campo %}
+{% endfor %}
