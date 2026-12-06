@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-06 |
+| **Estado** | Cerrada el 2026-12-06 |
 | **Decisiones** | D-060, D-061, D-062, D-063, D-064, D-065, D-066, D-067, D-068 |
 
 ## Objetivo
@@ -22,6 +22,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | P9 | Las imágenes se abren en una ventana modal, con la opción de abrirlas más grandes en una ventana nueva (pedido al cerrar el paso 5) | Se abren en la misma pestaña | Media |
 | P10 | Una estrella en una de las imágenes (no en los documentos) para designarla foto principal, en componentes, ubicaciones, proyectos y donde haya imágenes; se ve en las listas y como imagen representativa (pedido durante el paso 6) | Se elige en un desplegable al editar (componente, proyecto); las ubicaciones usan la primera | Media |
 | P11 | Análisis de la estructura, mapa del sitio y una ayuda básica de cómo funciona; el buscador también busca en la ayuda (pedido al cerrar el paso 6) | No hay ayuda ni mapa | Media |
+| P13 | Un editor WYSIWYG simple de Markdown para los temas de la ayuda (pregunta al cerrar) | La ayuda son archivos en el código | Media: se propone para más adelante |
 | P12 | Etiquetas navegables, editables en los elementos y en Config, comunes a todo, con un selector buscable (pedido durante el paso 7) | Texto separado por comas; compartidas entre componentes y proyectos (D-038) | Alta: se propone como iteración 13 |
 | P7 | Al guardar o cancelar una ubicación, volver a donde vino (pedido durante el paso 4) | Vuelve a Config | Baja |
 | P2 | Ver los `.md` formateados (idea 1 de la propuesta de la iteración 11, elegida por el usuario) | Solo se descargaban (D-059) | Baja: el mismo Markdown saneado de la explicación |
@@ -56,7 +57,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | 7 | Las imágenes en una ventana modal (P9, D-066) | Hecho |
 | 8 | La estrella: foto principal (P10, D-067) | Hecho |
 | 9 | Análisis de la estructura, mapa del sitio y ayuda, también en el buscador (P11, D-068) | Hecho |
-| 10 | Revisión en navegador, documentación y cierre | Pendiente |
+| 10 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -152,3 +153,39 @@ Hallazgos y lo que se hizo:
 - **Tests cambiados:** los de búsqueda de las iteraciones 7 y 8 cuentan solo los resultados de la base: usan `sin_ayuda` (sus palabras, como «pinout» o «riego», también aparecen en la ayuda).
 - **Revisión en navegador:** 321 páginas, 0 problemas (nuevas: ayuda, un tema, mapa y buscar en la ayuda). Capturas revisadas (claro y celular).
 - **Tests:** 816 pasan (10 nuevos); un test abre cada página del mapa y cada enlace interno de la ayuda; `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 10 — Cierre
+
+- **Verificación de punta a punta** con la imagen tal como queda: 816 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes (`archivos/0006` e `inventario/0013` aplicadas en la base real), `check --deploy` sin avisos y contenedores sanos. Desde la IP del WiFi, `/ayuda/`, `/mapa/`, `/inventario/ubicaciones/` y `/archivos/<id>/leer/` piden sesión; un POST sin sesión a la estrella se rechaza (403); un `?volver=` a otro sitio se ignora. Revisión en navegador sin problemas: 321 páginas en tres modos, más el recorrido sin JavaScript.
+- **Lectura de seguridad de la iteración:**
+  - Los `.md` se muestran pasando por `nh3` (sin `<script>`, atributos `on*` ni `javascript:`), con un tope de 1 MB para no trabar el servidor; `/archivos/<id>/` los sigue entregando como descarga de texto con `nosniff`.
+  - `?volver=` solo acepta rutas de este sitio (`url_has_allowed_host_and_scheme` más «una sola `/` al comienzo»): no hay redirección abierta.
+  - La estrella es POST con CSRF; solo imágenes con miniatura; para un componente, solo una de `fotos_elegibles` (las suyas, las que usa de otros y las de sus ubicaciones). Ubicación y componente validan su foto en `clean`.
+  - Compartir fotos entre componentes no copia el archivo ni da permisos nuevos: todo sigue detrás de la sesión.
+  - El visor y el texto alternativo no aflojan la CSP (sin estilos ni scripts en línea); el título va en un atributo escapado por Django. La revisión en navegador confirmó que la CSP sin `'unsafe-eval'` bloquea evaluar texto.
+  - La ayuda es texto del código, no de usuarios; igual pasa por el mismo saneamiento.
+- **Requisitos:** DOC-2 (los `.md` se leen formateados, D-061). El resto son mejoras de uso pedidas por el usuario (D-060, D-062 a D-068).
+- **Documentos:** PRD (§12 y §13), HISTORIAL, README, ARQUITECTURA, DECISIONES y este documento.
+
+## Resultado de la iteración
+
+Bodega **muestra dónde están las cosas y se explica sola**. Las **ubicaciones tienen fotos** y su propia **pestaña en el inventario**, como la de componentes, con «Ver qué hay»; la ficha de un componente muestra la foto de cada caja donde está y las fotos de otros componentes que usa. Una **estrella** marca la **foto principal** de un componente, un proyecto o una ubicación, y esa es la que se ve en las listas; los proyectos tienen su portada en la lista y en el resumen. Las imágenes se abren en un **visor** sobre la página, los **`.md` se leen formateados** y el **texto alternativo se completa con el título** al subir. Editar una ubicación **vuelve a donde se venía**. Hay **ayuda** por temas, un **mapa del sitio** y el **buscador encuentra la ayuda**, con ambos al pie de cada página.
+
+Quedaron como piezas comunes `archivos.foto_de_lista` (la marcada o la primera, para cualquier lista), `archivos.views.principal` (la estrella para cualquier dueño), `Componente.fotos_elegibles`, `core.catalogos.destino_local` (`?volver=` seguro), `static/js/visor.js` y `static/js/alternativo.js`, la parcial `archivos/parciales/titulo_archivo.html` y la ayuda en Markdown (`core/ayuda.py`, `core/textos_ayuda/`).
+
+Conviene saber: la ayuda se actualiza a mano en el mismo paso en que algo cambia. Al editar una ubicación, las migas dicen Inventario pero el menú marca Config. Subir una foto desde la página de una ubicación pierde el `?volver=`. Pedidos y entradas no tienen estrella (no salen en listas con foto). Los desplegables de foto y portada al editar siguen, y hacen lo mismo que la estrella.
+
+## Propuesta para la iteración siguiente
+
+Por decisión del usuario:
+
+- **Iteración 13 — Conectar un agente de IA (MCP).** Una API JSON en Django (`/api/…`, en el mismo contenedor) con **tokens por agente**, revocables y guardados con hash; un **historial de cada acción del agente** (cuándo, qué herramienta, qué datos, qué resultado), visible en Config; y un **servidor MCP pequeño** en Python que corre en el computador del usuario (Claude Code lo lanza al usarlo, registrado con `claude mcp add`), sin acceso a la base, solo a la API. Primero **solo lectura** (buscar, ver un componente, dónde está algo, qué hay en una ubicación, por comprar, pedidos pendientes, un proyecto y su bitácora, la ayuda); después, con un token aparte, **crear y editar sin eliminar** (anotar por comprar, una entrada de bitácora, ajustar una cantidad con motivo).
+- **Iteración 14 — Etiquetas navegables:** su propia página con todo lo que la lleva, editables en Config (renombrar, fusionar, quitar las vacías), un selector buscable con crear al vuelo y editar desde la ficha.
+- **Más adelante (P13): editar la ayuda desde Bodega**, con un editor de Markdown simple (ver abajo).
+
+Preguntas para el usuario antes de empezar la 13: ¿en qué computador(es) correrá Claude Code? ¿Qué herramientas de lectura te importan más?
+
+**Sobre el editor WYSIWYG de Markdown (P13).** Es posible y no muy complicado, con dos piezas:
+
+1. La ayuda pasa de archivos a la base (un modelo `TemaAyuda`, con los archivos actuales como datos iniciales), para poder editarla desde Bodega.
+2. El editor. Se recomienda **un área de texto con una barra de botones (negrita, título, lista, enlace, código) y vista previa al lado**, generada por el servidor con el mismo saneamiento (HTMX): es accesible con teclado y lector de pantalla, no afloja la CSP y no suma dependencias, y serviría también para la explicación y las notas de los componentes y la bitácora. Un WYSIWYG «de verdad» (Toast UI Editor, Milkdown) se vería más pulido, pero trae cientos de KB, suele chocar con la CSP estricta (estilos en línea) y su accesibilidad es irregular.

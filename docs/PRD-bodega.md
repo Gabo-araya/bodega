@@ -415,7 +415,9 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **9** ✔ | Ver y reutilizar: galería, equivalentes en la factibilidad, duplicar y relacionar proyectos, costo unitario efectivo a la vista. Sin QR (D-042) | DOC-7, CAT-8, FAC-4, PRY-9, PRY-10, COM-8 |
 | **10** ✔ | Terminar lo pendiente: un documento para varios componentes, arrastrar y soltar archivos (D-049), buscar al escribir (D-050), clonar componentes (D-051) y registrar la publicación. Sin sugerencias de uso ni diagramas con la paleta de Bodega (D-048) | DOC-8, BLG-5 |
 | **11** ✔ | Ordenar la casa: navegación, naranjo en el oscuro, categorías, ubicaciones y tiendas en Config, ordenar arrastrando, crear al vuelo y foto representativa (D-052 a D-057); además, «publicable» al subir (D-058) y archivos Markdown (D-059) | DOC-2 (`.md`) |
-| **12** | Fotos en las ubicaciones (D-060), portadas de los proyectos (D-062), las ubicaciones en el inventario y ver los `.md` formateados (D-061) | DOC-2 |
+| **12** ✔ | Dónde están las cosas y ayuda: fotos en las ubicaciones (D-060), los `.md` formateados (D-061), portadas (D-062), pestaña Ubicaciones (D-063), texto alternativo desde el título (D-064), fotos ajenas en la ficha y volver a donde se venía (D-065), visor (D-066), la estrella (D-067), ayuda y mapa del sitio (D-068) | DOC-2 |
+| **13** | Conectar un agente de IA: API con tokens, historial de sus acciones y servidor MCP; primero lectura, después crear y editar sin eliminar | — |
+| **14** | Etiquetas navegables, editables en Config y con selector buscable | CAT-4 |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
@@ -423,7 +425,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-06, tras la iteración 11. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
+Al 2026-12-06, tras la iteración 12. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
@@ -494,14 +496,14 @@ Al 2026-12-06, tras la iteración 11. Los que no aparecen están **pendientes**;
 | COM-7 | Hecho | 3 | Adjuntos en el pedido; tipos "comprobante" y "captura del producto" |
 | COM-9 | Hecho | 3 | CLP y USD (D-020) |
 | FAC-6 | Hecho | 3, 4 | Lista anotada (D-019) y calculada (D-026), con CSV para Excel (D-024) |
-| DOC-2 | Hecho | 2, 11 | Más `.svg`, `.kicad_*` y, desde la iteración 11, `.md` (D-059); 50 MB (`ADJUNTOS_TAMANO_MAXIMO`, D-017) |
+| DOC-2 | Hecho | 2, 11, 12 | Más `.svg`, `.kicad_*` y, desde la iteración 11, `.md` (D-059), que desde la 12 se lee formateado (D-061); 50 MB (`ADJUNTOS_TAMANO_MAXIMO`, D-017) |
 | DOC-3 | Hecho | 2 | Además, máximo 4096 px |
 | DOC-4 | Hecho | 8 | En un marco aparte con su propia CSP; sin JavaScript se ve el código (D-041) |
 | DOC-7 | Hecho | 9 | Pestaña Galería en el proyecto, con las fotos de la bitácora; en el componente, las de las entradas que lo citan (D-043) |
 | DOC-8 | Hecho | 10 | Un componente usa el documento de otro, sin copiarlo; solo su dueño lo edita o lo quita, y de todos (D-046) |
 | DOC-5 | Hecho | 2 | |
 | DOC-6 | Hecho | 2 | También el código y los archivos de Fritzing y KiCad |
-| BUS-1 | Hecho | 7 | `/buscar/`, sin tildes (D-033): componentes, proyectos, bitácora, pedidos y también títulos de archivos |
+| BUS-1 | Hecho | 7, 12 | `/buscar/`, sin tildes (D-033): componentes, proyectos, bitácora, pedidos, títulos de archivos y, desde la 12, la ayuda (D-068) |
 | BUS-2 | Hecho | 7 | Además, lo que está bajo su mínimo; los pedidos por recibir incluyen los «con problema» |
 | BUS-3 | Hecho | 7 | En la búsqueda global: «3,3 V», «3,3v» o el nombre de la especificación |
 | INV-8 | Hecho | 7 | Solo CSV para Excel (D-029), una fila por componente (D-033) |
