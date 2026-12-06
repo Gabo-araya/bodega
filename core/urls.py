@@ -25,6 +25,9 @@ urlpatterns = [
     path('salir/', auth_views.LogoutView.as_view(), name='salir'),
     path('salud/', views.salud, name='salud'),
     path('buscar/', views.buscar, name='buscar'),
+    path('ayuda/', views.ayuda, name='ayuda'),  # P11, D-068
+    path('ayuda/<slug:slug>/', views.ayuda_tema, name='ayuda_tema'),
+    path('mapa/', views.mapa, name='mapa'),
     path('config/', views.config, name='config'),
     path('config/', include('core.urls_config')),
     path('diagramas/marco/', views.marco_diagramas, name='marco_diagramas'),

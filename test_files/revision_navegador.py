@@ -94,6 +94,11 @@ PAGINAS_CON_SESION = (
     ('config-ubicacion-con-fotos', '/config/ubicaciones/2/'),
     ('config-ubicacion-subir', '/config/ubicaciones/2/adjuntos/nuevo/'),
     ('leer-markdown', '/archivos/5/leer/'),  # D-061
+    # D-068: la ayuda, el mapa del sitio y la ayuda en el buscador.
+    ('ayuda', '/ayuda/'),
+    ('ayuda-tema', '/ayuda/fotos-y-documentos/'),
+    ('mapa', '/mapa/'),
+    ('buscar-en-la-ayuda', '/buscar/?q=estrella'),
     # D-063: la pestaña Ubicaciones del inventario, con y sin filtro.
     ('inventario-ubicaciones', '/inventario/ubicaciones/'),
     ('inventario-ubicaciones-filtradas', '/inventario/ubicaciones/?q=caja'),

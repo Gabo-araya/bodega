@@ -141,10 +141,11 @@ class Ubicacion(Jerarquia):
             raise ValidationError({'foto': 'Debe ser una foto de esta ubicación.'})
 
     def migas(self):
-        """Ruta de navegación hasta esta ubicación, para sus adjuntos: [(texto, url)]."""
+        """Ruta de navegación hasta esta ubicación, para sus adjuntos: [(texto, url)]. Desde la
+        pestaña Ubicaciones del inventario (iteración 12, paso 9)."""
         return [
-            ('Config', reverse('config')),
-            ('Ubicaciones', reverse('config:ubicaciones')),
+            ('Inventario', reverse('inventario:lista')),
+            ('Ubicaciones', reverse('inventario:ubicaciones')),
             (self.nombre, self.get_absolute_url()),
         ]
 

@@ -26,10 +26,15 @@ class Textos:
     articulo: str  # «la» o «el»: «Se guardó la categoría…»
     nueva: str  # «Nueva categoría»
     ruta_lista: str  # Nombre de la ruta de su lista en Config
+    # Las migas de sus páginas, si no son Config › el catálogo: [(texto, nombre de ruta)].
+    migas: tuple = ()
 
 
 def migas(textos):
-    """Config › el catálogo: las migas de sus páginas."""
+    """Las migas de las páginas de un elemento del catálogo: Config › el catálogo, o las
+    propias (las ubicaciones, desde la pestaña del inventario)."""
+    if textos.migas:
+        return [(texto, reverse(ruta)) for texto, ruta in textos.migas]
     return [('Config', reverse('config')), (capfirst(textos.plural), reverse(textos.ruta_lista))]
 
 

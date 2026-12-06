@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-067) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-068) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -395,6 +395,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-065 | En la ficha, fotos de sus ubicaciones y de otros componentes (también como representativa); editar una ubicación vuelve a donde vino |
 | D-066 | Las imágenes se abren en un visor sobre la página, con «Abrir más grande en una ventana nueva» |
 | D-067 | La estrella marca la foto principal de un componente, un proyecto o una ubicación |
+| D-068 | Ayuda en Markdown, mapa del sitio y la ayuda en el buscador; pie con ambos en todas las páginas |
 
 ---
 

@@ -5,7 +5,7 @@ from csp.constants import SELF, UNSAFE_INLINE
 from csp.decorators import csp_replace
 from django.contrib.auth.decorators import login_not_required
 from django.db import DatabaseError, connection
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -14,7 +14,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_POST
 
+from core import ayuda as ayuda_
 from core import busqueda, exportar_sqlite
+from core import mapa as mapa_
 from core.inicio import resumen
 from core.listas import LARGO_BUSQUEDA
 
@@ -32,6 +34,35 @@ def config(request):
     """D-052: lo que se configura una vez: el tema, los árboles, las tiendas, la base y el admin."""
     temas = [('auto', 'Automático, como el sistema'), ('light', 'Claro'), ('dark', 'Oscuro')]
     return render(request, 'core/config.html', {'temas': temas})
+
+
+@require_GET
+def ayuda(request):
+    """P11, D-068: los temas de la ayuda (core/ayuda.py)."""
+    return render(request, 'core/ayuda.html', {'temas': ayuda_.temas()})
+
+
+@require_GET
+def ayuda_tema(request, slug):
+    temas = ayuda_.temas()
+    tema = ayuda_.tema(slug)
+    if tema is None:
+        raise Http404
+    i = temas.index(tema)
+    contexto = {
+        'tema': tema,
+        'temas': temas,
+        'anterior': temas[i - 1] if i > 0 else None,
+        'siguiente': temas[i + 1] if i + 1 < len(temas) else None,
+    }
+    return render(request, 'core/ayuda_tema.html', contexto)
+
+
+@require_GET
+def mapa(request):
+    """P11, D-068: el mapa del sitio (core/mapa.py)."""
+    contexto = {'secciones': mapa_.SECCIONES, 'dentro': mapa_.DENTRO_DE_CADA_UNO}
+    return render(request, 'core/mapa.html', contexto)
 
 
 @require_GET

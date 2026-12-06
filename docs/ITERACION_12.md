@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-060, D-061, D-062, D-063, D-064, D-065, D-066, D-067 |
+| **Decisiones** | D-060, D-061, D-062, D-063, D-064, D-065, D-066, D-067, D-068 |
 
 ## Objetivo
 
@@ -33,6 +33,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 3. **Cómo ver un `.md`:** un enlace a una página que lo muestra formateado, como hoy se abre un PDF → D-061.
 4. **En qué dueños:** en todos → D-061.
 8. **Foto de la ubicación en la ficha:** «Ambas cosas (Recomendado)»: aparecen en «Fotos y documentos», marcadas «de la ubicación X», y se pueden elegir como foto representativa.
+10. **Orden de lo que sigue:** «Cerrar la 12 y MCP en la 13»; el MCP, «Lectura primero, escritura después», con historial de cada acción del agente y sin eliminar. Las etiquetas pasan a la 14.
 9. **Volver tras editar una ubicación:** «A donde vino (Recomendado)»: a la pestaña del inventario (con sus filtros) o a Config.
 6. **Pestaña Ubicaciones:** «similar a la de inventario» (el usuario corrigió una primera versión en tarjetas) → D-063.
 5. **Portadas de los proyectos:** como en el inventario (D-057), sin preguntar más: la elegida o la primera de sus fotos, también en la lista → D-062.
@@ -54,7 +55,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | 6 | Ver los `.md` formateados (D-061) | Hecho |
 | 7 | Las imágenes en una ventana modal (P9, D-066) | Hecho |
 | 8 | La estrella: foto principal (P10, D-067) | Hecho |
-| 9 | Análisis de la estructura, mapa del sitio y ayuda, también en el buscador (P11) | Pendiente |
+| 9 | Análisis de la estructura, mapa del sitio y ayuda, también en el buscador (P11, D-068) | Hecho |
 | 10 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -127,3 +128,27 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 - **Seguridad:** solo POST con CSRF y sesión; solo imágenes con miniatura; con `componente`, solo una de `fotos_elegibles` (si no, 404).
 - **Revisión en navegador:** 309 páginas, 0 problemas. Nuevo: marcar la estrella en la ficha (queda `aria-pressed="true"`) y desmarcarla; captura revisada.
 - **Tests:** 803 pasan (11 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.
+
+### Paso 9 — Análisis de la estructura, mapa del sitio y ayuda
+
+**Análisis de la estructura** (antes de este paso):
+
+| Sección del menú | Páginas (prefijos) | Observación |
+|---|---|---|
+| Inventario | `/inventario/` (componentes, ficha, editar, CSV, pestaña Ubicaciones), `/por-comprar/` (y la lista de compras de los proyectos en `/por-comprar/lista/`), `/pedidos/` | Cuatro pestañas bajo una sección; las direcciones de Por comprar y Pedidos no empiezan con `/inventario/` (D-052: el menú las marca por prefijo) |
+| Proyectos | `/proyectos/` y cada proyecto con 7 pestañas; su bitácora en `/proyectos/<id>/bitacora/` | La sección Bitácora (`/bitacora/`) reúne las entradas, pero cada una vive bajo su proyecto |
+| Bitácora | `/bitacora/` | Una sola página |
+| Config | `/config/` (tema, base, admin), categorías, ubicaciones y tiendas | Las ubicaciones se consultan en el inventario y se editan en Config: dos lugares |
+| (sin menú) | `/buscar/`, `/archivos/<id>/…` (ver, leer, descargar, principal, editar, quitar), `/entrar/`, `/salir/`, `/descargar-base/`, `/admin/` | Faltaban una ayuda y una vista de conjunto |
+
+Hallazgos y lo que se hizo:
+
+1. **No había ayuda ni mapa.** Ahora `/ayuda/` (8 temas) y `/mapa/`, con un pie en todas las páginas.
+2. **Las ubicaciones, entre dos secciones.** Las migas de su página ya llevan al inventario (pedido del usuario). Queda que el menú marque Config al editarlas; una opción para más adelante es mover su edición a `/inventario/ubicaciones/<id>/`.
+3. **El buscador no cubría la ayuda.** Ahora sí (grupo «Ayuda»).
+4. **Para las próximas iteraciones:** la API `/api/` del MCP (13) y las páginas de etiquetas (14) se agregan al mapa y a la ayuda cuando existan.
+
+- **Archivos:** `core/ayuda.py`, `core/textos_ayuda/*.md` (8 temas), `core/mapa.py`, `core/views.py` (`ayuda`, `ayuda_tema`, `mapa`), `core/urls.py`, `core/busqueda.py` (grupo Ayuda), plantillas `core/ayuda.html`, `core/ayuda_tema.html`, `core/mapa.html`, `base.html` (pie) y `core/buscar.html` (ayuda del campo); `core/catalogos.py` (`Textos.migas`), `inventario/config.py`, `inventario/models.py` (`Ubicacion.migas`); `test_files/test_iteracion_12_ayuda.py`; fixture `sin_ayuda` en `test_files/conftest.py`.
+- **Tests cambiados:** los de búsqueda de las iteraciones 7 y 8 cuentan solo los resultados de la base: usan `sin_ayuda` (sus palabras, como «pinout» o «riego», también aparecen en la ayuda).
+- **Revisión en navegador:** 321 páginas, 0 problemas (nuevas: ayuda, un tema, mapa y buscar en la ayuda). Capturas revisadas (claro y celular).
+- **Tests:** 816 pasan (10 nuevos); un test abre cada página del mapa y cada enlace interno de la ayuda; `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

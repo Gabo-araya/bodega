@@ -7,7 +7,8 @@ from core.models import Etiqueta
 from inventario.models import Categoria, Componente
 from proyectos.models import Proyecto
 
-pytestmark = pytest.mark.django_db
+# Iteración 12 (D-068): el buscador también busca en la ayuda; aquí se cuentan solo los de la base.
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures('sin_ayuda')]
 
 
 @pytest.fixture

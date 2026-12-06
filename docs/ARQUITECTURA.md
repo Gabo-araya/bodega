@@ -76,6 +76,8 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/inventario/ubicaciones/` | `inventario.views.ubicaciones` (pestaña Ubicaciones, D-063) | Con sesión | GET |
 | `/archivos/<id>/`, `/archivos/<id>/descargar/`, `/archivos/<id>/miniatura/` | `archivos.views.ver`, `descargar`, `miniatura` | Con sesión | GET |
 | `/archivos/<id>/leer/` | `archivos.views.leer` (un `.md` formateado, D-061) | Con sesión | GET |
+| `/archivos/<id>/principal/` | `archivos.views.principal` (la estrella, D-067) | Con sesión | POST |
+| `/ayuda/`, `/ayuda/<slug>/`, `/mapa/` | `core.views.ayuda`, `ayuda_tema`, `mapa` (D-068) | Con sesión | GET |
 | `/archivos/<id>/editar/`, `/archivos/<id>/quitar/` | `archivos.views.editar`, `quitar` (GET confirma, POST borra) | Con sesión | GET, POST |
 | `/pedidos/` | `compras.views.lista` | Con sesión | GET (HTMX) |
 | `/pedidos/<id>/` | `compras.views.pedido` (ficha) | Con sesión | GET |

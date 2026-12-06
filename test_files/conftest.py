@@ -25,3 +25,11 @@ def cliente_admin(client, admin):
     # force_login: axes exige la petición en authenticate() y client.login() no la entrega.
     client.force_login(admin)
     return client
+
+
+@pytest.fixture
+def sin_ayuda(monkeypatch):
+    """Sin temas de ayuda (D-068): para los tests que cuentan solo los resultados de la base."""
+    from core import ayuda
+
+    monkeypatch.setattr(ayuda, 'temas', lambda: ())

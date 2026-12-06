@@ -35,7 +35,13 @@ CATEGORIAS = catalogos.Textos(
     'categoría', 'categorías', 'la', 'Nueva categoría', 'config:categorias'
 )
 UBICACIONES = catalogos.Textos(
-    'ubicación', 'ubicaciones', 'la', 'Nueva ubicación', 'config:ubicaciones'
+    'ubicación',
+    'ubicaciones',
+    'la',
+    'Nueva ubicación',
+    'config:ubicaciones',
+    # Pedido del usuario (paso 9): las migas llevan a la pestaña Ubicaciones del inventario.
+    migas=(('Inventario', 'inventario:lista'), ('Ubicaciones', 'inventario:ubicaciones')),
 )
 
 # Cuántos componentes tiene cada nodo, sin contar los de sus descendientes.
@@ -112,7 +118,7 @@ def lista(request, catalogo):
         'ruta_editar': f'config:{SINGULAR[catalogo]}',
         'ruta_quitar': f'config:{SINGULAR[catalogo]}_quitar',
         'ruta_ordenar': f'config:{catalogo}_ordenar',
-        'migas': [catalogos.migas(textos)[0]],
+        'migas': [('Config', reverse('config'))],
     }
     return render(request, 'inventario/arbol.html', contexto)
 

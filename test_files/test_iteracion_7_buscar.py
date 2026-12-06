@@ -12,7 +12,8 @@ from core import busqueda
 from inventario.models import Categoria, Componente, Especificacion
 from proyectos.models import EntradaBitacora, Proyecto
 
-pytestmark = pytest.mark.django_db
+# Iteración 12 (D-068): el buscador también busca en la ayuda; aquí se cuentan solo los de la base.
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures('sin_ayuda')]
 
 
 def foto():

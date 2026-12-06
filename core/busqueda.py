@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from django.db.models import CharField, Q, Value
 from django.db.models.functions import Concat
 
+from core import ayuda
 from core.listas import contiene
 
 LIMITE = 10
@@ -131,4 +132,14 @@ def buscar(texto):
             lambda a: Resultado(a.titulo, a.url_dueno(), f'{a.get_tipo_display()} de {a.dueno}'),
         ),
     ]
+    # D-068: la ayuda, sin base de datos (core/ayuda.py).
+    temas = ayuda.buscar(texto)
+    grupos.append(
+        Grupo(
+            'Ayuda',
+            'question-circle',
+            [Resultado(t.titulo, t.get_absolute_url(), f) for t, f in temas[:LIMITE]],
+            len(temas) > LIMITE,
+        )
+    )
     return [g for g in grupos if g.resultados]
