@@ -803,6 +803,29 @@ def revisar_modo(navegador, revisor, modo, clave):
     if [copiado, respetado] != ['Vista inferior', 'Placa por debajo, con las soldaduras']:
         revisor.anotar(m, 'subir-alternativo', 'funcional', f'{copiado!r}, {respetado!r}')
 
+    # P9: una miniatura abre el visor con la imagen; Esc lo cierra y el foco vuelve al enlace.
+    page.goto(f'{URL}/inventario/1/')
+    enlace = page.locator('#adjuntos a[data-visor]').first
+    enlace.focus()
+    page.keyboard.press('Enter')
+    # Sin wait_for_function: la CSP (sin 'unsafe-eval') no deja evaluar texto.
+    page.wait_for_selector('#visor-imagen[open]')
+    page.locator('.visor-foto').evaluate('(foto) => foto.decode()')  # Ya cargada
+    abierto = page.evaluate(
+        """() => [document.querySelector('#visor-titulo').textContent,
+                  document.querySelector('.visor-foto').alt !== '',
+                  document.querySelector('[data-visor-abrir]').getAttribute('href')]"""
+    )
+    revisor.revisar(page, m, 'visor-abierto', errores)
+    page.keyboard.press('Escape')
+    cerrado = page.evaluate(
+        "() => [document.getElementById('visor-imagen').open, document.activeElement.dataset.visor]"
+    )
+    if not (abierto[0] and abierto[1] and abierto[2].startswith('/archivos/')) or cerrado[0]:
+        revisor.anotar(m, 'visor', 'funcional', f'{abierto}, {cerrado}')
+    if cerrado[1] != abierto[0]:
+        revisor.anotar(m, 'visor', 'funcional', f'el foco no vuelve al enlace: {cerrado}')
+
     # D-065: desde la pestaña Ubicaciones, Editar y Cancelar vuelven a ella, con su filtro.
     page.goto(f'{URL}/inventario/ubicaciones/?q=caja')
     page.click('a:has-text("Editar")')

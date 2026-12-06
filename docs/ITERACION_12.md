@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-060, D-061, D-062, D-063, D-064, D-065 |
+| **Decisiones** | D-060, D-061, D-062, D-063, D-064, D-065, D-066 |
 
 ## Objetivo
 
@@ -21,6 +21,8 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | P8 | Usar fotos de otros componentes, además de documentos (pedido durante el paso 5) | Solo documentos (DOC-8) | Media |
 | P9 | Las imágenes se abren en una ventana modal, con la opción de abrirlas más grandes en una ventana nueva (pedido al cerrar el paso 5) | Se abren en la misma pestaña | Media |
 | P10 | Una estrella en una de las imágenes (no en los documentos) para designarla foto principal, en componentes, ubicaciones, proyectos y donde haya imágenes; se ve en las listas y como imagen representativa (pedido durante el paso 6) | Se elige en un desplegable al editar (componente, proyecto); las ubicaciones usan la primera | Media |
+| P11 | Análisis de la estructura, mapa del sitio y una ayuda básica de cómo funciona; el buscador también busca en la ayuda (pedido al cerrar el paso 6) | No hay ayuda ni mapa | Media |
+| P12 | Etiquetas navegables, editables en los elementos y en Config, comunes a todo, con un selector buscable (pedido durante el paso 7) | Texto separado por comas; compartidas entre componentes y proyectos (D-038) | Alta: se propone como iteración 13 |
 | P7 | Al guardar o cancelar una ubicación, volver a donde vino (pedido durante el paso 4) | Vuelve a Config | Baja |
 | P2 | Ver los `.md` formateados (idea 1 de la propuesta de la iteración 11, elegida por el usuario) | Solo se descargaban (D-059) | Baja: el mismo Markdown saneado de la explicación |
 
@@ -50,9 +52,10 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | 4 | El texto alternativo, desde el título (D-064) | Hecho |
 | 5 | Fotos de la ubicación y de otros componentes en la ficha, y volver a donde vino al editar una ubicación (D-065) | Hecho |
 | 6 | Ver los `.md` formateados (D-061) | Hecho |
-| 7 | Las imágenes en una ventana modal (P9) | Pendiente |
+| 7 | Las imágenes en una ventana modal (P9, D-066) | Hecho |
 | 8 | La estrella: foto principal (P10) | Pendiente |
-| 9 | Revisión en navegador, documentación y cierre | Pendiente |
+| 9 | Análisis de la estructura, mapa del sitio y ayuda, también en el buscador (P11) | Pendiente |
+| 10 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
 
@@ -108,3 +111,11 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 - **Tests cambiados:** el de la iteración 11 que esperaba el título sin enlace.
 - **Revisión en navegador:** 303 páginas, 0 problemas (nueva: `leer-markdown`). Captura revisada: título, código coloreado y diagrama dibujado.
 - **Tests:** 788 pasan (9 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 7 — Las imágenes en un visor
+
+- **Archivos:** `templates/parciales/visor_imagen.html` (incluido en `base.html`), `static/js/visor.js` (cargado en `base_comun.html`), `static/css/bodega.css` (`.visor`, `.visor-foto`); `data-visor` en `archivos/parciales/adjuntos.html`, `archivos/parciales/galeria.html`, `proyectos/parciales/entrada.html`, `proyectos/proyecto.html` (portada), `inventario/componente.html` (foto de la ubicación) e `inventario/parciales/resultados_ubicaciones.html`; `test_files/test_iteracion_12_visor.py`.
+- **Cómo es:** ver D-066. El título va en `data-visor` (escapado por Django; test con `<script>`).
+- **Tests cambiados:** dos de la iteración 12 que esperaban el enlace sin `data-visor`.
+- **Revisión en navegador:** 0 problemas. Nuevo: abrir con el teclado, que cargue la imagen con su texto alternativo y el enlace a la ventana nueva, cerrar con Esc y que el foco vuelva a la miniatura; captura `visor-abierto` revisada. La CSP sin `'unsafe-eval'` no deja a Playwright evaluar texto con `wait_for_function`: se espera con selectores.
+- **Tests:** 792 pasan (3 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

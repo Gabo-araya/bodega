@@ -65,7 +65,8 @@ def test_en_la_ficha_del_componente(cliente_admin, caja):
     assert f'href="/config/ubicaciones/{caja.pk}/">Estante › Caja</a>' in ficha
     foto = crear_adjunto(png(), ubicacion=caja, titulo='Caja', texto_alternativo='x')
     ficha = cliente_admin.get(f'/inventario/{c.pk}/').content.decode()
-    assert f'<a class="flex-shrink-0" href="/archivos/{foto.pk}/">' in ficha
+    # P9 (paso 7): se abre en el visor.
+    assert f'<a class="flex-shrink-0" href="/archivos/{foto.pk}/" data-visor=' in ficha
     assert 'alt="Ver la foto de Caja"' in ficha
 
 

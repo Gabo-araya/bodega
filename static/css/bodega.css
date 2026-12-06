@@ -432,3 +432,17 @@ main:focus {
     height: 40px;
   }
 }
+
+/* El visor de imágenes (P9): más ancho que la ventana de crear; la foto entera, sin pasar del
+   alto de la pantalla. */
+.visor {
+  width: min(64rem, calc(100vw - 2rem));
+}
+
+.visor-foto {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 12rem);
+  margin-inline: auto;
+  object-fit: contain;
+}

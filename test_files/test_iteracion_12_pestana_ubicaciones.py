@@ -47,7 +47,8 @@ def test_lista_en_orden_de_arbol_con_foto(cliente_admin, cajas):
     plano = ''.join(html.split())
     assert plano.index('>Estante</span>') < plano.index('>Estante›Caja</span>')
     assert (
-        f'<a class="flex-shrink-0" href="/archivos/{foto.pk}/"><img class="miniatura-lista' in html
+        f'<a class="flex-shrink-0" href="/archivos/{foto.pk}/" data-visor="Estante › Caja" '
+        'data-visor-alt="Foto de Caja"><img class="miniatura-lista' in html
     )
     assert 'alt="Ver la foto de Caja"' in html and 'Azul' in html
     assert '2 ubicaciones' in html

@@ -1,0 +1,15 @@
+{% comment %}P9: el visor de imágenes. static/js/visor.js lo abre al seguir un enlace [data-visor]
+(su valor es el título) y lo llena con esa imagen. Sin JavaScript, el enlace abre la imagen como
+siempre. «Cerrar», Esc o un clic fuera de la imagen lo cierran; el foco vuelve al enlace.{% endcomment %}
+<dialog id="visor-imagen" class="dialogo visor" aria-labelledby="visor-titulo">
+  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+    <h2 id="visor-titulo" class="h5 mb-0 text-break"></h2>
+    <button type="button" class="btn-close flex-shrink-0" aria-label="Cerrar" data-visor-cerrar></button>
+  </div>
+  {# La imagen la pone visor.js al abrir y la saca al cerrar: así no hay una vacía en la página. #}
+  <div data-visor-marco></div>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <a class="btn btn-outline-secondary btn-sm" href="#" target="_blank" rel="noopener" data-visor-abrir><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Abrir más grande en una ventana nueva</a>
+    <button type="button" class="btn btn-primary btn-sm" data-visor-cerrar>Cerrar</button>
+  </div>
+</dialog>

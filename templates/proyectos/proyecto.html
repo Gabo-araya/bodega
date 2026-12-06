@@ -9,7 +9,7 @@
     {% if portada %}
     {% comment %}D-062: la portada elegida o, si no, la primera de sus fotos.{% endcomment %}
     <figure class="mb-4">
-      <a href="{{ portada.get_absolute_url }}"><img class="portada-proyecto rounded border" src="{{ portada.url_miniatura }}" alt="{{ portada.texto_alternativo }}"></a>
+      <a href="{{ portada.get_absolute_url }}" data-visor="{{ portada.titulo }}"><img class="portada-proyecto rounded border" src="{{ portada.url_miniatura }}" alt="{{ portada.texto_alternativo }}"></a>
       <figcaption class="small text-body-secondary mt-1">{{ portada.titulo }}{% if not proyecto.portada %} · la primera de sus fotos; <a href="{% url 'proyectos:editar' proyecto.pk %}">elija la portada</a>{% endif %}</figcaption>
     </figure>
     {% endif %}

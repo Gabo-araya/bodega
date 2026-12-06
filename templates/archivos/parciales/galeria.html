@@ -8,7 +8,7 @@ La miniatura lleva a la imagen completa.
   {% for a in imagenes %}
   <li class="col-6 col-md-4 col-lg-3">
     <figure class="mb-0">
-      <a href="{{ a.get_absolute_url }}"><img class="adjunto-miniatura rounded border" src="{{ a.url_miniatura }}" alt="{{ a.texto_alternativo }}" loading="lazy"></a>
+      <a href="{{ a.get_absolute_url }}" data-visor="{{ a.titulo }}"><img class="adjunto-miniatura rounded border" src="{{ a.url_miniatura }}" alt="{{ a.texto_alternativo }}" loading="lazy"></a>
       <figcaption class="small mt-1">
         {{ a.titulo }}
         <span class="d-block text-body-secondary">
