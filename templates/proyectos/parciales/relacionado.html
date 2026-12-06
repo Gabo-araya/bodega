@@ -1,0 +1,4 @@
+{% load proyectos %}{# PRY-9: un proyecto relacionado (`p`, core.pares.Par) con su estado y su nota. #}
+<a class="enlace-tactil" href="{{ p.otro.get_absolute_url }}">{{ p.otro.nombre }}</a>
+<span class="badge {{ p.otro.estado|clase_estado_proyecto }}">{{ p.otro.get_estado_display }}</span>{% if p.nota %}
+<span class="small text-body-secondary d-block">{{ p.nota }}</span>{% endif %}

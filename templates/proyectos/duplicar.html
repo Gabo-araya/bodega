@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block titulo %}Duplicar · {{ proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Duplicar' %}
+
+<h1 class="h3">Duplicar «{{ proyecto.nombre }}»</h1>
+<div class="contenido-simple">
+  <p>Crea un proyecto nuevo, en «Idea», como punto de partida. Queda relacionado con este.</p>
+  <ul>
+    <li><strong>Se copian</strong> el resumen, la descripción, el repositorio y las etiquetas; los objetivos (sin los descartados) y las tareas sin terminar, como pendientes; y los materiales, como considerados.</li>
+    <li><strong>No se copian</strong> la bitácora, los archivos ni la portada.</li>
+    <li><strong>El inventario no cambia:</strong> nada se reserva ni se descuenta.</li>
+  </ul>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+    {% include 'parciales/campo.html' with campo=formulario.nombre %}
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-copy" aria-hidden="true"></i> Duplicar</button>
+      <a class="btn btn-link" href="{{ proyecto.get_absolute_url }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

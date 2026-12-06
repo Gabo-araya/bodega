@@ -7,6 +7,7 @@ from django.db import transaction
 from django.db.models import Q
 
 from compras.models import LineaPedido
+from core.pares import Pares
 from inventario import equivalentes as equivalencias
 from inventario.models import (
     ESTADOS_DISPONIBLES,
@@ -15,7 +16,17 @@ from inventario.models import (
     Existencia,
     MotivoAjuste,
 )
-from proyectos.models import EstadoProyecto, Material, Situacion
+from proyectos.models import (
+    EstadoObjetivo,
+    EstadoProyecto,
+    EstadoTarea,
+    Material,
+    Objetivo,
+    Proyecto,
+    Relacion,
+    Situacion,
+    Tarea,
+)
 
 
 class NoSePuedeInstalar(Exception):
@@ -296,3 +307,52 @@ def lista_de_compras():
     for f in filas:
         f.ultima_compra = ultimas.get(f.componente.pk)
     return filas
+
+
+# --- Proyectos relacionados y duplicar (PRY-9, PRY-10, D-045) ---
+
+relacionados = Pares(Relacion, 'proyecto_a', 'proyecto_b')
+
+
+def duplicar(original, nombre):
+    """PRY-10: un proyecto nuevo, en «Idea», a partir de `original`, y relacionado con él.
+
+    Copia el resumen, la descripción, el repositorio, las etiquetas, los objetivos que no se
+    descartaron (como pendientes, sin cómo resultó), las tareas sin terminar (como pendientes)
+    y todos los materiales como considerados: nada se reserva, el inventario no cambia. No
+    copia la bitácora, los archivos ni la portada. Todo o nada.
+    """
+    with transaction.atomic():
+        copia = Proyecto.objects.create(
+            nombre=nombre,
+            resumen=original.resumen,
+            descripcion=original.descripcion,
+            repositorio=original.repositorio,
+        )
+        copia.etiquetas.set(original.etiquetas.all())
+        objetivos = {
+            o.pk: Objetivo.objects.create(proyecto=copia, texto=o.texto, orden=o.orden)
+            for o in original.objetivos.exclude(estado=EstadoObjetivo.DESCARTADO)
+        }
+        Tarea.objects.bulk_create(
+            Tarea(
+                proyecto=copia,
+                objetivo=objetivos.get(t.objetivo_id),
+                titulo=t.titulo,
+                detalle=t.detalle,
+                orden=t.orden,
+            )
+            for t in original.tareas.exclude(estado__in=(EstadoTarea.HECHA, EstadoTarea.DESCARTADA))
+        )
+        Material.objects.bulk_create(
+            Material(
+                proyecto=copia,
+                componente_id=m.componente_id,
+                cantidad=m.cantidad,
+                rol=m.rol,
+                nota=m.nota,
+            )
+            for m in original.materiales.all()
+        )
+        relacionados.marcar(original, copia, f'Copia de «{original.nombre}»'[:120])
+    return copia

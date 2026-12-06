@@ -106,26 +106,6 @@ SECCIONES = (
 )
 
 
-class FormularioEquivalente(EstiloBootstrap, forms.Form):
-    """CAT-8, D-044: marcar un equivalente. Solo ofrece los activos que todavía no lo son."""
-
-    equivalente = forms.ModelChoiceField(
-        label='Componente equivalente', queryset=Componente.objects.none()
-    )
-    nota = forms.CharField(
-        label='Nota',
-        max_length=120,
-        required=False,
-        help_text='Opcional. Ej.: mismo pinout; solo a 3,3 V.',
-    )
-
-    def __init__(self, *args, componente, ya, **kwargs):
-        super().__init__(*args, **kwargs)
-        elegir_componente(self.fields['equivalente'])
-        campo = self.fields['equivalente']
-        campo.queryset = campo.queryset.exclude(pk__in=[componente.pk, *ya])
-
-
 SALEN, ENTRAN = 'salen', 'entran'
 
 

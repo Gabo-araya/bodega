@@ -84,7 +84,7 @@
   </div>
   {% if equivalentes %}
   <ul class="list-unstyled mb-0">
-    {% for e in equivalentes %}<li>{% include 'inventario/parciales/equivalente.html' %}</li>{% endfor %}
+    {% for p in equivalentes %}<li>{% include 'inventario/parciales/equivalente.html' %}</li>{% endfor %}
   </ul>
   {% else %}
   <p class="text-body-secondary mb-0">Ninguno marcado. Un equivalente (un clon, otra marca) cuenta al ver qué proyectos se pueden armar.</p>

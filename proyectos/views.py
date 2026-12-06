@@ -10,16 +10,17 @@ from django.db.models import Prefetch, Q
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from archivos import views as archivos
 from archivos.subidas import excedidos
-from core import filas
+from core import filas, pares
 from core.csv_excel import numero_decimal, respuesta_csv
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario.models import ESTADOS_DISPONIBLES, AjusteInventario
 from proyectos import articulo as blog
+from proyectos import servicios
 from proyectos.costos import costo
 from proyectos.filtros import (
     FiltrosBitacora,
@@ -31,6 +32,7 @@ from proyectos.formularios import (
     MATERIALES,
     OBJETIVOS,
     TAREAS,
+    FormularioDuplicar,
     FormularioEntrada,
     FormularioEntradaRapida,
     FormularioInstalar,
@@ -115,7 +117,65 @@ def proyecto(request, pk):
         'proyectos/proyecto.html',
         Proyecto.objects.prefetch_related('cambios_de_estado', 'materiales'),
         costo=lambda p: costo(p.materiales.all()),  # PRY-6: aquí, solo el total
+        relacionados=lambda p: servicios.relacionados.de(p, Proyecto.objects.all()),  # PRY-9
     )
+
+
+# PRY-9, D-045: lo que dice la página de proyectos relacionados (core/pares.html).
+TEXTOS_RELACIONADOS = {
+    'titulo': 'Relacionados',
+    'explicacion': (
+        'Proyectos que tienen que ver con este: una versión anterior o siguiente, uno que usa '
+        'un módulo suyo. Se ven en ambos proyectos.'
+    ),
+    'sin_pares': 'Todavía no tiene proyectos relacionados.',
+    'etiqueta': 'Proyecto relacionado',
+    'elegir': 'Elija un proyecto',
+    'ayuda_nota': 'Opcional. Ej.: versión 2; usa su módulo de riego.',
+    'boton': 'Relacionar',
+    'marcado': '«{uno.nombre}» y «{otro.nombre}» quedaron relacionados.',
+    'ancla': 'titulo-relacionados',
+}
+
+
+@require_http_methods(['GET', 'POST'])
+def relacionados(request, pk):
+    return pares.editar(
+        request,
+        get_object_or_404(Proyecto, pk=pk),
+        servicios.relacionados,
+        consulta=Proyecto.objects.all(),
+        opciones=Proyecto.objects.all(),
+        textos=TEXTOS_RELACIONADOS,
+        plantilla_item='proyectos/parciales/relacionado.html',
+        url_quitar='proyectos:quitar_relacionado',
+    )
+
+
+@require_POST
+def quitar_relacionado(request, pk, relacion):
+    return pares.quitar(
+        request,
+        get_object_or_404(Proyecto, pk=pk),
+        servicios.relacionados,
+        relacion,
+        reverse('proyectos:relacionados', args=[pk]),
+    )
+
+
+@require_http_methods(['GET', 'POST'])
+def duplicar(request, pk):
+    """PRY-10, D-045: un proyecto nuevo a partir de este (servicios.duplicar)."""
+    original = get_object_or_404(Proyecto, pk=pk)
+    formulario = FormularioDuplicar(
+        request.POST or None, initial={'nombre': f'{original.nombre} (copia)'[:120]}
+    )
+    if request.method == 'POST' and formulario.is_valid():
+        copia = servicios.duplicar(original, formulario.cleaned_data['nombre'])
+        messages.success(request, f'Se creó «{copia.nombre}» a partir de «{original.nombre}».')
+        return redirect(copia)
+    contexto = {'proyecto': original, 'formulario': formulario, 'migas': original.migas()}
+    return render(request, 'proyectos/duplicar.html', contexto)
 
 
 @require_GET

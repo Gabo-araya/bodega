@@ -25,7 +25,7 @@ Sacarle más provecho a lo que ya está guardado: **ver** todas las fotos de un 
 1. **Sin códigos QR** → D-042.
 2. **Galería:** el proyecto gana una pestaña «Galería» con sus fotos y las de su bitácora; el componente amplía su sección «Fotos y documentos» → D-043.
 3. **Equivalentes:** por pares marcados a mano, en ambos sentidos y sin cadenas (A≈B y B≈C no hace A≈C). En la factibilidad, un equivalente disponible **cuenta, con aviso**; reservar e instalar siguen usando el componente del material → D-044.
-4. **Duplicar un proyecto:** se copian la descripción, los objetivos, las tareas sin terminar y los materiales como «por revisar», sin la bitácora ni los archivos. **Relacionados:** una lista simple con nota libre, que se ve en ambos proyectos; el duplicado queda relacionado con el original → D-045.
+4. **Duplicar un proyecto:** se copian la descripción, los objetivos (sin los descartados), las tareas sin terminar y los materiales como «por revisar», sin la bitácora ni los archivos. **Relacionados:** una lista simple con nota libre, que se ve en ambos proyectos; el duplicado queda relacionado con el original → D-045.
 
 ## Diseño
 
@@ -42,7 +42,7 @@ Sacarle más provecho a lo que ya está guardado: **ver** todas las fotos de un 
 | 1 | Galería del proyecto y del componente (DOC-7) | Hecho |
 | 2 | Equivalentes (CAT-8) | Hecho |
 | 3 | Factibilidad con equivalentes (FAC-4) | Hecho |
-| 4 | Duplicar un proyecto y proyectos relacionados (PRY-10, PRY-9) | Pendiente |
+| 4 | Duplicar un proyecto y proyectos relacionados (PRY-10, PRY-9) | Hecho |
 | 5 | Costo unitario efectivo en el pedido y en la ficha (COM-8) | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -72,3 +72,12 @@ Sacarle más provecho a lo que ya está guardado: **ver** todas las fotos de un 
 - **Lo que no cambia:** reservar, instalar, la lista de compras y el costo siguen usando el componente del material.
 - **Revisión en navegador:** 219 páginas, 0 problemas; capturas revisadas (Materiales con equivalentes en claro y en el celular).
 - **Tests:** 615 pasan (9 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 4 — Duplicar y relacionar proyectos
+
+- **Archivos:** `core/pares.py` (nuevo: `Pares`, `FormularioPar` y las vistas `editar` y `quitar` de pares simétricos con nota) y `templates/core/pares.html` (nueva), que ahora usan también los equivalentes del paso 2 (`inventario/equivalentes.py`, `inventario/views.py`, `inventario/parciales/equivalente.html`; se quitaron `FormularioEquivalente` e `inventario/equivalentes.html`); `proyectos/models.py` (`Relacion`), migración `proyectos/0004`, `proyectos/servicios.py` (`duplicar`, `relacionados`), `proyectos/formularios.py` (`FormularioDuplicar`), `proyectos/views.py` (`duplicar`, `relacionados`, `quitar_relacionado`; el Resumen trae los relacionados) y `proyectos/urls.py`; plantillas `proyectos/duplicar.html` (nueva), `proyectos/parciales/relacionado.html` (nueva), `proyectos/parciales/cabecera.html` (botón «Duplicar») y `proyectos/proyecto.html`; `test_files/test_iteracion_9_duplicar.py`; `test_iteracion_9_equivalentes.py` (el campo se llama `otro`); `test_iteracion_8_costo.py` (una consulta más en el Resumen); `test_files/revision_navegador.py` (el riego relacionado con el sensor, dos páginas y el error de nombre repetido).
+- **Qué hace:** «Duplicar», junto a «Editar» en todas las pestañas, pide el nombre del proyecto nuevo (propone «… (copia)») y explica qué se copia. La copia queda en «Idea» y relacionada con el original. El Resumen tiene «Relacionados», con el estado y la nota de cada uno, y «Editar» lleva a la página para relacionar o quitar.
+- **Qué se copia:** el resumen, la descripción, el repositorio, las etiquetas, los objetivos que no se descartaron (como pendientes, sin «cómo resultó»), las tareas sin terminar (como pendientes, con su objetivo de la copia) y todos los materiales como considerados. No se copian la bitácora, los archivos ni la portada.
+- **Reglas:** todo o nada (test que falla a mitad de camino); el inventario no cambia (test); el nombre no puede repetirse, sin distinguir mayúsculas. Los pares de proyectos siguen las mismas reglas que los equivalentes: la base rechaza repetidos y desordenados, y quitar es por POST y solo de un par propio.
+- **Revisión en navegador:** 228 páginas, 0 problemas; capturas revisadas (el Resumen con «Relacionados» en claro, el error de nombre en el celular, la página de relacionados en oscuro).
+- **Tests:** 628 pasan (11 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.

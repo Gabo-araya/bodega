@@ -149,6 +149,8 @@ PAGINAS_CON_SESION = (
     ('proyecto-minimo-archivos', '/proyectos/2/archivos/'),
     ('proyecto-minimo-galeria', '/proyectos/2/galeria/'),
     ('proyecto-con-equivalentes', '/proyectos/3/materiales/'),  # FAC-4
+    ('proyecto-duplicar', '/proyectos/1/duplicar/'),  # PRY-10
+    ('proyecto-relacionados', '/proyectos/1/relacionados/'),  # PRY-9: con el sensor
     ('proyecto-editar', '/proyectos/1/editar/'),
     ('proyecto-nuevo', '/proyectos/nuevo/'),
     ('proyectos-sin-resultados', '/proyectos/?estado=abandonado'),
@@ -456,6 +458,14 @@ def cargar_proyectos_de_prueba():
     )
     esp32 = Componente.objects.con_cantidades().get(nombre='ESP32-C3 SuperMini')
     sensor = Proyecto.objects.create(nombre='Sensor de humedad portátil')
+    # PRY-9: relacionado con el riego.
+    from proyectos.models import Relacion
+
+    Relacion.objects.create(
+        proyecto_a=Proyecto.objects.get(nombre='Riego automático'),
+        proyecto_b=sensor,
+        nota='Usa su sensor de humedad',
+    )
     Material.objects.create(
         proyecto=sensor, componente=esp32, cantidad=max(esp32.disponible, 0) + 2, rol='Cerebro'
     )
@@ -683,6 +693,14 @@ def revisar_modo(navegador, revisor, modo, clave):
     if 'cuente qué pasó' not in page.content():
         revisor.anotar(m, 'ajustar-con-errores', 'funcional', 'no aparece el error de la nota')
     revisor.revisar(page, m, 'ajustar-con-errores', errores)
+
+    # Duplicar con un nombre que ya existe (PRY-10).
+    page.goto(f'{URL}/proyectos/1/duplicar/')
+    page.fill('#id_nombre', 'Estación meteorológica')
+    page.click('button:has-text("Duplicar")')
+    if 'Ya hay un proyecto con ese nombre' not in page.content():
+        revisor.anotar(m, 'duplicar-con-errores', 'funcional', 'no aparece el error del nombre')
+    revisor.revisar(page, m, 'duplicar-con-errores', errores)
 
     # Equivalente sin elegir (CAT-8).
     page.goto(f'{URL}/inventario/1/equivalentes/')

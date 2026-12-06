@@ -8,9 +8,15 @@
     <p class="mb-1"><span class="badge {{ proyecto.estado|clase_estado_proyecto }}">{{ proyecto.get_estado_display }}</span></p>
     {% if proyecto.resumen %}<p class="mb-1 text-body-secondary">{{ proyecto.resumen }}</p>{% endif %}
   </div>
-  <a class="btn btn-outline-secondary btn-sm" href="{% url 'proyectos:editar' proyecto.pk %}">
-    <i class="bi bi-pencil" aria-hidden="true"></i> Editar
-  </a>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'proyectos:editar' proyecto.pk %}">
+      <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+    </a>
+    {# PRY-10, D-045 #}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'proyectos:duplicar' proyecto.pk %}">
+      <i class="bi bi-copy" aria-hidden="true"></i> Duplicar
+    </a>
+  </div>
 </div>
 
 {# Pestañas como páginas propias (metodología §6): enlaces normales, sin JavaScript. #}

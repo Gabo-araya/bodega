@@ -445,6 +445,8 @@ Al 2026-12-05, tras la iteración 8. Los que no aparecen están **pendientes**; 
 | PRY-5 | Hecho | 4 | Asignar reserva, instalar descuenta con un ajuste (D-022). Instalar saca de una sola ubicación |
 | PRY-6 | Hecho | 8 | Última compra con todo incluido, por semestre, sin ajustar por inflación (D-039) |
 | PRY-7 | Hecho | 4, 5 | Resumen · Objetivos y tareas · Materiales · Bitácora · Archivos |
+| PRY-9 | Hecho | 9 | Lista simple con nota libre, visible en ambos proyectos (D-045) |
+| PRY-10 | Hecho | 9 | Sin bitácora, archivos ni portada; los materiales como considerados; queda relacionado con el original (D-045) |
 | BIT-1 | Hecho | 5 | Fecha y hora editables; título opcional (si falta, la primera línea del texto) |
 | BIT-2 | Hecho | 5 | Ícono y texto por tipo |
 | BIT-3 | Hecho | 5 | Fotos y archivos en la página de la entrada |

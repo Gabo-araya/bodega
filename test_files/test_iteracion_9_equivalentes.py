@@ -24,7 +24,7 @@ def url(c):
 
 def test_marcar_vale_en_ambos_sentidos(cliente_admin, esp):
     original, clon = esp['ESP32 original'], esp['ESP32 clon']
-    r = cliente_admin.post(url(clon), {'equivalente': original.pk, 'nota': 'Mismo pinout'})
+    r = cliente_admin.post(url(clon), {'otro': original.pk, 'nota': 'Mismo pinout'})
     assert r.url == url(clon)
     par = Equivalencia.objects.get()
     assert par.componente_a.pk < par.componente_b.pk  # Ordenado, sin importar desde dónde
@@ -38,19 +38,19 @@ def test_sin_cadenas(esp):
     original, clon, otro = esp.values()
     equivalentes.marcar(original, clon)
     equivalentes.marcar(clon, otro)
-    assert [e.componente for e in equivalentes.de(original)] == [clon]
-    assert {e.componente for e in equivalentes.de(clon)} == {original, otro}
+    assert [e.otro for e in equivalentes.de(original)] == [clon]
+    assert {e.otro for e in equivalentes.de(clon)} == {original, otro}
 
 
 def test_no_ofrece_ni_acepta_el_mismo_ni_uno_ya_marcado(cliente_admin, esp):
     original, clon, _ = esp.values()
     equivalentes.marcar(original, clon)
     html = cliente_admin.get(url(original)).content.decode()
-    opciones = html.split('name="equivalente"')[1].split('</select>')[0]
+    opciones = html.split('name="otro"')[1].split('</select>')[0]
     assert 'Otro clon' in opciones
     assert 'ESP32 clon' not in opciones and 'ESP32 original' not in opciones
     for pk in (original.pk, clon.pk):
-        r = cliente_admin.post(url(original), {'equivalente': pk})
+        r = cliente_admin.post(url(original), {'otro': pk})
         assert r.status_code == 200 and 'Escoja una opción válida' in r.content.decode()
     assert Equivalencia.objects.count() == 1
 

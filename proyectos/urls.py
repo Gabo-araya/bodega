@@ -8,6 +8,13 @@ urlpatterns = [
     path('', views.lista, name='lista'),
     path('nuevo/', views.editar, name='nuevo'),
     path('<int:pk>/', views.proyecto, name='proyecto'),
+    path('<int:pk>/duplicar/', views.duplicar, name='duplicar'),
+    path('<int:pk>/relacionados/', views.relacionados, name='relacionados'),
+    path(
+        '<int:pk>/relacionados/<int:relacion>/quitar/',
+        views.quitar_relacionado,
+        name='quitar_relacionado',
+    ),
     path('<int:pk>/objetivos/', views.objetivos, name='objetivos'),
     path('<int:pk>/objetivos/editar/', views.editar_objetivos, name='editar_objetivos'),
     path('<int:pk>/materiales/', views.materiales, name='materiales'),

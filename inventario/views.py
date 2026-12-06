@@ -1,6 +1,5 @@
 from django.contrib import messages
 from django.db.models import Prefetch, Q
-from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import format_html
@@ -8,18 +7,13 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from archivos import views as archivos
 from compras.models import LineaPedido
-from core import filas
+from core import filas, pares
 from core.csv_excel import respuesta_csv
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
 from inventario import equivalentes as equivalencias
 from inventario.filtros import FiltrosInventario, filtrar_componentes
-from inventario.formularios import (
-    SECCIONES,
-    FormularioAjuste,
-    FormularioComponente,
-    FormularioEquivalente,
-)
+from inventario.formularios import SECCIONES, FormularioAjuste, FormularioComponente
 from inventario.models import AjusteInventario, Componente, Existencia, Ubicacion
 from inventario.servicios import NoSePuedeAjustar
 from inventario.servicios import ajustar as ajustar_existencia
@@ -153,36 +147,47 @@ def editar_componente(request, pk=None):
     return render(request, 'inventario/editar.html', contexto)
 
 
+# CAT-8, D-044: lo que dice la página de equivalentes (core/pares.html).
+TEXTOS_EQUIVALENTES = {
+    'titulo': 'Equivalentes',
+    'explicacion': (
+        'Componentes que lo pueden reemplazar, y él a ellos. Solo cuentan los que se marcan '
+        'aquí: si A equivale a B y B a C, A no equivale a C.'
+    ),
+    'sin_pares': 'Todavía no tiene equivalentes.',
+    'etiqueta': 'Componente equivalente',
+    'elegir': 'Elija un componente',
+    'ayuda_nota': 'Opcional. Ej.: mismo pinout; solo a 3,3 V.',
+    'boton': 'Marcar como equivalente',
+    'marcado': '«{uno.nombre}» y «{otro.nombre}» son equivalentes.',
+    'ancla': 'titulo-equivalentes',
+}
+
+
 @require_http_methods(['GET', 'POST'])
 def equivalentes(request, pk):
-    """CAT-8, D-044: los equivalentes de un componente, para marcar uno nuevo o quitarlos."""
-    componente = get_object_or_404(Componente, pk=pk)
-    actuales = equivalencias.de(componente)
-    formulario = FormularioEquivalente(
-        request.POST or None, componente=componente, ya=[e.componente.pk for e in actuales]
+    """CAT-8, D-044: marcar un equivalente o quitarlo. Solo se ofrecen los activos."""
+    return pares.editar(
+        request,
+        get_object_or_404(Componente, pk=pk),
+        equivalencias.pares,
+        consulta=Componente.objects.con_cantidades().order_by('nombre'),
+        opciones=Componente.objects.filter(activo=True).order_by('nombre'),
+        textos=TEXTOS_EQUIVALENTES,
+        plantilla_item='inventario/parciales/equivalente.html',
+        url_quitar='inventario:quitar_equivalente',
     )
-    if request.method == 'POST' and formulario.is_valid():
-        otro = formulario.cleaned_data['equivalente']
-        equivalencias.marcar(componente, otro, formulario.cleaned_data['nota'])
-        messages.success(request, f'«{componente.nombre}» y «{otro.nombre}» son equivalentes.')
-        return redirect('inventario:equivalentes', pk=pk)
-    contexto = {
-        'componente': componente,
-        'equivalentes': actuales,
-        'formulario': formulario,
-        'migas': componente.migas(),
-    }
-    return render(request, 'inventario/equivalentes.html', contexto)
 
 
 @require_POST
 def quitar_equivalente(request, pk, equivalencia):
-    """Deja de considerarlos equivalentes. Solo un par de este componente."""
-    componente = get_object_or_404(Componente, pk=pk)
-    if not equivalencias.quitar(componente, equivalencia):
-        raise Http404
-    messages.success(request, 'Se quitó el equivalente.')
-    return redirect('inventario:equivalentes', pk=pk)
+    return pares.quitar(
+        request,
+        get_object_or_404(Componente, pk=pk),
+        equivalencias.pares,
+        equivalencia,
+        reverse('inventario:equivalentes', args=[pk]),
+    )
 
 
 @require_http_methods(['GET', 'POST'])

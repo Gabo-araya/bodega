@@ -47,6 +47,18 @@ class FormularioProyecto(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
             del self.fields['portada']  # Un proyecto nuevo todavía no tiene fotos
 
 
+class FormularioDuplicar(EstiloBootstrap, forms.Form):
+    """PRY-10: el nombre de la copia (los nombres de proyecto son únicos)."""
+
+    nombre = forms.CharField(label='Nombre del proyecto nuevo', max_length=120)
+
+    def clean_nombre(self):
+        nombre = ' '.join(self.cleaned_data['nombre'].split())
+        if Proyecto.objects.filter(nombre__iexact=nombre).exists():
+            raise forms.ValidationError('Ya hay un proyecto con ese nombre.')
+        return nombre
+
+
 # --- Objetivos y tareas (PRY-3, PRY-4), con core/filas.py ---
 
 

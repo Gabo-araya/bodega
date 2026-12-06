@@ -36,6 +36,21 @@
       </dl>
     </section>
 
+    {# PRY-9, D-045 #}
+    <section aria-labelledby="titulo-relacionados" class="mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 id="titulo-relacionados" class="h5 mb-0">Relacionados</h2>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'proyectos:relacionados' proyecto.pk %}"><i class="bi bi-link-45deg" aria-hidden="true"></i> Editar<span class="visually-hidden"> proyectos relacionados</span></a>
+      </div>
+      {% if relacionados %}
+      <ul class="list-unstyled mb-0">
+        {% for p in relacionados %}<li class="mb-1">{% include 'proyectos/parciales/relacionado.html' %}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="small text-body-secondary mb-0">Ninguno.</p>
+      {% endif %}
+    </section>
+
     <section aria-labelledby="titulo-historial" class="mb-4">
       <h2 id="titulo-historial" class="h5">Historial de estados</h2>
       <p class="small text-body-secondary">Sin plazos: solo cuándo cambió.</p>

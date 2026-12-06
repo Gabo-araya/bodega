@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% comment %}
+Pares simétricos (core/pares.py): equivalentes de un componente, proyectos relacionados.
+`textos` dice lo propio de cada uno; `plantilla_item` muestra un par `p` (p.otro, p.nota).
+{% endcomment %}
+{% block titulo %}{{ textos.titulo }} · {{ objeto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual=textos.titulo %}
+
+<h1 class="h3">{{ textos.titulo }} de «{{ objeto.nombre }}»</h1>
+<p class="text-body-secondary contenido-simple">{{ textos.explicacion }}</p>
+
+<section aria-labelledby="titulo-actuales" class="mb-4">
+  <h2 id="titulo-actuales" class="h5">Marcados</h2>
+  {% if pares %}
+  <ul class="list-group contenido-simple">
+    {% for p in pares %}
+    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+      <div>{% include plantilla_item %}</div>
+      <form method="post" action="{% url url_quitar objeto.pk p.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap">Quitar<span class="visually-hidden"> {{ p.otro.nombre }}</span></button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-body-secondary">{{ textos.sin_pares }}</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="titulo-marcar">
+  <h2 id="titulo-marcar" class="h5">Marcar uno</h2>
+  <form method="post" novalidate class="contenido-simple">
+    {% csrf_token %}
+    {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+    {% include 'parciales/campo.html' with campo=formulario.otro %}
+    {% include 'parciales/campo.html' with campo=formulario.nota %}
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ textos.boton }}</button>
+      <a class="btn btn-link" href="{{ objeto.get_absolute_url }}#{{ textos.ancla }}">Volver a la ficha</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -86,6 +86,37 @@ class Proyecto(ModeloBase):
             self._estado_guardado = self.estado
 
 
+class Relacion(ModeloBase):
+    """PRY-9, D-045: dos proyectos relacionados («versión 2 de», «usa su módulo»), con una nota
+    libre. En ambos sentidos y sin cadenas; el par se guarda una vez, con el menor `pk` primero
+    (core/pares.py)."""
+
+    proyecto_a = models.ForeignKey(Proyecto, on_delete=models.CASCADE, related_name='+')
+    proyecto_b = models.ForeignKey(Proyecto, on_delete=models.CASCADE, related_name='+')
+    nota = models.CharField(
+        'nota', max_length=120, blank=True, help_text='Ej.: versión 2; usa su módulo de riego.'
+    )
+
+    class Meta:
+        verbose_name = 'relación entre proyectos'
+        verbose_name_plural = 'relaciones entre proyectos'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(proyecto_a__lt=models.F('proyecto_b')),
+                name='relacion_ordenada',
+                violation_error_message='Un proyecto no se relaciona consigo mismo.',
+            ),
+            models.UniqueConstraint(
+                fields=['proyecto_a', 'proyecto_b'],
+                name='relacion_unica',
+                violation_error_message='Ya están relacionados.',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.proyecto_a} – {self.proyecto_b}'
+
+
 class CambioEstado(ModeloBase):
     proyecto = models.ForeignKey(
         Proyecto, on_delete=models.CASCADE, related_name='cambios_de_estado'
