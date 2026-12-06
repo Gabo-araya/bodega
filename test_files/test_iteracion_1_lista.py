@@ -53,8 +53,10 @@ def test_lista_muestra_activos_ordenados(cliente_admin, datos):
 
 def test_lista_muestra_donde_esta_y_cuanto_hay(cliente_admin, datos):
     html = cliente_admin.get(URL).content.decode()
-    assert 'Estante A › Caja 1 › Cajón 2: 3' in html
-    assert 'Estante B: 1 (dañado)' in html
+    # Iteración 13: cada ubicación es un enlace a lo que hay ahí.
+    oculto = '<span class="visually-hidden">: ver qué hay</span></a>: '
+    assert f'Estante A › Caja 1 › Cajón 2{oculto}3</div>' in html
+    assert f'Estante B{oculto}1 (dañado)</div>' in html
     assert '4 en total' in html  # 3 disponibles + 1 dañado
     assert 'Sin disponible' in html  # La resistencia: solo dañadas
 

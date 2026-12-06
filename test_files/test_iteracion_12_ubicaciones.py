@@ -62,7 +62,8 @@ def test_en_la_ficha_del_componente(cliente_admin, caja):
     Existencia.objects.create(componente=c, ubicacion=caja, cantidad=2)
     ficha = cliente_admin.get(f'/inventario/{c.pk}/').content.decode()
     assert '/miniatura/' not in ficha  # Sin fotos, sin imagen
-    assert f'href="/config/ubicaciones/{caja.pk}/">Estante › Caja</a>' in ficha
+    # Iteración 13 (pedido del usuario): el nombre lleva a lo que hay ahí, no a Config.
+    assert f'href="/inventario/?ubicacion={caja.pk}">Estante › Caja<span' in ficha
     foto = crear_adjunto(png(), ubicacion=caja, titulo='Caja', texto_alternativo='x')
     ficha = cliente_admin.get(f'/inventario/{c.pk}/').content.decode()
     # P9 (paso 7): se abre en el visor.

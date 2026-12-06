@@ -45,7 +45,8 @@ def test_lista_en_orden_de_arbol_con_foto(cliente_admin, cajas):
     foto = crear_adjunto(png(), ubicacion=caja, titulo='Caja', texto_alternativo='x')
     html = cliente_admin.get(URL).content.decode()
     plano = ''.join(html.split())
-    assert plano.index('>Estante</span>') < plano.index('>Estante›Caja</span>')
+    # Iteración 13: el nombre es el enlace a lo que hay ahí.
+    assert plano.index('>Estante<span') < plano.index('>Estante›Caja<span')
     assert (
         f'<a class="flex-shrink-0" href="/archivos/{foto.pk}/" data-visor="Estante › Caja" '
         'data-visor-alt="Foto de Caja"><img class="miniatura-lista' in html

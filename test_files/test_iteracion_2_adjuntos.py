@@ -189,7 +189,8 @@ def test_borrado_revertido_conserva_sus_archivos(componente, settings):
     assert all(r.exists() for r in rutas)
 
 
-@pytest.mark.django_db(transaction=True)
+# serialized_rollback (iteración 13): otro test transaccional pudo vaciar la base antes.
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
 def test_borrar_adjunto_confirmado_borra_sus_archivos(settings):
     c = Componente.objects.create(nombre='X', categoria=Categoria.objects.get(nombre='ESP32'))
     a = crear_adjunto(subido(imagen(), 'f.jpg'), componente=c, titulo='Foto')

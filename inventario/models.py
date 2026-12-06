@@ -161,6 +161,22 @@ class EstadoExistencia(models.TextChoices):
 ESTADOS_DISPONIBLES = (EstadoExistencia.NUEVO, EstadoExistencia.USADO)
 
 
+def suma(consulta, campo='cantidad'):
+    """La suma de `campo` en `consulta` (con `componente`) para cada componente, como
+    subconsulta: con joins, las existencias y los materiales se multiplicarían entre sí."""
+    return Coalesce(
+        Subquery(
+            consulta.filter(componente=OuterRef('pk'))
+            .order_by()
+            .values('componente')
+            .annotate(s=Sum(campo))
+            .values('s'),
+            output_field=IntegerField(),
+        ),
+        0,
+    )
+
+
 class ComponenteQuerySet(models.QuerySet):
     def activos(self):
         return self.filter(activo=True)
@@ -175,19 +191,6 @@ class ComponenteQuerySet(models.QuerySet):
         """
         # Import local: proyectos depende de inventario, no al revés.
         from proyectos.models import ESTADOS_QUE_NO_RESERVAN, Material, Situacion
-
-        def suma(consulta, campo='cantidad'):
-            return Coalesce(
-                Subquery(
-                    consulta.filter(componente=OuterRef('pk'))
-                    .order_by()
-                    .values('componente')
-                    .annotate(s=Sum(campo))
-                    .values('s'),
-                    output_field=IntegerField(),
-                ),
-                0,
-            )
 
         existencias = Existencia.objects.all()
         asignados = Material.objects.filter(situacion=Situacion.ASIGNADO).exclude(
@@ -413,13 +416,15 @@ class Existencia(ModeloBase):
 
     @property
     def donde(self):
-        """«Estante A › Caja 1: 3 (dañado)», como en la lista del inventario y su CSV."""
-        estado = (
-            ''
-            if self.estado == EstadoExistencia.NUEVO
-            else f' ({self.get_estado_display().lower()})'
-        )
-        return f'{self.ubicacion.ruta}: {self.cantidad}{estado}'
+        """«Estante A › Caja 1: 3 (dañado)», como en el CSV del inventario."""
+        return f'{self.ubicacion.ruta}: {self.cuantos}'
+
+    @property
+    def cuantos(self):
+        """«3 (dañado)»; sin el estado si es nuevo. En la lista va tras la ubicación enlazada."""
+        if self.estado == EstadoExistencia.NUEVO:
+            return str(self.cantidad)
+        return f'{self.cantidad} ({self.get_estado_display().lower()})'
 
 
 class MotivoAjuste(models.TextChoices):

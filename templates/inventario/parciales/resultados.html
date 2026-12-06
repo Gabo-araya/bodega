@@ -3,13 +3,14 @@
 {# INV-8: dentro de los resultados, para que HTMX lo renueve con cada filtro; sin la página. #}
 <p><a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:csv' %}{% querystring pagina=None %}"><i class="bi bi-filetype-csv" aria-hidden="true"></i> Descargar {% with n=pagina.paginator.count %}{% if n == 1 %}este componente{% else %}estos {{ n }} componentes{% endif %}{% endwith %} (CSV para Excel)</a></p>
 <table class="table table-hover align-middle tabla-inventario">
-  <caption>Componentes ordenados por nombre: cuántos hay disponibles y dónde están.</caption>
+  <caption>Componentes ordenados por nombre: {% if por_ubicacion %}cuántos hay en esta ubicación, de cuántos en total,{% else %}cuántos hay disponibles{% endif %} y dónde están.</caption>
   <thead>
     <tr>
       <th scope="col">Componente</th>
       <th scope="col" class="d-none d-lg-table-cell">Categoría</th>
-      <th scope="col">Disponible</th>
+      <th scope="col">{% if por_ubicacion %}En esta ubicación{% else %}Disponible{% endif %}</th>
       <th scope="col">Dónde</th>
+      <th scope="col" class="d-none d-sm-table-cell"><span class="visually-hidden">Acciones</span></th>
     </tr>
   </thead>
   <tbody>
@@ -23,24 +24,36 @@
         <div class="min-w-0">
         <a class="fw-semibold enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>{% if c.modelo %} <span class="text-body-secondary">{{ c.modelo }}</span>{% endif %}
         {% if c.resumen %}<div class="small text-body-secondary">{{ c.resumen }}</div>{% endif %}
+        {% with especificaciones=c.especificaciones.all %}{% if especificaciones %}
+        <p class="small mb-0"><span class="visually-hidden">Especificaciones: </span>{% for e in especificaciones %}{{ e.nombre }}: {{ e.valor }}{% if e.unidad %} {{ e.unidad }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+        {% endif %}{% endwith %}
         {% if c.etiquetas.all %}<div class="mt-1"><span class="visually-hidden">Etiquetas: </span>{% include 'parciales/etiquetas.html' with etiquetas=c.etiquetas.all %}</div>{% endif %}
-        <div class="small"><a class="enlace-tactil" href="{% url 'inventario:editar' c.pk %}">Editar<span class="visually-hidden"> {{ c.nombre }}</span></a></div>
         </div>
         </div>
       </th>
       <td class="d-none d-lg-table-cell">{{ c.categoria.ruta }}</td>
       <td>
+        {% if por_ubicacion %}
+        {% comment %}D-070: lo que hay en la ubicación filtrada (con lo de adentro) de lo que hay en total; debajo, lo disponible.{% endcomment %}
+        <span class="text-nowrap">{{ c.en_ubicacion }} de {{ c.total }}<span class="visually-hidden"> en total</span></span>
+        <div class="small text-body-secondary">{{ c.disponible }} disponible{{ c.disponible|pluralize }}</div>
+        {% if c.disponible <= 0 %}<span class="badge text-bg-warning">Sin disponible</span>{% elif c.quedan_pocos %}<span class="badge text-bg-warning">Quedan pocos</span>{% endif %}
+        {% else %}
         {{ c.disponible }}{% if c.disponible <= 0 %} <span class="badge text-bg-warning">Sin disponible</span>{% elif c.quedan_pocos %} <span class="badge text-bg-warning">Quedan pocos</span>{% endif %}
         {% if c.asignado %}<div class="small text-body-secondary">{{ c.asignado }} reservado{{ c.asignado|pluralize }}</div>{% endif %}
         {% if c.total != c.disponible %}<div class="small text-body-secondary">{{ c.total }} en total</div>{% endif %}
+        {% endif %}
       </td>
       <td>
         {% for e in c.existencias.all %}
-        <div>{{ e.donde }}</div>
+        {% comment %}Pedido del usuario (iteración 13): la ubicación lleva a lo que hay ahí.{% endcomment %}
+        <div><a class="enlace-tactil" href="{% url 'inventario:lista' %}?ubicacion={{ e.ubicacion_id }}">{{ e.ubicacion.ruta }}<span class="visually-hidden">: ver qué hay</span></a>: {{ e.cuantos }}</div>
         {% empty %}
         <span class="text-body-secondary">Sin existencias</span>
         {% endfor %}
       </td>
+      {% comment %}En el celular no cabe: se edita desde la ficha. En pantallas medianas, solo el ícono; el nombre accesible empieza con el texto visible (WCAG 2.5.3).{% endcomment %}
+      <td class="text-end d-none d-sm-table-cell"><a class="btn btn-outline-secondary btn-sm text-nowrap" href="{% url 'inventario:editar' c.pk %}" aria-label="Editar {{ c.nombre }}"><i class="bi bi-pencil" aria-hidden="true"></i><span class="d-none d-md-inline"> Editar</span></a></td>
     </tr>
     {% endfor %}
   </tbody>

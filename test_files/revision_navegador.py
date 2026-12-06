@@ -873,6 +873,31 @@ def revisar_modo(navegador, revisor, modo, clave):
     if [marcada, page.locator(estrella).first.get_attribute('aria-pressed')] != ['true', 'false']:
         revisor.anotar(m, 'estrella', 'funcional', f'marcada: {marcada}')
 
+    # Iteración 13: la misma estrella dentro del visor, antes de «Abrir más grande».
+    page.goto(f'{URL}/inventario/1/')
+    enlace = page.locator('#adjuntos a[data-visor-estrella]').first
+    id_formulario = enlace.get_attribute('data-visor-estrella')
+    enlace.click()
+    page.wait_for_selector('#visor-imagen[open] button[data-visor-estrella]:not([hidden])')
+    en_visor = page.locator('#visor-imagen button[data-visor-estrella]')
+    antes = [en_visor.get_attribute('aria-pressed'), en_visor.get_attribute('form')]
+    orden = page.evaluate(
+        """() => {
+            const b = document.querySelector('#visor-imagen button[data-visor-estrella]');
+            const a = document.querySelector('[data-visor-abrir]');
+            return Boolean(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }"""
+    )
+    revisor.revisar(page, m, 'visor-con-estrella', errores)
+    en_visor.click()
+    page.wait_for_load_state()
+    pagina = f'#{id_formulario} button'
+    marcada = page.locator(pagina).get_attribute('aria-pressed')
+    page.locator(pagina).click()  # La deja como estaba
+    page.wait_for_load_state()
+    if antes != ['false', id_formulario] or not orden or marcada != 'true':
+        revisor.anotar(m, 'visor-estrella', 'funcional', f'{antes}, {orden}, {marcada}')
+
     # D-069: crear un token muestra su secreto una vez.
     page.goto(f'{URL}/config/agentes/')
     page.fill('#id_nombre', f'Prueba {m}')

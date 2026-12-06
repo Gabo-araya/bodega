@@ -35,16 +35,27 @@ from inventario.servicios import NoSePuedeAjustar
 from inventario.servicios import ajustar as ajustar_existencia
 
 
+def _ubicacion_inicial(request):
+    """La ubicación de `?ubicacion=<pk>` (en GET o en la URL del POST), o None."""
+    valor = request.GET.get('ubicacion', '')
+    return Ubicacion.objects.filter(pk=valor).first() if valor.isdigit() else None
+
+
 @require_GET
 def lista(request):
     """INV-6: qué hay y dónde está. Con HTMX, solo el fragmento de resultados."""
     filtros = FiltrosInventario(request.GET)
     # D-057: con la miniatura de cada uno (solo en la lista; el CSV no la necesita).
-    pagina = paginar(request, filtrar_componentes(valores_de_filtros(filtros)).con_foto())
+    # Sus especificaciones, en cada fila (pedido del usuario en la iteración 13).
+    componentes = filtrar_componentes(valores_de_filtros(filtros)).con_foto()
+    pagina = paginar(request, componentes.prefetch_related('especificaciones'))
     contexto = {
         'filtros': filtros,
         'pagina': pagina,
         'inventario_vacio': not Componente.objects.activos().exists(),
+        # D-070: el id de la ubicación filtrada, o None.
+        'por_ubicacion': filtros.cleaned_data['ubicacion'] if filtros.is_valid() else None,
+        'plantilla_oob': 'inventario/parciales/boton_nuevo.html',
         'sustantivo': 'componente',
         'plantilla_resultados': 'inventario/parciales/resultados.html',
     }
@@ -188,6 +199,11 @@ def editar_componente(request, pk=None):
             'Todavía no hay ubicaciones. <a href="{}">Cree la primera en Config</a> y vuelva aquí.',
             reverse('config:ubicacion_nueva'),
         )
+    ubicacion = _ubicacion_inicial(request) if pk is None and original is None else None
+    if ubicacion and datos is None:
+        # Desde el inventario filtrado por una ubicación: «Dónde está» parte con ella elegida.
+        # Si no se escribe la cantidad, la fila no cambió y no se guarda (core/filas.py).
+        iniciales['existencias'] = [{'ubicacion': ubicacion.pk}]
     secciones = filas.formsets_de(SECCIONES, componente, datos, avisos, iniciales)
 
     if datos is not None and (documentos is None or documentos.is_valid()):
@@ -208,7 +224,7 @@ def editar_componente(request, pk=None):
         'documentos': documentos,
         'volver': (original or componente).get_absolute_url()
         if (original or componente.pk)
-        else reverse('inventario:lista'),
+        else reverse('inventario:lista') + (f'?ubicacion={ubicacion.pk}' if ubicacion else ''),
         'migas_nuevo': [('Inventario', reverse('inventario:lista'))],
     }
     return render(request, 'inventario/editar.html', contexto)

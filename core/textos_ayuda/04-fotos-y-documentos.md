@@ -17,7 +17,7 @@ Los archivos se revisan por su contenido y a las fotos se les quitan los datos d
 
 ## La foto principal
 
-La **estrella** («Foto principal») bajo una imagen la marca como la que representa al componente, la ubicación o el proyecto en las listas. Tocarla otra vez la desmarca: entonces se usa la primera foto.
+La **estrella** («Foto principal») bajo una imagen la marca como la que representa al componente, la ubicación o el proyecto en las listas. Tocarla otra vez la desmarca: entonces se usa la primera foto. Al ver una imagen grande, la misma estrella aparece junto a «Abrir más grande».
 
 ## Usar un archivo de otro componente
 

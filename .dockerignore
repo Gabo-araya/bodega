@@ -25,3 +25,6 @@ Dockerfile
 compose.yaml
 .vscode/
 .idea/
+
+# El entorno del servidor MCP: corre fuera del contenedor (D-069)
+mcp_bodega/

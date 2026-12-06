@@ -10,6 +10,8 @@ Al editar un componente, el enlace junto al campo crea una categoría o ubicaci�
 
 ## La pestaña Ubicaciones
 
-En **Inventario › Ubicaciones** está la lista de ubicaciones con su foto y cuántos componentes tiene cada una. «Ver qué hay» abre el inventario filtrado por esa ubicación, incluyendo lo que está dentro de ella.
+En **Inventario › Ubicaciones** está la lista de ubicaciones con su foto y cuántos componentes tiene cada una. El **nombre** de una ubicación abre el inventario filtrado por ella, incluyendo lo que está dentro; «Editar» lleva a su página. Lo mismo pasa con las ubicaciones de la columna «Dónde» del inventario y de la ficha de un componente.
+
+Filtrado por una ubicación, el inventario muestra **«3 de 10»**: cuántos hay ahí de cuántos hay en total, con los disponibles debajo. «Agregar componente» abre el formulario con esa ubicación ya elegida en «Dónde está»: basta con escribir la cantidad.
 
 Cada ubicación puede tener **fotos y documentos**, para reconocerla en el taller. Se agregan en su página de Config.

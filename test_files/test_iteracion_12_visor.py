@@ -27,7 +27,10 @@ def test_las_imagenes_van_al_visor_y_los_documentos_no(cliente_admin):
     foto = crear_adjunto(png(), componente=c, titulo='Vista', texto_alternativo='Placa')
     hoja = crear_adjunto(pdf(), componente=c, titulo='Hoja', tipo='datasheet')
     html = cliente_admin.get(f'/inventario/{c.pk}/').content.decode()
-    assert f'<a href="/archivos/{foto.pk}/" data-visor="Vista"><img' in html
+    assert (
+        f'<a href="/archivos/{foto.pk}/" data-visor="Vista" '
+        f'data-visor-estrella="estrella-{foto.pk}"><img'  # Iteración 13: la estrella en el visor
+    ) in html
     assert f'href="/archivos/{hoja.pk}/">Hoja</a>' in html  # El PDF, como antes
     assert html.count('data-visor="') == 1
 

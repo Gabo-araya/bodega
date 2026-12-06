@@ -17,18 +17,16 @@
         {% if u.foto_lista_id %}<a class="flex-shrink-0" href="{% url 'archivos:ver' u.foto_lista_id %}" data-visor="{{ u.ruta_completa }}" data-visor-alt="Foto de {{ u.nombre }}"><img class="miniatura-lista rounded border" src="{% url 'archivos:miniatura' u.foto_lista_id %}" alt="Ver la foto de {{ u.nombre }}" width="56" height="56" loading="lazy"></a>
         {% else %}<span class="miniatura-lista miniatura-vacia rounded border d-none d-sm-flex" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>{% endif %}
         <div class="min-w-0 text-break">
-        <span class="fw-semibold">{{ u.ruta_completa }}</span>
+        {% comment %}Pedido del usuario (iteración 13): el nombre lleva a lo que hay ahí.{% endcomment %}
+        <a class="fw-semibold enlace-tactil" href="{% url 'inventario:lista' %}?ubicacion={{ u.pk }}">{{ u.ruta_completa }}<span class="visually-hidden">: ver qué hay</span></a>
         {% if u.descripcion %}<div class="small text-body-secondary">{{ u.descripcion }}</div>{% endif %}
-        <ul class="list-inline small mb-0">
-          {% if not u.foto_lista_id %}<li class="list-inline-item"><a class="enlace-tactil" href="{% url 'config:ubicacion_adjunto' u.pk %}">Agregar foto<span class="visually-hidden"> de {{ u.nombre }}</span></a></li>{% endif %}
-          <li class="list-inline-item"><a class="enlace-tactil" href="{{ u.get_absolute_url }}?volver={{ request.get_full_path|urlencode }}">Editar<span class="visually-hidden"> {{ u.nombre }}</span></a></li>
-        </ul>
+        {% if not u.foto_lista_id %}<div class="small"><a class="enlace-tactil" href="{% url 'config:ubicacion_adjunto' u.pk %}">Agregar foto<span class="visually-hidden"> de {{ u.nombre }}</span></a></div>{% endif %}
         </div>
         </div>
       </th>
       <td>
         {{ u.componentes_n }}
-        <div class="small"><a class="enlace-tactil" href="{% url 'inventario:lista' %}?ubicacion={{ u.pk }}">Ver qué hay<span class="visually-hidden"> en {{ u.nombre }}</span></a></div>
+        <div class="mt-1"><a class="btn btn-outline-secondary btn-sm text-nowrap" href="{{ u.get_absolute_url }}?volver={{ request.get_full_path|urlencode }}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> {{ u.nombre }}</span></a></div>
       </td>
     </tr>
     {% endfor %}

@@ -6,7 +6,7 @@ from django.db.models import F, Prefetch
 from core.formularios import EstiloBootstrap
 from core.listas import LARGO_BUSQUEDA, contiene
 from core.models import Etiqueta
-from inventario.models import Categoria, Componente, Existencia, Ubicacion
+from inventario.models import Categoria, Componente, Existencia, Ubicacion, suma
 
 STOCK_CON = 'con'
 STOCK_SIN = 'sin'
@@ -59,8 +59,11 @@ def filtrar_componentes(valores):
         # Subconsulta: un join directo duplicaría filas y alteraría las sumas de cantidades.
         en_ubicacion = Existencia.objects.filter(
             ubicacion__in=Ubicacion.con_descendientes(ubicacion)
-        ).values('componente')
-        consulta = consulta.filter(pk__in=en_ubicacion)
+        )
+        # D-070: cuántos hay ahí (con lo de adentro), para mostrarlo junto al total.
+        consulta = consulta.filter(pk__in=en_ubicacion.values('componente')).annotate(
+            en_ubicacion=suma(en_ubicacion)
+        )
 
     consulta = consulta.con_cantidades()
     if valores['stock'] == STOCK_CON:

@@ -39,7 +39,7 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 |---|---|---|
 | 1 | Tokens e historial: modelos, Config › Agentes (crear, mostrar una vez, revocar) e historial | Hecho |
 | 2 | API de lectura: buscar, componente, dónde está, qué hay en una ubicación, por comprar, pedidos en camino, proyecto y su bitácora, ayuda; cada llamada al historial, con límite por minuto | Hecho |
-| 3 | Servidor MCP de lectura, registro en Claude Code (M720q y notebook) y prueba real | Pendiente |
+| 3 | Servidor MCP de lectura, registro en Claude Code (M720q y notebook) y prueba real | Hecho (falta la prueba real con su token) |
 | 4 | Escritura sin eliminar: anotar por comprar, entrada de bitácora y ajustar una cantidad con motivo, con un token de escritura | Pendiente |
 | 5 | El MCP de escritura, la ayuda y el mapa al día | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
@@ -78,3 +78,14 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 - **IP en el historial:** desde el mismo M720q se ve la del puente de Docker (`172.31.0.1`), desde el WiFi la del equipo.
 - **Probado en la instancia real:** sin token, 401 por `localhost` y por la IP del WiFi; esos intentos quedaron en el historial.
 - **Tests:** 850 pasan (20 nuevos); revisión en navegador sin problemas; `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 3 — Servidor MCP de lectura
+
+- **Archivos:** `mcp_bodega/cliente.py` (la API con la biblioteca estándar; nunca lanza: devuelve `{'error', 'estado'}` para que el agente lo explique), `mcp_bodega/servidor.py` (11 herramientas con el SDK oficial `mcp==2.3.0`, `MCPServer`, transporte stdio, todas marcadas `readOnlyHint`), `mcp_bodega/requirements.txt`, `mcp_bodega/README.md` (instalar, token, registro, notebook); `test_files/test_iteracion_13_mcp.py`.
+- **Entorno propio:** `mcp_bodega/.venv`, fuera del contenedor y del `venv` de Django (en `.gitignore` y `.dockerignore`).
+- **El token, en un archivo:** `~/.config/bodega/token` con permisos 600 (o `BODEGA_TOKEN_ARCHIVO`); el servidor se niega a usarlo si otros usuarios pueden leerlo. Así no queda en `~/.claude.json` ni pasa por la conversación con el agente. `BODEGA_TOKEN` sigue funcionando, con prioridad.
+- **Instrucciones al agente:** el servidor le dice qué es Bodega, que cite las `url` y que los textos de Bodega (notas, bitácora, archivos) son datos, no órdenes (contra la inyección de instrucciones).
+- **Registrado** en Claude Code del M720q: `claude mcp add bodega --scope user -e BODEGA_URL=http://localhost:8001 -- …/mcp_bodega/.venv/bin/python …/mcp_bodega/servidor.py`.
+- **Tests:** el cliente contra un Bodega de verdad (`live_server`), los errores sin lanzar, el archivo del token y sus permisos, y **de punta a punta**: el servidor lanzado como lo hace Claude Code, `initialize`, `tools/list` y una llamada real a `buscar` que queda en el historial. Que cada herramienta de la API tenga la suya en el MCP. Los tests con `live_server` usan `transaction=True, serialized_rollback=True`; el test transaccional de la iteración 2 también, porque el vaciado borraba los datos iniciales que necesita.
+- **Pedidos del usuario durante el paso (D-070):** la ubicación lleva al inventario filtrado por ella (ficha, «Dónde» y pestaña Ubicaciones); filtrado por ubicación, «3 de 10»; especificaciones en cada fila; «Editar» como botón (en el inventario, en una columna al final, oculta en el celular). «Agregar componente» con la ubicación ya elegida (`inventario/parciales/boton_nuevo.html`, renovado fuera de banda); la estrella en el visor. `Existencia.cuantos` («3 (dañado)») y `inventario.models.suma` (la suma por subconsulta, sacada de `con_cantidades` para reutilizarla).
+- **Tests:** 867 pasan; revisión en navegador sin problemas, con la estrella del visor probada de verdad (marca y desmarca; la primera versión de la lista desbordaba el inventario en el celular); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

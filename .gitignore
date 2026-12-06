@@ -27,3 +27,4 @@ test_files/reportes/
 .idea/
 *.swp
 .DS_Store
+mcp_bodega/.venv/

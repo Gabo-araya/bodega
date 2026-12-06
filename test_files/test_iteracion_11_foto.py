@@ -111,7 +111,8 @@ def test_consultas_de_la_lista(cliente_admin, django_assert_max_num_queries):
     for i in range(5):
         c = Componente.objects.create(nombre=f'C{i}', categoria=Categoria.objects.first())
         subir(c, 'Foto')
-    # La foto va en la misma consulta (una subconsulta): no una por fila.
-    with django_assert_max_num_queries(12) as consultas:
+    # La foto va en la misma consulta (una subconsulta): no una por fila. Iteración 13: +1, las
+    # especificaciones de todas las filas.
+    with django_assert_max_num_queries(13) as consultas:
         cliente_admin.get('/inventario/')
     assert not any('archivos_adjunto' in q['sql'] and 'LIMIT' not in q['sql'] for q in consultas)

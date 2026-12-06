@@ -1,0 +1,3 @@
+# El servidor MCP de Bodega (iteración 13, D-069). Va en su propio entorno, fuera de Django:
+#   python3 -m venv mcp_bodega/.venv && mcp_bodega/.venv/bin/pip install -r mcp_bodega/requirements.txt
+mcp==2.3.0                      # SDK oficial de Model Context Protocol (trae sus dependencias)

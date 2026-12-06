@@ -1,0 +1,5 @@
+{% comment %}«Agregar componente»: filtrado por una ubicación, el nuevo parte con ella elegida en «Dónde
+está» (pedido del usuario, iteración 13). Con `oob`, en la respuesta de HTMX: sigue al filtro.{% endcomment %}
+<a id="agregar-componente" class="btn btn-primary btn-sm" href="{% url 'inventario:nuevo' %}{% if por_ubicacion %}?ubicacion={{ por_ubicacion }}{% endif %}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar componente
+</a>
