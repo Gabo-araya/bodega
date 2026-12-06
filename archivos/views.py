@@ -8,7 +8,7 @@ from django.db.models import Q
 from django.db.models.functions import Coalesce
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from archivos.formularios import FormularioAdjunto, FormularioSubida
 from archivos.models import Adjunto
@@ -153,6 +153,42 @@ def subir(request, **dueno):
     else:
         formulario = FormularioSubida()
     return _pagina_formulario(request, formulario, 'Agregar archivo', objeto)
+
+
+# D-067: el campo que guarda la foto principal de cada dueño que la tiene.
+CAMPO_PRINCIPAL = {'componente': 'foto', 'proyecto': 'portada', 'ubicacion': 'foto'}
+
+
+@require_POST
+def principal(request, pk):
+    """D-067: la estrella. Marca la imagen como la foto principal de su dueño o, si ya lo era, se
+    la quita (vuelve a usarse la primera). Con `componente`, la de ese componente: puede ser de
+    otro componente que usa o de una ubicación donde está (D-065)."""
+    from inventario.models import Componente  # archivos depende de inventario, no al revés
+
+    adjunto = get_object_or_404(
+        Adjunto.objects.select_related(*CON_DUENO).exclude(miniatura=''), pk=pk, forma=IMAGEN
+    )
+    if request.POST.get('componente', '').isdigit():
+        dueno = get_object_or_404(Componente, pk=request.POST['componente'])
+        if not dueno.fotos_elegibles().filter(pk=adjunto.pk).exists():
+            raise Http404
+        volver = f'{dueno.get_absolute_url()}#adjuntos'
+    else:
+        dueno = adjunto.dueno
+        volver = adjunto.url_dueno()
+    campo = CAMPO_PRINCIPAL.get(dueno._meta.model_name)
+    if campo is None:  # Un pedido o una entrada: no aparecen en listas con foto
+        raise Http404
+    quitar = getattr(dueno, f'{campo}_id') == adjunto.pk
+    setattr(dueno, campo, None if quitar else adjunto)
+    dueno.save(update_fields=[campo])
+    if quitar:
+        mensaje = f'«{adjunto.titulo}» ya no es la foto principal de «{dueno}»: se usa la primera.'
+    else:
+        mensaje = f'«{adjunto.titulo}» es ahora la foto principal de «{dueno}».'
+    messages.success(request, mensaje)
+    return redirect(volver)
 
 
 @require_http_methods(['GET', 'POST'])

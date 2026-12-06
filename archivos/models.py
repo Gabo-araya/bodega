@@ -6,6 +6,7 @@ from operator import or_
 
 from django.db import models, transaction
 from django.db.models import OuterRef, Subquery
+from django.db.models.functions import Coalesce
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.urls import reverse
@@ -182,6 +183,12 @@ def fotos(adjuntos):
     return (
         adjuntos.filter(forma=IMAGEN).exclude(miniatura='').order_by(*Adjunto._meta.ordering, 'pk')
     )
+
+
+def foto_de_lista(dueno, elegida, referencia='pk'):
+    """La foto que representa a cada `dueno` en las listas: la marcada con la estrella
+    (`elegida`, p. ej. 'foto_id'; D-057, D-062, D-067) o, si no hay, la primera de sus fotos."""
+    return Coalesce(elegida, primera_foto(dueno, referencia))
 
 
 def primera_foto(dueno, referencia='pk'):

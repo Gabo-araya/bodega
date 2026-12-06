@@ -116,6 +116,15 @@ class Ubicacion(Jerarquia):
     descripcion = models.CharField(
         'descripción', max_length=200, blank=True, help_text='Cómo reconocerla: color, rótulo.'
     )
+    # D-067: la que se marcó con la estrella; sin marcar, la primera (archivos.foto_de_lista).
+    foto = models.ForeignKey(
+        'archivos.Adjunto',
+        verbose_name='foto principal',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='+',
+    )
 
     class Meta(Jerarquia.Meta):
         verbose_name = 'ubicación'
@@ -125,6 +134,11 @@ class Ubicacion(Jerarquia):
     def get_absolute_url(self):
         """Su página en Config, con sus fotos (D-054, D-060)."""
         return reverse('config:ubicacion', args=[self.pk])
+
+    def clean(self):
+        super().clean()
+        if self.foto_id and (self.foto.ubicacion_id != self.pk or not self.foto.es_imagen):
+            raise ValidationError({'foto': 'Debe ser una foto de esta ubicación.'})
 
     def migas(self):
         """Ruta de navegación hasta esta ubicación, para sus adjuntos: [(texto, url)]."""
@@ -187,9 +201,9 @@ class ComponenteQuerySet(models.QuerySet):
     def con_foto(self):
         """Agrega `foto_lista_id` (D-057): la foto elegida o, si no hay, la primera de sus
         imágenes en el orden de su ficha. Solo las que tienen miniatura."""
-        from archivos.models import primera_foto  # archivos depende de inventario, no al revés
+        from archivos.models import foto_de_lista  # archivos depende de inventario, no al revés
 
-        return self.annotate(foto_lista_id=Coalesce('foto_id', primera_foto('componente')))
+        return self.annotate(foto_lista_id=foto_de_lista('componente', 'foto_id'))
 
 
 class Componente(ModeloBase):

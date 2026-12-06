@@ -826,6 +826,18 @@ def revisar_modo(navegador, revisor, modo, clave):
     if cerrado[1] != abierto[0]:
         revisor.anotar(m, 'visor', 'funcional', f'el foco no vuelve al enlace: {cerrado}')
 
+    # D-067: la estrella marca la foto principal y, otra vez, la quita (queda como estaba).
+    page.goto(f'{URL}/inventario/1/')
+    estrella = '#adjuntos .estrella'
+    page.locator(estrella).first.click()
+    page.wait_for_load_state()
+    marcada = page.locator(estrella).first.get_attribute('aria-pressed')
+    revisor.revisar(page, m, 'estrella-marcada', errores)
+    page.locator(estrella).first.click()
+    page.wait_for_load_state()
+    if [marcada, page.locator(estrella).first.get_attribute('aria-pressed')] != ['true', 'false']:
+        revisor.anotar(m, 'estrella', 'funcional', f'marcada: {marcada}')
+
     # D-065: desde la pestaña Ubicaciones, Editar y Cancelar vuelven a ella, con su filtro.
     page.goto(f'{URL}/inventario/ubicaciones/?q=caja')
     page.click('a:has-text("Editar")')

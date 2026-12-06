@@ -2,6 +2,7 @@
 DOC-7, D-043: una galería de `imagenes` (archivos.views.galeria). Cada una dice de dónde viene;
 `con_proyecto`: también el proyecto de la entrada (en la ficha de un componente).
 `representativa`: el id de la foto que se ve en la lista del inventario (D-057, D-065).
+`estrella`: en la ficha de un componente, para marcar una como su foto principal (D-067).
 La miniatura lleva a la imagen completa.
 {% endcomment %}
 <ul class="list-unstyled row g-3 mb-3">
@@ -18,6 +19,7 @@ La miniatura lleva a la imagen completa.
         </span>
       </figcaption>
     </figure>
+    {% if estrella %}{% include 'archivos/parciales/estrella.html' %}{% endif %}
   </li>
   {% endfor %}
 </ul>

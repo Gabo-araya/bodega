@@ -446,3 +446,8 @@ main:focus {
   margin-inline: auto;
   object-fit: contain;
 }
+
+/* La estrella de la foto principal (D-067): rellena y de color cuando está marcada. */
+.estrella[aria-pressed="true"] .bi {
+  color: var(--bodega-mandarina);
+}

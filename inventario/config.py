@@ -142,9 +142,12 @@ def editar(request, catalogo, pk=None):
     else:
         extra = None
         if pk and modelo is Ubicacion:  # D-060: sus fotos y documentos, bajo el formulario
-            extra = archivos.contexto_adjuntos(
-                nodo.adjuntos.all(), reverse('config:ubicacion_adjunto', args=[pk])
-            )
+            extra = {
+                **archivos.contexto_adjuntos(
+                    nodo.adjuntos.all(), reverse('config:ubicacion_adjunto', args=[pk])
+                ),
+                'estrella': {'principal': nodo.foto_id},  # D-067
+            }
         respuesta = catalogos.editar(request, nodo, formulario, textos, extra)
     # La misma dirección entrega la página o la ventana: que el caché no las mezcle.
     patch_vary_headers(respuesta, ['HX-Request'])

@@ -8,7 +8,7 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from archivos import views as archivos
-from archivos.models import primera_foto
+from archivos.models import foto_de_lista
 from compras.costos import con_subtotal_del_pedido
 from compras.models import LineaPedido
 from core import filas, pares
@@ -113,7 +113,7 @@ def componente(request, pk):
     """Ficha del componente: qué es, cómo es, cuántos hay y dónde. También los desactivados."""
     # D-060: con la primera foto de cada ubicación, para encontrarla en el taller.
     existencias = Existencia.objects.select_related('ubicacion__padre__padre').annotate(
-        foto_ubicacion_id=primera_foto('ubicacion', 'ubicacion')
+        foto_ubicacion_id=foto_de_lista('ubicacion', 'ubicacion__foto_id', 'ubicacion')
     )
     componente = get_object_or_404(
         Componente.objects.con_cantidades()
@@ -151,6 +151,8 @@ def componente(request, pk):
         'fotos_compartidas': [a for a in compartidos if a.es_imagen],
         'fotos_ubicaciones': de_ubicaciones,
         'representativa': componente.foto_lista_id,  # D-057
+        # D-067: la estrella, también en las fotos de otros y de sus ubicaciones.
+        'estrella': {'principal': componente.foto_id, 'componente': componente.pk},
         'equivalentes': equivalencias.de(componente),  # CAT-8, D-044
         # DOC-7, D-043: las fotos de las entradas de bitácora que lo citan (BIT-4).
         'fotos_citadas': list(archivos.galeria(Q(entrada__componentes=componente))),

@@ -100,12 +100,13 @@ class FiltrosUbicaciones(EstiloBootstrap, forms.Form):
 
 def filtrar_ubicaciones(valores):
     """Las ubicaciones según los filtros, en el orden del árbol y con su ruta ya armada
-    (`ruta_completa`), su primera foto (`foto_id`) y cuántos componentes tiene. Dos consultas."""
-    from archivos.models import primera_foto  # archivos depende de inventario, no al revés
+    (`ruta_completa`), su foto (`foto_lista_id`: la de la estrella o la primera, D-067) y
+    cuántos componentes tiene. Dos consultas."""
+    from archivos.models import foto_de_lista  # archivos depende de inventario, no al revés
     from inventario.config import CONTAR
 
     consulta = Ubicacion.objects.annotate(
-        componentes_n=CONTAR[Ubicacion], foto_id=primera_foto('ubicacion')
+        componentes_n=CONTAR[Ubicacion], foto_lista_id=foto_de_lista('ubicacion', 'foto_id')
     ).order_by()
     if texto := valores['q']:
         consulta = consulta.filter(contiene(texto, 'nombre', 'descripcion'))

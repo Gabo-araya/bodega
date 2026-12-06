@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-060, D-061, D-062, D-063, D-064, D-065, D-066 |
+| **Decisiones** | D-060, D-061, D-062, D-063, D-064, D-065, D-066, D-067 |
 
 ## Objetivo
 
@@ -53,7 +53,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | 5 | Fotos de la ubicación y de otros componentes en la ficha, y volver a donde vino al editar una ubicación (D-065) | Hecho |
 | 6 | Ver los `.md` formateados (D-061) | Hecho |
 | 7 | Las imágenes en una ventana modal (P9, D-066) | Hecho |
-| 8 | La estrella: foto principal (P10) | Pendiente |
+| 8 | La estrella: foto principal (P10, D-067) | Hecho |
 | 9 | Análisis de la estructura, mapa del sitio y ayuda, también en el buscador (P11) | Pendiente |
 | 10 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -119,3 +119,11 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 - **Tests cambiados:** dos de la iteración 12 que esperaban el enlace sin `data-visor`.
 - **Revisión en navegador:** 0 problemas. Nuevo: abrir con el teclado, que cargue la imagen con su texto alternativo y el enlace a la ventana nueva, cerrar con Esc y que el foco vuelva a la miniatura; captura `visor-abierto` revisada. La CSP sin `'unsafe-eval'` no deja a Playwright evaluar texto con `wait_for_function`: se espera con selectores.
 - **Tests:** 792 pasan (3 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 8 — La estrella: foto principal
+
+- **Archivos:** `archivos/views.py` (`principal`, `CAMPO_PRINCIPAL`) y `archivos/urls.py`; `archivos/models.py` (`foto_de_lista`, usada por `Componente.objects.con_foto`, la lista de proyectos, `filtrar_ubicaciones` y la ficha); `inventario/models.py` (`Ubicacion.foto` y su `clean`; migración `inventario/0013_foto_principal_de_ubicacion`); contextos `estrella` en la ficha del componente, la pestaña Archivos del proyecto y la página de la ubicación; plantillas `archivos/parciales/estrella.html` (nueva), `adjuntos.html`, `galeria.html` (las fotos de la bitácora, sin estrella), `proyectos/archivos.html`; CSS `.estrella`; `test_files/test_iteracion_12_estrella.py`.
+- **Cómo es:** ver D-067. La anotación de la pestaña Ubicaciones pasa de `foto_id` a `foto_lista_id` (el nombre `foto_id` ya es el del campo).
+- **Seguridad:** solo POST con CSRF y sesión; solo imágenes con miniatura; con `componente`, solo una de `fotos_elegibles` (si no, 404).
+- **Revisión en navegador:** 309 páginas, 0 problemas. Nuevo: marcar la estrella en la ficha (queda `aria-pressed="true"`) y desmarcarla; captura revisada.
+- **Tests:** 803 pasan (11 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.

@@ -1,0 +1,12 @@
+{% comment %}D-067: la estrella de una imagen `a`. `estrella.principal`: el id de la marcada;
+`estrella.componente`: para un componente, también con fotos de otros o de sus ubicaciones (D-065).
+Un botón de alternar (aria-pressed): el nombre no cambia, cambia si está presionado.{% endcomment %}
+<form method="post" action="{% url 'archivos:principal' a.pk %}" class="mb-1">
+  {% csrf_token %}
+  {% if estrella.componente %}<input type="hidden" name="componente" value="{{ estrella.componente }}">{% endif %}
+  {% if a.pk == estrella.principal %}
+  <button type="submit" class="btn btn-link btn-sm p-0 enlace-tactil estrella" aria-pressed="true"><i class="bi bi-star-fill" aria-hidden="true"></i> Foto principal<span class="visually-hidden">: {{ a.titulo }}</span></button>
+  {% else %}
+  <button type="submit" class="btn btn-link btn-sm p-0 enlace-tactil estrella" aria-pressed="false"><i class="bi bi-star" aria-hidden="true"></i> Foto principal<span class="visually-hidden">: {{ a.titulo }}</span></button>
+  {% endif %}
+</form>

@@ -7,14 +7,13 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Prefetch, Q
-from django.db.models.functions import Coalesce
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from archivos import views as archivos
-from archivos.models import fotos, primera_foto
+from archivos.models import foto_de_lista, fotos
 from archivos.subidas import excedidos
 from core import filas, pares
 from core.csv_excel import numero_decimal, respuesta_csv
@@ -73,7 +72,7 @@ def lista(request):
     filtros = FiltrosProyectos(request.GET)
     # D-062: con la miniatura de su portada, o de su primera foto si no se eligió.
     proyectos = filtrar_proyectos(valores_de_filtros(filtros)).annotate(
-        portada_lista_id=Coalesce('portada_id', primera_foto('proyecto'))
+        portada_lista_id=foto_de_lista('proyecto', 'portada_id')
     )
     pagina = paginar(request, proyectos)
     pagina.object_list = list(pagina.object_list)
@@ -510,9 +509,12 @@ def archivos_proyecto(request, pk):
         'Archivos',
         'proyectos/archivos.html',
         Proyecto.objects.prefetch_related('adjuntos'),
-        adjuntos=lambda p: archivos.contexto_adjuntos(
-            p.adjuntos.all(), reverse('proyectos:agregar_adjunto', args=[p.pk])
-        ),
+        adjuntos=lambda p: {
+            **archivos.contexto_adjuntos(
+                p.adjuntos.all(), reverse('proyectos:agregar_adjunto', args=[p.pk])
+            ),
+            'estrella': {'principal': p.portada_id},  # D-067: la portada
+        },
     )
 
 

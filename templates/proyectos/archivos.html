@@ -2,10 +2,10 @@
 {% block titulo %}Archivos de {{ proyecto.nombre }}{% endblock %}
 {% block contenido %}
 {% include 'proyectos/parciales/cabecera.html' %}
-{% with imagenes=adjuntos.imagenes documentos=adjuntos.documentos url_agregar=adjuntos.url_agregar %}
+{% with imagenes=adjuntos.imagenes documentos=adjuntos.documentos url_agregar=adjuntos.url_agregar estrella=adjuntos.estrella %}
 {% include 'archivos/parciales/adjuntos.html' %}
 {% endwith %}
 {% if adjuntos.imagenes and not proyecto.portada %}
-<p class="text-body-secondary">Sin elegir, la primera se usa como portada en el resumen y en la lista; puede elegir otra en <a href="{% url 'proyectos:editar' proyecto.pk %}">Editar</a>.</p>
+<p class="text-body-secondary">Sin elegir, la primera se usa como portada en el resumen y en la lista; puede elegir otra con su estrella («Foto principal»).</p>
 {% endif %}
 {% endblock %}

@@ -2,6 +2,7 @@
 {# Solo en un componente, `compartidos` y `url_compartidos`: documentos de otros (DOC-8, D-046).     #}
 {# tabindex=-1: los mensajes de éxito vuelven aquí con #adjuntos.                                    #}
 {# Solo en un componente, `representativa`: el id de la foto que se ve en la lista (D-057).          #}
+{# `estrella` (componente, proyecto, ubicación): para marcar la foto principal (D-067).              #}
 <section id="adjuntos" tabindex="-1" aria-labelledby="titulo-adjuntos" class="mb-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
     <h2 id="titulo-adjuntos" class="h4 mb-0">Fotos y documentos</h2>
@@ -19,6 +20,7 @@
         <a href="{{ a.get_absolute_url }}" data-visor="{{ a.titulo }}"><img class="adjunto-miniatura rounded border" src="{{ a.url_miniatura }}" alt="{{ a.texto_alternativo }}" loading="lazy"></a>
         <figcaption class="small mt-1">{{ a.titulo }} <span class="text-body-secondary">· {{ a.get_tipo_display }}{% if a.publicable %} · publicable{% endif %}{% if a.pk == representativa %} · se ve en la lista{% endif %}</span></figcaption>
       </figure>
+      {% if estrella %}{% include 'archivos/parciales/estrella.html' %}{% endif %}
       {% include 'archivos/parciales/acciones.html' %}
     </li>
     {% endfor %}
@@ -70,7 +72,7 @@
   {% if fotos_ubicaciones %}
   {# D-065: solo en la ficha del componente. Se gestionan desde la página de su ubicación. #}
   <h3 class="h5 mt-2">Fotos de sus ubicaciones</h3>
-  <p class="small text-body-secondary">De donde está guardado. Al editar el componente, se puede elegir una como la que se ve en la lista.</p>
+  <p class="small text-body-secondary">De donde está guardado. Con su estrella, una puede ser la foto principal del componente.</p>
   {% include 'archivos/parciales/galeria.html' with imagenes=fotos_ubicaciones %}
   {% endif %}
 
@@ -78,6 +80,6 @@
   {# DOC-7, D-043: solo en la ficha del componente. Se gestionan desde su entrada. #}
   <h3 class="h5 mt-2">Fotos de la bitácora</h3>
   <p class="small text-body-secondary">De las entradas que citan este componente.</p>
-  {% include 'archivos/parciales/galeria.html' with imagenes=fotos_citadas con_proyecto=True %}
+  {% include 'archivos/parciales/galeria.html' with imagenes=fotos_citadas con_proyecto=True estrella=None %}
   {% endif %}
 </section>
