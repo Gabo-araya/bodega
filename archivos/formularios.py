@@ -66,8 +66,8 @@ class FormularioSubida(RevisaArchivo, FormularioAdjunto):
         label='Archivo',
         help_text=(
             f'Hasta {settings.ADJUNTOS_TAMANO_MAXIMO // (1024 * 1024)} MB. Se muestran fotos '
-            '(JPG, PNG, WebP) y PDF; SVG, Fritzing, KiCad, ZIP, Markdown y código quedan para '
-            'descargar.'
+            '(JPG, PNG, WebP), PDF y Markdown (formateado); SVG, Fritzing, KiCad, ZIP y código '
+            'quedan para descargar.'
         ),
         # data-soltar: se puede arrastrar a la página y llena el título (soltar_archivo.js).
         widget=forms.FileInput(attrs={'accept': ACEPTA, 'data-soltar': 'id_titulo'}),

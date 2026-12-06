@@ -19,6 +19,8 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | P5 | El texto alternativo se completa solo con el título, en todos los lugares donde se agregan archivos (pedido durante el paso 3) | Se escribe a mano; es obligatorio en imágenes | Baja |
 | P6 | Usar la foto de la ubicación en «Fotos y documentos» de la ficha del componente (pedido durante el paso 4) | Solo se ve, junto a la cantidad | Media |
 | P8 | Usar fotos de otros componentes, además de documentos (pedido durante el paso 5) | Solo documentos (DOC-8) | Media |
+| P9 | Las imágenes se abren en una ventana modal, con la opción de abrirlas más grandes en una ventana nueva (pedido al cerrar el paso 5) | Se abren en la misma pestaña | Media |
+| P10 | Una estrella en una de las imágenes (no en los documentos) para designarla foto principal, en componentes, ubicaciones, proyectos y donde haya imágenes; se ve en las listas y como imagen representativa (pedido durante el paso 6) | Se elige en un desplegable al editar (componente, proyecto); las ubicaciones usan la primera | Media |
 | P7 | Al guardar o cancelar una ubicación, volver a donde vino (pedido durante el paso 4) | Vuelve a Config | Baja |
 | P2 | Ver los `.md` formateados (idea 1 de la propuesta de la iteración 11, elegida por el usuario) | Solo se descargaban (D-059) | Baja: el mismo Markdown saneado de la explicación |
 
@@ -47,8 +49,10 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | 3 | Pestaña «Ubicaciones» en el inventario, con su foto (D-063) | Hecho |
 | 4 | El texto alternativo, desde el título (D-064) | Hecho |
 | 5 | Fotos de la ubicación y de otros componentes en la ficha, y volver a donde vino al editar una ubicación (D-065) | Hecho |
-| 6 | Ver los `.md` formateados (D-061) | Pendiente |
-| 7 | Revisión en navegador, documentación y cierre | Pendiente |
+| 6 | Ver los `.md` formateados (D-061) | Hecho |
+| 7 | Las imágenes en una ventana modal (P9) | Pendiente |
+| 8 | La estrella: foto principal (P10) | Pendiente |
+| 9 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
 
@@ -95,3 +99,12 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 - **Tests cambiados:** dos de la iteración 10 que esperaban que no se ofrecieran ni aceptaran fotos de otros.
 - **Revisión en navegador:** 0 problemas. Nuevo: pestaña → Editar → Cancelar vuelve con el filtro. Capturas de la ficha revisadas.
 - **Tests:** 778 pasan (13 nuevos); los conteos de consultas de la ficha no cambian; `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 6 — Leer los `.md` formateados
+
+- **Archivos:** `archivos/views.py` (`leer`, `LARGO_LECTURA` de 1 MB), `archivos/urls.py` (`/archivos/<pk>/leer/`), `archivos/models.py` (`es_markdown`, `url_lectura`); plantillas `archivos/leer.html` y `archivos/parciales/titulo_archivo.html` (el título de un documento, enlazado si se puede leer; reemplaza dos copias en `adjuntos.html`); ayuda del campo de subida; `test_files/test_iteracion_12_leer_markdown.py`.
+- **Cómo es:** en cualquier dueño, el título de un `.md` (también el compartido por otro componente) lleva a una página con el contenido formateado por `core.textos` (nh3, código coloreado, diagramas Mermaid), sus migas, «Descargar» y «Volver». Sus títulos empiezan bajo el `<h1>` del adjunto. Más de 1 MB no se formatea: se ofrece descargarlo.
+- **Seguridad:** el HTML del archivo se sanea con nh3, como el de la explicación (test con `<script>`, `onerror` y `javascript:`); `/archivos/<pk>/` sigue entregándolo como descarga de texto.
+- **Tests cambiados:** el de la iteración 11 que esperaba el título sin enlace.
+- **Revisión en navegador:** 303 páginas, 0 problemas (nueva: `leer-markdown`). Captura revisada: título, código coloreado y diagrama dibujado.
+- **Tests:** 788 pasan (9 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

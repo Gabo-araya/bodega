@@ -73,7 +73,9 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/inventario/<id>/existencias/<existencia>/ajustar/` | `inventario.views.ajustar`: salen o entran unidades de una existencia, con su motivo (INV-5, D-037, `inventario/servicios.py`) | Con sesión | GET, POST |
 | `/inventario/csv/` | `inventario.views.lista_csv`: el inventario con los filtros de la lista, sin paginar, en CSV para Excel; una fila por componente (INV-8, D-033, `core/csv_excel.py`) | Con sesión | GET |
 | `/inventario/<id>/` | `inventario.views.componente` (ficha) | Con sesión | GET |
+| `/inventario/ubicaciones/` | `inventario.views.ubicaciones` (pestaña Ubicaciones, D-063) | Con sesión | GET |
 | `/archivos/<id>/`, `/archivos/<id>/descargar/`, `/archivos/<id>/miniatura/` | `archivos.views.ver`, `descargar`, `miniatura` | Con sesión | GET |
+| `/archivos/<id>/leer/` | `archivos.views.leer` (un `.md` formateado, D-061) | Con sesión | GET |
 | `/archivos/<id>/editar/`, `/archivos/<id>/quitar/` | `archivos.views.editar`, `quitar` (GET confirma, POST borra) | Con sesión | GET, POST |
 | `/pedidos/` | `compras.views.lista` | Con sesión | GET (HTMX) |
 | `/pedidos/<id>/` | `compras.views.pedido` (ficha) | Con sesión | GET |

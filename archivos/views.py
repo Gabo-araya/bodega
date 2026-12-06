@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.db.models.functions import Coalesce
-from django.http import FileResponse
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -48,6 +48,32 @@ def descargar(request, pk):
     return _entregar(
         adjunto.archivo, adjunto.tipo_contenido, adjunto.nombre_descarga, adjunto_forzado=True
     )
+
+
+# D-061: más que esto no se formatea (Markdown de 50 MB trabaría el servidor); se descarga.
+LARGO_LECTURA = 1024 * 1024
+
+
+@require_GET
+def leer(request, pk):
+    """D-061: un adjunto Markdown, formateado y saneado como la explicación de un componente
+    (core.textos: nh3, código coloreado, diagramas). Sigue pudiendo descargarse."""
+    adjunto = get_object_or_404(Adjunto.objects.select_related(*CON_DUENO), pk=pk)
+    if not adjunto.es_markdown:
+        raise Http404
+    texto = None
+    if adjunto.tamano <= LARGO_LECTURA:
+        with adjunto.archivo.open('rb') as archivo:
+            # Ya se revisó como UTF-8 al subirlo (archivos.revision); por si acaso, sin fallar.
+            texto = archivo.read(LARGO_LECTURA).decode('utf-8', errors='replace')
+    contexto = {
+        'adjunto': adjunto,
+        'texto': texto,
+        'migas': adjunto.dueno.migas(),
+        'volver': adjunto.url_dueno(),
+        'largo_lectura': LARGO_LECTURA,
+    }
+    return render(request, 'archivos/leer.html', contexto)
 
 
 @require_GET

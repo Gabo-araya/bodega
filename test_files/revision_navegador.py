@@ -93,6 +93,7 @@ PAGINAS_CON_SESION = (
     # D-060: la caja (2) tiene una foto; subir otra.
     ('config-ubicacion-con-fotos', '/config/ubicaciones/2/'),
     ('config-ubicacion-subir', '/config/ubicaciones/2/adjuntos/nuevo/'),
+    ('leer-markdown', '/archivos/5/leer/'),  # D-061
     # D-063: la pestaña Ubicaciones del inventario, con y sin filtro.
     ('inventario-ubicaciones', '/inventario/ubicaciones/'),
     ('inventario-ubicaciones-filtradas', '/inventario/ubicaciones/?q=caja'),
@@ -547,6 +548,21 @@ def cargar_adjuntos_de_prueba(componente):
         ubicacion=Ubicacion.objects.get(nombre='Caja de microcontroladores'),
         titulo='Caja abierta',
         texto_alternativo='Caja plástica con separadores y placas en cada uno',
+    )
+    # D-061: un Markdown, para leerlo formateado (con código y un diagrama). Es el adjunto 5.
+    crear_adjunto(
+        SimpleUploadedFile(
+            'montaje.md',
+            (
+                '# Montaje\n\nAlimentar con **3,3 V**; nunca 5 V en los GPIO.\n\n'
+                '## Pasos\n\n1. Soldar los pines.\n2. Probar el LED.\n\n'
+                '```python\nfrom machine import Pin\nPin(8, Pin.OUT).on()\n```\n\n'
+                '```mermaid\ngraph LR; USB-->Regulador-->ESP32\n```\n'
+            ).encode(),
+        ),
+        componente=componente,
+        titulo='Notas de montaje',
+        tipo='otro',
     )
 
 

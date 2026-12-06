@@ -161,6 +161,17 @@ class Adjunto(ModeloBase):
     def url_descarga(self):
         return reverse('archivos:descargar', args=[self.pk])
 
+    @property
+    def es_markdown(self):
+        return self.extension == 'md'
+
+    def url_lectura(self):
+        """Dónde se lee dentro de Bodega: el PDF en el visor del navegador; el Markdown
+        formateado (D-061). Lo demás solo se descarga: ''."""
+        if self.es_markdown:
+            return reverse('archivos:leer', args=[self.pk])
+        return self.get_absolute_url() if self.forma == 'pdf' else ''
+
     def url_miniatura(self):
         return reverse('archivos:miniatura', args=[self.pk]) if self.miniatura else ''
 

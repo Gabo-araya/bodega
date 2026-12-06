@@ -6,7 +6,8 @@ Python puro: no depende de Django, para probarlo solo.
   los metadatos EXIF (la ubicación GPS de la casa, DOC-3), se aplica la orientación de la foto y
   cualquier cosa escondida en el archivo original. Se genera una miniatura WebP.
 - PDF: debe empezar como un PDF. Se guarda tal cual.
-- Solo descarga: SVG, Fritzing, KiCad, ZIP y texto (también Markdown, D-059). Se revisa que el
+- Solo descarga: SVG, Fritzing, KiCad, ZIP y texto (también Markdown, D-059, que además se lee
+  formateado en archivos.views.leer, D-061). Se revisa que el
   contenido sea lo que dice la extensión (ZIP de verdad, texto UTF-8 sin bytes nulos). Nunca se
   muestran en la página.
 """
@@ -39,7 +40,7 @@ IMAGENES = {
 }
 FORMATO_A_EXTENSION = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp'}
 ZIP = {'zip', 'fzz'}  # Un .fzz de Fritzing es un ZIP
-TEXTO = {'ino', 'py', 'txt', 'md', 'svg'}  # md: Markdown (D-059), como texto para descargar
+TEXTO = {'ino', 'py', 'txt', 'md', 'svg'}  # md: Markdown (D-059); se lee formateado (D-061)
 PREFIJO_KICAD = 'kicad_'  # .kicad_pcb, .kicad_sch, .kicad_pro…: texto
 
 EXTENSIONES_ACEPTADAS = sorted(

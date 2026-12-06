@@ -1,0 +1,3 @@
+{% comment %}El título de un documento `a` en una tabla: enlazado si se puede leer dentro de Bodega (el PDF
+en el navegador; el Markdown formateado, D-061), con su formato al lado.{% endcomment %}
+{% with url=a.url_lectura %}{% if url %}<a class="enlace-tactil" href="{{ url }}">{{ a.titulo }}</a>{% else %}{{ a.titulo }}{% endif %} <span class="small text-body-secondary">({% if a.forma == 'pdf' %}PDF{% elif a.es_markdown %}Markdown{% else %}.{{ a.extension }}{% endif %})</span>{% endwith %}

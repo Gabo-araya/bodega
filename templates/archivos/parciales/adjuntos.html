@@ -33,8 +33,7 @@
       {% for a in documentos %}
       <tr>
         <th scope="row" class="fw-normal">
-          {% if a.forma == 'pdf' %}<a class="enlace-tactil" href="{{ a.get_absolute_url }}">{{ a.titulo }}</a> <span class="small text-body-secondary">(PDF)</span>
-          {% else %}{{ a.titulo }} <span class="small text-body-secondary">(.{{ a.extension }})</span>{% endif %}
+          {% include 'archivos/parciales/titulo_archivo.html' %}
           {% if a.publicable %}<div class="small text-body-secondary">Publicable</div>{% endif %}
         </th>
         <td>{{ a.get_tipo_display }}</td>
@@ -45,8 +44,7 @@
       {% for a in compartidos %}
       <tr>
         <th scope="row" class="fw-normal">
-          {% if a.forma == 'pdf' %}<a class="enlace-tactil" href="{{ a.get_absolute_url }}">{{ a.titulo }}</a> <span class="small text-body-secondary">(PDF)</span>
-          {% else %}{{ a.titulo }} <span class="small text-body-secondary">(.{{ a.extension }})</span>{% endif %}
+          {% include 'archivos/parciales/titulo_archivo.html' %}
           <div class="small text-body-secondary">De <a href="{{ a.componente.get_absolute_url }}#adjuntos">{{ a.componente.nombre }}</a></div>
         </th>
         <td>{{ a.get_tipo_display }}</td>

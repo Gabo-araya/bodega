@@ -37,4 +37,6 @@ def test_subirlo_a_un_componente(cliente_admin):
     assert r['Content-Type'] == 'text/plain; charset=utf-8'
     assert r['Content-Disposition'].startswith('attachment;')
     ficha = cliente_admin.get(f'/inventario/{c.pk}/').content.decode()
-    assert 'Notas <span class="small text-body-secondary">(.md)</span>' in ficha
+    # Iteración 12 (D-061): el título lleva a leerlo formateado.
+    assert f'<a class="enlace-tactil" href="/archivos/{a.pk}/leer/">Notas</a>' in ficha
+    assert '<span class="small text-body-secondary">(Markdown)</span>' in ficha
