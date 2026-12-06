@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Galería de {{ proyecto.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'proyectos/parciales/cabecera.html' %}
+{# DOC-7, D-043: las fotos del proyecto y las de su bitácora, juntas. #}
+<section aria-labelledby="titulo-galeria" class="mb-4">
+  <h2 id="titulo-galeria" class="h4">Galería</h2>
+  {% if imagenes %}
+  <p class="text-body-secondary">{{ imagenes|length }} foto{{ imagenes|length|pluralize }} del proyecto y de su bitácora, de la más reciente a la más antigua.</p>
+  {% include 'archivos/parciales/galeria.html' %}
+  {% else %}
+  <p class="text-body-secondary">Todavía no hay fotos. Se suben en <a href="{% url 'proyectos:archivos' proyecto.pk %}">Archivos</a> o con una entrada de la <a href="{% url 'proyectos:bitacora' proyecto.pk %}">Bitácora</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

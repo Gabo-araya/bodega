@@ -12,4 +12,10 @@ urlpatterns = [
     path('<int:pk>/editar/', views.editar_componente, name='editar'),
     path('<int:pk>/adjuntos/nuevo/', views.agregar_adjunto, name='agregar_adjunto'),
     path('<int:pk>/existencias/<int:existencia>/ajustar/', views.ajustar, name='ajustar'),
+    path('<int:pk>/equivalentes/', views.equivalentes, name='equivalentes'),
+    path(
+        '<int:pk>/equivalentes/<int:equivalencia>/quitar/',
+        views.quitar_equivalente,
+        name='quitar_equivalente',
+    ),
 ]

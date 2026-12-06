@@ -94,6 +94,7 @@ PAGINAS_CON_SESION = (
     ('nuevo', '/inventario/nuevo/'),
     ('editar', '/inventario/1/editar/'),
     ('ajustar', '/inventario/1/existencias/1/ajustar/'),
+    ('equivalentes', '/inventario/1/equivalentes/'),  # CAT-8: el ESP32-C3 tiene un clon
     # Pedidos: 1 en USD con dos líneas y un comprobante; 2 en CLP en camino; 3 recibido.
     ('pedido-recibir', '/pedidos/1/recibir/'),
     # Por comprar: 1 = ESP32-C3, 2 = Resistencia 05 kΩ.
@@ -114,6 +115,7 @@ PAGINAS_CON_SESION = (
     ('quitar-adjunto', '/archivos/3/quitar/'),
     # Proyectos: 1 = Riego automático (completo, con portada), 2 = Estación (mínimo).
     ('proyecto', '/proyectos/1/'),
+    ('proyecto-galeria', '/proyectos/1/galeria/'),  # DOC-7: con la foto de la bitácora
     ('proyecto-archivos', '/proyectos/1/archivos/'),
     ('proyecto-objetivos', '/proyectos/1/objetivos/'),
     ('proyecto-objetivos-editar', '/proyectos/1/objetivos/editar/'),
@@ -145,6 +147,7 @@ PAGINAS_CON_SESION = (
     ('bitacora-sin-resultados', '/bitacora/?q=zzzz'),
     ('proyecto-minimo', '/proyectos/2/'),
     ('proyecto-minimo-archivos', '/proyectos/2/archivos/'),
+    ('proyecto-minimo-galeria', '/proyectos/2/galeria/'),
     ('proyecto-editar', '/proyectos/1/editar/'),
     ('proyecto-nuevo', '/proyectos/nuevo/'),
     ('proyectos-sin-resultados', '/proyectos/?estado=abandonado'),
@@ -437,6 +440,15 @@ def cargar_proyectos_de_prueba():
         proyecto=riego, tipo='nota', texto='Comprar manguera de 4 mm para el goteo'
     )
     Proyecto.objects.create(nombre='Estación meteorológica')
+    # CAT-8: al final, para no cambiar los números de las páginas de arriba.
+    from inventario.models import Equivalencia
+
+    clon = Componente.objects.create(
+        nombre='Placa C3 SuperMini genérica',  # Sin «esp32»: la búsqueda HTMX espera uno
+        categoria=Componente.objects.get(nombre='ESP32-C3 SuperMini').categoria,
+    )
+    a, b = sorted((clon.pk, Componente.objects.get(nombre='ESP32-C3 SuperMini').pk))
+    Equivalencia.objects.create(componente_a_id=a, componente_b_id=b, nota='Mismo pinout')
 
 
 def imagen_de_prueba(ancho=800, alto=600):
@@ -661,6 +673,13 @@ def revisar_modo(navegador, revisor, modo, clave):
     if 'cuente qué pasó' not in page.content():
         revisor.anotar(m, 'ajustar-con-errores', 'funcional', 'no aparece el error de la nota')
     revisor.revisar(page, m, 'ajustar-con-errores', errores)
+
+    # Equivalente sin elegir (CAT-8).
+    page.goto(f'{URL}/inventario/1/equivalentes/')
+    page.click('button:has-text("Marcar como equivalente")')
+    if 'Hay errores en el formulario' not in page.content():
+        revisor.anotar(m, 'equivalentes-con-errores', 'funcional', 'no aparece el resumen')
+    revisor.revisar(page, m, 'equivalentes-con-errores', errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')

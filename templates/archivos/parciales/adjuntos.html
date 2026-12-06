@@ -42,6 +42,13 @@
   {% endif %}
 
   {% if not imagenes and not documentos %}
-  <p class="text-body-secondary">Todavía no hay fotos ni documentos: datasheets, pinouts, diagramas, manuales.</p>
+  <p class="text-body-secondary">Todavía no hay fotos ni documentos{% if fotos_citadas %} propios{% endif %}: datasheets, pinouts, diagramas, manuales.</p>
+  {% endif %}
+
+  {% if fotos_citadas %}
+  {# DOC-7, D-043: solo en la ficha del componente. Se gestionan desde su entrada. #}
+  <h3 class="h5 mt-2">Fotos de la bitácora</h3>
+  <p class="small text-body-secondary">De las entradas que citan este componente.</p>
+  {% include 'archivos/parciales/galeria.html' with imagenes=fotos_citadas con_proyecto=True %}
   {% endif %}
 </section>

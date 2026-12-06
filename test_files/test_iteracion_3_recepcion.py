@@ -209,7 +209,8 @@ def test_ficha_con_compras_en_consultas_acotadas(
 ):
     for _ in range(10):
         LineaPedido.objects.create(pedido=pedido, componente=componentes[0], cantidad=1)
-    with django_assert_max_num_queries(13):
+    # Iteración 9: más las fotos de la bitácora (DOC-7) y los equivalentes (CAT-8).
+    with django_assert_max_num_queries(14):
         cliente_admin.get(componentes[0].get_absolute_url())
 
 

@@ -1,9 +1,10 @@
 from django.contrib import messages
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import format_html
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from archivos import views as archivos
 from compras.models import LineaPedido
@@ -11,8 +12,14 @@ from core import filas
 from core.csv_excel import respuesta_csv
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
+from inventario import equivalentes as equivalencias
 from inventario.filtros import FiltrosInventario, filtrar_componentes
-from inventario.formularios import SECCIONES, FormularioAjuste, FormularioComponente
+from inventario.formularios import (
+    SECCIONES,
+    FormularioAjuste,
+    FormularioComponente,
+    FormularioEquivalente,
+)
 from inventario.models import AjusteInventario, Componente, Existencia, Ubicacion
 from inventario.servicios import NoSePuedeAjustar
 from inventario.servicios import ajustar as ajustar_existencia
@@ -101,6 +108,9 @@ def componente(request, pk):
         **archivos.contexto_adjuntos(
             componente.adjuntos.all(), reverse('inventario:agregar_adjunto', args=[pk])
         ),
+        'equivalentes': equivalencias.de(componente),  # CAT-8, D-044
+        # DOC-7, D-043: las fotos de las entradas de bitácora que lo citan (BIT-4).
+        'fotos_citadas': list(archivos.galeria(Q(entrada__componentes=componente))),
     }
     return render(request, 'inventario/componente.html', contexto)
 
@@ -141,6 +151,38 @@ def editar_componente(request, pk=None):
         'migas_nuevo': [('Inventario', reverse('inventario:lista'))],
     }
     return render(request, 'inventario/editar.html', contexto)
+
+
+@require_http_methods(['GET', 'POST'])
+def equivalentes(request, pk):
+    """CAT-8, D-044: los equivalentes de un componente, para marcar uno nuevo o quitarlos."""
+    componente = get_object_or_404(Componente, pk=pk)
+    actuales = equivalencias.de(componente)
+    formulario = FormularioEquivalente(
+        request.POST or None, componente=componente, ya=[e.componente.pk for e in actuales]
+    )
+    if request.method == 'POST' and formulario.is_valid():
+        otro = formulario.cleaned_data['equivalente']
+        equivalencias.marcar(componente, otro, formulario.cleaned_data['nota'])
+        messages.success(request, f'«{componente.nombre}» y «{otro.nombre}» son equivalentes.')
+        return redirect('inventario:equivalentes', pk=pk)
+    contexto = {
+        'componente': componente,
+        'equivalentes': actuales,
+        'formulario': formulario,
+        'migas': componente.migas(),
+    }
+    return render(request, 'inventario/equivalentes.html', contexto)
+
+
+@require_POST
+def quitar_equivalente(request, pk, equivalencia):
+    """Deja de considerarlos equivalentes. Solo un par de este componente."""
+    componente = get_object_or_404(Componente, pk=pk)
+    if not equivalencias.quitar(componente, equivalencia):
+        raise Http404
+    messages.success(request, 'Se quitó el equivalente.')
+    return redirect('inventario:equivalentes', pk=pk)
 
 
 @require_http_methods(['GET', 'POST'])

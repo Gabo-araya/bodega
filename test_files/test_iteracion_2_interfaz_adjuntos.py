@@ -140,7 +140,8 @@ def test_ficha_sin_adjuntos(cliente_admin, componente):
 def test_ficha_con_adjuntos_en_consultas_acotadas(
     cliente_admin, componente, adjuntos, django_assert_max_num_queries
 ):
-    with django_assert_max_num_queries(12):
+    # Iteración 9: más las fotos de la bitácora (DOC-7) y los equivalentes (CAT-8).
+    with django_assert_max_num_queries(14):
         cliente_admin.get(componente.get_absolute_url())
 
 

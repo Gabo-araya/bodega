@@ -76,6 +76,21 @@
   {% endif %}
 </section>
 
+{# CAT-8, D-044 #}
+<section aria-labelledby="titulo-equivalentes" class="mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 id="titulo-equivalentes" class="h4 mb-0">Equivalentes</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:equivalentes' componente.pk %}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Editar<span class="visually-hidden"> equivalentes</span></a>
+  </div>
+  {% if equivalentes %}
+  <ul class="list-unstyled mb-0">
+    {% for e in equivalentes %}<li>{% include 'inventario/parciales/equivalente.html' %}</li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-body-secondary mb-0">Ninguno marcado. Un equivalente (un clon, otra marca) cuenta al ver qué proyectos se pueden armar.</p>
+  {% endif %}
+</section>
+
 {% if componente.especificaciones.all %}
 <section aria-labelledby="titulo-especificaciones" class="mb-4">
   <h2 id="titulo-especificaciones" class="h4">Especificaciones</h2>

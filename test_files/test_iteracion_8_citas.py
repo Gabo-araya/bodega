@@ -99,5 +99,6 @@ def test_consultas_acotadas(cliente_admin, riego, django_assert_max_num_queries)
         e.componentes.add(riego['esp'])
     with django_assert_max_num_queries(8):
         cliente_admin.get(f'/proyectos/{riego["p"].pk}/objetivos/')
-    with django_assert_max_num_queries(14):
+    # Iteración 9: más las fotos de la bitácora (DOC-7) y los equivalentes (CAT-8).
+    with django_assert_max_num_queries(16):
         cliente_admin.get(riego['esp'].get_absolute_url())

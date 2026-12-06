@@ -4,12 +4,15 @@ from csp.decorators import csp_update
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
+from django.db.models.functions import Coalesce
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
 from archivos.formularios import FormularioAdjunto, FormularioSubida
 from archivos.models import Adjunto
+from archivos.revision import IMAGEN
 from archivos.servicios import crear_adjunto
 from archivos.subidas import excedidos
 
@@ -72,6 +75,17 @@ def contexto_adjuntos(adjuntos, url_agregar):
         'documentos': [a for a in adjuntos if not a.es_imagen],
         'url_agregar': url_agregar,
     }
+
+
+def galeria(filtro: Q):
+    """DOC-7, D-043: las imágenes que cumplen `filtro`, de la más reciente a la más antigua. La
+    fecha de una foto de bitácora es la de su entrada; la de las demás, cuándo se subió."""
+    return (
+        Adjunto.objects.filter(filtro, forma=IMAGEN)
+        .select_related('entrada__proyecto')
+        .annotate(fecha_foto=Coalesce('entrada__fecha', 'creado'))
+        .order_by('-fecha_foto', '-pk')
+    )
 
 
 def _pagina_formulario(request, formulario, titulo, dueno):

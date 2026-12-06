@@ -1,0 +1,3 @@
+{# CAT-8: un equivalente (`e`, inventario.equivalentes.Equivalente) con lo disponible y su nota. #}
+<a class="enlace-tactil" href="{{ e.componente.get_absolute_url }}">{{ e.componente.nombre }}</a>
+<span class="small text-body-secondary">· {{ e.componente.disponible }} disponible{{ e.componente.disponible|pluralize }}{% if not e.componente.activo %} · desactivado{% endif %}{% if e.nota %} · {{ e.nota }}{% endif %}</span>

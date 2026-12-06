@@ -264,6 +264,37 @@ class Enlace(ModeloBase):
         return self.titulo
 
 
+class Equivalencia(ModeloBase):
+    """CAT-8, D-044: dos componentes que se reemplazan entre sí (un clon y su original). Vale en
+    ambos sentidos y sin cadenas: A≈B y B≈C no hace A≈C. El par se guarda una vez, con el menor
+    `pk` primero (inventario.equivalentes lo ordena)."""
+
+    componente_a = models.ForeignKey(Componente, on_delete=models.CASCADE, related_name='+')
+    componente_b = models.ForeignKey(Componente, on_delete=models.CASCADE, related_name='+')
+    nota = models.CharField(
+        'nota', max_length=120, blank=True, help_text='Ej.: mismo pinout; solo a 3,3 V.'
+    )
+
+    class Meta:
+        verbose_name = 'equivalencia'
+        verbose_name_plural = 'equivalencias'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(componente_a__lt=models.F('componente_b')),
+                name='equivalencia_ordenada',
+                violation_error_message='Un componente no es equivalente de sí mismo.',
+            ),
+            models.UniqueConstraint(
+                fields=['componente_a', 'componente_b'],
+                name='equivalencia_unica',
+                violation_error_message='Ya están marcados como equivalentes.',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.componente_a} ≈ {self.componente_b}'
+
+
 class Existencia(ModeloBase):
     """Cuántas unidades de un componente hay en una ubicación y en qué estado (D-001)."""
 

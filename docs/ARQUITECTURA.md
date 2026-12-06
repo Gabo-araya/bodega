@@ -30,7 +30,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | App | Contenido |
 |---|---|
 | `core` | Configuración, rutas base, menú, login, `/salud/`, `ModeloBase`, `CampoURL`, `Etiqueta` (compartida, D-025), formularios comunes, formularios con filas (`filas.py`), formatos chilenos (`formatos/es/formats.py`: separador de miles `.`, porque Django no trae `es_CL`) |
-| `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces y existencias. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin |
+| `inventario` | Categorías, ubicaciones, componentes, especificaciones, enlaces, existencias y equivalentes. Los componentes se cargan en un formulario propio (D-016); categorías y ubicaciones, en el admin. `equivalentes.py` (CAT-8, D-044): `de(componente)`, `marcar()` y `quitar()`, en su propia página (`/inventario/<pk>/equivalentes/`) |
 | `archivos` | Adjuntos (D-005, D-017): `revision.py` revisa cada archivo por su contenido (Python puro, con Pillow), `servicios.crear_adjunto` es el único camino para guardar uno y `views.py` los entrega solo con sesión. `formularios.RevisaArchivo` revisa el campo `archivo` de cualquier formulario (la subida normal y la entrada rápida de bitácora) y explica si se cortó por tamaño. `subidas.LimiteDeTamano` corta un archivo excesivo mientras llega. El admin no sube archivos. **Para dar adjuntos a un dueño nuevo:** su clave foránea en `Adjunto`, su nombre en `archivos.models.DUENOS` (de ahí salen la restricción y `Adjunto.dueno`) y en `archivos.views.CON_DUENO`, `migas()` en el modelo dueño (y `url_adjuntos()` si sus adjuntos viven en otra página que su ficha, como la pestaña Archivos de un proyecto), una ruta que llame a `archivos.views.subir(request, proyecto=…)` y la parcial `archivos/parciales/adjuntos.html` en su ficha con `contexto_adjuntos()` |
 
 | `compras` | Tiendas, pedidos con sus líneas y la lista "por comprar" (D-019…D-021). Las tiendas se editan en el admin; el estado "recibido" solo lo pone `servicios.recibir()`: en una transacción y con el pedido bloqueado (`select_for_update`), suma a las existencias "nuevo" y anota lo recibido en cada línea, así que una segunda recepción no suma nada |
@@ -154,7 +154,8 @@ sequenceDiagram
 | `400`, `403`, `403_csrf`, `404`, `500` | Errores en español, sin detalles internos |
 | `parciales/campo.html`, `resumen_errores.html`, `mensajes.html` | Un campo con su error (también casillas), el resumen de errores (con enlaces a campos y a secciones de filas) y los mensajes |
 | `parciales/migas.html` | Ruta de navegación desde `migas` = [(texto, url)] (`Componente.migas()`) y `actual` |
-| `archivos/parciales/adjuntos.html`, `acciones.html` | "Fotos y documentos" en la ficha del dueño: galería de miniaturas (con su texto alternativo) y tabla de documentos, con descargar, editar y quitar |
+| `archivos/parciales/adjuntos.html`, `acciones.html` | "Fotos y documentos" en la ficha del dueño: galería de miniaturas (con su texto alternativo) y tabla de documentos, con descargar, editar y quitar. En la ficha del componente suma «Fotos de la bitácora» (`fotos_citadas`, D-043) |
+| `archivos/parciales/galeria.html` | Galería de solo lectura (DOC-7, D-043): miniaturas con su origen (el proyecto o la entrada, con enlace) y fecha, de `archivos.views.galeria(filtro)`. La usan la pestaña Galería del proyecto y la ficha del componente |
 | `archivos/formulario.html`, `quitar.html` | Subir o editar un adjunto (el campo acepta `image/*`: cámara o galería, D-018); confirmar antes de quitar |
 | `parciales/paginacion.html` | Paginación común: enlaces normales que HTMX acelera, conservando los filtros (`{% querystring %}`) |
 | `inventario/lista.html` y `inventario/parciales/` | La lista de inventario y sus fragmentos HTMX (`resultados`, `total`, `lista`) |
@@ -163,7 +164,7 @@ sequenceDiagram
 | `parciales/total.html`, `lista_htmx.html` | Total de una lista (`sustantivo`) y respuesta HTMX de una lista (`plantilla_resultados` + total fuera de banda). La usan inventario y pedidos |
 | `compras/lista.html`, `pedido.html`, `editar.html`, `recibir.html`, `parciales/resultados.html`, `parciales/lineas.html` | Pedidos: lista con filtros, ficha con totales y adjuntos, formulario, recepción. Un pedido recibido muestra sus líneas fijas, con lo que llegó y dónde se guardó (D-021) |
 | `proyectos/parciales/cabecera.html` | Cabecera de la ficha de un proyecto: migas, título, estado, Editar y las **pestañas como páginas propias** (PRY-7): `<nav>` con enlaces normales y `aria-current="page"` en la actual. `proyectos.views.PESTANAS` define cuáles hay; `_ficha()` arma el contexto común y, con `parcial=`, entrega solo un fragmento cuando HTMX lo pide |
-| `proyectos/proyecto.html`, `objetivos.html`, `materiales.html`, `archivos.html`, `editar.html`, `editar_filas.html` (objetivos y tareas, materiales), `instalar.html`, `lista.html` | Pestañas Resumen, Objetivos y tareas, Materiales y Archivos. `parciales/proyectos_de_componente.html` va en la ficha del componente (FAC-5) (reutiliza `archivos/parciales/adjuntos.html`), formulario y lista |
+| `proyectos/proyecto.html`, `objetivos.html`, `materiales.html`, `galeria.html` (D-043), `archivos.html`, `editar.html`, `editar_filas.html` (objetivos y tareas, materiales), `instalar.html`, `lista.html` | Pestañas Resumen, Objetivos y tareas, Materiales, Galería y Archivos. `parciales/proyectos_de_componente.html` va en la ficha del componente (FAC-5) (reutiliza `archivos/parciales/adjuntos.html`), formulario y lista |
 | `compras/por_comprar.html`, `anotar_por_comprar.html` | Lista "por comprar" (casillas con `form="armar"` para no anidar formularios) y el formulario para anotar desde la ficha |
 | `compras/parciales/compras_de_componente.html` | "Compras" en la ficha del componente (COM-5): pedido, cantidad, precio y enlace para volver a comprar |
 | `proyectos/articulo.html`, `articulo/cuerpo.html`, `articulo/documento.html` y `articulo/articulo.css` | Vista previa del artículo. `cuerpo.html` es el artículo en sí, con los niveles de título como parámetro (`n`): la misma plantilla sirve para la vista previa y para el HTML exportado (`documento.html`, con `articulo.css`: lo mínimo para leerlo por sí solo). El Markdown lo arma `proyectos.articulo.markdown()` en Python; los títulos del texto se corren con `core.textos.correr_titulos_markdown` (sin tocar los bloques de código). Lo arma `proyectos/articulo.py` (`consulta()` y `armar()`): qué entra (solo lo publicable, nunca precios ni tiendas) está escrito en su docstring |
@@ -239,6 +240,7 @@ erDiagram
     Proyecto ||--o{ Material : "necesita"
     Componente ||--o{ Material : "se usa en"
     Componente ||--o{ AjusteInventario : "cambia"
+    Componente ||--o{ Equivalencia : "equivale (par)"
     Material |o--o{ AjusteInventario : "instalación"
     Proyecto ||--o{ EntradaBitacora : "registra"
     EntradaBitacora ||--o{ Adjunto : "tiene"
@@ -250,6 +252,7 @@ erDiagram
 | `Componente` | Ficha de catálogo; `activo` para desactivar sin borrar; `cantidad_minima` opcional (INV-7); `etiquetas` (CAT-4, D-038). `Componente.objects.activos()` y `.con_cantidades()` (anota `total`, `en_buen_estado`, `asignado` y `disponible`) |
 | `Especificacion` | Nombre, valor y unidad; se borra con su componente |
 | `Enlace` | Título y `CampoURL`; se borra con su componente |
+| `Equivalencia` | Un par de componentes que se reemplazan entre sí, con nota (CAT-8, D-044). Se guarda una vez, con el menor `pk` en `componente_a` (restricción en la base) y único; sin cadenas. Se borra con cualquiera de los dos |
 | `Existencia` | Componente, ubicación, estado (nuevo, usado, dañado, para repuesto) y cantidad. Única por componente + ubicación + estado |
 | `Adjunto` | Título, tipo (foto, diagrama, datasheet, comprobante, captura…), texto alternativo, publicable, archivo y miniatura. `forma` (imagen, PDF o solo descarga), extensión, tipo MIME y tamaño los decide la revisión, no el usuario. Su dueño es un componente, un pedido, un proyecto o una entrada de bitácora, solo uno (`archivos.models.DUENOS`; la restricción se arma desde esa lista) (restricción `adjunto_con_un_solo_dueno`, D-005). Al borrarlo se borran sus archivos, solo si la transacción se confirma |
 

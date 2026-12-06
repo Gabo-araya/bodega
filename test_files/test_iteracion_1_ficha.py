@@ -145,7 +145,8 @@ def test_el_admin_ofrece_ver_en_el_sitio(cliente_admin, componente):
 
 
 def test_ficha_con_consultas_acotadas(cliente_admin, componente, django_assert_max_num_queries):
-    with django_assert_max_num_queries(12):
+    # Desde la iteración 9, también las fotos de la bitácora (DOC-7) y los equivalentes (CAT-8).
+    with django_assert_max_num_queries(14):
         cliente_admin.get(componente.get_absolute_url())
 
 

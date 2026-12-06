@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-041) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-045) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -369,6 +369,10 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-039 | Costo de un proyecto con la última compra, todo incluido, por semestre y sin inflación |
 | D-040 | Citas en la bitácora con casillas, con enlaces de ida y vuelta |
 | D-041 | Diagramas Mermaid dibujados en un marco aparte, el único con estilos en línea |
+| D-042 | Sin etiquetas con código QR |
+| D-043 | Galería: pestaña en el proyecto, con la bitácora; en el componente, con las entradas que lo citan |
+| D-044 | Equivalentes por pares, en ambos sentidos y sin cadenas; cuentan en la factibilidad, con aviso |
+| D-045 | Duplicar un proyecto sin bitácora ni archivos, y proyectos relacionados con nota libre |
 
 ---
 
@@ -385,7 +389,8 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **6** ✔ | Exportación al blog con vista previa y resaltado de código (D-029, D-030, D-034) | BLG-1…4, BIT-6 |
 | **7** ✔ | Temas claro y oscuro con paletas del usuario (D-034); encontrar: búsqueda global sin tildes, inicio, menú plegable en el celular y exportación del inventario en CSV (D-029, D-033, D-035) | UI-2, BUS-1…3, INV-8, SEG-5 |
 | **8** ✔ | Mantener el inventario al día y completar: ajustes a mano (D-037), filtro de factibilidad, etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid. Sin respaldos automáticos, desmontar ni calificar compras (D-036) | INV-5, FAC-2, CAT-4, PRY-6, BIT-4, DOC-4 |
-| Después | Lo deseable: QR, equivalentes, alertas de stock | D |
+| **9** | Ver y reutilizar: galería, equivalentes en la factibilidad, duplicar y relacionar proyectos, costo unitario efectivo a la vista. Sin QR (D-042) | DOC-7, CAT-8, FAC-4, PRY-9, PRY-10, COM-8 |
+| Después | Lo deseable: alertas de stock | D |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
@@ -415,6 +420,7 @@ Al 2026-12-05, tras la iteración 8. Los que no aparecen están **pendientes**; 
 | CAT-2 | Hecho | 1 | Con 85 categorías iniciales |
 | CAT-3 | Hecho | 1 | |
 | CAT-4 | Hecho | 8 | Las mismas etiquetas de los proyectos (D-038): ficha, lista, filtro, CSV y búsqueda global |
+| CAT-8 | Hecho | 9 | Pares en ambos sentidos y sin cadenas, con nota, desde su propia página (D-044) |
 | CAT-5 | Hecho | 2 | Sección "Fotos y documentos" en la ficha |
 | CAT-6 | Hecho | 1 | |
 | CAT-7 | Hecho | 1 | Un campo de notas en Markdown |
@@ -462,6 +468,7 @@ Al 2026-12-05, tras la iteración 8. Los que no aparecen están **pendientes**; 
 | DOC-2 | Hecho | 2 | Más `.svg` y `.kicad_*`; 50 MB (`ADJUNTOS_TAMANO_MAXIMO`, D-017) |
 | DOC-3 | Hecho | 2 | Además, máximo 4096 px |
 | DOC-4 | Hecho | 8 | En un marco aparte con su propia CSP; sin JavaScript se ve el código (D-041) |
+| DOC-7 | Hecho | 9 | Pestaña Galería en el proyecto, con las fotos de la bitácora; en el componente, las de las entradas que lo citan (D-043) |
 | DOC-5 | Hecho | 2 | |
 | DOC-6 | Hecho | 2 | También el código y los archivos de Fritzing y KiCad |
 | BUS-1 | Hecho | 7 | `/buscar/`, sin tildes (D-033): componentes, proyectos, bitácora, pedidos y también títulos de archivos |
@@ -471,4 +478,5 @@ Al 2026-12-05, tras la iteración 8. Los que no aparecen están **pendientes**; 
 | SEG-5 | Hecho | 4, 7 | `core/csv_excel.py`, en la lista de compras y el inventario |
 | PRY-8 | Descartado | 8 | Los proyectos no se desmontan (D-036) |
 | COM-6 | Descartado | 8 | D-036 |
+| INV-9 | Descartado | 9 | D-042 |
 | COM-8 | Parcial | 8 | Se calcula para el costo de un proyecto (D-039), con envío e impuestos repartidos según lo pagado; no se muestra en el pedido ni en la ficha |

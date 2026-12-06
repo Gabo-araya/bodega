@@ -6,7 +6,7 @@ La ficha va en pestañas, cada una su página.
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -54,6 +54,7 @@ PESTANAS = [
     ('Objetivos y tareas', 'proyectos:objetivos'),
     ('Materiales', 'proyectos:materiales'),
     ('Bitácora', 'proyectos:bitacora'),
+    ('Galería', 'proyectos:galeria'),  # DOC-7, D-043
     ('Archivos', 'proyectos:archivos'),
     ('Artículo', 'proyectos:articulo'),
 ]
@@ -428,6 +429,18 @@ def archivos_proyecto(request, pk):
         adjuntos=lambda p: archivos.contexto_adjuntos(
             p.adjuntos.all(), reverse('proyectos:agregar_adjunto', args=[p.pk])
         ),
+    )
+
+
+@require_GET
+def galeria(request, pk):
+    """Pestaña Galería (DOC-7, D-043): las fotos del proyecto y de las entradas de su bitácora."""
+    return _ficha(
+        request,
+        pk,
+        'Galería',
+        'proyectos/galeria.html',
+        imagenes=lambda p: list(archivos.galeria(Q(proyecto=p) | Q(entrada__proyecto=p))),
     )
 
 

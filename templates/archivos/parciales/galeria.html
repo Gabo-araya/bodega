@@ -1,0 +1,21 @@
+{% comment %}
+DOC-7, D-043: una galería de `imagenes` (archivos.views.galeria). Cada una dice de dónde viene;
+`con_proyecto`: también el proyecto de la entrada (en la ficha de un componente).
+La miniatura lleva a la imagen completa.
+{% endcomment %}
+<ul class="list-unstyled row g-3 mb-3">
+  {% for a in imagenes %}
+  <li class="col-6 col-md-4 col-lg-3">
+    <figure class="mb-0">
+      <a href="{{ a.get_absolute_url }}"><img class="adjunto-miniatura rounded border" src="{{ a.url_miniatura }}" alt="{{ a.texto_alternativo }}" loading="lazy"></a>
+      <figcaption class="small mt-1">
+        {{ a.titulo }}
+        <span class="d-block text-body-secondary">
+          {% if a.entrada %}<a href="{{ a.entrada.get_absolute_url }}">{{ a.entrada }}</a>{% if con_proyecto %} · {{ a.entrada.proyecto.nombre }}{% endif %}{% else %}Del proyecto{% endif %}
+          · <time datetime="{{ a.fecha_foto|date:'c' }}">{{ a.fecha_foto|date:'j \d\e F \d\e Y' }}</time>
+        </span>
+      </figcaption>
+    </figure>
+  </li>
+  {% endfor %}
+</ul>

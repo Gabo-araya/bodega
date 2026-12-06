@@ -27,6 +27,7 @@ urlpatterns = [
         views.agregar_adjunto_entrada,
         name='agregar_adjunto_entrada',
     ),
+    path('<int:pk>/galeria/', views.galeria, name='galeria'),
     path('<int:pk>/archivos/', views.archivos_proyecto, name='archivos'),
     path('<int:pk>/articulo/', views.articulo, name='articulo'),
     path('<int:pk>/articulo/exportar/', views.exportar_articulo, name='exportar_articulo'),
