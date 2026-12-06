@@ -80,7 +80,8 @@ def test_limite_por_grupo():
 
 def test_pagina(cliente_admin, datos):
     html = cliente_admin.get('/buscar/', {'q': 'relé'}).content.decode()
-    assert 'aria-current="page"' in html and 'href="/buscar/"' in html  # En el menú
+    # Desde la iteración 11, la búsqueda es un cuadro en la cabecera (D-052), con lo buscado.
+    assert 'id="buscar-cabecera" name="q"' in html and 'action="/buscar/"' in html
     assert 'value="relé"' in html and 'autofocus' not in html
     assert f'href="{datos["rele"].get_absolute_url()}"' in html
     assert '4 resultados' in html

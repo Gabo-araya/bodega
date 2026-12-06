@@ -282,3 +282,55 @@ main:focus {
   background-color: transparent;
   cursor: default;
 }
+
+/* Cabecera (D-052): la búsqueda ocupa su propia línea en el celular y se ajusta en pantallas
+   anchas; «Nuevo» se despliega bajo su botón. */
+.buscador-cabecera {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .buscador-cabecera {
+    width: 14rem;
+    margin-left: auto;
+  }
+}
+
+.desplegable {
+  position: relative;
+}
+
+.desplegable > summary {
+  list-style: none;
+}
+
+.desplegable > summary::-webkit-details-marker {
+  display: none;
+}
+
+.desplegable-menu {
+  position: absolute;
+  z-index: 1010;
+  inset-inline-end: 0;
+  min-width: 12rem;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem 0;
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  box-shadow: var(--bs-box-shadow);
+}
+
+.desplegable-menu a {
+  display: block;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+.desplegable-menu a:hover,
+.desplegable-menu a:focus-visible {
+  color: var(--bs-body-bg);
+  background-color: var(--bs-primary);
+}

@@ -88,7 +88,6 @@ def test_pagina(cliente_admin, taller):
         'href="/inventario/?stock=pocos"',
         'href="/pedidos/?estado=pendientes"',
         'href="/proyectos/?estado=en_curso"',
-        'Descargar la base (SQLite)',
     ):
         assert esperado in html, esperado
 
@@ -106,7 +105,7 @@ def test_consultas_acotadas(cliente_admin, taller, django_assert_max_num_queries
 
 def test_menu_plegable_en_el_celular(cliente_admin):
     html = cliente_admin.get('/bitacora/').content.decode()
-    assert '<details class="menu-movil d-md-none w-100">' in html
+    assert '<details class="menu-movil d-md-none w-100 order-3">' in html
     assert 'Menú: Bitácora' in html
     assert html.count('aria-label="Menú principal"') == 2  # Uno se oculta según el ancho
 

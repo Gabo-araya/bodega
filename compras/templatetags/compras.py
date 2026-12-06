@@ -1,10 +1,10 @@
-"""Filtros de plantilla para montos y estados de pedidos."""
+"""Filtros de plantilla para montos y estados de pedidos, y las pestañas de Inventario."""
 
 from django import template
 from django.template.defaultfilters import floatformat
 
 from compras.costos import pesos, precio_efectivo
-from compras.models import EstadoPedido, Moneda
+from compras.models import ESTADOS_POR_RECIBIR, EstadoPedido, Moneda, Pedido, PorComprar
 
 register = template.Library()
 
@@ -52,3 +52,13 @@ def nombre_moneda(moneda):
 @register.filter
 def clase_estado(estado):
     return CLASES_ESTADO.get(estado, 'text-bg-secondary')
+
+
+@register.inclusion_tag('inventario/parciales/pestanas.html')
+def pestanas_inventario(actual):
+    """D-052: Componentes · Por comprar · Pedidos, con lo pendiente contado (dos consultas)."""
+    return {
+        'actual': actual,
+        'por_comprar': PorComprar.objects.count(),
+        'por_recibir': Pedido.objects.filter(estado__in=ESTADOS_POR_RECIBIR).count(),
+    }

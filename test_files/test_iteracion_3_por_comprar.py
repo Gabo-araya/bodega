@@ -50,9 +50,9 @@ def compra_anterior(componentes):
 def test_en_el_menu(cliente_admin):
     html = cliente_admin.get('/por-comprar/').content.decode()
     assert 'href="/por-comprar/"' in html
-    # En el menú (dos veces: ancho y celular, D-035), solo "Por comprar" (no "Pedidos"); además,
-    # la pestaña "Anotados" (iteración 4).
-    assert html.count('aria-current="page"') == 3
+    # En el menú (dos veces: ancho y celular, D-035), «Inventario» (D-052); además, las pestañas
+    # «Por comprar» de Inventario (D-052) y «Anotados» (iteración 4).
+    assert html.count('aria-current="page"') == 4
     assert 'aria-current="page">Anotados</a>' in html
 
 

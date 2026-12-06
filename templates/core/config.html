@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block titulo %}Config{% endblock %}
+{% block contenido %}
+{# D-052: lo que se configura una vez. #}
+<h1 class="h3 mb-3"><i class="bi bi-gear" aria-hidden="true"></i> Config</h1>
+
+<div class="row g-3">
+  <section class="col-md-6 col-lg-4" aria-labelledby="titulo-tema">
+    <div class="card card-body h-100">
+      <h2 id="titulo-tema" class="h5"><i class="bi bi-circle-half" aria-hidden="true"></i> Tema</h2>
+      {# tema.js muestra las opciones y marca la elegida; sin JavaScript no pueden funcionar. #}
+      <fieldset data-tema-opciones hidden>
+        <legend class="small text-body-secondary mb-2">Se guarda en este navegador.</legend>
+        {% for valor, nombre in temas %}
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="tema" id="tema-{{ valor }}" value="{{ valor }}">
+          <label class="form-check-label" for="tema-{{ valor }}">{{ nombre }}</label>
+        </div>
+        {% endfor %}
+      </fieldset>
+      <noscript><p class="small mb-0">Sin JavaScript se usa el del sistema.</p></noscript>
+    </div>
+  </section>
+
+  <section class="col-md-6 col-lg-4" aria-labelledby="titulo-catalogo">
+    <div class="card card-body h-100">
+      <h2 id="titulo-catalogo" class="h5"><i class="bi bi-diagram-3" aria-hidden="true"></i> Catálogo</h2>
+      <ul class="list-unstyled mb-0">
+        <li class="mb-2"><a class="enlace-tactil" href="{% url 'admin:inventario_categoria_changelist' %}">Categorías</a></li>
+        <li class="mb-2"><a class="enlace-tactil" href="{% url 'admin:inventario_ubicacion_changelist' %}">Ubicaciones</a></li>
+        <li><a class="enlace-tactil" href="{% url 'admin:compras_tienda_changelist' %}">Tiendas</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="col-md-6 col-lg-4" aria-labelledby="titulo-descargar">
+    <div class="card card-body h-100">
+      <h2 id="titulo-descargar" class="h5"><i class="bi bi-database" aria-hidden="true"></i> Descargar la base</h2>
+      <p class="small text-body-secondary">Un archivo SQLite con el inventario, los pedidos, los proyectos y la información de los adjuntos, para abrirlo en DB Browser for SQLite, Python o Excel. No trae usuarios, contraseñas, sesiones ni auditoría, ni los archivos adjuntos. No es un respaldo para restaurar Bodega.</p>
+      <form method="post" action="{% url 'descargar_base' %}" class="mt-auto">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-database-down" aria-hidden="true"></i> Descargar la base (SQLite)</button>
+      </form>
+    </div>
+  </section>
+
+  {% if user.is_staff %}
+  <section class="col-md-6 col-lg-4" aria-labelledby="titulo-admin">
+    <div class="card card-body h-100">
+      <h2 id="titulo-admin" class="h5"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</h2>
+      <p class="small text-body-secondary">Usuarios, grupos y todo lo que no tiene una página propia en Bodega.</p>
+      <p class="mb-0"><a class="enlace-tactil" href="{% url 'admin:index' %}">Ir al admin</a></p>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

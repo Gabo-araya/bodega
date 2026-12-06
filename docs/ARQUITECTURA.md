@@ -43,7 +43,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 |---|---|
 | `settings.py` | Toda la configuración. Los secretos salen de `.env`; si falta algo, gana la opción segura |
 | `urls.py` | `/`, `/entrar/`, `/salir/`, `/salud/`, `/admin/` y las rutas provisionales del menú |
-| `menu.py` | Única definición del menú: una `dataclass` `Seccion` por sección. Una sección con `iteracion` es provisional y muestra en qué iteración llega (desde la iteración 4 no queda ninguna; el mecanismo sigue para las que vengan). Con siete secciones, `bodega.css` achica el relleno de los enlaces para que el menú quepa en una línea a 1280 px |
+| `menu.py` | Única definición del menú: una `dataclass` `Seccion` por sección. Una sección con `iteracion` es provisional y muestra en qué iteración llega (desde la iteración 4 no queda ninguna; el mecanismo sigue para las que vengan). Desde la iteración 11 (D-052): Inventario (también marcada en «Por comprar» y Pedidos, por sus `prefijos`), Proyectos, Bitácora y Config. La búsqueda, «+ Nuevo» y Salir van en la cabecera (`base.html`) |
 | `context_processors.py` | Entrega el menú a `base.html`, con la sección actual marcada |
 | `views.py` | Inicio, sección provisional, `/salud/` y la redirección del login del admin |
 | `models.py` | `ModeloBase` abstracto (`creado`, `modificado`), `CampoURL` (solo `http`/`https`; completa `https://`) y `Etiqueta` (única sin distinguir mayúsculas) |
@@ -87,6 +87,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/inventario/<id>/documentos/` | `inventario.views.documentos`: usar un documento de otro componente (DOC-8, D-046) | Con sesión | GET, POST |
 | `/inventario/<id>/documentos/<id del adjunto>/soltar/` | `inventario.views.soltar_documento`: dejar de usarlo; el documento sigue en su dueño | Con sesión | POST |
 | `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente`; con `?desde=<id>`, el nuevo parte como copia de otro (D-051, `inventario/clonar.py`) | Con sesión | GET, POST |
+| `/config/` | `core.views.config` (D-052): el tema, enlaces a categorías, ubicaciones y tiendas, descargar la base y el admin (solo para el personal) | Con sesión | GET |
 | `/descargar-base/` | `core.views.descargar_base` → `core.exportar_sqlite.exportar` (D-027): la base en SQLite, solo datos | Con sesión | POST |
 | `/proyectos/<id>/materiales/` (costo) | La pestaña Materiales suma el costo estimado (PRY-6, D-039, `proyectos/costos.py`, sobre `compras/costos.py`); el Resumen muestra su total |
 | `/proyectos/` | `proyectos.views.lista` (búsqueda, estado, etiqueta y «con lo disponible», FAC-2; cada fila dice cuánto falta; HTMX) | Con sesión | GET |
@@ -182,7 +183,8 @@ sequenceDiagram
 - `static/css/paleta.css`: las paletas de los temas claro y oscuro (D-034), con variables de Bootstrap; se carga antes de `bodega.css`. El claro vale también sin JavaScript (`:root:not([data-bs-theme=dark])`).
 - `static/css/codigo.css`: los colores del código, generado por `core.textos.css_del_codigo()`.
 - `static/css/bodega.css`: estilos propios, incluidos los ajustes de contraste de Bootstrap.
-- `static/js/tema.js`: tema claro, oscuro o automático, guardado en `localStorage`.
+- `static/js/tema.js`: tema claro, oscuro o automático, guardado en `localStorage`; desde la iteración 11 se elige en Config, con tres opciones que el script muestra (D-052).
+- `static/js/desplegables.js` (D-052): los `<details data-desplegable>` (como «+ Nuevo») se cierran con Escape, devolviendo el foco, o con un clic fuera.
 - `static/js/listas.js`: después de un cambio de página con HTMX, el foco va al elemento que indica `data-enfocar` (el título "Resultados").
 - `static/js/soltar_archivo.js` (D-049): un `<input type="file" data-soltar>`, si es el único de la página, recibe el archivo que se suelta en cualquier parte de ella; si `data-soltar` nombra el campo del título y este está vacío, lo llena con el nombre del archivo sin su extensión. Lo usan la subida de adjuntos y la entrada rápida de la bitácora.
 - `static/js/buscador.js` (D-050): cada `<select data-buscable>` (`core.formularios.buscable()`) se cambia por un cuadro que filtra sus opciones al escribir, sin tildes, con el patrón «combobox» de ARIA 1.2; el `<select>` oculto es lo que se envía. Lo usan la categoría y la ubicación del componente, el componente de líneas de pedido y materiales, y la ubicación al recibir.

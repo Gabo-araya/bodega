@@ -82,6 +82,7 @@ MODOS = (
 PAGINAS_SIN_SESION = (('entrar', '/entrar/'), ('404-sin-sesion', '/no-existe/'))
 PAGINAS_CON_SESION = (
     ('inicio', '/'),
+    ('config', '/config/'),  # D-052
     ('inventario', '/inventario/'),
     ('proyectos', '/proyectos/'),
     ('proyectos-falta-poco', '/proyectos/?armar=poco'),
@@ -851,19 +852,29 @@ def revisar_teclado_y_tema(page, revisor, modo):
     # de tema); el siguiente Tab lo esconde.
     page.keyboard.press('Tab')
 
-    boton = page.locator('[data-tema-boton]')
-    esperados = [('claro', 'light'), ('oscuro', 'dark'), ('automático', None)]
-    for texto, tema in esperados:
-        boton.click()
-        actual = page.locator('[data-tema-nombre]').text_content()
+    # D-052: el tema se elige en Config, y se conserva al recargar.
+    page.goto(f'{URL}/config/')
+    for valor, tema in [('light', 'light'), ('dark', 'dark'), ('auto', None)]:
+        page.check(f'#tema-{valor}')
         aplicado = page.evaluate('document.documentElement.dataset.bsTheme')
-        if actual != texto or (tema and aplicado != tema):
-            revisor.anotar(
-                modo, 'inicio', 'tema', f'esperaba {texto}/{tema}, hay {actual}/{aplicado}'
-            )
+        if tema and aplicado != tema:
+            revisor.anotar(modo, 'config', 'tema', f'esperaba {tema}, hay {aplicado}')
+    page.check('#tema-dark')
     page.reload()
-    if page.locator('[data-tema-nombre]').text_content() != 'automático':
-        revisor.anotar(modo, 'inicio', 'tema', 'el tema elegido no se conserva al recargar')
+    if not page.is_checked('#tema-dark') or (
+        page.evaluate('document.documentElement.dataset.bsTheme') != 'dark'
+    ):
+        revisor.anotar(modo, 'config', 'tema', 'el tema elegido no se conserva al recargar')
+    page.check('#tema-auto')
+
+    # «+ Nuevo» se abre y se cierra con Escape, y el foco vuelve a su botón (D-052).
+    if page.locator('.desplegable > summary').is_visible():
+        page.click('.desplegable > summary')
+        if not page.locator('.desplegable-menu').is_visible():
+            revisor.anotar(modo, 'cabecera', 'funcional', '«Nuevo» no se despliega')
+        page.keyboard.press('Escape')
+        if page.locator('.desplegable-menu').is_visible():
+            revisor.anotar(modo, 'cabecera', 'funcional', '«Nuevo» no se cierra con Escape')
 
 
 def revisar_sin_javascript(navegador, revisor, clave, carpeta):
@@ -875,8 +886,12 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
         revisor.anotar(
             'sin-js', 'entrar', 'funcional', f'sin JavaScript no se puede entrar: {page.url}'
         )
-    if page.locator('[data-tema-boton]').is_visible():
-        revisor.anotar('sin-js', 'inicio', 'funcional', 'el botón de tema aparece sin JavaScript')
+    page.goto(f'{URL}/config/')
+    if page.locator('[data-tema-opciones]').is_visible():
+        revisor.anotar(
+            'sin-js', 'config', 'funcional', 'las opciones de tema aparecen sin JavaScript'
+        )
+    page.goto(f'{URL}/')
     page.click('nav[aria-label="Menú principal"] >> text=Inventario')
     if not page.url.endswith('/inventario/'):
         revisor.anotar('sin-js', 'menu', 'funcional', 'el menú no navega sin JavaScript')
@@ -919,8 +934,9 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
     if 'Salieron de «por comprar»: 2.' not in page.content():
         revisor.anotar('sin-js', 'por-comprar', 'funcional', 'no se pudo armar un pedido')
 
-    # Descargar la base en SQLite (D-027): un archivo válido, con datos y sin usuarios.
-    page.goto(f'{URL}/')
+    # Descargar la base en SQLite (D-027), desde Config (D-052): un archivo válido, con datos y
+    # sin usuarios.
+    page.goto(f'{URL}/config/')
     with page.expect_download() as descarga:
         page.click('button:has-text("Descargar la base (SQLite)")')
     ruta = descarga.value.path()

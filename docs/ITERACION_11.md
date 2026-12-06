@@ -1,0 +1,64 @@
+# Iteración 11 — Ordenar la casa
+
+| | |
+|---|---|
+| **Estado** | En curso desde el 2026-12-06 |
+| **Decisiones** | D-052, D-053, D-054, D-055, D-056, D-057, D-058 |
+
+## Objetivo
+
+Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la búsqueda siempre a la vista; categorías, ubicaciones y tiendas editables sin el admin; ordenar arrastrando; crear una categoría o una ubicación sin salir del formulario; y reconocer cada componente por su foto en el inventario.
+
+## Pedido y evaluación
+
+| N° | Pedido | Qué había | Dificultad |
+|---|---|---|---|
+| P1 | Menú: sin «Inicio» (el logo lleva ahí), «Por comprar» y «Pedidos» dentro de Inventario, la búsqueda en la cabecera, una sección «Config» con el tema y el enlace al admin | Ocho secciones en el menú, el botón de tema en la cabecera | Media |
+| P2 | El resaltado del tema oscuro, naranjo en vez de rosado | Salmón (D-034) | Baja: ajustar la paleta y su contraste |
+| P3 | Categorías y ubicaciones editables en Config; quitar solo lo vacío | Solo en el admin (D-016) | Media: dos árboles |
+| P4 | Ordenar arrastrando, en todos lados fuera del admin | Un número de orden | Media: biblioteca, teclado y formularios de filas |
+| P5 | Crear una categoría o una ubicación al vuelo, en una ventana, y recargar la lista con HTMX | Nada | Media |
+| P6 | Una miniatura de la foto de cada componente en el inventario, y elegir cuál si hay varias | Nada | Baja |
+| P7 | «Publicable» marcado al subir una imagen (pedido durante el paso 1) | Desmarcado | Baja |
+
+## Decisiones del usuario
+
+1. **Navegación** (P1 y las mejoras propuestas, aceptadas): el menú queda en Inventario, Proyectos, Bitácora y Config; la búsqueda, como un cuadro en la cabecera (también en el celular, sobre el menú); «+ Nuevo» en la cabecera; Salir visible, solo con su ícono. Inventario tiene pestañas «Componentes · Por comprar · Pedidos», con lo pendiente contado. Config es una página con Categorías, Ubicaciones, Tiendas, Tema, Descargar la base y Admin → D-052.
+2. **Naranjo en el oscuro:** a criterio, con contraste AA → D-053.
+3. **Categorías, ubicaciones y tiendas** en Config; arrastrar solo ordena entre hermanas, y el padre se cambia con «Mover a…»; solo se quita lo vacío → D-054.
+4. **Ordenar arrastrando** con SortableJS (en `static/vendor/`, verificado), con botones «subir» y «bajar» como alternativa sin arrastrar (WCAG 2.5.7). En los árboles se guarda al soltar; en objetivos, tareas y especificaciones, al guardar el formulario → D-055.
+5. **Crear al vuelo** solo categorías y ubicaciones, no componentes → D-056.
+6. **Foto representativa:** la miniatura de la foto elegida, o de la primera si no se eligió → D-057.
+7. **Publicable por defecto** al subir, también la foto de la entrada rápida; va con el paso 1 → D-058.
+
+## Diseño
+
+- **Cabecera (D-052):** logo (al inicio), menú, cuadro de búsqueda (GET a `/buscar/`, con su etiqueta), «+ Nuevo» (un `<details>`: componente, pedido, proyecto) y Salir (ícono, con nombre para el lector de pantalla). En el celular, el cuadro de búsqueda va siempre a la vista, sobre el botón «Menú».
+- **Config (D-052):** `/config/`, con el tema (tres opciones: automático, claro, oscuro; sin JavaScript no se muestran), enlaces a Categorías, Ubicaciones y Tiendas, Descargar la base (que deja el inicio) y Admin (solo para el personal).
+- **Inventario (D-052):** las pestañas aparecen en el inventario, en «Por comprar» (que conserva sus pestañas Anotados · Lista de compras) y en Pedidos; el menú marca Inventario en las tres.
+- **Paleta (D-053):** en el oscuro, el naranjo reemplaza al salmón en el menú, las pestañas, los botones principales y los enlaces, en un tono que llegue a 4,5:1.
+- **Árboles (D-054, D-055, D-056):** una página por árbol con sus nodos anidados, cuántos componentes tiene cada uno, y agregar, renombrar, mover, ordenar y quitar. El formulario del componente ofrece «Nueva categoría» y «Nueva ubicación» en un `<dialog>` cargado con HTMX.
+- **Foto (D-057):** `Componente.foto`, una de sus imágenes, elegida en su formulario como la portada de un proyecto (D-023); la lista del inventario muestra la miniatura.
+
+## Plan por pasos
+
+| Paso | Contenido | Estado |
+|---|---|---|
+| 1 | Navegación: menú, cabecera, Config y pestañas del inventario (D-052); «publicable» al subir (D-058) | Hecho |
+| 2 | Naranjo en el tema oscuro (D-053) | Pendiente |
+| 3 | Categorías, ubicaciones y tiendas en Config (D-054) | Pendiente |
+| 4 | Ordenar arrastrando (D-055) | Pendiente |
+| 5 | Crear categorías y ubicaciones al vuelo (D-056) | Pendiente |
+| 6 | Foto representativa en el inventario (D-057) | Pendiente |
+| 7 | Revisión en navegador, documentación y cierre | Pendiente |
+
+## Resultado de cada paso
+
+### Paso 1 — Navegación
+
+- **Archivos:** `core/menu.py` (cuatro secciones; cada una con sus `prefijos`), `core/views.py` y `core/urls.py` (`config`), `templates/core/config.html` (nueva), `templates/base.html` (cabecera), `templates/core/inicio.html` (sin «Descargar la base»), `compras/templatetags/compras.py` (`pestanas_inventario`), `templates/inventario/parciales/pestanas.html` (nueva) y las listas del inventario, «Por comprar», la lista de compras y Pedidos; `static/js/tema.js` (opciones en Config), `static/js/desplegables.js` (nuevo), `static/css/bodega.css`, `templates/base_comun.html`; `archivos/formularios.py` y `proyectos/formularios.py` (D-058); `test_files/test_iteracion_11_navegacion.py`; seis tests de iteraciones anteriores siguen al menú nuevo (el menú, «Por comprar», la búsqueda, el inicio, la descarga de la base y el menú del celular); `test_files/revision_navegador.py` (Config; el tema se prueba en Config; «+ Nuevo» se abre y se cierra con Escape; la base se descarga desde Config).
+- **Qué hace:** el menú es Inventario, Proyectos, Bitácora y Config; el logo lleva al inicio. La cabecera tiene el cuadro de búsqueda (en el celular, siempre a la vista, sobre «Menú»), «+ Nuevo» (componente, pedido, proyecto) y Salir, solo con su ícono. Inventario muestra las pestañas «Componentes · Por comprar · Pedidos», con lo anotado y lo que falta recibir contados, y el menú marca Inventario en las tres. Config tiene el tema (automático, claro u oscuro), los enlaces a categorías, ubicaciones y tiendas (por ahora en el admin; el paso 3 les da páginas propias), descargar la base (que dejó el inicio) y el admin, solo para el personal.
+- **Publicable (D-058):** «Agregar archivo» llega con «Publicable» marcado, y la foto de la entrada rápida se guarda publicable.
+- **Accesibilidad:** la búsqueda tiene su etiqueta; Salir y el logo dicen qué hacen al lector de pantalla; «+ Nuevo» es un `<details>` que funciona sin JavaScript y, con él, se cierra con Escape devolviendo el foco. Los contadores dicen qué cuentan.
+- **Revisión en navegador:** 255 páginas, 0 problemas; capturas revisadas (Pedidos con sus pestañas en claro, el inventario en el celular, Config en oscuro).
+- **Tests:** 673 pasan (12 nuevos; las secciones del menú pasan de ocho a cuatro, y con ellas sus tests por sección); `ruff` limpio; `check --deploy` sin avisos.

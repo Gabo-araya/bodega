@@ -70,13 +70,5 @@
     <a class="small" href="{% url 'inventario:lista' %}?stock=pocos">{% if bajo_minimo.hay_mas %}Ver todos los que están bajo su mínimo{% else %}Ver en el inventario{% endif %}</a>
   </section>
 
-  <section class="col-lg-6" aria-labelledby="titulo-descargar">
-    <h2 id="titulo-descargar" class="h5"><i class="bi bi-database" aria-hidden="true"></i> Descargar la base</h2>
-    <p class="small text-body-secondary">Un archivo SQLite con el inventario, los pedidos, los proyectos y la información de los adjuntos, para abrirlo en DB Browser for SQLite, Python o Excel. No trae usuarios, contraseñas, sesiones ni auditoría, ni los archivos adjuntos. No es un respaldo para restaurar Bodega.</p>
-    <form method="post" action="{% url 'descargar_base' %}">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-database-down" aria-hidden="true"></i> Descargar la base (SQLite)</button>
-    </form>
-  </section>
 </div>
 {% endblock %}

@@ -2,6 +2,7 @@
 {% load compras %}
 {% block titulo %}Lista de compras{% endblock %}
 {% block contenido %}
+{% pestanas_inventario 'por_comprar' %}
 <h1 class="h3 mb-3"><i class="bi bi-bag" aria-hidden="true"></i> Por comprar</h1>
 {% include 'compras/parciales/pestanas_por_comprar.html' with actual='calculada' %}
 

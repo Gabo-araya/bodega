@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-051) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-058) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -379,6 +379,13 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-049 | Arrastrar y soltar el archivo en la página de subida; el título toma el nombre del archivo |
 | D-050 | Buscar al escribir en categoría, ubicación y componente, sin tildes |
 | D-051 | Clonar un componente: el formulario nuevo con su ficha copiada, sin cantidades |
+| D-052 | Menú más corto, búsqueda en la cabecera, Config con el tema y el admin, pestañas en Inventario |
+| D-053 | El resaltado del tema oscuro, naranjo |
+| D-054 | Categorías, ubicaciones y tiendas en Config; solo se quita lo vacío |
+| D-055 | Ordenar arrastrando (SortableJS), con «subir» y «bajar» |
+| D-056 | Crear categorías y ubicaciones al vuelo, en una ventana con HTMX |
+| D-057 | Foto representativa del componente, con su miniatura en el inventario |
+| D-058 | Lo que se sube llega marcado como publicable |
 
 ---
 
@@ -397,7 +404,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **8** ✔ | Mantener el inventario al día y completar: ajustes a mano (D-037), filtro de factibilidad, etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid. Sin respaldos automáticos, desmontar ni calificar compras (D-036) | INV-5, FAC-2, CAT-4, PRY-6, BIT-4, DOC-4 |
 | **9** ✔ | Ver y reutilizar: galería, equivalentes en la factibilidad, duplicar y relacionar proyectos, costo unitario efectivo a la vista. Sin QR (D-042) | DOC-7, CAT-8, FAC-4, PRY-9, PRY-10, COM-8 |
 | **10** ✔ | Terminar lo pendiente: un documento para varios componentes, arrastrar y soltar archivos (D-049), buscar al escribir (D-050), clonar componentes (D-051) y registrar la publicación. Sin sugerencias de uso ni diagramas con la paleta de Bodega (D-048) | DOC-8, BLG-5 |
-| **11** | Categorías y ubicaciones a mano (propuesta): una página propia para cada árbol, fuera del admin | — |
+| **11** | Ordenar la casa: navegación, naranjo en el oscuro, categorías, ubicaciones y tiendas en Config, ordenar arrastrando, crear al vuelo y foto representativa (D-052 a D-057) | — |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 

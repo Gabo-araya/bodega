@@ -28,6 +28,13 @@ def inicio(request):
 
 
 @require_GET
+def config(request):
+    """D-052: lo que se configura una vez: el tema, los árboles, las tiendas, la base y el admin."""
+    temas = [('auto', 'Automático, como el sistema'), ('light', 'Claro'), ('dark', 'Oscuro')]
+    return render(request, 'core/config.html', {'temas': temas})
+
+
+@require_GET
 def buscar(request):
     """BUS-1: buscar en todo Bodega (core/busqueda.py). El texto viaja en la URL (?q=)."""
     texto = request.GET.get('q', '')[:LARGO_BUSQUEDA].strip()

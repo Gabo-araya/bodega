@@ -4,28 +4,40 @@
   <a class="visually-hidden-focusable saltar-contenido" href="#contenido">Saltar al contenido principal</a>
 
   <header class="border-bottom bg-body-tertiary">
-    {% comment %}D-035: en el celular, el menú se pliega en un <details>, que no necesita
-      JavaScript (el colapsable de Bootstrap sí). En pantallas anchas, el menú de siempre.{% endcomment %}
+    {% comment %}D-035, D-052: en el celular, el menú se pliega en un <details>, que no necesita
+      JavaScript; la búsqueda queda siempre a la vista. En pantallas anchas, todo en una línea.{% endcomment %}
     <div class="container d-flex flex-wrap align-items-center gap-2 py-2">
       <a class="navbar-brand fw-semibold me-2" href="{% url 'inicio' %}">
-        <i class="bi bi-box2-heart" aria-hidden="true"></i> Bodega
+        <i class="bi bi-box2-heart" aria-hidden="true"></i> Bodega<span class="visually-hidden">: inicio</span>
       </a>
-      <div class="d-none d-md-block me-auto">
+      <div class="d-none d-md-block">
         {% include 'parciales/menu.html' with clases='flex-wrap' %}
       </div>
-      <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
-        {# Oculto hasta que tema.js lo active: sin JavaScript no puede funcionar. #}
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-tema-boton hidden>
-          <i class="bi bi-circle-half" aria-hidden="true"></i> Tema: <span data-tema-nombre aria-live="polite">automático</span>
-        </button>
+      <form class="buscador-cabecera order-2 order-md-1" role="search" method="get" action="{% url 'buscar' %}">
+        <label class="visually-hidden" for="buscar-cabecera">Buscar en Bodega</label>
+        <div class="input-group input-group-sm">
+          <input class="form-control" type="search" id="buscar-cabecera" name="q" maxlength="100" placeholder="Buscar en Bodega"{% if request.resolver_match.url_name == 'buscar' %} value="{{ request.GET.q }}"{% endif %}>
+          <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Buscar</span></button>
+        </div>
+      </form>
+      <div class="d-flex align-items-center gap-2 ms-auto ms-md-0 order-1 order-md-2">
+        {# D-052: crear lo más común desde cualquier página. #}
+        <details class="desplegable" data-desplegable>
+          <summary class="btn btn-outline-secondary btn-sm"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo</summary>
+          <ul class="desplegable-menu list-unstyled">
+            <li><a href="{% url 'inventario:nuevo' %}"><i class="bi bi-box-seam" aria-hidden="true"></i> Componente</a></li>
+            <li><a href="{% url 'compras:nuevo' %}"><i class="bi bi-cart" aria-hidden="true"></i> Pedido</a></li>
+            <li><a href="{% url 'proyectos:nuevo' %}"><i class="bi bi-tools" aria-hidden="true"></i> Proyecto</a></li>
+          </ul>
+        </details>
         <form method="post" action="{% url 'salir' %}">
           {% csrf_token %}
-          <button type="submit" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Salir<span class="visually-hidden"> ({{ user.get_username }})</span>
+          <button type="submit" class="btn btn-outline-secondary btn-sm" title="Salir">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="visually-hidden">Salir ({{ user.get_username }})</span>
           </button>
         </form>
       </div>
-      <details class="menu-movil d-md-none w-100">
+      <details class="menu-movil d-md-none w-100 order-3">
         <summary class="btn btn-outline-secondary w-100 text-start">
           <i class="bi bi-list" aria-hidden="true"></i> Menú{% for item in menu %}{% if item.actual %}: {{ item.seccion.nombre }}{% endif %}{% endfor %}
         </summary>

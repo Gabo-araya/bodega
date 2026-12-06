@@ -5,7 +5,6 @@
 
   const CLAVE = 'bodega-tema';
   const TEMAS = ['auto', 'light', 'dark'];
-  const NOMBRES = { auto: 'automático', light: 'claro', dark: 'oscuro' };
   const prefiereOscuro = window.matchMedia('(prefers-color-scheme: dark)');
 
   function leer() {
@@ -28,9 +27,6 @@
   function aplicar(tema) {
     const efectivo = tema === 'auto' ? (prefiereOscuro.matches ? 'dark' : 'light') : tema;
     document.documentElement.setAttribute('data-bs-theme', efectivo);
-    document.querySelectorAll('[data-tema-nombre]').forEach(function (nombre) {
-      nombre.textContent = NOMBRES[tema];
-    });
   }
 
   aplicar(leer());
@@ -41,15 +37,17 @@
     }
   });
 
+  // D-052: el tema se elige en Config, con tres opciones que solo funcionan con JavaScript.
   document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('[data-tema-boton]').forEach(function (boton) {
-      boton.hidden = false;
-      boton.addEventListener('click', function () {
-        const siguiente = TEMAS[(TEMAS.indexOf(leer()) + 1) % TEMAS.length];
-        guardar(siguiente);
-        aplicar(siguiente);
+    document.querySelectorAll('[data-tema-opciones]').forEach(function (grupo) {
+      grupo.hidden = false;
+      grupo.querySelectorAll('input[name="tema"]').forEach(function (opcion) {
+        opcion.checked = opcion.value === leer();
+        opcion.addEventListener('change', function () {
+          guardar(opcion.value);
+          aplicar(opcion.value);
+        });
       });
     });
-    aplicar(leer());
   });
 })();

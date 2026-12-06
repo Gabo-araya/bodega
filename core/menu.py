@@ -14,9 +14,13 @@ class Seccion:
     nombre: str
     ruta: str  # Nombre de la ruta en urls.py
     icono: str  # Nombre de Bootstrap Icons, sin el prefijo bi-
-    prefijo: str  # Comienzo de la URL: marca la sección como actual en sus subpáginas
+    prefijos: tuple  # Comienzos de URL que marcan la sección como actual en sus subpáginas
     iteracion: int | None = None  # Si tiene, la sección es provisional
-    solo_admin: bool = False
+
+    @property
+    def prefijo(self):
+        """El principal: el de su propia ruta."""
+        return self.prefijos[0]
 
     @property
     def provisional(self):
@@ -27,29 +31,22 @@ class Seccion:
         return reverse(self.ruta)
 
 
+# D-052: el logo lleva al inicio y la búsqueda es un cuadro en la cabecera. «Por comprar» y
+# «Pedidos» son pestañas de Inventario; el admin y el tema están en Config.
 SECCIONES = (
-    Seccion('Inicio', 'inicio', 'house', '/'),
-    Seccion('Inventario', 'inventario:lista', 'box-seam', '/inventario/'),
-    Seccion('Por comprar', 'por_comprar:lista', 'bag', '/por-comprar/'),
-    Seccion('Pedidos', 'compras:lista', 'cart', '/pedidos/'),
-    Seccion('Proyectos', 'proyectos:lista', 'tools', '/proyectos/'),
-    Seccion('Bitácora', 'bitacora:lista', 'journal-text', '/bitacora/'),
-    Seccion('Buscar', 'buscar', 'search', '/buscar/'),  # BUS-1
-    Seccion('Admin', 'admin:index', 'gear', '/admin/', solo_admin=True),
+    Seccion(
+        'Inventario', 'inventario:lista', 'box-seam', ('/inventario/', '/por-comprar/', '/pedidos/')
+    ),
+    Seccion('Proyectos', 'proyectos:lista', 'tools', ('/proyectos/',)),
+    Seccion('Bitácora', 'bitacora:lista', 'journal-text', ('/bitacora/',)),
+    Seccion('Config', 'config', 'gear', ('/config/',)),
 )
 
 
 def es_actual(seccion, ruta_pedida):
-    # Inicio solo es actual en '/': si no, todas las páginas serían "Inicio".
-    if seccion.prefijo == '/':
-        return ruta_pedida == '/'
-    return ruta_pedida.startswith(seccion.prefijo)
+    return ruta_pedida.startswith(seccion.prefijos)
 
 
 def secciones_para(request):
-    """Las secciones que ve este usuario, con la actual marcada."""
-    return [
-        {'seccion': s, 'actual': es_actual(s, request.path)}
-        for s in SECCIONES
-        if not s.solo_admin or request.user.is_staff
-    ]
+    """Las secciones del menú, con la actual marcada."""
+    return [{'seccion': s, 'actual': es_actual(s, request.path)} for s in SECCIONES]

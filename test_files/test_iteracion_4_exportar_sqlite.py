@@ -106,8 +106,9 @@ def test_exige_csrf(admin, client, datos):
     assert cliente.post('/descargar-base/').status_code == 403
 
 
-def test_boton_en_inicio(cliente_admin):
-    html = cliente_admin.get('/').content.decode()
+def test_boton_en_config(cliente_admin):
+    # Desde la iteración 11, en Config (D-052).
+    html = cliente_admin.get('/config/').content.decode()
     assert 'action="/descargar-base/"' in html and 'Descargar la base (SQLite)' in html
 
 

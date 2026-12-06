@@ -396,5 +396,6 @@ class FormularioEntradaRapida(RevisaArchivo, EstiloBootstrap, forms.ModelForm):
                     titulo=str(entrada)[:LARGO_TITULO_ADJUNTO],
                     tipo=TipoAdjunto.FOTO,
                     texto_alternativo=self.cleaned_data['texto_alternativo'],
+                    publicable=True,  # D-058; sale en el artículo solo si la entrada es publicable
                 )
         return entrada

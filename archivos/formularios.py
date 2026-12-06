@@ -73,5 +73,10 @@ class FormularioSubida(RevisaArchivo, FormularioAdjunto):
     )
     field_order = ['archivo', 'titulo', 'tipo', 'texto_alternativo', 'publicable']
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # D-058: lo nuevo llega marcado como publicable; se desmarca lo que no debe salir.
+        self.fields['publicable'].initial = True
+
     def es_imagen(self):
         return self.revisado is not None and self.revisado.forma == IMAGEN
