@@ -267,10 +267,39 @@ class Componente(ModeloBase):
         """Ruta de navegación hasta este componente: [(texto, url)]."""
         return [('Inventario', reverse('inventario:lista')), (self.nombre, self.get_absolute_url())]
 
+    def fotos_elegibles(self):
+        """Las fotos que puede tener en la lista: las suyas y, desde la iteración 12 (D-065),
+        las de otros componentes que usa y las de las ubicaciones donde está. Con miniatura; las
+        suyas primero, luego las de otros y al final las de sus ubicaciones."""
+        from archivos.models import fotos  # archivos depende de inventario, no al revés
+
+        Adjunto = self._meta.get_field('foto').related_model
+        if not self.pk:
+            return Adjunto.objects.none()
+        de_ubicaciones = Ubicacion.objects.filter(existencias__componente=self)
+        usadas = self.documentos_compartidos.through.objects.filter(componente=self)
+        origen = models.Case(
+            models.When(componente=self, then=0),
+            models.When(ubicacion__isnull=True, then=1),
+            default=2,
+        )
+        return fotos(
+            Adjunto.objects.filter(
+                models.Q(componente=self)
+                | models.Q(pk__in=usadas.values('adjunto'))
+                | models.Q(ubicacion__in=de_ubicaciones)
+            ).select_related('componente', 'ubicacion')
+        ).order_by(origen, *Adjunto._meta.ordering, 'pk')
+
     def clean(self):
         super().clean()
-        if self.foto_id and (self.foto.componente_id != self.pk or not self.foto.es_imagen):
-            raise ValidationError({'foto': 'Debe ser una foto de este componente.'})
+        if self.foto_id and not self.fotos_elegibles().filter(pk=self.foto_id).exists():
+            raise ValidationError(
+                {
+                    'foto': 'Debe ser una foto suya, de otro componente que usa o de una '
+                    'ubicación donde está.'
+                }
+            )
 
 
 class Especificacion(ModeloBase):

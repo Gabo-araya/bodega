@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
-{# DOC-8, D-046: los documentos de otros componentes que este usa, para soltarlos, y uno nuevo. #}
-{% block titulo %}Documentos de otros componentes · {{ componente.nombre }}{% endblock %}
+{# DOC-8, D-046: los documentos (y fotos, D-065) de otros componentes que este usa, para soltarlos, y uno nuevo. #}
+{% block titulo %}Archivos de otros componentes · {{ componente.nombre }}{% endblock %}
 {% block contenido %}
-{% include 'parciales/migas.html' with actual='Documentos de otros componentes' %}
+{% include 'parciales/migas.html' with actual='Archivos de otros componentes' %}
 
-<h1 class="h3">Documentos de otros componentes para «{{ componente.nombre }}»</h1>
-<p class="text-body-secondary contenido-simple">Un datasheet o un manual que ya subió otro componente, sin subirlo de nuevo. Sigue siendo de ese componente: ahí se edita o se quita, y si se quita, deja de estar aquí también.</p>
+<h1 class="h3">Archivos de otros componentes para «{{ componente.nombre }}»</h1>
+<p class="text-body-secondary contenido-simple">Un datasheet, un manual o una foto que ya subió otro componente, sin subirlo de nuevo. Sigue siendo de ese componente: ahí se edita o se quita, y si se quita, deja de estar aquí también.</p>
 
 <section aria-labelledby="titulo-usados" class="mb-4">
   <h2 id="titulo-usados" class="h5">Los que usa</h2>
@@ -24,7 +24,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="text-body-secondary">Todavía no usa documentos de otros componentes.</p>
+  <p class="text-body-secondary">Todavía no usa archivos de otros componentes.</p>
   {% endif %}
 </section>
 
@@ -36,12 +36,12 @@
     {% include 'parciales/resumen_errores.html' with formulario=formulario %}
     {% include 'parciales/campo.html' with campo=formulario.documento %}
     <div class="d-flex flex-wrap gap-2">
-      <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Usar este documento</button>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Usar este archivo</button>
       <a class="btn btn-link" href="{{ componente.get_absolute_url }}#adjuntos">Volver a la ficha</a>
     </div>
   </form>
   {% else %}
-  <p class="text-body-secondary">No hay documentos de otros componentes que no use ya. <a href="{{ componente.get_absolute_url }}#adjuntos">Volver a la ficha</a>.</p>
+  <p class="text-body-secondary">No hay archivos de otros componentes que no use ya. <a href="{{ componente.get_absolute_url }}#adjuntos">Volver a la ficha</a>.</p>
   {% endif %}
 </section>
 {% endblock %}

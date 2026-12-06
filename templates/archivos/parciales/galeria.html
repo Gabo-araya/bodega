@@ -1,6 +1,7 @@
 {% comment %}
 DOC-7, D-043: una galería de `imagenes` (archivos.views.galeria). Cada una dice de dónde viene;
 `con_proyecto`: también el proyecto de la entrada (en la ficha de un componente).
+`representativa`: el id de la foto que se ve en la lista del inventario (D-057, D-065).
 La miniatura lleva a la imagen completa.
 {% endcomment %}
 <ul class="list-unstyled row g-3 mb-3">
@@ -11,8 +12,9 @@ La miniatura lleva a la imagen completa.
       <figcaption class="small mt-1">
         {{ a.titulo }}
         <span class="d-block text-body-secondary">
-          {% if a.entrada %}<a href="{{ a.entrada.get_absolute_url }}">{{ a.entrada }}</a>{% if con_proyecto %} · {{ a.entrada.proyecto.nombre }}{% endif %}{% else %}Del proyecto{% endif %}
-          · <time datetime="{{ a.fecha_foto|date:'c' }}">{{ a.fecha_foto|date:'j \d\e F \d\e Y' }}</time>
+          {% if a.entrada %}<a href="{{ a.entrada.get_absolute_url }}">{{ a.entrada }}</a>{% if con_proyecto %} · {{ a.entrada.proyecto.nombre }}{% endif %}{% elif a.ubicacion %}De la ubicación <a href="{{ a.ubicacion.get_absolute_url }}">{{ a.ubicacion.nombre }}</a>{% elif a.componente %}De <a href="{{ a.componente.get_absolute_url }}#adjuntos">{{ a.componente.nombre }}</a>{% else %}Del proyecto{% endif %}
+          {% if representativa and a.pk == representativa %}· se ve en la lista{% endif %}
+          {% if a.fecha_foto %}· <time datetime="{{ a.fecha_foto|date:'c' }}">{{ a.fecha_foto|date:'j \d\e F \d\e Y' }}</time>{% endif %}
         </span>
       </figcaption>
     </figure>

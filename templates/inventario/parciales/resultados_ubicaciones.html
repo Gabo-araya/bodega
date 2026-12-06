@@ -21,7 +21,7 @@
         {% if u.descripcion %}<div class="small text-body-secondary">{{ u.descripcion }}</div>{% endif %}
         <ul class="list-inline small mb-0">
           {% if not u.foto_id %}<li class="list-inline-item"><a class="enlace-tactil" href="{% url 'config:ubicacion_adjunto' u.pk %}">Agregar foto<span class="visually-hidden"> de {{ u.nombre }}</span></a></li>{% endif %}
-          <li class="list-inline-item"><a class="enlace-tactil" href="{{ u.get_absolute_url }}">Editar<span class="visually-hidden"> {{ u.nombre }}</span></a></li>
+          <li class="list-inline-item"><a class="enlace-tactil" href="{{ u.get_absolute_url }}?volver={{ request.get_full_path|urlencode }}">Editar<span class="visually-hidden"> {{ u.nombre }}</span></a></li>
         </ul>
         </div>
         </div>

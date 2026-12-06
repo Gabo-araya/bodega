@@ -34,12 +34,13 @@ def placas():
     return {'original': original, 'clon': clon, 'otro': otro, 'hoja': hoja, 'foto': imagen}
 
 
-def test_solo_ofrece_documentos_de_otros(cliente_admin, placas):
+def test_solo_ofrece_archivos_de_otros(cliente_admin, placas):
     c = placas
     propio = crear_adjunto(pdf(), componente=c['clon'], titulo='Manual propio', tipo='manual')
     html = cliente_admin.get(f'/inventario/{c["clon"].pk}/documentos/').content.decode()
     assert 'ESP32-C3: Datasheet C3 (datasheet)' in html
-    assert 'Foto C3' not in html and propio.titulo not in html  # Ni fotos ni los propios
+    assert 'ESP32-C3: Foto C3 (foto)' in html  # Iteración 12 (D-065): también las fotos
+    assert propio.titulo not in html  # Los propios, no
 
 
 def test_usar_y_verlo_en_la_ficha(cliente_admin, placas):
@@ -57,13 +58,13 @@ def test_usar_y_verlo_en_la_ficha(cliente_admin, placas):
     assert repetido.status_code == 200 and 'Escoja una opción válida' in repetido.content.decode()
 
 
-@pytest.mark.parametrize('cual', ['foto', 'propio'])
-def test_no_acepta_fotos_ni_propios(cliente_admin, placas, cual):
+def test_no_acepta_propios(cliente_admin, placas):
+    # Antes también se probaban las fotos; desde la iteración 12 se aceptan (D-065).
     c = placas
-    adjunto = c['foto'] if cual == 'foto' else c['hoja']
-    dueno = c['clon'] if cual == 'foto' else c['original']
-    respuesta = cliente_admin.post(f'/inventario/{dueno.pk}/documentos/', {'documento': adjunto.pk})
-    assert respuesta.status_code == 200 and not dueno.documentos_compartidos.exists()
+    respuesta = cliente_admin.post(
+        f'/inventario/{c["original"].pk}/documentos/', {'documento': c['hoja'].pk}
+    )
+    assert respuesta.status_code == 200 and not c['original'].documentos_compartidos.exists()
 
 
 def test_dejar_de_usar_solo_suelta(cliente_admin, placas):

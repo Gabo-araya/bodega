@@ -13,6 +13,7 @@ from django.db.models import ProtectedError
 from django.db.models.deletion import Collector
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import capfirst
 
 
@@ -48,19 +49,32 @@ def impedimentos(objeto):
     return []
 
 
+def destino_local(request):
+    """D-065: `?volver=` si es una dirección de este mismo sitio (una ruta que empieza con una
+    sola /); si no, ''. Así no se puede usar para mandar a otro sitio (redirección abierta)."""
+    destino = request.GET.get('volver', '')
+    seguro = url_has_allowed_host_and_scheme(
+        destino, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    )
+    return destino if seguro and destino.startswith('/') and not destino.startswith('//') else ''
+
+
 def editar(request, objeto, formulario, textos, extra=None):
     """Crear (objeto sin pk) o editar uno, con `formulario` ya construido (con POST o no).
-    `extra`: más contexto para la página (los adjuntos de una ubicación, D-060)."""
+    `extra`: más contexto para la página (los adjuntos de una ubicación, D-060).
+    Con `?volver=`, guardar y cancelar vuelven ahí (D-065): p. ej., a la pestaña Ubicaciones del
+    inventario, con sus filtros. El formulario se envía a la misma dirección: lo conserva."""
+    volver = destino_local(request)
     if request.method == 'POST' and formulario.is_valid():
         guardado = formulario.save()
         messages.success(request, f'Se guardó {textos.articulo} {textos.singular} «{guardado}».')
-        return redirect(f'{reverse(textos.ruta_lista)}#nodo-{guardado.pk}')
+        return redirect(volver or f'{reverse(textos.ruta_lista)}#nodo-{guardado.pk}')
     titulo = f'Editar «{objeto.nombre}»' if objeto.pk else textos.nueva
     contexto = {
         'formulario': formulario,
         'titulo': titulo,
         'migas': migas(textos),
-        'volver': reverse(textos.ruta_lista),
+        'volver': volver or reverse(textos.ruta_lista),
         **(extra or {}),
     }
     return render(request, 'core/catalogo_editar.html', contexto)

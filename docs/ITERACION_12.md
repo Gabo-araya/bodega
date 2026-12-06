@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-060, D-061, D-062, D-063, D-064 |
+| **Decisiones** | D-060, D-061, D-062, D-063, D-064, D-065 |
 
 ## Objetivo
 
@@ -18,6 +18,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | P4 | En el inventario, una pestaña con la lista de ubicaciones y su foto (pedido durante el paso 2) | Las ubicaciones solo en Config | Baja |
 | P5 | El texto alternativo se completa solo con el título, en todos los lugares donde se agregan archivos (pedido durante el paso 3) | Se escribe a mano; es obligatorio en imágenes | Baja |
 | P6 | Usar la foto de la ubicación en «Fotos y documentos» de la ficha del componente (pedido durante el paso 4) | Solo se ve, junto a la cantidad | Media |
+| P8 | Usar fotos de otros componentes, además de documentos (pedido durante el paso 5) | Solo documentos (DOC-8) | Media |
 | P7 | Al guardar o cancelar una ubicación, volver a donde vino (pedido durante el paso 4) | Vuelve a Config | Baja |
 | P2 | Ver los `.md` formateados (idea 1 de la propuesta de la iteración 11, elegida por el usuario) | Solo se descargaban (D-059) | Baja: el mismo Markdown saneado de la explicación |
 
@@ -45,7 +46,7 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 | 2 | Portadas de los proyectos en la lista y en el resumen (D-062) | Hecho |
 | 3 | Pestaña «Ubicaciones» en el inventario, con su foto (D-063) | Hecho |
 | 4 | El texto alternativo, desde el título (D-064) | Hecho |
-| 5 | Fotos de la ubicación en la ficha del componente, y volver a donde vino al editar una ubicación | Pendiente |
+| 5 | Fotos de la ubicación y de otros componentes en la ficha, y volver a donde vino al editar una ubicación (D-065) | Hecho |
 | 6 | Ver los `.md` formateados (D-061) | Pendiente |
 | 7 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -84,3 +85,13 @@ Encontrar las cosas en el taller viendo la foto de cada caja o cajón, y leer lo
 - **Tests cambiados:** `test_imagen_sin_texto_alternativo_rechazada` pasa a `..._usa_el_titulo` (y el aviso «vuelva a elegirlo» se prueba sin título); la entrada rápida ya no tiene el error de texto alternativo.
 - **Revisión en navegador:** 0 problemas. Nuevo: escribir el título lo copia, uno escrito a mano se respeta, y soltar un archivo también lo llena.
 - **Tests:** 766 pasan (8 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 5 — Fotos ajenas en la ficha; volver a donde vino
+
+- **Archivos:** `inventario/documentos.py` (`de` devuelve también las fotos de sus ubicaciones, en la misma consulta; `disponibles` ofrece fotos); `inventario/models.py` (`Componente.fotos_elegibles`, y `clean` la usa); `inventario/formularios.py` (la foto representativa dice de dónde viene cada opción; el archivo de otro componente, buscable); `inventario/views.py` (ficha y `soltar_documento`); `core/catalogos.py` (`destino_local` y `?volver=`); plantillas `archivos/parciales/adjuntos.html`, `archivos/parciales/galeria.html`, `inventario/documentos.html` («Archivos de otros componentes») y las de la pestaña Ubicaciones; `test_files/test_iteracion_12_fotos_ajenas.py`.
+- **Cómo es:** en «Fotos y documentos» de la ficha aparecen «Fotos de otros componentes» y «Fotos de sus ubicaciones», cada una con su origen enlazado. Al editar el componente, la foto que se ve en la lista se elige entre las suyas, las de otros componentes que usa y las de sus ubicaciones. Desde la pestaña Ubicaciones, «Editar» y «Agregar ubicación» llevan `?volver=` con los filtros: guardar y cancelar vuelven ahí.
+- **Seguridad:** `volver` solo acepta rutas de este sitio (empieza con una sola `/`, mismo host); otra dirección se ignora. Hay tests con `https://`, `//`, `/\\` y `javascript:`.
+- **Pedido durante el paso:** «que se puedan usar fotos de otros componentes también, además de docs» (P8).
+- **Tests cambiados:** dos de la iteración 10 que esperaban que no se ofrecieran ni aceptaran fotos de otros.
+- **Revisión en navegador:** 0 problemas. Nuevo: pestaña → Editar → Cancelar vuelve con el filtro. Capturas de la ficha revisadas.
+- **Tests:** 778 pasan (13 nuevos); los conteos de consultas de la ficha no cambian; `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

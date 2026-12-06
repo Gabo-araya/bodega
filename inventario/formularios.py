@@ -1,8 +1,9 @@
 """D-016: formulario propio de componentes, con sus especificaciones, existencias y enlaces."""
 
+from functools import partial
+
 from django import forms
 
-from archivos.revision import IMAGEN
 from core.filas import MAXIMO_FILAS, ConOrden, Seccion, filas
 from core.formularios import ConEtiquetas, EstiloBootstrap, buscable
 from inventario.config import crear_al_vuelo
@@ -29,6 +30,15 @@ def elegir_componente(campo, incluir=()):
     campo.empty_label = 'Elija un componente'
     campo.label_from_instance = lambda c: f'{c.nombre} ({c.modelo})' if c.modelo else c.nombre
     buscable(campo)
+
+
+def _nombre_de_foto(adjunto, componente_id):
+    """D-065: en la lista de fotos, de dónde viene cada una."""
+    if adjunto.ubicacion_id:
+        return f'{adjunto.titulo} (de la ubicación {adjunto.ubicacion.nombre})'
+    if adjunto.componente_id != componente_id:
+        return f'{adjunto.titulo} (de {adjunto.componente.nombre})'
+    return adjunto.titulo
 
 
 class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
@@ -61,18 +71,18 @@ class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
         )
         buscable(self.fields['categoria'])
         crear_al_vuelo(self.fields['categoria'], 'categorias')
-        # D-057: como la portada de un proyecto (D-023), solo si ya tiene fotos.
-        fotos = (
-            self.instance.adjuntos.filter(forma=IMAGEN).exclude(miniatura='')
-            if self.instance.pk
-            else None
-        )
-        if fotos is not None and fotos.exists():
+        # D-057: como la portada de un proyecto (D-023), solo si hay fotos que elegir: las suyas
+        # y las de otros componentes que usa y de sus ubicaciones (D-065).
+        fotos = self.instance.fotos_elegibles()
+        if fotos.exists():
             foto = self.fields['foto']
             foto.queryset = fotos
             foto.empty_label = 'La primera de sus fotos'
-            foto.label_from_instance = lambda a: a.titulo
-            foto.help_text = 'La que se ve en la lista del inventario, para reconocerlo.'
+            foto.label_from_instance = partial(_nombre_de_foto, componente_id=self.instance.pk)
+            foto.help_text = (
+                'La que se ve en la lista del inventario, para reconocerlo. Puede ser suya, de '
+                'otro componente que usa o de una ubicación donde está.'
+            )
         else:
             del self.fields['foto']  # Uno nuevo, o sin fotos, no tiene de dónde elegir
 
@@ -167,12 +177,12 @@ class FormularioAjuste(EstiloBootstrap, forms.Form):
 
 
 class FormularioDocumento(EstiloBootstrap, forms.Form):
-    """DOC-8, D-046: usar un documento de otro componente."""
+    """DOC-8, D-046: usar un documento (o una foto, D-065) de otro componente."""
 
     documento = forms.ModelChoiceField(
         queryset=None,
-        label='Documento',
-        empty_label='Elija un documento',
+        label='Archivo',
+        empty_label='Elija un archivo',
         help_text='Se usa el mismo archivo, sin copiarlo. Cada opción dice de qué componente es.',
     )
 
@@ -180,6 +190,7 @@ class FormularioDocumento(EstiloBootstrap, forms.Form):
         super().__init__(*args, **kwargs)
         campo = self.fields['documento']
         campo.queryset = opciones
+        buscable(campo)  # Con fotos, la lista crece
         campo.label_from_instance = lambda a: (
             f'{a.componente.nombre}: {a.titulo} ({a.get_tipo_display().lower()})'
         )

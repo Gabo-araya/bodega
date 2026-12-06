@@ -58,8 +58,22 @@
   </table>
   {% endif %}
 
-  {% if not imagenes and not documentos and not compartidos %}
-  <p class="text-body-secondary">Todavía no hay fotos ni documentos{% if fotos_citadas %} propios{% endif %}: datasheets, pinouts, diagramas, manuales.</p>
+  {% if not imagenes and not documentos and not compartidos and not fotos_compartidas %}
+  <p class="text-body-secondary">Todavía no hay fotos ni documentos{% if fotos_citadas or fotos_ubicaciones or fotos_compartidas %} propios{% endif %}: datasheets, pinouts, diagramas, manuales.</p>
+  {% endif %}
+
+  {% if fotos_compartidas %}
+  {# D-065: solo en la ficha del componente. Se sueltan en «Usar uno de otro componente». #}
+  <h3 class="h5 mt-2">Fotos de otros componentes</h3>
+  <p class="small text-body-secondary">Las mismas fotos, sin copiarlas: se editan en su componente.</p>
+  {% include 'archivos/parciales/galeria.html' with imagenes=fotos_compartidas %}
+  {% endif %}
+
+  {% if fotos_ubicaciones %}
+  {# D-065: solo en la ficha del componente. Se gestionan desde la página de su ubicación. #}
+  <h3 class="h5 mt-2">Fotos de sus ubicaciones</h3>
+  <p class="small text-body-secondary">De donde está guardado. Al editar el componente, se puede elegir una como la que se ve en la lista.</p>
+  {% include 'archivos/parciales/galeria.html' with imagenes=fotos_ubicaciones %}
   {% endif %}
 
   {% if fotos_citadas %}

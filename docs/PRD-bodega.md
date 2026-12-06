@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-064) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-065) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -392,6 +392,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-062 | La portada de cada proyecto en la lista y en su resumen; sin elegir, la primera foto |
 | D-063 | Pestaña «Ubicaciones» en el inventario, como la lista de componentes |
 | D-064 | El texto alternativo se completa con el título al subir; al editar se sigue exigiendo |
+| D-065 | En la ficha, fotos de sus ubicaciones y de otros componentes (también como representativa); editar una ubicación vuelve a donde vino |
 
 ---
 

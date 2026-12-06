@@ -135,7 +135,8 @@ def componente(request, pk):
         .select_related('ubicacion__padre__padre', 'material__proyecto')
         .order_by('-creado', '-pk')
     )
-    propios, compartidos = documentos_compartidos.de(componente)  # DOC-8, D-046
+    # DOC-8, D-046; D-065: también fotos de otros y las de sus ubicaciones.
+    propios, compartidos, de_ubicaciones = documentos_compartidos.de(componente)
     contexto = {
         'componente': componente,
         'ajustes': list(ajustes[: AJUSTES_EN_LA_FICHA + 1]),
@@ -143,9 +144,12 @@ def componente(request, pk):
         **archivos.contexto_adjuntos(
             propios,
             reverse('inventario:agregar_adjunto', args=[pk]),
-            compartidos,
+            [a for a in compartidos if not a.es_imagen],
             reverse('inventario:documentos', args=[pk]),
         ),
+        # D-065: las fotos de otros componentes que usa y las de las ubicaciones donde está.
+        'fotos_compartidas': [a for a in compartidos if a.es_imagen],
+        'fotos_ubicaciones': de_ubicaciones,
         'representativa': componente.foto_lista_id,  # D-057
         'equivalentes': equivalencias.de(componente),  # CAT-8, D-044
         # DOC-7, D-043: las fotos de las entradas de bitácora que lo citan (BIT-4).
@@ -266,7 +270,7 @@ def quitar_equivalente(request, pk, equivalencia):
 
 @require_http_methods(['GET', 'POST'])
 def documentos(request, pk):
-    """DOC-8, D-046: usar un documento de otro componente, o dejar de usarlo."""
+    """DOC-8, D-046: usar un documento (o una foto, D-065) de otro componente, o dejarlo."""
     componente = get_object_or_404(Componente, pk=pk)
     formulario = FormularioDocumento(
         request.POST or None, opciones=documentos_compartidos.disponibles(componente)
@@ -296,6 +300,9 @@ def soltar_documento(request, pk, adjunto):
         componente.documentos_compartidos.select_related('componente'), pk=adjunto
     )
     componente.documentos_compartidos.remove(documento)
+    if componente.foto_id == documento.pk:  # D-065: era la que se ve en la lista
+        componente.foto = None
+        componente.save(update_fields=['foto'])
     messages.success(
         request,
         f'«{componente.nombre}» ya no usa «{documento.titulo}»; '

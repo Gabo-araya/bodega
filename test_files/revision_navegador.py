@@ -747,7 +747,7 @@ def revisar_modo(navegador, revisor, modo, clave):
 
     # Documento de otro componente sin elegir (DOC-8).
     page.goto(f'{URL}/inventario/32/documentos/')
-    page.click('button:has-text("Usar este documento")')
+    page.click('button:has-text("Usar este archivo")')
     if 'Hay errores en el formulario' not in page.content():
         revisor.anotar(m, 'documentos-con-errores', 'funcional', 'no aparece el resumen')
     revisor.revisar(page, m, 'documentos-con-errores', errores)
@@ -786,6 +786,15 @@ def revisar_modo(navegador, revisor, modo, clave):
     respetado = page.input_value('#id_texto_alternativo')
     if [copiado, respetado] != ['Vista inferior', 'Placa por debajo, con las soldaduras']:
         revisor.anotar(m, 'subir-alternativo', 'funcional', f'{copiado!r}, {respetado!r}')
+
+    # D-065: desde la pestaña Ubicaciones, Editar y Cancelar vuelven a ella, con su filtro.
+    page.goto(f'{URL}/inventario/ubicaciones/?q=caja')
+    page.click('a:has-text("Editar")')
+    page.wait_for_load_state()
+    page.click('a:has-text("Cancelar")')
+    page.wait_for_load_state()
+    if not page.url.endswith('/inventario/ubicaciones/?q=caja'):
+        revisor.anotar(m, 'ubicacion-volver', 'funcional', f'Cancelar lleva a {page.url}')
 
     # Buscar la categoría al escribir (D-050): sin tildes, con el teclado, y la lista abierta
     # pasa por axe.
