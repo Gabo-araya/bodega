@@ -86,7 +86,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/inventario/<id>/adjuntos/nuevo/` | `inventario.views.agregar_adjunto` → `archivos.views.subir` | Con sesión | GET, POST |
 | `/inventario/<id>/documentos/` | `inventario.views.documentos`: usar un documento de otro componente (DOC-8, D-046) | Con sesión | GET, POST |
 | `/inventario/<id>/documentos/<id del adjunto>/soltar/` | `inventario.views.soltar_documento`: dejar de usarlo; el documento sigue en su dueño | Con sesión | POST |
-| `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente` | Con sesión | GET, POST |
+| `/inventario/nuevo/`, `/inventario/<id>/editar/` | `inventario.views.editar_componente`; con `?desde=<id>`, el nuevo parte como copia de otro (D-051, `inventario/clonar.py`) | Con sesión | GET, POST |
 | `/descargar-base/` | `core.views.descargar_base` → `core.exportar_sqlite.exportar` (D-027): la base en SQLite, solo datos | Con sesión | POST |
 | `/proyectos/<id>/materiales/` (costo) | La pestaña Materiales suma el costo estimado (PRY-6, D-039, `proyectos/costos.py`, sobre `compras/costos.py`); el Resumen muestra su total |
 | `/proyectos/` | `proyectos.views.lista` (búsqueda, estado, etiqueta y «con lo disponible», FAC-2; cada fila dice cuánto falta; HTMX) | Con sesión | GET |

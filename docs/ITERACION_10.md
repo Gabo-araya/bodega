@@ -42,7 +42,7 @@ Cerrar lo que queda del PRD: que un mismo datasheet sirva a varios componentes s
 | 1 | Un documento para varios componentes (DOC-8) | Hecho |
 | 2 | Arrastrar y soltar archivos (D-049) | Hecho |
 | 3 | Buscar al escribir en las listas largas (D-050) | Hecho |
-| 4 | Clonar un componente (D-051) | Pendiente |
+| 4 | Clonar un componente (D-051) | Hecho |
 | 5 | Registrar la publicación (BLG-5) | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -74,3 +74,11 @@ Cerrar lo que queda del PRD: que un mismo datasheet sirva a varios componentes s
 - **Seguridad:** el `<select>` oculto es lo que se envía, y el servidor valida como siempre; lo escrito que no es una opción deja el campo vacío. Sin código ni estilos en línea.
 - **Revisión en navegador:** 246 páginas, 0 problemas; capturas revisadas (la lista abierta en claro y en oscuro, el formulario en el celular). Sin JavaScript se crea un componente y un pedido con las listas de siempre.
 - **Tests:** 652 pasan (4 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 4 — Clonar un componente
+
+- **Archivos:** `inventario/clonar.py` (nuevo: `iniciales`, `documentos` y `FormularioDocumentosDelOriginal`), `inventario/views.py` (`editar_componente` acepta `?desde=<pk>`; guarda la copia y los documentos marcados en una transacción), plantillas `inventario/editar.html` e `inventario/componente.html` (botón «Clonar»); `test_files/test_iteracion_10_clonar.py`; `test_files/revision_navegador.py` (la página de clonar el ESP32-C3).
+- **Qué hace:** «Clonar», junto a «Editar» en la ficha, abre «Nuevo componente, copia de «…»» con el nombre terminado en «(copia)», la categoría, el modelo, el fabricante, el resumen, la explicación, las notas, las etiquetas, el mínimo, las especificaciones y los enlaces ya escritos. Al final, los documentos del original (los propios y los que usa), marcados, para usarlos sin copiarlos (DOC-8). No se copian las existencias, las fotos ni las compras, y nada se crea hasta guardar.
+- **Reglas:** solo se aceptan documentos del original (otro, enviado a mano, no se guarda: test); el original no cambia (test); un original que no existe es un 404.
+- **Revisión en navegador:** 247 páginas, 0 problemas; capturas revisadas (la página en claro).
+- **Tests:** 658 pasan (6 nuevos); `ruff` limpio; `check --deploy` sin avisos.

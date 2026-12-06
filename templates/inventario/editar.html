@@ -3,11 +3,17 @@
 {% block contenido %}
 {% if componente.pk %}
 {% include 'parciales/migas.html' with migas=componente.migas actual='Editar' %}
+{% elif original %}
+{% include 'parciales/migas.html' with migas=original.migas actual='Clonar' %}
 {% else %}
 {% include 'parciales/migas.html' with migas=migas_nuevo actual='Nuevo componente' %}
 {% endif %}
 
-<h1 class="h3 mb-3">{% if componente.pk %}Editar «{{ componente.nombre }}»{% else %}Nuevo componente{% endif %}</h1>
+<h1 class="h3 mb-3">{% if componente.pk %}Editar «{{ componente.nombre }}»{% elif original %}Nuevo componente, copia de «{{ original.nombre }}»{% else %}Nuevo componente{% endif %}</h1>
+{% if original %}
+{# D-051 #}
+<p class="contenido-simple">Ya tiene la ficha, las etiquetas, las especificaciones y los enlaces de «{{ original.nombre }}»: cambie lo que difiere y guarde. <strong>No se copian</strong> las cantidades, las fotos ni las compras. Hasta guardar, no se crea nada.</p>
+{% endif %}
 
 <form method="post" novalidate>
   {% csrf_token %}
@@ -32,6 +38,7 @@
   </fieldset>
 
   {% include 'parciales/filas.html' %}
+  {% if documentos %}{% include 'parciales/casillas.html' with campo=documentos.documentos %}{% endif %}
   {% include 'parciales/botones_guardar.html' %}
 </form>
 {% endblock %}

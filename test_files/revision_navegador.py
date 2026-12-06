@@ -93,6 +93,7 @@ PAGINAS_CON_SESION = (
     ('ficha-minima', '/inventario/2/'),
     ('nuevo', '/inventario/nuevo/'),
     ('editar', '/inventario/1/editar/'),
+    ('clonar', '/inventario/nuevo/?desde=1'),  # D-051: con su datasheet y su código
     ('ajustar', '/inventario/1/existencias/1/ajustar/'),
     ('equivalentes', '/inventario/1/equivalentes/'),  # CAT-8: el ESP32-C3 tiene un clon
     # DOC-8: el clon (32, creado al final) usa el datasheet del ESP32-C3 (adjunto 2).

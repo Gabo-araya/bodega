@@ -21,6 +21,10 @@
     <a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:editar' componente.pk %}">
       <i class="bi bi-pencil" aria-hidden="true"></i> Editar
     </a>
+    {# D-051: abre «Nuevo componente» con esta ficha copiada. #}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:nuevo' %}?desde={{ componente.pk }}">
+      <i class="bi bi-copy" aria-hidden="true"></i> Clonar
+    </a>
   </div>
 </div>
 

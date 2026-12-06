@@ -1,5 +1,7 @@
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Prefetch, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import format_html
@@ -12,6 +14,7 @@ from core import filas, pares
 from core.csv_excel import respuesta_csv
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
+from inventario import clonar
 from inventario import documentos as documentos_compartidos
 from inventario import equivalentes as equivalencias
 from inventario.filtros import FiltrosInventario, filtrar_componentes
@@ -132,10 +135,18 @@ def editar_componente(request, pk=None):
     """D-016: crear (sin pk) o editar un componente con sus filas, todo en una página.
 
     Todo o nada: si el componente o alguna fila tiene un error, no se guarda nada (core/filas.py).
+    Con `?desde=<pk>`, el componente nuevo parte como copia de otro (D-051, inventario/clonar.py).
     """
     componente = get_object_or_404(Componente, pk=pk) if pk else Componente()
+    original = _original(request) if pk is None else None
     datos = request.POST if request.method == 'POST' else None
-    formulario = FormularioComponente(datos, instance=componente)
+    ficha, iniciales = clonar.iniciales(original) if original and datos is None else ({}, {})
+    formulario = FormularioComponente(datos, instance=componente, initial=ficha)
+    documentos = (
+        clonar.FormularioDocumentosDelOriginal(datos, original=original) if original else None
+    )
+    if documentos is not None and not documentos.fields['documentos'].queryset.exists():
+        documentos = None  # El original no tiene documentos: no hay nada que ofrecer
     avisos = {}
     if not Ubicacion.objects.exists():
         avisos['existencias'] = format_html(
@@ -143,21 +154,43 @@ def editar_componente(request, pk=None):
             '<a href="{}">Cree la primera en el admin</a> y vuelva aquí.',
             reverse('admin:inventario_ubicacion_add'),
         )
-    secciones = filas.formsets_de(SECCIONES, componente, datos, avisos)
+    secciones = filas.formsets_de(SECCIONES, componente, datos, avisos, iniciales)
 
-    if datos is not None and (guardado := filas.guardar(formulario, secciones)):
-        messages.success(request, f'Se guardó «{guardado.nombre}».')
-        if filas.seguir_editando(request):
-            return redirect('inventario:editar', pk=guardado.pk)
-        return redirect(guardado)
+    if datos is not None and (documentos is None or documentos.is_valid()):
+        with transaction.atomic():
+            guardado = filas.guardar(formulario, secciones)
+            if guardado and documentos is not None:
+                guardado.documentos_compartidos.add(*documentos.cleaned_data['documentos'])
+        if guardado:
+            messages.success(request, f'Se guardó «{guardado.nombre}».')
+            if filas.seguir_editando(request):
+                return redirect('inventario:editar', pk=guardado.pk)
+            return redirect(guardado)
 
     contexto = {
         **filas.contexto(formulario, secciones, enviado=datos is not None),
         'componente': componente,
-        'volver': componente.get_absolute_url() if componente.pk else reverse('inventario:lista'),
+        'original': original,
+        'documentos': documentos,
+        'volver': (original or componente).get_absolute_url()
+        if (original or componente.pk)
+        else reverse('inventario:lista'),
         'migas_nuevo': [('Inventario', reverse('inventario:lista'))],
     }
     return render(request, 'inventario/editar.html', contexto)
+
+
+def _original(request):
+    """El componente que se clona (`?desde=<pk>`), o None. Uno que no existe es un 404."""
+    desde = request.GET.get('desde')
+    if not desde:
+        return None
+    if not desde.isdigit():
+        raise Http404
+    return get_object_or_404(
+        Componente.objects.prefetch_related('etiquetas', 'especificaciones', 'enlaces'),
+        pk=desde,
+    )
 
 
 # CAT-8, D-044: lo que dice la página de equivalentes (core/pares.html).
