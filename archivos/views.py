@@ -67,13 +67,16 @@ CON_DUENO = [
 ]
 
 
-def contexto_adjuntos(adjuntos, url_agregar):
-    """Lo que necesita archivos/parciales/adjuntos.html: imágenes en galería, el resto en tabla."""
+def contexto_adjuntos(adjuntos, url_agregar, compartidos=(), url_compartidos=''):
+    """Lo que necesita archivos/parciales/adjuntos.html: imágenes en galería, el resto en tabla.
+    Solo los componentes tienen `compartidos`: documentos de otros que también usan (DOC-8)."""
     adjuntos = list(adjuntos)
     return {
         'imagenes': [a for a in adjuntos if a.es_imagen],
         'documentos': [a for a in adjuntos if not a.es_imagen],
+        'compartidos': list(compartidos),
         'url_agregar': url_agregar,
+        'url_compartidos': url_compartidos,
     }
 
 
@@ -148,5 +151,10 @@ def quitar(request, pk):
             adjunto.delete()
         messages.success(request, f'Se quitó «{titulo}».')
         return redirect(volver)
-    contexto = {'adjunto': adjunto, 'migas': adjunto.dueno.migas(), 'volver': volver}
+    contexto = {
+        'adjunto': adjunto,
+        'migas': adjunto.dueno.migas(),
+        'volver': volver,
+        'usan': adjunto.compartido_con.order_by('nombre'),  # DOC-8, D-046: se quita de todos
+    }
     return render(request, 'archivos/quitar.html', contexto)

@@ -5,6 +5,10 @@
 
 <h1 class="h3 mb-3">¿Quitar «{{ adjunto.titulo }}»?</h1>
 <p>El archivo ({{ adjunto.get_tipo_display|lower }}, {{ adjunto.tamano|filesizeformat }}) se borra del disco y <strong>no se puede recuperar</strong>. Si no está seguro, <a href="{{ adjunto.url_descarga }}">descárguelo antes</a>.</p>
+{% if usan %}
+{# DOC-8, D-046: un documento compartido se quita de todos los que lo usan. #}
+<p>También lo usa{{ usan|length|pluralize:"n" }} {% for c in usan %}<a href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>{% if forloop.revcounter == 2 %} y {% elif not forloop.last %}, {% endif %}{% endfor %}: se quita también de ahí.</p>
+{% endif %}
 <form method="post" class="d-flex flex-wrap gap-2">
   {% csrf_token %}
   <button type="submit" class="btn btn-danger"><i class="bi bi-trash" aria-hidden="true"></i> Quitar</button>

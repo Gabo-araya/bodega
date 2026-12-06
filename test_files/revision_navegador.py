@@ -95,6 +95,10 @@ PAGINAS_CON_SESION = (
     ('editar', '/inventario/1/editar/'),
     ('ajustar', '/inventario/1/existencias/1/ajustar/'),
     ('equivalentes', '/inventario/1/equivalentes/'),  # CAT-8: el ESP32-C3 tiene un clon
+    # DOC-8: el clon (32, creado al final) usa el datasheet del ESP32-C3 (adjunto 2).
+    ('ficha-con-documento-de-otro', '/inventario/32/'),
+    ('documentos-de-otros', '/inventario/32/documentos/'),
+    ('quitar-documento-compartido', '/archivos/2/quitar/'),
     # Pedidos: 1 en USD con dos líneas y un comprobante; 2 en CLP en camino; 3 recibido.
     ('pedido-recibir', '/pedidos/1/recibir/'),
     # Por comprar: 1 = ESP32-C3, 2 = Resistencia 05 kΩ.
@@ -452,6 +456,9 @@ def cargar_proyectos_de_prueba():
     )
     a, b = sorted((clon.pk, Componente.objects.get(nombre='ESP32-C3 SuperMini').pk))
     Equivalencia.objects.create(componente_a_id=a, componente_b_id=b, nota='Mismo pinout')
+    # DOC-8: el clon usa el datasheet del original.
+    hoja = Componente.objects.get(nombre='ESP32-C3 SuperMini').adjuntos.get(tipo='datasheet')
+    clon.documentos_compartidos.add(hoja)
     # FAC-4: un proyecto que se puede armar contando el clon.
     Existencia.objects.create(
         componente=clon, ubicacion=Ubicacion.objects.get(nombre='Cajón 3'), cantidad=3
@@ -708,6 +715,13 @@ def revisar_modo(navegador, revisor, modo, clave):
     if 'Hay errores en el formulario' not in page.content():
         revisor.anotar(m, 'equivalentes-con-errores', 'funcional', 'no aparece el resumen')
     revisor.revisar(page, m, 'equivalentes-con-errores', errores)
+
+    # Documento de otro componente sin elegir (DOC-8).
+    page.goto(f'{URL}/inventario/32/documentos/')
+    page.click('button:has-text("Usar este documento")')
+    if 'Hay errores en el formulario' not in page.content():
+        revisor.anotar(m, 'documentos-con-errores', 'funcional', 'no aparece el resumen')
+    revisor.revisar(page, m, 'documentos-con-errores', errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')

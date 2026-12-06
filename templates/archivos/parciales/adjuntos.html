@@ -1,9 +1,13 @@
 {# Adjuntos de un dueño: `imagenes`, `documentos` y `url_agregar` (archivos.views.contexto_adjuntos). #}
+{# Solo en un componente, `compartidos` y `url_compartidos`: documentos de otros (DOC-8, D-046).     #}
 {# tabindex=-1: los mensajes de éxito vuelven aquí con #adjuntos.                                    #}
 <section id="adjuntos" tabindex="-1" aria-labelledby="titulo-adjuntos" class="mb-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
     <h2 id="titulo-adjuntos" class="h4 mb-0">Fotos y documentos</h2>
-    <a class="btn btn-outline-secondary btn-sm" href="{{ url_agregar }}"><i class="bi bi-paperclip" aria-hidden="true"></i> Agregar archivo</a>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_agregar }}"><i class="bi bi-paperclip" aria-hidden="true"></i> Agregar archivo</a>
+      {% if url_compartidos %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_compartidos }}"><i class="bi bi-files" aria-hidden="true"></i> Usar uno de otro componente</a>{% endif %}
+    </div>
   </div>
 
   {% if imagenes %}
@@ -20,7 +24,7 @@
   </ul>
   {% endif %}
 
-  {% if documentos %}
+  {% if documentos or compartidos %}
   <table class="table table-sm align-middle tabla-inventario">
     <caption>Documentos y archivos para descargar.</caption>
     <thead><tr><th scope="col">Título</th><th scope="col">Tipo</th><th scope="col">Tamaño</th><th scope="col">Acciones</th></tr></thead>
@@ -37,11 +41,23 @@
         <td>{% include 'archivos/parciales/acciones.html' %}</td>
       </tr>
       {% endfor %}
+      {% for a in compartidos %}
+      <tr>
+        <th scope="row" class="fw-normal">
+          {% if a.forma == 'pdf' %}<a class="enlace-tactil" href="{{ a.get_absolute_url }}">{{ a.titulo }}</a> <span class="small text-body-secondary">(PDF)</span>
+          {% else %}{{ a.titulo }} <span class="small text-body-secondary">(.{{ a.extension }})</span>{% endif %}
+          <div class="small text-body-secondary">De <a href="{{ a.componente.get_absolute_url }}#adjuntos">{{ a.componente.nombre }}</a></div>
+        </th>
+        <td>{{ a.get_tipo_display }}</td>
+        <td>{{ a.tamano|filesizeformat }}</td>
+        <td><a class="enlace-tactil small" href="{{ a.url_descarga }}">Descargar<span class="visually-hidden"> {{ a.titulo }}</span></a></td>
+      </tr>
+      {% endfor %}
     </tbody>
   </table>
   {% endif %}
 
-  {% if not imagenes and not documentos %}
+  {% if not imagenes and not documentos and not compartidos %}
   <p class="text-body-secondary">Todavía no hay fotos ni documentos{% if fotos_citadas %} propios{% endif %}: datasheets, pinouts, diagramas, manuales.</p>
   {% endif %}
 

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{# DOC-8, D-046: los documentos de otros componentes que este usa, para soltarlos, y uno nuevo. #}
+{% block titulo %}Documentos de otros componentes · {{ componente.nombre }}{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Documentos de otros componentes' %}
+
+<h1 class="h3">Documentos de otros componentes para «{{ componente.nombre }}»</h1>
+<p class="text-body-secondary contenido-simple">Un datasheet o un manual que ya subió otro componente, sin subirlo de nuevo. Sigue siendo de ese componente: ahí se edita o se quita, y si se quita, deja de estar aquí también.</p>
+
+<section aria-labelledby="titulo-usados" class="mb-4">
+  <h2 id="titulo-usados" class="h5">Los que usa</h2>
+  {% if compartidos %}
+  <ul class="list-group contenido-simple">
+    {% for a in compartidos %}
+    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+      <div>
+        {{ a.titulo }} <span class="small text-body-secondary">· {{ a.get_tipo_display }} · de <a href="{{ a.componente.get_absolute_url }}#adjuntos">{{ a.componente.nombre }}</a></span>
+      </div>
+      <form method="post" action="{% url 'inventario:soltar_documento' componente.pk a.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap">Dejar de usar<span class="visually-hidden"> {{ a.titulo }}</span></button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-body-secondary">Todavía no usa documentos de otros componentes.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="titulo-usar">
+  <h2 id="titulo-usar" class="h5">Usar uno</h2>
+  {% if formulario.errors or formulario.fields.documento.queryset.exists %}
+  <form method="post" novalidate class="contenido-simple">
+    {% csrf_token %}
+    {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+    {% include 'parciales/campo.html' with campo=formulario.documento %}
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Usar este documento</button>
+      <a class="btn btn-link" href="{{ componente.get_absolute_url }}#adjuntos">Volver a la ficha</a>
+    </div>
+  </form>
+  {% else %}
+  <p class="text-body-secondary">No hay documentos de otros componentes que no use ya. <a href="{{ componente.get_absolute_url }}#adjuntos">Volver a la ficha</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

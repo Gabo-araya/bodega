@@ -139,3 +139,22 @@ class FormularioAjuste(EstiloBootstrap, forms.Form):
     def diferencia(self):
         cantidad = self.cleaned_data['cantidad']
         return -cantidad if self.cleaned_data['sentido'] == SALEN else cantidad
+
+
+class FormularioDocumento(EstiloBootstrap, forms.Form):
+    """DOC-8, D-046: usar un documento de otro componente."""
+
+    documento = forms.ModelChoiceField(
+        queryset=None,
+        label='Documento',
+        empty_label='Elija un documento',
+        help_text='Se usa el mismo archivo, sin copiarlo. Cada opción dice de qué componente es.',
+    )
+
+    def __init__(self, *args, opciones, **kwargs):
+        super().__init__(*args, **kwargs)
+        campo = self.fields['documento']
+        campo.queryset = opciones
+        campo.label_from_instance = lambda a: (
+            f'{a.componente.nombre}: {a.titulo} ({a.get_tipo_display().lower()})'
+        )

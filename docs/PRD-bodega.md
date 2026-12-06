@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-045) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-048) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -373,6 +373,9 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-043 | Galería: pestaña en el proyecto, con la bitácora; en el componente, con las entradas que lo citan |
 | D-044 | Equivalentes por pares, en ambos sentidos y sin cadenas; cuentan en la factibilidad, con aviso |
 | D-045 | Duplicar un proyecto sin bitácora ni archivos, y proyectos relacionados con nota libre |
+| D-046 | Un componente usa el documento de otro, sin copiarlo; solo su dueño lo quita, y de todos |
+| D-047 | Una URL del artículo publicado y su fecha, en la pestaña Artículo |
+| D-048 | Sin sugerencias de uso (FAC-5) ni diagramas con la paleta de Bodega |
 
 ---
 
@@ -390,7 +393,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **7** ✔ | Temas claro y oscuro con paletas del usuario (D-034); encontrar: búsqueda global sin tildes, inicio, menú plegable en el celular y exportación del inventario en CSV (D-029, D-033, D-035) | UI-2, BUS-1…3, INV-8, SEG-5 |
 | **8** ✔ | Mantener el inventario al día y completar: ajustes a mano (D-037), filtro de factibilidad, etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid. Sin respaldos automáticos, desmontar ni calificar compras (D-036) | INV-5, FAC-2, CAT-4, PRY-6, BIT-4, DOC-4 |
 | **9** ✔ | Ver y reutilizar: galería, equivalentes en la factibilidad, duplicar y relacionar proyectos, costo unitario efectivo a la vista. Sin QR (D-042) | DOC-7, CAT-8, FAC-4, PRY-9, PRY-10, COM-8 |
-| **10** | Terminar lo pendiente (propuesta): un datasheet para varios componentes, registrar la publicación, en qué ideas se podría usar un componente | DOC-8, BLG-5, FAC-5 |
+| **10** | Terminar lo pendiente: un documento para varios componentes y registrar la publicación. Sin sugerencias de uso ni diagramas con la paleta de Bodega (D-048) | DOC-8, BLG-5 |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
@@ -432,7 +435,7 @@ Al 2026-12-06, tras la iteración 9. Los que no aparecen están **pendientes**; 
 | INV-5 | Hecho | 4, 8 | Desde la ficha, con un motivo de una lista fija y una nota (D-037); también al instalar un material |
 | INV-7 | Hecho | 4 | Aviso "Quedan pocos" y filtro "Bajo su mínimo" |
 | INV-6 | Hecho | 1 | La búsqueda por especificación (BUS-3) llegó en la iteración 7, en la búsqueda global |
-| FAC-5 | Parcial | 1, 4 | "En proyectos" en la ficha; falta "en qué ideas se podría usar" (sugerencias) |
+| FAC-5 | Hecho | 1, 4 | "En proyectos" en la ficha; sin sugerencias de "en qué ideas se podría usar" (D-048) |
 | FAC-1 | Hecho | 4 | En la pestaña Materiales, con lo que falta y cuánto |
 | FAC-2 | Hecho | 8 | Filtro «Con lo disponible» en la lista de proyectos, combinable con el estado; cada fila dice cuánto falta |
 | FAC-4 | Hecho | 9 | Un equivalente disponible cuenta, con aviso en Materiales; reservar e instalar siguen usando el componente del material (D-044) |
@@ -472,6 +475,7 @@ Al 2026-12-06, tras la iteración 9. Los que no aparecen están **pendientes**; 
 | DOC-3 | Hecho | 2 | Además, máximo 4096 px |
 | DOC-4 | Hecho | 8 | En un marco aparte con su propia CSP; sin JavaScript se ve el código (D-041) |
 | DOC-7 | Hecho | 9 | Pestaña Galería en el proyecto, con las fotos de la bitácora; en el componente, las de las entradas que lo citan (D-043) |
+| DOC-8 | Hecho | 10 | Un componente usa el documento de otro, sin copiarlo; solo su dueño lo edita o lo quita, y de todos (D-046) |
 | DOC-5 | Hecho | 2 | |
 | DOC-6 | Hecho | 2 | También el código y los archivos de Fritzing y KiCad |
 | BUS-1 | Hecho | 7 | `/buscar/`, sin tildes (D-033): componentes, proyectos, bitácora, pedidos y también títulos de archivos |

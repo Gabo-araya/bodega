@@ -12,9 +12,15 @@ from core import filas, pares
 from core.csv_excel import respuesta_csv
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
+from inventario import documentos as documentos_compartidos
 from inventario import equivalentes as equivalencias
 from inventario.filtros import FiltrosInventario, filtrar_componentes
-from inventario.formularios import SECCIONES, FormularioAjuste, FormularioComponente
+from inventario.formularios import (
+    SECCIONES,
+    FormularioAjuste,
+    FormularioComponente,
+    FormularioDocumento,
+)
 from inventario.models import AjusteInventario, Componente, Existencia, Ubicacion
 from inventario.servicios import NoSePuedeAjustar
 from inventario.servicios import ajustar as ajustar_existencia
@@ -86,7 +92,6 @@ def componente(request, pk):
             'especificaciones',
             'enlaces',
             'etiquetas',
-            'adjuntos',
             Prefetch('existencias', queryset=existencias),
             Prefetch('compras', queryset=COMPRAS),
             'materiales__proyecto',  # FAC-5: en qué proyectos se usa
@@ -99,12 +104,16 @@ def componente(request, pk):
         .select_related('ubicacion__padre__padre', 'material__proyecto')
         .order_by('-creado', '-pk')
     )
+    propios, compartidos = documentos_compartidos.de(componente)  # DOC-8, D-046
     contexto = {
         'componente': componente,
         'ajustes': list(ajustes[: AJUSTES_EN_LA_FICHA + 1]),
         'ajustes_en_la_ficha': AJUSTES_EN_LA_FICHA,
         **archivos.contexto_adjuntos(
-            componente.adjuntos.all(), reverse('inventario:agregar_adjunto', args=[pk])
+            propios,
+            reverse('inventario:agregar_adjunto', args=[pk]),
+            compartidos,
+            reverse('inventario:documentos', args=[pk]),
         ),
         'equivalentes': equivalencias.de(componente),  # CAT-8, D-044
         # DOC-7, D-043: las fotos de las entradas de bitácora que lo citan (BIT-4).
@@ -192,6 +201,46 @@ def quitar_equivalente(request, pk, equivalencia):
         equivalencia,
         reverse('inventario:equivalentes', args=[pk]),
     )
+
+
+@require_http_methods(['GET', 'POST'])
+def documentos(request, pk):
+    """DOC-8, D-046: usar un documento de otro componente, o dejar de usarlo."""
+    componente = get_object_or_404(Componente, pk=pk)
+    formulario = FormularioDocumento(
+        request.POST or None, opciones=documentos_compartidos.disponibles(componente)
+    )
+    if request.method == 'POST' and formulario.is_valid():
+        documento = formulario.cleaned_data['documento']
+        componente.documentos_compartidos.add(documento)
+        de = documento.componente.nombre
+        messages.success(
+            request, f'«{componente.nombre}» usa ahora «{documento.titulo}», de «{de}».'
+        )
+        return redirect(request.path)
+    contexto = {
+        'componente': componente,
+        'compartidos': componente.documentos_compartidos.select_related('componente'),
+        'formulario': formulario,
+        'migas': componente.migas(),
+    }
+    return render(request, 'inventario/documentos.html', contexto)
+
+
+@require_POST
+def soltar_documento(request, pk, adjunto):
+    """Deja de usar un documento de otro componente; el documento sigue en su dueño."""
+    componente = get_object_or_404(Componente, pk=pk)
+    documento = get_object_or_404(
+        componente.documentos_compartidos.select_related('componente'), pk=adjunto
+    )
+    componente.documentos_compartidos.remove(documento)
+    messages.success(
+        request,
+        f'«{componente.nombre}» ya no usa «{documento.titulo}»; '
+        f'sigue en «{documento.componente.nombre}».',
+    )
+    return redirect('inventario:documentos', pk)
 
 
 @require_http_methods(['GET', 'POST'])

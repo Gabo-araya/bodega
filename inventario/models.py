@@ -203,6 +203,13 @@ class Componente(ModeloBase):
     etiquetas = models.ManyToManyField(
         'core.Etiqueta', verbose_name='etiquetas', blank=True, related_name='componentes'
     )  # CAT-4, D-038
+    # DOC-8, D-046: documentos que subió otro componente y este también usa (sin copiarlos).
+    documentos_compartidos = models.ManyToManyField(
+        'archivos.Adjunto',
+        verbose_name='documentos de otros componentes',
+        blank=True,
+        related_name='compartido_con',
+    )
     activo = models.BooleanField(
         'activo', default=True, help_text='Desmarcar para ocultarlo sin perder su historial.'
     )
