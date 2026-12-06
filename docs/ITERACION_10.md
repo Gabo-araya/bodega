@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-06 |
+| **Estado** | Cerrada el 2026-12-06 |
 | **Decisiones** | D-046, D-047, D-048, D-049, D-050, D-051 |
 
 ## Objetivo
@@ -44,7 +44,7 @@ Cerrar lo que queda del PRD: que un mismo datasheet sirva a varios componentes s
 | 3 | Buscar al escribir en las listas largas (D-050) | Hecho |
 | 4 | Clonar un componente (D-051) | Hecho |
 | 5 | Registrar la publicación (BLG-5) | Hecho |
-| 6 | Revisión en navegador, documentación y cierre | Pendiente |
+| 6 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -90,3 +90,40 @@ Cerrar lo que queda del PRD: que un mismo datasheet sirva a varios componentes s
 - **Reglas:** la dirección pasa por `CampoURL` (solo http y https; sin esquema, se completa con https://: test); el formulario solo toca esos dos campos (test). Duplicar un proyecto no copia la publicación (test). El artículo exportado no la incluye. Bodega sigue sin publicar nada.
 - **Revisión en navegador:** 252 páginas, 0 problemas; capturas revisadas (el Artículo publicado en claro, el error en el celular).
 - **Tests:** 667 pasan (8 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.
+
+### Paso 6 — Cierre
+
+- **Verificación de punta a punta** con la imagen tal como queda: 667 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes (todas aplicadas en la base real), `check --deploy` sin avisos y contenedores sanos. Desde la IP del WiFi, los documentos de otros componentes, clonar y la pestaña Artículo piden sesión, y un POST a «Dejar de usar» sin sesión se rechaza (403); `buscador.js` y `soltar_archivo.js` se sirven como estáticos. Revisión en navegador sin problemas: 252 páginas en tres modos, el recorrido sin JavaScript (se crea un componente y un pedido con las listas de siempre) y el artículo exportado.
+- **Lectura de seguridad de la iteración:** usar un documento de otro componente solo acepta documentos ajenos y no fotos, y soltarlo solo suelta uno propio; quitarlo en su dueño lo quita de todos, avisando. Clonar no crea nada hasta guardar, y la copia y sus documentos se guardan juntos. La dirección de la publicación pasa por `CampoURL` (solo http y https). Los dos scripts nuevos no envían nada por su cuenta: dejan el valor en el campo y el servidor valida como siempre. Ninguno aflojó la CSP.
+- **Requisitos:** DOC-8 y BLG-5 hechos; FAC-5 cerrado sin las sugerencias (D-048). Además, tres pedidos del usuario durante la iteración: arrastrar y soltar archivos (D-049), buscar al escribir (D-050) y clonar componentes (D-051).
+- **Documentos:** PRD (§12 y §13), HISTORIAL, README, ARQUITECTURA y este documento.
+
+## Resultado de la iteración
+
+**El PRD queda completo:** todo requisito está hecho o descartado por decisión del usuario, salvo los respaldos automáticos (OPE-1), que siguen siendo manuales por D-036. Un mismo **datasheet sirve a varios componentes** sin subirlo dos veces, y cada proyecto anota **dónde y cuándo se publicó** su artículo. Además, la carga de datos es más rápida: el archivo se **arrastra** a la página, las listas largas se **buscan al escribir** (sin tildes) y un componente se **clona** para partir del parecido. Quedaron como piezas comunes `inventario/documentos.py`, `inventario/clonar.py`, `core.formularios.buscable()`, `static/js/buscador.js` y `static/js/soltar_archivo.js`.
+
+Por decisión del usuario (D-048), no hay sugerencias de en qué ideas se podría usar un componente, y los diagramas siguen con los colores de Mermaid.
+
+Conviene saber: un documento compartido se edita y se quita solo en el componente que lo subió, y quitarlo lo quita de todos. El buscador muestra hasta 50 opciones a la vez; escribir más afina la lista. Arrastrar funciona cuando la página tiene un solo campo de archivo. Las categorías y las ubicaciones todavía se editan solo en el admin de Django.
+
+## Propuesta para la iteración siguiente
+
+El PRD está completo. Lo siguiente nace del uso:
+
+**Iteración 11 — Categorías y ubicaciones a mano:** una página propia en Bodega para cada árbol, pedida por el usuario al cerrar esta iteración.
+
+- Ver el árbol completo, con cuántos componentes hay en cada categoría o ubicación.
+- Agregar, renombrar, mover a otro padre y ordenar, sin pasar por el admin.
+- Quitar solo lo que está vacío (sin componentes, existencias ni hijas); si no, decir qué tiene.
+
+Preguntas para el usuario antes de empezar:
+
+1. **Dónde:** ¿en el menú (por ejemplo, «Inventario › Categorías» y «Ubicaciones»), o enlazadas desde la lista del inventario?
+2. **Ordenar:** ¿con un número de orden, como hoy en el admin, o con botones «subir» y «bajar»? Arrastrar para ordenar necesita JavaScript y una alternativa con teclado.
+3. **Quitar algo que no está vacío:** ¿se impide (y se dice qué tiene), o se ofrece mover su contenido a otra antes de quitarla?
+4. **Crear desde el formulario:** ¿quieres poder crear una categoría o una ubicación nueva sin salir del formulario del componente, cuando no está en la lista?
+
+Ideas para más adelante, sin iteración asignada:
+
+- Respaldos automáticos, si cambia D-036.
+- Repartir lo disponible de los equivalentes buscando el mejor reparto, si el orden de creación llega a molestar.
