@@ -405,7 +405,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **8** ✔ | Mantener el inventario al día y completar: ajustes a mano (D-037), filtro de factibilidad, etiquetas en componentes, costo de un proyecto, citas en la bitácora y diagramas Mermaid. Sin respaldos automáticos, desmontar ni calificar compras (D-036) | INV-5, FAC-2, CAT-4, PRY-6, BIT-4, DOC-4 |
 | **9** ✔ | Ver y reutilizar: galería, equivalentes en la factibilidad, duplicar y relacionar proyectos, costo unitario efectivo a la vista. Sin QR (D-042) | DOC-7, CAT-8, FAC-4, PRY-9, PRY-10, COM-8 |
 | **10** ✔ | Terminar lo pendiente: un documento para varios componentes, arrastrar y soltar archivos (D-049), buscar al escribir (D-050), clonar componentes (D-051) y registrar la publicación. Sin sugerencias de uso ni diagramas con la paleta de Bodega (D-048) | DOC-8, BLG-5 |
-| **11** | Ordenar la casa: navegación, naranjo en el oscuro, categorías, ubicaciones y tiendas en Config, ordenar arrastrando, crear al vuelo y foto representativa (D-052 a D-057) | — |
+| **11** ✔ | Ordenar la casa: navegación, naranjo en el oscuro, categorías, ubicaciones y tiendas en Config, ordenar arrastrando, crear al vuelo y foto representativa (D-052 a D-057); además, «publicable» al subir (D-058) y archivos Markdown (D-059) | DOC-2 (`.md`) |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
@@ -413,7 +413,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-06, tras la iteración 10. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
+Al 2026-12-06, tras la iteración 11. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-06 |
+| **Estado** | Cerrada el 2026-12-06 |
 | **Decisiones** | D-052, D-053, D-054, D-055, D-056, D-057, D-058, D-059 |
 
 ## Objetivo
@@ -52,7 +52,7 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 | 4 | Ordenar arrastrando (D-055) | Hecho |
 | 5 | Crear categorías y ubicaciones al vuelo (D-056) | Hecho |
 | 6 | Foto representativa en el inventario (D-057) | Hecho |
-| 7 | Revisión en navegador, documentación y cierre | Pendiente |
+| 7 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -111,3 +111,30 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 - **En la ficha:** la foto que se ve en la lista dice «se ve en la lista».
 - **Revisión en navegador:** 288 páginas, 0 problemas, en tres pasadas seguidas. Se corrigieron dos carreras de la revisión misma: recargar antes de que terminara el envío del orden y leer la página antes de que llegara la respuesta del formulario con errores. Arrastrar dentro de un nodo en el modo celular, repetido seis veces, envía siempre solo a sus hermanas. Capturas revisadas (lista clara, celular, ficha oscura).
 - **Tests:** 731 pasan (8 nuevos); `ruff` limpio; migración aplicada; `check --deploy` sin avisos.
+
+### Paso 7 — Cierre
+
+- **Verificación de punta a punta** con la imagen tal como queda: 731 tests, `ruff` (estilo y formato) limpio, sin migraciones pendientes (todas aplicadas en la base real), `check --deploy` sin avisos y contenedores sanos. Desde la IP del WiFi, Config y sus catálogos piden sesión, y un POST sin sesión a ordenar o a crear al vuelo se rechaza (403); SortableJS, `ordenar.js` y `crear_al_vuelo.js` se sirven como estáticos. Revisión en navegador sin problemas: 288 páginas en tres modos, el recorrido sin JavaScript y el artículo exportado.
+- **Lectura de seguridad de la iteración:** quitar una categoría, una ubicación o una tienda la revisa el `Collector` de Django con todas las claves `PROTECT`, también las futuras, y el borrado va en una transacción. Ordenar exige exactamente las hermanas de un lugar (con `select_for_update`), así que no mueve nodos de otro lado. Crear al vuelo usa el mismo formulario y validación que Config; el evento va en un encabezado como JSON escapado y los nombres entran a las listas como texto (`new Option`), nunca como HTML. Los mensajes del servidor pasan por `format_html`. La foto representativa solo acepta una imagen del mismo componente (`clean`, y la lista solo ofrece esas). Un `.md` se entrega como texto y como descarga, con `nosniff`. SortableJS entra verificado por SHA-512 y huella; ninguna pieza aflojó la CSP.
+- **Requisitos:** DOC-2 suma `.md` (D-059). El resto son mejoras de uso pedidas por el usuario (D-052 a D-058).
+- **Documentos:** PRD (§12 y §13), HISTORIAL, README, ARQUITECTURA y este documento.
+
+## Resultado de la iteración
+
+Bodega es **más cómoda para el día a día**. El menú tiene cuatro secciones y la **búsqueda está siempre a la vista**; «+ Nuevo» crea un componente, un pedido o un proyecto desde cualquier página, y el inventario reúne **Componentes · Por comprar · Pedidos** en pestañas con lo pendiente contado. **Config** junta el tema, la descarga de la base, el admin y, sobre todo, **categorías, ubicaciones y tiendas editables sin el admin**: el árbol con cuántos componentes tiene cada una, mover con «Dentro de» y quitar solo lo vacío, diciendo qué tiene. Todo lo que tiene orden se **ordena arrastrando**, con flechas como alternativa. Desde el formulario de un componente se **crea una categoría o una ubicación al vuelo**, y cada componente se **reconoce por su foto** en la lista. El tema oscuro resalta en **naranjo**. Además, lo que se sube llega publicable y se aceptan archivos **Markdown**.
+
+Quedaron como piezas comunes `core/catalogos.py` (editar y quitar lo vacío, para cualquier catálogo), `core.filas.ConOrden` y `Seccion.ordenable`, `static/js/ordenar.js` (árboles y filas), `static/js/crear_al_vuelo.js`, `Componente.objects.con_foto()` y la región de estado `parciales/estado_orden.html`.
+
+Conviene saber: arrastrar solo ordena entre hermanas; para cambiar de lugar, «Dentro de». En los formularios, el orden se guarda con el formulario y solo se arrastran las filas ya guardadas. Crear al vuelo solo existe en el formulario del componente. Django no aplica `Meta.ordering` a las consultas con agregados: las que cuentan llevan `order_by` explícito.
+
+## Propuesta para la iteración siguiente
+
+El PRD está completo y no hay pedidos pendientes. Lo siguiente nace del uso; algunas ideas, para elegir:
+
+- **Ver el Markdown en la ficha:** hoy un `.md` solo se descarga; podría mostrarse formateado, pasando por el mismo saneamiento que la explicación (`core/textos.py`).
+- **Crear al vuelo también al recibir un pedido** (la ubicación de cada línea) y una **tienda** al crear un pedido, reutilizando `crear_al_vuelo.js`.
+- **La lista del inventario en el celular:** como tarjetas en vez de tabla, para que los nombres no se corten.
+- **Respaldos automáticos**, si cambia D-036.
+- **Repartir lo disponible de los equivalentes** buscando el mejor reparto, si el orden de creación llega a molestar.
+
+Preguntas para el usuario antes de empezar: ¿cuál de estas te sirve más, o qué notaste usándola esta semana?
