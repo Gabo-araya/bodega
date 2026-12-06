@@ -2,7 +2,7 @@
 
 from django import forms
 
-from core.filas import MAXIMO_FILAS, Seccion, filas
+from core.filas import MAXIMO_FILAS, ConOrden, Seccion, filas
 from core.formularios import ConEtiquetas, EstiloBootstrap, buscable
 from inventario.models import (
     Categoria,
@@ -59,10 +59,12 @@ class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
         buscable(self.fields['categoria'])
 
 
-class FormularioEspecificacion(EstiloBootstrap, forms.ModelForm):
+class FormularioEspecificacion(ConOrden, EstiloBootstrap, forms.ModelForm):
+    padre = 'componente'
+
     class Meta:
         model = Especificacion
-        fields = ['nombre', 'valor', 'unidad']
+        fields = ['nombre', 'valor', 'unidad', 'orden']
 
 
 class FormularioExistencia(EstiloBootstrap, forms.ModelForm):
@@ -91,6 +93,7 @@ SECCIONES = (
         'Especificación',
         'Por ejemplo: «Voltaje de operación», «3,3», «V».',
         filas(Componente, Especificacion, FormularioEspecificacion, extra=3),
+        ordenable=True,
     ),
     Seccion(
         'existencias',

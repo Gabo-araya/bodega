@@ -346,3 +346,48 @@ main:focus {
   padding: 0.25rem 0;
   border-bottom: var(--bs-border-width) solid var(--bs-border-color);
 }
+
+/* Ordenar (D-055): el asa invita a arrastrar; el elemento que se arrastra queda marcado. */
+.ordenar-controles {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ordenar-controles[hidden] {
+  display: none;
+}
+
+.asa {
+  cursor: grab;
+  touch-action: none; /* Con el dedo, arrastra en vez de desplazar la página */
+  padding: 0.25rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--bs-secondary-color);
+}
+
+.ordenar-fantasma {
+  opacity: 0.5;
+  outline: 2px dashed var(--bs-primary);
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* Las acciones del árbol, solo con su icono en pantallas angostas (su texto sigue para el
+   lector de pantalla). */
+@media (max-width: 767.98px) {
+  .texto-accion {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+}

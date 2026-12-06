@@ -1,0 +1,10 @@
+{% comment %} Asa y botones para ordenar un elemento de un [data-ordenable] (D-055, static/js/ordenar.js).
+   `nombre`: lo que se mueve, para el nombre de los botones; `numero`: opcional, se renumera.
+   Ocultos sin JavaScript: ahí se ordena con el número de orden. El asa solo sirve para
+   arrastrar; con teclado y lector de pantalla se usan los botones (WCAG 2.5.7).
+{% endcomment %}
+<div class="ordenar-controles" data-con-js hidden>
+  <span class="asa" aria-hidden="true" title="Arrastrar para ordenar"><i class="bi bi-grip-vertical"></i></span>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-mover="-1"><i class="bi bi-arrow-up" aria-hidden="true"></i><span class="visually-hidden">Subir {{ nombre }}{% if numero %} <span data-numero>{{ numero }}</span>{% endif %}</span></button>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-mover="1"><i class="bi bi-arrow-down" aria-hidden="true"></i><span class="visually-hidden">Bajar {{ nombre }}{% if numero %} <span data-numero>{{ numero }}</span>{% endif %}</span></button>
+</div>

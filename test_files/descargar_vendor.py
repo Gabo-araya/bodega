@@ -74,6 +74,16 @@ PAQUETES = {
             'LICENSE': 'mermaid/LICENSE',
         },
     ),
+    # D-055: ordenar arrastrando, con el dedo también; solo el archivo minificado.
+    'sortablejs': (
+        '1.15.7',
+        'MIT',
+        FRONT_END,
+        {
+            'Sortable.min.js': 'sortable/Sortable.min.js',
+            'LICENSE': 'sortable/LICENSE',
+        },
+    ),
     'axe-core': (
         '4.14.1',
         'MPL-2.0',

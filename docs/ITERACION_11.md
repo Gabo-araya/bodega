@@ -49,7 +49,7 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 | 1 | Navegación: menú, cabecera, Config y pestañas del inventario (D-052); «publicable» al subir (D-058) | Hecho |
 | 2 | Naranjo en el tema oscuro (D-053); archivos Markdown (D-059) | Hecho |
 | 3 | Categorías, ubicaciones y tiendas en Config (D-054) | Hecho |
-| 4 | Ordenar arrastrando (D-055) | Pendiente |
+| 4 | Ordenar arrastrando (D-055) | Hecho |
 | 5 | Crear categorías y ubicaciones al vuelo (D-056) | Pendiente |
 | 6 | Foto representativa en el inventario (D-057) | Pendiente |
 | 7 | Revisión en navegador, documentación y cierre | Pendiente |
@@ -82,3 +82,14 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 - **Admin:** Config ya no enlaza al admin para esto; los avisos «Todavía no hay ubicaciones» llevan a crear la primera en Config. El admin sigue disponible para el personal.
 - **Revisión en navegador:** 276 páginas (seis nuevas y el formulario con errores), 0 problemas; capturas revisadas (árbol claro, en celular y «no se puede quitar» en oscuro).
 - **Tests:** 697 pasan (16 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 4 — Ordenar arrastrando
+
+- **Archivos:** SortableJS 1.15.7 (MIT) en `static/vendor/sortable/`, bajado con `test_files/descargar_vendor.py` (SHA-512 del registro) y con sus huellas en `static/vendor/VERSIONES.md`; `static/js/ordenar.js`; plantillas `parciales/ordenar.html` (asa y botones) y `parciales/estado_orden.html` (región de estado); `parciales/filas.html` e `inventario/parciales/arbol.html`; `core/filas.py` (`ConOrden`, que antes estaba en `proyectos/formularios.py`, y `Seccion.ordenable`); `inventario/config.py` (`reordenar` y la vista `ordenar`); CSS `.asa`, `.ordenar-controles`, `.texto-accion`; `test_files/test_iteracion_11_ordenar.py`.
+- **Árboles:** cada nivel se ordena por separado: arrastrar solo cambia el orden entre hermanas; para cambiar de lugar está «Dentro de». Al soltar, o al usar las flechas, se envían con HTMX los ids de todas las hermanas; el servidor exige que sean exactamente las de un lugar (si otra ventana cambió el árbol, no guarda y lo dice) y responde dónde quedó, en la región de estado.
+- **Filas de formulario:** especificaciones, objetivos y tareas. Solo las filas guardadas se arrastran; las flechas y el arrastre renumeran el campo orden, que queda oculto, y se guarda con el formulario. Una fila nueva sin orden va al final (`ConOrden`, ahora también en las especificaciones).
+- **Sin arrastrar (WCAG 2.5.7):** «Subir» y «Bajar» con el nombre de lo que mueven; el foco se queda en el botón (se mueve la vecina, no el elemento) y la región de estado dice el lugar nuevo. Sin JavaScript no aparecen y se ordena escribiendo el número, como antes.
+- **Celular:** las acciones del árbol muestran solo su icono (el texto sigue para el lector de pantalla) y los nombres largos cortan línea: el árbol ya no se desborda.
+- **Hallazgo:** Django no aplica `Meta.ordering` a las consultas con agregados (`annotate` con `Count`): el árbol de Config y la lista de tiendas salían sin orden. Ahora llevan `order_by` explícito.
+- **Revisión en navegador:** 282 páginas, 0 problemas. Nuevas verificaciones: el botón «Bajar» guarda sin recargar y deja el foco en el botón; arrastrar por el asa (en pasos, también en el modo celular) devuelve el orden; arrastrar dentro de un nodo no mueve a los de afuera; en las filas, «Subir» renumera y el orden se guarda con el formulario. Capturas revisadas (árbol claro, filas en oscuro, ubicaciones en celular).
+- **Tests:** 712 pasan (15 nuevos); un test del paso 3 compara ahora sin espacios, porque la plantilla del árbol cambió su sangría. `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

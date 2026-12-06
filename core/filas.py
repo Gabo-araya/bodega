@@ -8,6 +8,7 @@ nada, y se ven todos los errores a la vez. La plantilla es templates/parciales/f
 from dataclasses import dataclass
 
 from django.db import transaction
+from django.db.models import Max
 from django.forms import BaseInlineFormSet, inlineformset_factory
 
 MAXIMO_FILAS = 50  # Por sección: la entrada siempre acotada
@@ -38,6 +39,33 @@ def filas(padre, modelo, formulario, extra, formset=BaseInlineFormSet):
     )
 
 
+class ConOrden:
+    """Filas que se ordenan (D-055): con JavaScript, arrastrando o con subir y bajar, que
+    renumeran el campo `orden` (static/js/ordenar.js); sin él, escribiendo el número.
+
+    El orden es opcional: una fila nueva sin orden va al final de las de su `padre` (el nombre
+    de la clave foránea al dueño de las filas, que define cada formulario).
+    """
+
+    padre = None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        orden = self.fields['orden']
+        orden.required = False
+        orden.widget.attrs['min'] = 0
+        if not self.instance.pk:
+            self.initial['orden'] = None  # Vacío, no el 0 del modelo: así va al final
+
+    def save(self, commit=True):
+        if self.instance.orden is None:
+            filtro = {self.padre: getattr(self.instance, self.padre)}
+            hermanas = type(self.instance).objects.filter(**filtro)
+            ultimo = hermanas.aggregate(m=Max('orden'))['m']
+            self.instance.orden = 0 if ultimo is None else ultimo + 1
+        return super().save(commit=commit)
+
+
 @dataclass(frozen=True)
 class Seccion:
     """Una sección de filas: su prefijo es también el id de su <fieldset>."""
@@ -48,6 +76,7 @@ class Seccion:
     ayuda: str
     formset: type
     columnas: str = 'col-12 col-md'  # Clases de la columna de cada campo de una fila
+    ordenable: bool = False  # Sus formularios usan ConOrden (D-055)
 
 
 @dataclass(frozen=True)

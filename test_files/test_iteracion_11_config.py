@@ -33,7 +33,8 @@ def test_arbol_anidado_con_lo_que_tiene(cliente_admin, caja):
     html = cliente_admin.get('/config/ubicaciones/').content.decode()
     estante = html.index('id="nodo-' + str(caja.padre_id) + '"')
     assert estante < html.index(f'id="nodo-{caja.pk}"')
-    assert 'Caja</span>\n      <span class="small text-body-secondary">1 componente' in html
+    # Paso 4: la sangría de la plantilla cambió; se compara sin espacios.
+    assert 'Caja</span><spanclass="smalltext-body-secondary">1componente' in ''.join(html.split())
     assert f'href="/config/ubicaciones/nueva/?padre={caja.pk}"' in html
 
 

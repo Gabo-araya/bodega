@@ -1,28 +1,39 @@
-{# Secciones de filas de un formulario (core/filas.py): `secciones`, lista de SeccionEnUso. #}
+{% comment %} Secciones de filas de un formulario (core/filas.py): `secciones`, lista de SeccionEnUso.
+   Las ordenables (D-055): las filas guardadas se arrastran por el asa o se mueven con «Subir» y
+   «Bajar» (static/js/ordenar.js), que renumeran su campo orden; se guarda con el formulario.
+{% endcomment %}
 {% for s in secciones %}
 {# tabindex=-1: el resumen de errores enlaza aquí y el foco debe llegar. #}
-<fieldset id="{{ s.seccion.prefijo }}" tabindex="-1" class="mb-4">
+<fieldset id="{{ s.seccion.prefijo }}" tabindex="-1" class="mb-4"{% if s.seccion.ordenable %} data-ordenable="filas"{% endif %}>
   <legend class="h5 mb-1">{{ s.seccion.titulo }}</legend>
   <p class="form-text mt-0">{{ s.seccion.ayuda }} Las filas vacías se ignoran.</p>
+  {% if s.seccion.ordenable %}
+  <p class="form-text mt-0" data-sin-js>El orden es opcional: las de menor número van primero; sin número, al final.</p>
+  <p class="form-text mt-0" data-con-js hidden>Para ordenarlas, arrastre el asa <i class="bi bi-grip-vertical" aria-hidden="true"></i> o use las flechas. El orden se guarda con el formulario; las nuevas van al final.</p>
+  {% include 'parciales/estado_orden.html' %}
+  {% endif %}
   {% if s.aviso %}<p class="text-body-secondary">{{ s.aviso }}</p>{% endif %}
   {{ s.formset.management_form }}
   {% if s.formset.non_form_errors %}
   <div class="alert alert-danger">{% for error in s.formset.non_form_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
   {% endif %}
   {% for fila in s.formset %}
-  <fieldset class="border rounded px-3 pt-2 mb-2">
-    <legend class="h6 fw-normal text-body-secondary">{{ s.seccion.fila }} {{ forloop.counter }}{% if not fila.instance.pk %} (nueva){% endif %}</legend>
+  {% with ordenable=s.seccion.ordenable|yesno:'si,' %}
+  <fieldset class="border rounded px-3 pt-2 mb-2"{% if ordenable and fila.instance.pk %} data-ordenable-item{% endif %}>
+    <legend class="h6 fw-normal text-body-secondary">{{ s.seccion.fila }} <span data-numero>{{ forloop.counter }}</span>{% if not fila.instance.pk %} (nueva){% endif %}</legend>
+    {% if ordenable and fila.instance.pk %}{% include 'parciales/ordenar.html' with nombre=s.seccion.fila|lower numero=forloop.counter %}{% endif %}
     {% for oculto in fila.hidden_fields %}{{ oculto }}{% endfor %}
     {% if fila.non_field_errors %}
     <div class="alert alert-danger py-2">{% for error in fila.non_field_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
     {% endif %}
     <div class="row g-2">
       {% for campo in fila.visible_fields %}{% if campo.name != 'DELETE' %}
-      <div class="{{ s.seccion.columnas }}">{% include 'parciales/campo.html' with campo=campo %}</div>
+      <div class="{{ s.seccion.columnas }}"{% if campo.name == 'orden' %} data-sin-js{% endif %}>{% include 'parciales/campo.html' with campo=campo %}</div>
       {% endif %}{% endfor %}
     </div>
     {% if fila.instance.pk %}{% include 'parciales/campo.html' with campo=fila.DELETE %}{% endif %}
   </fieldset>
+  {% endwith %}
   {% endfor %}
 </fieldset>
 {% endfor %}

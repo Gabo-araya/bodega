@@ -2,7 +2,7 @@
 
 from django import forms
 from django.db import transaction
-from django.db.models import Max, Q, Sum
+from django.db.models import Q, Sum
 from django.forms import BaseInlineFormSet
 from django.utils import timezone
 
@@ -10,7 +10,7 @@ from archivos.formularios import RevisaArchivo
 from archivos.models import Adjunto, TipoAdjunto
 from archivos.revision import IMAGEN
 from archivos.servicios import crear_adjunto
-from core.filas import Seccion, filas
+from core.filas import ConOrden, Seccion, filas
 from core.formularios import ConEtiquetas, EstiloBootstrap, buscable
 from inventario.formularios import elegir_componente
 from inventario.models import Componente
@@ -81,26 +81,9 @@ class FormularioDuplicar(EstiloBootstrap, forms.Form):
 # --- Objetivos y tareas (PRY-3, PRY-4), con core/filas.py ---
 
 
-class ConOrden:
-    """El orden es opcional: una fila nueva sin orden va al final de las del proyecto."""
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        orden = self.fields['orden']
-        orden.required = False
-        orden.widget.attrs['min'] = 0
-        if not self.instance.pk:
-            self.initial['orden'] = None  # Vacío, no el 0 del modelo: así va al final
-
-    def save(self, commit=True):
-        if self.instance.orden is None:
-            hermanos = type(self.instance).objects.filter(proyecto=self.instance.proyecto)
-            ultimo = hermanos.aggregate(m=Max('orden'))['m']
-            self.instance.orden = 0 if ultimo is None else ultimo + 1
-        return super().save(commit=commit)
-
-
 class FormularioObjetivo(ConOrden, EstiloBootstrap, forms.ModelForm):
+    padre = 'proyecto'
+
     class Meta:
         model = Objetivo
         fields = ['texto', 'estado', 'orden', 'nota_resultado']
@@ -108,6 +91,8 @@ class FormularioObjetivo(ConOrden, EstiloBootstrap, forms.ModelForm):
 
 
 class FormularioTarea(ConOrden, EstiloBootstrap, forms.ModelForm):
+    padre = 'proyecto'
+
     class Meta:
         model = Tarea
         fields = ['titulo', 'objetivo', 'estado', 'orden', 'detalle']
@@ -145,25 +130,24 @@ class FormularioSoloProyecto(forms.ModelForm):
         fields = []
 
 
-AYUDA_ORDEN = 'El orden es opcional: las de menor número van primero; sin número, al final.'
-
 OBJETIVOS = Seccion(
     'objetivos',
     'Objetivos',
     'Objetivo',
-    'Qué tiene que lograr el proyecto. Al cumplirlo o descartarlo, anote cómo resultó. '
-    f'{AYUDA_ORDEN}',
+    'Qué tiene que lograr el proyecto. Al cumplirlo o descartarlo, anote cómo resultó.',
     filas(Proyecto, Objetivo, FormularioObjetivo, extra=2),
     columnas='col-12 col-md-6 col-lg-3',
+    ordenable=True,
 )
 TAREAS = Seccion(
     'tareas',
     'Tareas',
     'Tarea',
     'Lo que hay que hacer, ligado o no a un objetivo. Para ligarla a un objetivo nuevo, use '
-    f'«Guardar y seguir editando» primero. {AYUDA_ORDEN}',
+    '«Guardar y seguir editando» primero.',
     filas(Proyecto, Tarea, FormularioTarea, extra=3, formset=FilasDeTareas),
     columnas='col-12 col-md-6 col-lg-3',
+    ordenable=True,
 )
 
 

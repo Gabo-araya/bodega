@@ -9,6 +9,9 @@
   <a class="btn btn-primary btn-sm" href="{% url ruta_nueva %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ textos.nueva }}</a>
 </div>
 <p class="text-body-secondary contenido-simple">Cada una dice cuántos componentes tiene, sin contar los de las que están dentro de ella. Solo se quita una que está vacía.</p>
+<p class="text-body-secondary contenido-simple" data-sin-js>Para ordenarlas, edite su número de orden; para moverlas a otro lugar, cambie «Dentro de».</p>
+<p class="text-body-secondary contenido-simple" data-con-js hidden>Para ordenarlas, arrastre el asa <i class="bi bi-grip-vertical" aria-hidden="true"></i> o use las flechas: el orden se guarda al soltar. Para moverlas a otro lugar, edítelas y cambie «Dentro de».</p>
+{% include 'parciales/estado_orden.html' %}
 
 {% if nodos %}
 {% include 'inventario/parciales/arbol.html' %}

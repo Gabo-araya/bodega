@@ -8,12 +8,17 @@ lo usa (core/catalogos.py).
 from collections import defaultdict
 
 from django import forms
+from django.contrib import messages
+from django.db import transaction
 from django.db.models import Count
-from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_GET, require_http_methods
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.html import format_html
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core import catalogos
 from core.formularios import EstiloBootstrap, buscable
+from core.htmx import es_parcial
 from inventario.models import Categoria, Ubicacion
 
 CATEGORIAS = catalogos.Textos(
@@ -61,7 +66,9 @@ class FormularioUbicacion(FormularioNodo):
 def arbol(modelo):
     """Los nodos de primer nivel, cada uno con `hijas_en_arbol` y `componentes_n`; una consulta."""
     hijas = defaultdict(list)
-    for nodo in modelo.objects.annotate(componentes_n=CONTAR[modelo]):
+    # order_by explícito: Django no aplica Meta.ordering a las consultas con agregados.
+    nodos = modelo.objects.annotate(componentes_n=CONTAR[modelo]).order_by(*modelo._meta.ordering)
+    for nodo in nodos:
         hijas[nodo.padre_id].append(nodo)
     for nodo_lista in hijas.values():
         for nodo in nodo_lista:
@@ -86,6 +93,7 @@ def lista(request, catalogo):
         'ruta_nueva': f'config:{SINGULAR[catalogo]}_nueva',
         'ruta_editar': f'config:{SINGULAR[catalogo]}',
         'ruta_quitar': f'config:{SINGULAR[catalogo]}_quitar',
+        'ruta_ordenar': f'config:{catalogo}_ordenar',
         'migas': [catalogos.migas(textos)[0]],
     }
     return render(request, 'inventario/arbol.html', contexto)
@@ -107,3 +115,64 @@ def editar(request, catalogo, pk=None):
 def quitar(request, catalogo, pk):
     modelo, _, textos = CATALOGOS[catalogo]
     return catalogos.quitar(request, get_object_or_404(modelo, pk=pk), textos)
+
+
+def reordenar(modelo, ids):
+    """Pone `ids` (todas las hermanas de un mismo lugar, en su orden nuevo) en ese orden.
+
+    Devuelve el padre (None: el primer nivel). ValueError si no son exactamente las hermanas de
+    un lugar: otra ventana pudo haber cambiado el árbol entretanto.
+    """
+    if not ids or len(set(ids)) != len(ids):
+        raise ValueError
+    with transaction.atomic():
+        nodos = {n.pk: n for n in modelo.objects.select_for_update().filter(pk__in=ids)}
+        padres = {n.padre_id for n in nodos.values()}
+        if len(nodos) != len(ids) or len(padres) != 1:
+            raise ValueError
+        padre_id = padres.pop()
+        if modelo.objects.filter(padre_id=padre_id).count() != len(ids):
+            raise ValueError
+        for orden, pk in enumerate(ids):
+            nodos[pk].orden = orden
+        modelo.objects.bulk_update(nodos.values(), ['orden'])
+    return modelo.objects.get(pk=padre_id) if padre_id else None
+
+
+@require_POST
+def ordenar(request, catalogo):
+    """Guarda el orden de unas hermanas al soltarlas o al usar subir y bajar (D-055).
+
+    `orden`: sus ids separados por comas; `movido`: el que se movió, para decir dónde quedó.
+    Con HTMX responde el texto para la región de estado.
+    """
+    modelo, _, textos = CATALOGOS[catalogo]
+    try:
+        ids = [int(pk) for pk in request.POST.get('orden', '').split(',')]
+        padre = reordenar(modelo, ids)
+    except ValueError:
+        texto = format_html(
+            'No se guardó el orden: las {} cambiaron en otra ventana. Recargue la página.',
+            textos.plural,
+        )
+        exito = False
+    else:
+        lugar = format_html(' dentro de «{}»', padre.ruta) if padre else ' del primer nivel'
+        movido = request.POST.get('movido', '')
+        if movido.isdigit() and int(movido) in ids:
+            nodo = modelo.objects.only('nombre').get(pk=movido)
+            posicion = ids.index(int(movido)) + 1
+            texto = format_html(
+                'Se guardó el orden: «{}» quedó en el lugar {} de {}{}.',
+                nodo.nombre,
+                posicion,
+                len(ids),
+                lugar,
+            )
+        else:
+            texto = format_html('Se guardó el orden de las {}{}.', textos.plural, lugar)
+        exito = True
+    if es_parcial(request):
+        return HttpResponse(texto)
+    (messages.success if exito else messages.error)(request, texto)
+    return redirect(textos.ruta_lista)

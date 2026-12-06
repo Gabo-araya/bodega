@@ -21,7 +21,7 @@ class FormularioTienda(EstiloBootstrap, forms.ModelForm):
 @require_GET
 def lista(request):
     contexto = {
-        'tiendas': Tienda.objects.annotate(pedidos_n=Count('pedidos')),
+        'tiendas': Tienda.objects.annotate(pedidos_n=Count('pedidos')).order_by('nombre'),
         'textos': TIENDAS,
         'migas': [catalogos.migas(TIENDAS)[0]],
     }

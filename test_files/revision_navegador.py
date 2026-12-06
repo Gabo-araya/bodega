@@ -792,6 +792,8 @@ def revisar_modo(navegador, revisor, modo, clave):
         revisor.anotar(m, 'config-categoria-con-errores', 'funcional', 'no aparece el resumen')
     revisor.revisar(page, m, 'config-categoria-con-errores', errores)
 
+    revisar_ordenar(page, revisor, m, errores)
+
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')
     page.click('button:has-text("Guardar y seguir editando")')
@@ -809,6 +811,106 @@ def revisar_modo(navegador, revisor, modo, clave):
     revisar_teclado_y_tema(page, revisor, m)
     revisar_lista_con_htmx(page, revisor, m)
     contexto.close()
+
+
+def arrastrar(page, asa, destino, abajo):
+    """Arrastra por el asa hasta la mitad de arriba o de abajo de `destino`, en pasos, como un
+    mouse o un dedo de verdad (SortableJS necesita varios movimientos para reordenar)."""
+    origen, caja = asa.bounding_box(), destino.bounding_box()
+    page.mouse.move(origen['x'] + origen['width'] / 2, origen['y'] + origen['height'] / 2)
+    page.mouse.down()
+    y = caja['y'] + caja['height'] * (0.8 if abajo else 0.2)
+    page.mouse.move(origen['x'] + origen['width'] / 2, y, steps=15)
+    page.wait_for_timeout(200)
+    page.mouse.up()
+
+
+def revisar_ordenar(page, revisor, modo, errores):
+    """D-055: arrastrar y subir/bajar en un árbol (se guarda al soltar, solo entre hermanas) y
+    en las filas de un formulario (renumera el orden, que se guarda con el formulario)."""
+
+    def nombres(selector):
+        return page.eval_on_selector_all(selector, 'ls => ls.map(l => l.dataset.nombre)')
+
+    primer_nivel = '.arbol:not(li .arbol) > li'
+    microcontroladores = f'{primer_nivel}:first-child > .arbol > li'
+
+    def esperar_guardado():
+        return esperar(
+            page,
+            "document.querySelector('[data-estado-orden]').textContent"
+            ".startsWith('Se guardó el orden')",
+        )
+
+    page.goto(f'{URL}/config/categorias/')
+    antes, hijas_antes = nombres(primer_nivel), nombres(microcontroladores)
+    # Botón «Bajar» de la primera: se guarda sin recargar y el foco sigue en el botón.
+    boton = page.locator(f'{primer_nivel}:first-child > .arbol-nodo [data-mover="1"]')
+    boton.click()
+    if not esperar_guardado():
+        revisor.anotar(modo, 'ordenar-arbol', 'funcional', 'el botón Bajar no guarda')
+    revisor.revisar(page, modo, 'ordenar-arbol', errores)
+    enfocado = page.evaluate('document.activeElement.dataset.mover')
+    page.reload()
+    despues = nombres(primer_nivel)
+    if despues[:2] != [antes[1], antes[0]] or enfocado != '1':
+        revisor.anotar(modo, 'ordenar-arbol', 'funcional', f'Bajar: {despues[:2]}, foco {enfocado}')
+    # Arrastrar por el asa la que quedó primera debajo de la segunda: vuelve al orden original.
+    page.evaluate("document.querySelector('[data-estado-orden]').textContent = ''")
+    asas = page.locator(f'{primer_nivel} > .arbol-nodo .asa')
+    arrastrar(page, asas.nth(0), page.locator(f'{primer_nivel} > .arbol-nodo').nth(1), abajo=True)
+    esperar_guardado()
+    page.reload()
+    if nombres(primer_nivel) != antes:
+        revisor.anotar(modo, 'ordenar-arbol', 'funcional', 'arrastrar no devolvió el orden')
+    # Dentro de un nodo, arrastrar solo ordena a sus hermanas.
+    page.evaluate("document.querySelector('[data-estado-orden]').textContent = ''")
+    asas = page.locator(f'{microcontroladores} > .arbol-nodo .asa')
+    arrastrar(
+        page, asas.nth(1), page.locator(f'{microcontroladores} > .arbol-nodo').nth(0), abajo=False
+    )
+    esperar_guardado()
+    page.reload()
+    hijas = nombres(microcontroladores)
+    if nombres(primer_nivel) != antes or hijas[:2] != [hijas_antes[1], hijas_antes[0]]:
+        revisor.anotar(modo, 'ordenar-arbol', 'funcional', f'arrastrar dentro: {hijas[:2]}')
+    page.locator(f'{microcontroladores}:first-child > .arbol-nodo [data-mover="1"]').click()
+    esperar_guardado()
+
+    # Filas de un formulario: subir la segunda especificación renumera; se guarda con el
+    # formulario.
+    page.goto(f'{URL}/inventario/1/editar/')
+    filas = '#especificaciones > [data-ordenable-item]'
+    antes = page.eval_on_selector_all(
+        f'{filas} input[name$="-nombre"]', 'is => is.map(i => i.value)'
+    )
+    if page.locator('#id_especificaciones-0-orden').is_visible():
+        revisor.anotar(
+            modo, 'ordenar-filas', 'funcional', 'con JavaScript se ve el número de orden'
+        )
+    page.locator('#especificaciones > [data-ordenable-item]').nth(1).locator(
+        '[data-mover="-1"]'
+    ).click()
+    revisor.revisar(page, modo, 'ordenar-filas', errores)
+    valores = page.eval_on_selector_all(
+        '#especificaciones > [data-ordenable-item]',
+        'fs => fs.map(f => [f.querySelector(\'input[name$="-nombre"]\').value,'
+        ' f.querySelector(\'input[name$="-orden"]\').value])',
+    )
+    if valores != [[antes[1], '0'], [antes[0], '1']]:
+        revisor.anotar(modo, 'ordenar-filas', 'funcional', f'no renumera: {valores}')
+    # Se deja como estaba: así las demás páginas y modos ven lo mismo.
+    page.locator('#especificaciones > [data-ordenable-item]').nth(1).locator(
+        '[data-mover="-1"]'
+    ).click()
+    page.click('button:has-text("Guardar y seguir editando")')
+    page.wait_for_load_state()
+    orden = page.eval_on_selector_all(
+        '#especificaciones > [data-ordenable-item] input[name$="-nombre"]',
+        'is => is.map(i => i.value)',
+    )
+    if orden != antes:
+        revisor.anotar(modo, 'ordenar-filas', 'funcional', f'tras guardar: {orden}')
 
 
 def esperar(page, expresion, segundos=5):

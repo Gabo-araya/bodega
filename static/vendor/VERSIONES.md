@@ -2,7 +2,7 @@
 
 Se sirven desde aquí, sin CDN (metodología §2.4). Se descargan del registro de npm con `test_files/descargar_vendor.py`, que compara cada paquete con su `dist.integrity` (SHA-512) antes de extraer solo los archivos listados.
 
-Descargadas el 2026-12-05.
+Descargadas el 2026-12-05; SortableJS, el 2026-12-06 (D-055).
 
 ## Paquetes
 
@@ -12,6 +12,7 @@ Descargadas el 2026-12-05.
 | `bootstrap-icons` | 1.13.2 | MIT | `bootstrap-icons/bootstrap-icons.min.css`, `bootstrap-icons/fonts/bootstrap-icons.woff2`, `bootstrap-icons/fonts/bootstrap-icons.woff` | `sha512-fAU1Ly3dH7hwRg+CB8EZ0Vl0fF80zgXHeUVJyfUOKzoURr+TbwISbCW5tKUoQLERaWYG2emTCybcPbD96hdD1A==` |
 | `htmx.org` | 2.0.11 | 0BSD | `htmx/htmx.min.js` | `sha512-Thx/WtpeOQqSrqBCw/A1cwGJGg4UrVa3+sW0GmrM3p4gJgO89ecH4qtbnyzDDWFvBTqjnIMCgELTNt636dtamA==` |
 | `mermaid` | 12.4.1 | MIT | `mermaid/mermaid.min.js` | `sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==` |
+| `sortablejs` | 1.15.7 | MIT | `sortable/Sortable.min.js` | `sha512-Kk8wLQPlS+yi1ZEf48a4+fzHa4yxjC30M/Sr2AnQu+f/MPwvvX9XjZ6OWejiz8crBsLwSq8GHqaxaET7u6ux0A==` |
 
 Cada carpeta incluye el `LICENSE` del paquete.
 
@@ -34,6 +35,8 @@ Un test compara estas huellas con los archivos: si alguien modifica un archivo d
 | `htmx/LICENSE` | `d3d2456f76414f2456104660ebd65aff1c04cd7966b942bdabd63f3cdb316a38` |
 | `mermaid/mermaid.min.js` | `9b5293fd4b93ee841010d1089147c585d2a29a7f9605070d2a0d8d3c32f90820` |
 | `mermaid/LICENSE` | `ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80` |
+| `sortable/LICENSE` | `e94dfc31e800d169257569db270457c9f028440c9ccae41e7eb78b2db18f1298` |
+| `sortable/Sortable.min.js` | `bf4241bc73fef7f11c59a283a69fe8051cdd31c6d8ff5a2b9ba219e7831fcf76` |
 
 ## Cómo actualizar
 

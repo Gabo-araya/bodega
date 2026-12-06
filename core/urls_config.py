@@ -9,9 +9,15 @@ app_name = 'config'
 
 
 def _arbol(catalogo, singular):
-    """Las cuatro rutas de un árbol; sus nombres los usa inventario.config.SINGULAR."""
+    """Las cinco rutas de un árbol; sus nombres los usa inventario.config.SINGULAR."""
     return [
         path(f'{catalogo}/', arboles.lista, {'catalogo': catalogo}, name=catalogo),
+        path(
+            f'{catalogo}/ordenar/',
+            arboles.ordenar,
+            {'catalogo': catalogo},
+            name=f'{catalogo}_ordenar',
+        ),
         path(
             f'{catalogo}/nueva/', arboles.editar, {'catalogo': catalogo}, name=f'{singular}_nueva'
         ),
