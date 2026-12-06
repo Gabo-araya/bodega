@@ -172,6 +172,20 @@ class ComponenteQuerySet(models.QuerySet):
             asignado=suma(asignados),
         ).annotate(disponible=F('en_buen_estado') - F('asignado'))
 
+    def con_foto(self):
+        """Agrega `foto_lista_id` (D-057): la foto elegida o, si no hay, la primera de sus
+        imágenes en el orden de su ficha. Solo las que tienen miniatura."""
+        from archivos.models import Adjunto  # archivos depende de inventario, no al revés
+        from archivos.revision import IMAGEN
+
+        primera = (
+            Adjunto.objects.filter(componente=OuterRef('pk'), forma=IMAGEN)
+            .exclude(miniatura='')
+            .order_by(*Adjunto._meta.ordering, 'pk')
+            .values('pk')[:1]
+        )
+        return self.annotate(foto_lista_id=Coalesce('foto_id', Subquery(primera)))
+
 
 class Componente(ModeloBase):
     """Ficha de catálogo: un tipo de pieza, no una unidad física (PRD §4)."""
@@ -219,6 +233,16 @@ class Componente(ModeloBase):
         blank=True,
         help_text='Si quedan menos disponibles, entra a la lista de compras. Vacío: sin mínimo.',
     )
+    # D-057: la que se ve en la lista del inventario; sin elegir, la primera (con_foto()). Si
+    # se quita la foto, vuelve a ser la primera.
+    foto = models.ForeignKey(
+        'archivos.Adjunto',
+        verbose_name='foto representativa',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='+',
+    )
 
     objects = ComponenteQuerySet.as_manager()
 
@@ -237,6 +261,11 @@ class Componente(ModeloBase):
     def migas(self):
         """Ruta de navegación hasta este componente: [(texto, url)]."""
         return [('Inventario', reverse('inventario:lista')), (self.nombre, self.get_absolute_url())]
+
+    def clean(self):
+        super().clean()
+        if self.foto_id and (self.foto.componente_id != self.pk or not self.foto.es_imagen):
+            raise ValidationError({'foto': 'Debe ser una foto de este componente.'})
 
 
 class Especificacion(ModeloBase):

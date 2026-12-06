@@ -31,6 +31,7 @@
     {% include 'parciales/campo.html' with campo=formulario.etiquetas_texto %}
     {% include 'parciales/campo.html' with campo=formulario.explicacion %}
     {% include 'parciales/campo.html' with campo=formulario.notas %}
+    {% if formulario.foto %}{% include 'parciales/campo.html' with campo=formulario.foto %}{% endif %}
     <div class="row g-2">
       <div class="col-12 col-sm-6 col-md-4">{% include 'parciales/campo.html' with campo=formulario.cantidad_minima %}</div>
     </div>

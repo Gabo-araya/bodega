@@ -16,10 +16,17 @@
     {% for c in pagina.object_list %}
     <tr>
       <th scope="row" class="fw-normal">
+        <div class="d-flex gap-2 align-items-start">
+        {% comment %}D-057: la foto representativa. Decorativa (alt vacío): el nombre está al lado.{% endcomment %}
+        {% if c.foto_lista_id %}<img class="miniatura-lista rounded border" src="{% url 'archivos:miniatura' c.foto_lista_id %}" alt="" width="56" height="56" loading="lazy">
+        {% else %}<span class="miniatura-lista miniatura-vacia rounded border d-none d-sm-flex" aria-hidden="true"><i class="bi bi-box-seam"></i></span>{% endif %}
+        <div class="min-w-0">
         <a class="fw-semibold enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>{% if c.modelo %} <span class="text-body-secondary">{{ c.modelo }}</span>{% endif %}
         {% if c.resumen %}<div class="small text-body-secondary">{{ c.resumen }}</div>{% endif %}
         {% if c.etiquetas.all %}<div class="mt-1"><span class="visually-hidden">Etiquetas: </span>{% include 'parciales/etiquetas.html' with etiquetas=c.etiquetas.all %}</div>{% endif %}
         <div class="small"><a class="enlace-tactil" href="{% url 'inventario:editar' c.pk %}">Editar<span class="visually-hidden"> {{ c.nombre }}</span></a></div>
+        </div>
+        </div>
       </th>
       <td class="d-none d-lg-table-cell">{{ c.categoria.ruta }}</td>
       <td>

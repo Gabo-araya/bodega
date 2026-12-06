@@ -788,6 +788,7 @@ def revisar_modo(navegador, revisor, modo, clave):
     # Categoría sin nombre (D-054).
     page.goto(f'{URL}/config/categorias/nueva/')
     page.click('button:has-text("Guardar")')
+    page.wait_for_load_state()
     if 'Hay errores en el formulario' not in page.content():
         revisor.anotar(m, 'config-categoria-con-errores', 'funcional', 'no aparece el resumen')
     revisor.revisar(page, m, 'config-categoria-con-errores', errores)
@@ -887,11 +888,13 @@ def revisar_ordenar(page, revisor, modo, errores):
     microcontroladores = f'{primer_nivel}:first-child > .arbol > li'
 
     def esperar_guardado():
-        return esperar(
+        listo = esperar(
             page,
             "document.querySelector('[data-estado-orden]').textContent"
             ".startsWith('Se guardó el orden')",
         )
+        page.wait_for_load_state('networkidle')  # Que no quede un envío en curso al recargar
+        return listo
 
     page.goto(f'{URL}/config/categorias/')
     antes, hijas_antes = nombres(primer_nivel), nombres(microcontroladores)

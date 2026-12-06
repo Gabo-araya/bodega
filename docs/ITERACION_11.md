@@ -51,7 +51,7 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 | 3 | Categorías, ubicaciones y tiendas en Config (D-054) | Hecho |
 | 4 | Ordenar arrastrando (D-055) | Hecho |
 | 5 | Crear categorías y ubicaciones al vuelo (D-056) | Hecho |
-| 6 | Foto representativa en el inventario (D-057) | Pendiente |
+| 6 | Foto representativa en el inventario (D-057) | Hecho |
 | 7 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -102,3 +102,12 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 - **Detalles:** en la ventana los campos llevan el prefijo `nueva-`, para que sus ids no choquen con los del componente; la misma dirección entrega la página o la ventana según `HX-Request`, con `Vary` para el caché. Una categoría o ubicación nueva creada en Config sin número de orden ahora también va al final (antes, con 0, quedaba primera). La ayuda de «Dentro de» dice «Dónde va» al crear y «Para moverla» al editar.
 - **Revisión en navegador:** 288 páginas, 0 problemas. Nuevas verificaciones: la ventana se abre con el foco en el nombre (y pasa axe, también con errores); Escape la cierra y devuelve el foco al enlace; al crear, la categoría queda elegida, el buscador la muestra y la encuentra, el foco vuelve al campo y las listas de ubicaciones siguen sin elegir. Capturas revisadas (oscuro con errores, celular).
 - **Tests:** 723 pasan (11 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 6 — Foto representativa en el inventario
+
+- **Archivos:** `inventario/models.py` (`Componente.foto`, su `clean` y `ComponenteQuerySet.con_foto()`); migración `inventario/0012_foto_representativa`; `inventario/formularios.py` (el campo «Foto representativa»); `inventario/views.py` (lista y ficha con `con_foto()`); plantillas `inventario/parciales/resultados.html`, `inventario/editar.html` y `archivos/parciales/adjuntos.html`; CSS `.miniatura-lista`, `.miniatura-vacia`; `test_files/test_iteracion_11_foto.py`.
+- **Cuál se ve:** la elegida en «Editar» (entre sus fotos, como la portada de un proyecto, D-023) o, sin elegir, la primera de sus fotos en el orden de su ficha. `con_foto()` la calcula con una subconsulta: la lista sigue con una sola consulta para todas las filas (test). Si se quita la foto elegida, vuelve a ser la primera (`SET_NULL`). El campo solo aparece si el componente ya tiene fotos; al clonar no se copia.
+- **En la lista:** un cuadrado de 56 px (40 px en el celular) a la izquierda del nombre, recortado al centro, con la miniatura que ya existe. Es decorativa (`alt` vacío: el nombre está al lado) y se carga a medida que se ve (`loading="lazy"`). Sin foto, un cuadrado con un icono mantiene alineadas las filas; en el celular no se muestra, para dejar el espacio al nombre.
+- **En la ficha:** la foto que se ve en la lista dice «se ve en la lista».
+- **Revisión en navegador:** 288 páginas, 0 problemas, en tres pasadas seguidas. Se corrigieron dos carreras de la revisión misma: recargar antes de que terminara el envío del orden y leer la página antes de que llegara la respuesta del formulario con errores. Arrastrar dentro de un nodo en el modo celular, repetido seis veces, envía siempre solo a sus hermanas. Capturas revisadas (lista clara, celular, ficha oscura).
+- **Tests:** 731 pasan (8 nuevos); `ruff` limpio; migración aplicada; `check --deploy` sin avisos.

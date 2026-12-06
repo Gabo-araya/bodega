@@ -33,7 +33,8 @@ from inventario.servicios import ajustar as ajustar_existencia
 def lista(request):
     """INV-6: qué hay y dónde está. Con HTMX, solo el fragmento de resultados."""
     filtros = FiltrosInventario(request.GET)
-    pagina = paginar(request, filtrar_componentes(valores_de_filtros(filtros)))
+    # D-057: con la miniatura de cada uno (solo en la lista; el CSV no la necesita).
+    pagina = paginar(request, filtrar_componentes(valores_de_filtros(filtros)).con_foto())
     contexto = {
         'filtros': filtros,
         'pagina': pagina,
@@ -90,6 +91,7 @@ def componente(request, pk):
     existencias = Existencia.objects.select_related('ubicacion__padre__padre')
     componente = get_object_or_404(
         Componente.objects.con_cantidades()
+        .con_foto()  # D-057: cuál de sus fotos se ve en la lista
         .select_related('categoria__padre__padre', 'por_comprar')
         .prefetch_related(
             'especificaciones',
@@ -118,6 +120,7 @@ def componente(request, pk):
             compartidos,
             reverse('inventario:documentos', args=[pk]),
         ),
+        'representativa': componente.foto_lista_id,  # D-057
         'equivalentes': equivalencias.de(componente),  # CAT-8, D-044
         # DOC-7, D-043: las fotos de las entradas de bitácora que lo citan (BIT-4).
         'fotos_citadas': list(archivos.galeria(Q(entrada__componentes=componente))),

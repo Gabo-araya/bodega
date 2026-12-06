@@ -2,6 +2,7 @@
 
 from django import forms
 
+from archivos.revision import IMAGEN
 from core.filas import MAXIMO_FILAS, ConOrden, Seccion, filas
 from core.formularios import ConEtiquetas, EstiloBootstrap, buscable
 from inventario.config import crear_al_vuelo
@@ -45,6 +46,7 @@ class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
             'notas',
             'cantidad_minima',
             'activo',
+            'foto',
         ]
         widgets = {
             'explicacion': forms.Textarea(attrs={'rows': 10}),
@@ -59,6 +61,20 @@ class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
         )
         buscable(self.fields['categoria'])
         crear_al_vuelo(self.fields['categoria'], 'categorias')
+        # D-057: como la portada de un proyecto (D-023), solo si ya tiene fotos.
+        fotos = (
+            self.instance.adjuntos.filter(forma=IMAGEN).exclude(miniatura='')
+            if self.instance.pk
+            else None
+        )
+        if fotos is not None and fotos.exists():
+            foto = self.fields['foto']
+            foto.queryset = fotos
+            foto.empty_label = 'La primera de sus fotos'
+            foto.label_from_instance = lambda a: a.titulo
+            foto.help_text = 'La que se ve en la lista del inventario, para reconocerlo.'
+        else:
+            del self.fields['foto']  # Uno nuevo, o sin fotos, no tiene de dónde elegir
 
 
 class FormularioEspecificacion(ConOrden, EstiloBootstrap, forms.ModelForm):
