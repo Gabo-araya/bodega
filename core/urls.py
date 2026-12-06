@@ -26,6 +26,7 @@ urlpatterns = [
     path('salud/', views.salud, name='salud'),
     path('buscar/', views.buscar, name='buscar'),
     path('config/', views.config, name='config'),
+    path('config/', include('core.urls_config')),
     path('diagramas/marco/', views.marco_diagramas, name='marco_diagramas'),
     path('descargar-base/', views.descargar_base, name='descargar_base'),
     # Antes que admin.site.urls, para que /admin/login/ lleve al login propio.

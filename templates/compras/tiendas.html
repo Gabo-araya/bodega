@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{# D-054: las tiendas (compras/config.py). #}
+{% block titulo %}Tiendas · Config{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Tiendas' %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Tiendas</h1>
+  <a class="btn btn-primary btn-sm" href="{% url 'config:tienda_nueva' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva tienda</a>
+</div>
+{% if tiendas %}
+<table class="table align-middle tabla-inventario contenido-simple">
+  <caption>Las tiendas, por nombre. Solo se quita una que no tiene pedidos.</caption>
+  <thead><tr><th scope="col">Tienda</th><th scope="col">Pedidos</th><th scope="col">Acciones</th></tr></thead>
+  <tbody>
+    {% for t in tiendas %}
+    <tr id="nodo-{{ t.pk }}">
+      <th scope="row" class="fw-normal">{{ t.nombre }}{% if t.sitio_web %}<div class="small"><a class="text-break" href="{{ t.sitio_web }}" target="_blank" rel="noopener noreferrer">{{ t.sitio_web }}<span class="visually-hidden"> (se abre en otra pestaña)</span></a></div>{% endif %}</th>
+      <td>{{ t.pedidos_n }}</td>
+      <td>
+        <ul class="list-inline small mb-0">
+          <li class="list-inline-item"><a class="enlace-tactil" href="{% url 'config:tienda' t.pk %}">Editar<span class="visually-hidden"> {{ t.nombre }}</span></a></li>
+          <li class="list-inline-item"><a class="enlace-tactil" href="{% url 'config:tienda_quitar' t.pk %}">Quitar<span class="visually-hidden"> {{ t.nombre }}</span></a></li>
+        </ul>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-body-secondary">Todavía no hay tiendas.</p>
+{% endif %}
+{% endblock %}

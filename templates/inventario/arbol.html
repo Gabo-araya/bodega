@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{# D-054: el árbol de categorías o de ubicaciones (inventario/config.py). #}
+{% block titulo %}{{ textos.plural|capfirst }} · Config{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual=textos.plural|capfirst %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ textos.plural|capfirst }}</h1>
+  <a class="btn btn-primary btn-sm" href="{% url ruta_nueva %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ textos.nueva }}</a>
+</div>
+<p class="text-body-secondary contenido-simple">Cada una dice cuántos componentes tiene, sin contar los de las que están dentro de ella. Solo se quita una que está vacía.</p>
+
+{% if nodos %}
+{% include 'inventario/parciales/arbol.html' %}
+{% else %}
+<p class="text-body-secondary">Todavía no hay {{ textos.plural }}.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{# D-054: quitar una categoría, una ubicación o una tienda, solo si nada la usa. #}
+{% block titulo %}Quitar {{ objeto.nombre }} · Config{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Quitar' %}
+
+{% if impide %}
+<h1 class="h3 mb-3">«{{ objeto.nombre }}» no se puede quitar</h1>
+<p>Solo se quita {{ textos.articulo }} {{ textos.singular }} que está vacía. Esta tiene:</p>
+<ul>{% for cosa in impide %}<li>{{ cosa }}</li>{% endfor %}</ul>
+<p>Mueva o quite eso primero. <a href="{{ volver }}">Volver a {{ textos.plural }}</a>.</p>
+{% else %}
+<h1 class="h3 mb-3">¿Quitar «{{ objeto.nombre }}»?</h1>
+<p>Está vacía: nada la usa.</p>
+<form method="post" class="d-flex flex-wrap gap-2">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger"><i class="bi bi-trash" aria-hidden="true"></i> Quitar</button>
+  <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
+</form>
+{% endif %}
+{% endblock %}

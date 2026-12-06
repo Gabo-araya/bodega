@@ -83,6 +83,13 @@ PAGINAS_SIN_SESION = (('entrar', '/entrar/'), ('404-sin-sesion', '/no-existe/'))
 PAGINAS_CON_SESION = (
     ('inicio', '/'),
     ('config', '/config/'),  # D-052
+    # D-054: los árboles y las tiendas. La ubicación 1 (Estante A) tiene otras dentro.
+    ('config-categorias', '/config/categorias/'),
+    ('config-ubicaciones', '/config/ubicaciones/'),
+    ('config-tiendas', '/config/tiendas/'),
+    ('config-categoria-editar', '/config/categorias/1/'),
+    ('config-ubicacion-nueva', '/config/ubicaciones/nueva/?padre=1'),
+    ('config-ubicacion-no-se-quita', '/config/ubicaciones/1/quitar/'),
     ('inventario', '/inventario/'),
     ('proyectos', '/proyectos/'),
     ('proyectos-falta-poco', '/proyectos/?armar=poco'),
@@ -777,6 +784,13 @@ def revisar_modo(navegador, revisor, modo, clave):
     if 'Falta la dirección del artículo.' not in page.content():
         revisor.anotar(m, 'publicacion-con-errores', 'funcional', 'no aparece el error')
     revisor.revisar(page, m, 'publicacion-con-errores', errores)
+
+    # Categoría sin nombre (D-054).
+    page.goto(f'{URL}/config/categorias/nueva/')
+    page.click('button:has-text("Guardar")')
+    if 'Hay errores en el formulario' not in page.content():
+        revisor.anotar(m, 'config-categoria-con-errores', 'funcional', 'no aparece el resumen')
+    revisor.revisar(page, m, 'config-categoria-con-errores', errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')

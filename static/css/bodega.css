@@ -334,3 +334,15 @@ main:focus {
   color: var(--bs-body-bg);
   background-color: var(--bs-primary);
 }
+
+/* Árbol de categorías y ubicaciones (D-054): cada nivel, con una línea a su izquierda. */
+.arbol .arbol {
+  margin-inline-start: 0.75rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.arbol-nodo {
+  padding: 0.25rem 0;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}

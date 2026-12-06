@@ -150,9 +150,8 @@ def editar_componente(request, pk=None):
     avisos = {}
     if not Ubicacion.objects.exists():
         avisos['existencias'] = format_html(
-            'Todavía no hay ubicaciones. '
-            '<a href="{}">Cree la primera en el admin</a> y vuelva aquí.',
-            reverse('admin:inventario_ubicacion_add'),
+            'Todavía no hay ubicaciones. <a href="{}">Cree la primera en Config</a> y vuelva aquí.',
+            reverse('config:ubicacion_nueva'),
         )
     secciones = filas.formsets_de(SECCIONES, componente, datos, avisos, iniciales)
 

@@ -1,0 +1,17 @@
+{# Un nivel del árbol (`nodos`), con sus hijas dentro (inventario.config.arbol). Se incluye a sí misma. #}
+<ul class="arbol list-unstyled mb-0">
+  {% for n in nodos %}
+  <li id="nodo-{{ n.pk }}">
+    <div class="arbol-nodo d-flex flex-wrap align-items-center gap-2">
+      <span class="fw-semibold">{{ n.nombre }}</span>
+      <span class="small text-body-secondary">{{ n.componentes_n }} componente{{ n.componentes_n|pluralize }}{% if n.descripcion %} · {{ n.descripcion }}{% endif %}</span>
+      <ul class="list-inline small mb-0 ms-auto">
+        <li class="list-inline-item"><a class="enlace-tactil" href="{% url ruta_nueva %}?padre={{ n.pk }}">Agregar dentro<span class="visually-hidden"> de {{ n.nombre }}</span></a></li>
+        <li class="list-inline-item"><a class="enlace-tactil" href="{% url ruta_editar n.pk %}">Editar<span class="visually-hidden"> {{ n.nombre }}</span></a></li>
+        <li class="list-inline-item"><a class="enlace-tactil" href="{% url ruta_quitar n.pk %}">Quitar<span class="visually-hidden"> {{ n.nombre }}</span></a></li>
+      </ul>
+    </div>
+    {% if n.hijas_en_arbol %}{% include 'inventario/parciales/arbol.html' with nodos=n.hijas_en_arbol %}{% endif %}
+  </li>
+  {% endfor %}
+</ul>

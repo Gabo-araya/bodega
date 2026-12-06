@@ -10,7 +10,7 @@
   {% csrf_token %}
   {% include 'parciales/resumen_errores.html' with formulario=formulario secciones=lineas_con_errores %}
   {% if not hay_ubicaciones %}
-  <p class="alert alert-warning">Todavía no hay ubicaciones. <a href="{% url 'admin:inventario_ubicacion_add' %}">Cree la primera en el admin</a> y vuelva aquí.</p>
+  <p class="alert alert-warning">Todavía no hay ubicaciones. <a href="{% url 'config:ubicacion_nueva' %}">Cree la primera en Config</a> y vuelva aquí.</p>
   {% endif %}
 
   <div class="contenido-simple">{% include 'parciales/campo.html' with campo=formulario.fecha %}</div>

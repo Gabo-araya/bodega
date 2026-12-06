@@ -48,7 +48,7 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 |---|---|---|
 | 1 | Navegación: menú, cabecera, Config y pestañas del inventario (D-052); «publicable» al subir (D-058) | Hecho |
 | 2 | Naranjo en el tema oscuro (D-053); archivos Markdown (D-059) | Hecho |
-| 3 | Categorías, ubicaciones y tiendas en Config (D-054) | Pendiente |
+| 3 | Categorías, ubicaciones y tiendas en Config (D-054) | Hecho |
 | 4 | Ordenar arrastrando (D-055) | Pendiente |
 | 5 | Crear categorías y ubicaciones al vuelo (D-056) | Pendiente |
 | 6 | Foto representativa en el inventario (D-057) | Pendiente |
@@ -72,3 +72,13 @@ Que Bodega sea más cómoda de usar todos los días: un menú más corto, con la
 - **Markdown (D-059):** «Agregar archivo» acepta `.md` en componentes, pedidos, proyectos y entradas. Se revisa como texto UTF-8 (un binario con esa extensión se rechaza: test) y se entrega como `text/plain`, siempre como descarga: el HTML que traiga no se ejecuta (test). Se desplegó apenas pasaron los tests, por la urgencia.
 - **Revisión en navegador:** 255 páginas, 0 problemas; capturas revisadas (Pedidos en oscuro).
 - **Tests:** 676 pasan (3 nuevos); `ruff` limpio; `check --deploy` sin avisos.
+
+### Paso 3 — Categorías, ubicaciones y tiendas en Config
+
+- **Archivos:** `core/catalogos.py` (lo común: editar, y quitar solo lo vacío); `core/urls_config.py` (rutas `/config/categorias/`, `/config/ubicaciones/`, `/config/tiendas/`, con nombres `config:…`); `inventario/config.py` (el árbol y su formulario); `compras/config.py` (las tiendas); plantillas `core/catalogo_editar.html`, `core/catalogo_quitar.html`, `inventario/arbol.html`, `inventario/parciales/arbol.html` (recursiva), `compras/tiendas.html`; CSS `.arbol`; `test_files/test_iteracion_11_config.py`.
+- **Árbol:** cada nodo con cuántos componentes tiene (sin contar los de adentro), «Agregar dentro», «Editar» y «Quitar». Se arma con una sola consulta.
+- **Mover:** en el formulario, «Dentro de» (combobox) ofrece todo el árbol menos el nodo y sus descendientes; el modelo lo vuelve a revisar. Arrastrar para ordenar queda para el paso 4.
+- **Quitar:** solo si nada lo usa. Lo que lo impide lo cuenta el `Collector` de Django con las claves `PROTECT` («1 ubicación», «3 componentes», «1 pedido»), así que una relación nueva también cuenta sin tocar este código. El borrado va en una transacción y, si algo lo empezó a usar entretanto, se vuelve a explicar.
+- **Admin:** Config ya no enlaza al admin para esto; los avisos «Todavía no hay ubicaciones» llevan a crear la primera en Config. El admin sigue disponible para el personal.
+- **Revisión en navegador:** 276 páginas (seis nuevas y el formulario con errores), 0 problemas; capturas revisadas (árbol claro, en celular y «no se puede quitar» en oscuro).
+- **Tests:** 697 pasan (16 nuevos); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.

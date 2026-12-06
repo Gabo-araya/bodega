@@ -1,0 +1,35 @@
+"""Config (D-052, D-054): la página y los catálogos que se editan ahí."""
+
+from django.urls import path
+
+from compras import config as tiendas
+from inventario import config as arboles
+
+app_name = 'config'
+
+
+def _arbol(catalogo, singular):
+    """Las cuatro rutas de un árbol; sus nombres los usa inventario.config.SINGULAR."""
+    return [
+        path(f'{catalogo}/', arboles.lista, {'catalogo': catalogo}, name=catalogo),
+        path(
+            f'{catalogo}/nueva/', arboles.editar, {'catalogo': catalogo}, name=f'{singular}_nueva'
+        ),
+        path(f'{catalogo}/<int:pk>/', arboles.editar, {'catalogo': catalogo}, name=f'{singular}'),
+        path(
+            f'{catalogo}/<int:pk>/quitar/',
+            arboles.quitar,
+            {'catalogo': catalogo},
+            name=f'{singular}_quitar',
+        ),
+    ]
+
+
+urlpatterns = [
+    *_arbol('categorias', 'categoria'),
+    *_arbol('ubicaciones', 'ubicacion'),
+    path('tiendas/', tiendas.lista, name='tiendas'),
+    path('tiendas/nueva/', tiendas.editar, name='tienda_nueva'),
+    path('tiendas/<int:pk>/', tiendas.editar, name='tienda'),
+    path('tiendas/<int:pk>/quitar/', tiendas.quitar, name='tienda_quitar'),
+]
