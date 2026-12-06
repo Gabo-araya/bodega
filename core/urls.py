@@ -35,6 +35,7 @@ urlpatterns = [
     # Antes que admin.site.urls, para que /admin/login/ lleve al login propio.
     path('admin/login/', views.admin_entrar),
     path('admin/', admin.site.urls),
+    path('api/v1/', include('agentes.urls')),  # D-069: para agentes de IA, con token
     path('inventario/', include('inventario.urls')),
     path('archivos/', include('archivos.urls')),
     path('pedidos/', include('compras.urls')),

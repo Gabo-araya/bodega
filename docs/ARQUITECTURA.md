@@ -78,6 +78,8 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `/archivos/<id>/leer/` | `archivos.views.leer` (un `.md` formateado, D-061) | Con sesión | GET |
 | `/archivos/<id>/principal/` | `archivos.views.principal` (la estrella, D-067) | Con sesión | POST |
 | `/ayuda/`, `/ayuda/<slug>/`, `/mapa/` | `core.views.ayuda`, `ayuda_tema`, `mapa` (D-068) | Con sesión | GET |
+| `/config/agentes/`, `historial/`, `<id>/revocar/` | `agentes.config` (D-069) | Con sesión, solo staff | GET, POST |
+| `/api/v1/…` (13 herramientas; ver `ITERACION_13.md`) | `agentes.lectura` con `agentes.api.herramienta` (D-069) | **Con token**, sin sesión; cada llamada al historial | GET |
 | `/archivos/<id>/editar/`, `/archivos/<id>/quitar/` | `archivos.views.editar`, `quitar` (GET confirma, POST borra) | Con sesión | GET, POST |
 | `/pedidos/` | `compras.views.lista` | Con sesión | GET (HTMX) |
 | `/pedidos/<id>/` | `compras.views.pedido` (ficha) | Con sesión | GET |

@@ -1,0 +1,23 @@
+"""/api/v1/ (D-069): la API para agentes de IA. Ver agentes/api.py."""
+
+from django.urls import path
+
+from agentes import lectura
+
+app_name = 'api'
+
+urlpatterns = [
+    path('', lectura.indice, name='indice'),
+    path('buscar/', lectura.buscar, name='buscar'),
+    path('componentes/', lectura.componentes, name='componentes'),
+    path('componentes/<int:pk>/', lectura.componente, name='componente'),
+    path('ubicaciones/', lectura.ubicaciones, name='ubicaciones'),
+    path('ubicaciones/<int:pk>/', lectura.ubicacion, name='ubicacion'),
+    path('por-comprar/', lectura.por_comprar, name='por_comprar'),
+    path('pedidos/', lectura.pedidos, name='pedidos'),
+    path('proyectos/', lectura.proyectos, name='proyectos'),
+    path('proyectos/<int:pk>/', lectura.proyecto, name='proyecto'),
+    path('proyectos/<int:pk>/bitacora/', lectura.bitacora, name='bitacora'),
+    path('ayuda/', lectura.ayuda_temas, name='ayuda'),
+    path('ayuda/<slug:slug>/', lectura.ayuda_tema, name='ayuda_tema'),
+]

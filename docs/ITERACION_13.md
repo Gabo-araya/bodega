@@ -38,7 +38,7 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 | Paso | Contenido | Estado |
 |---|---|---|
 | 1 | Tokens e historial: modelos, Config › Agentes (crear, mostrar una vez, revocar) e historial | Hecho |
-| 2 | API de lectura: buscar, componente, dónde está, qué hay en una ubicación, por comprar, pedidos en camino, proyecto y su bitácora, ayuda; cada llamada al historial, con límite por minuto | Pendiente |
+| 2 | API de lectura: buscar, componente, dónde está, qué hay en una ubicación, por comprar, pedidos en camino, proyecto y su bitácora, ayuda; cada llamada al historial, con límite por minuto | Hecho |
 | 3 | Servidor MCP de lectura, registro en Claude Code (M720q y notebook) y prueba real | Pendiente |
 | 4 | Escritura sin eliminar: anotar por comprar, entrada de bitácora y ajustar una cantidad con motivo, con un token de escritura | Pendiente |
 | 5 | El MCP de escritura, la ayuda y el mapa al día | Pendiente |
@@ -53,3 +53,28 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 - **Seguridad:** solo staff (403 para los demás, también al crear); sin borrar tokens ni acciones (el admin no lo permite: `PROTECT` y sin permiso de borrar).
 - **Revisión en navegador:** 333 páginas, 0 problemas (nuevas: agentes, historial, revocar y el token recién creado). Capturas revisadas (claro y celular).
 - **Tests:** 830 pasan (10 nuevos); `ruff` limpio; migración aplicada en la base real; `check --deploy` sin avisos.
+
+### Paso 2 — API de lectura
+
+- **Archivos:** `agentes/api.py` (el decorador `@herramienta`: token, método, permiso, límite, historial y respuesta JSON; `ErrorApi`), `agentes/lectura.py` (13 herramientas), `agentes/urls.py` y `core/urls.py` (`/api/v1/`); `test_files/test_iteracion_13_api.py`.
+- **Herramientas** (todas GET, con la `url` de la página en cada respuesta):
+
+| Herramienta | Ruta | Qué devuelve |
+|---|---|---|
+| `indice` | `/api/v1/` | La lista de herramientas |
+| `buscar` | `/api/v1/buscar/?q=` | La búsqueda global, también la ayuda |
+| `componentes` | `/api/v1/componentes/?q=&categoria=&ubicacion=&etiqueta=&stock=` | Componentes activos con cuántos hay y dónde (los mismos filtros del inventario) |
+| `componente` | `/api/v1/componentes/<id>/` | La ficha: cantidades por ubicación, especificaciones, archivos, equivalentes, compras, proyectos, explicación y notas |
+| `ubicaciones` | `/api/v1/ubicaciones/?q=` | El árbol con cuántos componentes tiene cada una |
+| `ubicacion` | `/api/v1/ubicaciones/<id>/` | Qué hay ahí, con lo de adentro |
+| `por_comprar` | `/api/v1/por-comprar/` | La lista de compras: cuánto comprar y por qué |
+| `pedidos` | `/api/v1/pedidos/?todos=1` | Los por recibir (o todos), con sus líneas |
+| `proyectos` | `/api/v1/proyectos/?q=&estado=&etiqueta=&armar=` | Los proyectos (los mismos filtros de la lista) |
+| `proyecto` | `/api/v1/proyectos/<id>/` | Objetivos, tareas, materiales y qué falta para armarlo |
+| `bitacora` | `/api/v1/proyectos/<id>/bitacora/` | Sus entradas, la más reciente primero |
+| `ayuda`, `ayuda_tema` | `/api/v1/ayuda/`, `/api/v1/ayuda/<tema>/` | Los temas de la ayuda y su texto |
+
+- **Seguridad:** solo con `Authorization: Bearer <token>`; la sesión del navegador no sirve (test). Sin cookies, sin CSRF que pedir. 60 llamadas por minuto por token (429 si se pasa). Un error interno responde «Error interno.» sin detalles y queda en el log y en el historial. Cada llamada, también las rechazadas (401, 403, 404, 405, 429, 500), queda en el historial con sus parámetros recortados a 200 caracteres. Las listas devuelven hasta 50, con `hay_mas`. Respuestas con `Cache-Control: no-store`.
+- **IP en el historial:** desde el mismo M720q se ve la del puente de Docker (`172.31.0.1`), desde el WiFi la del equipo.
+- **Probado en la instancia real:** sin token, 401 por `localhost` y por la IP del WiFi; esos intentos quedaron en el historial.
+- **Tests:** 850 pasan (20 nuevos); revisión en navegador sin problemas; `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
