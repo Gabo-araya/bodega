@@ -10,16 +10,14 @@
 <form method="post" enctype="multipart/form-data" novalidate class="contenido-simple">
   {% csrf_token %}
   {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+  {% include 'parciales/botones_guardar.html' with arriba=True %}
   {% if formulario.errors and formulario.archivo %}
   <p class="alert alert-info">Por seguridad, el navegador no conserva el archivo elegido: vuelva a elegirlo antes de guardar.</p>
   {% endif %}
   {% for campo in formulario.visible_fields %}
   {% include 'parciales/campo.html' with campo=campo %}
   {% endfor %}
-  <div class="d-flex flex-wrap gap-2 mb-3">
-    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
-    <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
-  </div>
+  {% include 'parciales/botones_guardar.html' %}
   {% if formulario.archivo %}<p class="small text-body-secondary">Un archivo grande puede tardar en subir por WiFi: espere a que la página cambie.</p>{% endif %}
 </form>
 {% endblock %}

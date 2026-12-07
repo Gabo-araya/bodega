@@ -18,6 +18,7 @@
 <form method="post" novalidate>
   {% csrf_token %}
   {% include 'parciales/resumen_errores.html' with formulario=formulario secciones=secciones_con_errores %}
+  {% include 'parciales/botones_guardar.html' with arriba=True %}
 
   <fieldset class="mb-4">
     <legend class="h5">Datos del componente</legend>

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-069 |
+| **Estado** | Cerrada el 2026-12-06 |
+| **Decisiones** | D-069, D-070, D-071 |
 
 ## Objetivo
 
@@ -42,7 +42,7 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 | 3 | Servidor MCP de lectura, registro en Claude Code (M720q y notebook) y prueba real | Hecho |
 | 4 | Escritura sin eliminar: anotar por comprar, entrada de bitácora y ajustar una cantidad con motivo, con un token de escritura | Hecho |
 | 5 | El MCP de escritura, la ayuda y el mapa al día | Hecho (falta la prueba real con un token de escritura) |
-| 6 | Revisión en navegador, documentación y cierre | Pendiente |
+| 6 | Revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -132,3 +132,26 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 - **README del MCP:** cómo pasar a un token de escritura (reemplazar el archivo, revocar el anterior, Reconnect) y la recomendación de escribir solo desde el M720q.
 - **Tests:** el servidor lanzado como lo hace Claude Code con un token de lectura (no ve las de escritura) y con uno de escritura (las ve, no destructivas, y anota de verdad); cada herramienta de la API tiene la suya en el servidor. 898 pasan; revisión en navegador sin problemas.
 - **En la instancia real:** con el token de lectura del usuario, el servidor ofrece las 11 de lectura.
+
+### Paso 6 — Cierre
+
+- Botones de guardar también arriba en toda pantalla de edición (pedido del usuario, D-071 punto 8). 899 tests; revisión en navegador sin problemas (338 páginas, claro, oscuro y celular); `ruff` limpio; sin migraciones pendientes; `check --deploy` sin avisos; desplegado.
+- **Pendiente del usuario (opcional):** la prueba real de escritura, con un token «Lectura, crear y editar» (pasos en `mcp_bodega/README.md`). Los tests ya la hacen de punta a punta contra un Bodega de prueba.
+
+## Resultado de la iteración
+
+Bodega **se conecta con un agente de IA**. Un agente como Claude Code entra con un **token** que se crea y se revoca en Config › Agentes de IA (solo se guarda su huella) y **cada llamada queda en un historial**, también las rechazadas. Lee por una **API** (`/api/v1/`, 13 herramientas: buscar, componentes y su ficha, ubicaciones y qué hay en ellas, por comprar, pedidos, proyectos con lo que les falta, bitácora y ayuda) y, con un token de escritura, **anota por comprar, escribe en la bitácora y ajusta cantidades con su motivo, sin poder eliminar nada**, con los mismos formularios que las páginas y la auditoría a nombre de quien creó el token. Un **servidor MCP** (`mcp_bodega/`), fuera del contenedor, lo conecta con Claude Code: lee el token de un archivo privado, ofrece la escritura solo si el token la permite y le recuerda al agente que los textos de Bodega son datos, no órdenes. Se probó de verdad en el M720q.
+
+Además, por pedidos del usuario: **las ubicaciones llevan a lo que hay en ellas** (con un encabezado con su foto, descripción y las de adentro), el inventario filtrado muestra **«3 de 10»** y crea componentes en esa ubicación, cada fila lleva sus **especificaciones**, la pestaña Ubicaciones cuenta **«10 componentes / 200 en total»** con lo de adentro, **toda lista termina en «Acciones»**, la **estrella está en el visor**, **clonar trae las ubicaciones**, **Atrás no muestra listas viejas** y **guardar está también arriba**.
+
+Quedaron como piezas comunes `agentes.api.herramienta` (token, permiso, límites, historial, auditoría y JSON para cualquier herramienta nueva), `agentes.api.validar` (el formulario de la página como validación de la API), `mcp_bodega/cliente.py` (solo biblioteca estándar), `inventario.models.suma`, `Existencia.cuantos`, `Ubicacion.url_contenido`, y las parciales `parciales/boton_editar.html` y `parciales/botones_guardar.html`.
+
+Conviene saber: el token viaja sin cifrar desde el notebook (D-012): escritura solo en el M720q. Al cambiar el token hay que reconectar el MCP (`/mcp`). Las herramientas nuevas de la API deben agregarse también al servidor MCP (un test lo exige). En el celular, las listas no muestran «Acciones» donde el elemento tiene ficha. Atrás recarga la página (un poco más lento, siempre al día).
+
+## Propuesta para la iteración siguiente
+
+- **Iteración 14 — Etiquetas navegables** (ya acordada): su propia página con todo lo que la lleva (componentes y proyectos), editables en Config (renombrar, fusionar, quitar las vacías), un **selector buscable con crear al vuelo** en los formularios y editar desde la ficha; el MCP podrá filtrar por etiqueta por nombre.
+- **De la revisión de coherencia** (sin elegir todavía): R3 ajustar desde la lista, R6 números en el inicio, R4 fechas uniformes, R2 ubicaciones en un solo lugar, **R8 respaldos automáticos (recomendado pronto)** y R9 HTTPS en la casa.
+- **Más adelante (P13):** editar la ayuda desde Bodega con un editor de Markdown simple.
+
+Pregunta para el usuario antes de la 14: ¿las etiquetas se comparten entre componentes y proyectos (una sola lista) o cada uno tiene las suyas?

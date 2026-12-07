@@ -9,6 +9,7 @@
 <form method="post" novalidate>
   {% csrf_token %}
   {% include 'parciales/resumen_errores.html' with formulario=formulario secciones=secciones_con_errores %}
+  {% include 'parciales/botones_guardar.html' with arriba=True %}
   {% include 'parciales/filas.html' %}
   {% include 'parciales/botones_guardar.html' %}
 </form>

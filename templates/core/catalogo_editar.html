@@ -6,11 +6,9 @@
 
 <h1 class="h3 mb-3">{{ titulo }}</h1>
 <form method="post" novalidate class="contenido-simple">
+  {% include 'parciales/botones_guardar.html' with arriba=True %}
   {% include 'core/parciales/catalogo_campos.html' %}
-  <div class="d-flex flex-wrap gap-2">
-    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
-    <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
-  </div>
+  {% include 'parciales/botones_guardar.html' %}
 </form>
 {% comment %}D-060: las fotos y documentos de una ubicación; se guardan aparte del formulario.{% endcomment %}
 {% if url_agregar %}<div class="mt-5">{% include 'archivos/parciales/adjuntos.html' %}</div>{% endif %}

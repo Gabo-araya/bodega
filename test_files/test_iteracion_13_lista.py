@@ -204,3 +204,42 @@ def test_atras_no_muestra_una_lista_vieja(cliente_admin):
     assert '"historyCacheSize": 0, "refreshOnHistoryMiss": true' in html
     js = (Path(__file__).resolve().parent.parent / 'static/js/listas.js').read_text()
     assert "addEventListener('pageshow'" in js and 'evento.persisted' in js
+
+
+def test_las_pantallas_de_edicion_tienen_los_botones_arriba_y_abajo(cliente_admin, esp):
+    """Pedido del usuario: Guardar (y «seguir editando» donde hay filas) también arriba."""
+    from test_iteracion_12_estrella import png
+
+    from archivos.servicios import crear_adjunto
+    from compras.models import Pedido, Tienda
+    from proyectos.models import EntradaBitacora, Proyecto
+
+    c, caja = esp
+    p = Proyecto.objects.create(nombre='P')
+    entrada = EntradaBitacora.objects.create(proyecto=p, texto='E')
+    pedido = Pedido.objects.create(tienda=Tienda.objects.first())
+    foto = crear_adjunto(png(), componente=c, titulo='F', texto_alternativo='x')
+    con_filas = [
+        f'/inventario/{c.pk}/editar/',
+        '/inventario/nuevo/',
+        f'/pedidos/{pedido.pk}/editar/',
+        f'/proyectos/{p.pk}/objetivos/editar/',
+        f'/proyectos/{p.pk}/materiales/editar/',
+    ]
+    simples = [
+        f'/proyectos/{p.pk}/editar/',
+        '/proyectos/nuevo/',
+        f'/proyectos/{p.pk}/bitacora/nueva/',
+        f'/proyectos/{p.pk}/bitacora/{entrada.pk}/editar/',
+        f'/config/ubicaciones/{caja.pk}/',
+        f'/config/tiendas/{Tienda.objects.first().pk}/',
+        f'/por-comprar/anotar/{c.pk}/',
+        f'/archivos/{foto.pk}/editar/',
+    ]
+    for url in con_filas + simples:
+        html = cliente_admin.get(url).content.decode()
+        assert html.count('</i> Guardar</button>') == 2, url
+        assert html.count('Guardar y seguir editando</button>') == (2 if url in con_filas else 0), (
+            url
+        )
+        assert html.count('>Cancelar</a>') == 2, url

@@ -12,6 +12,7 @@ flowchart LR
         W["web<br/>Django + Gunicorn<br/>puerto 8000"] -->|"red interna<br/>172.31.0.0/24"| D[("db<br/>PostgreSQL 17")]
     end
     V["venv local<br/>tests y runserver"] -->|"127.0.0.1:5433"| D
+    C["Claude Code + mcp_bodega<br/>(fuera del contenedor)"] -->|"/api/v1/ con token"| W
     D --- P["data/postgres"]
     W --- MD["data/media"]
 ```
@@ -21,7 +22,7 @@ flowchart LR
 | `db` | `postgres:17-trixie` | `127.0.0.1:5433` (solo este equipo) | `data/postgres` | `healthcheck` con `pg_isready` |
 | `web` | `bodega-web:local` (del `Dockerfile`) | `0.0.0.0:8001` (red de la casa, D-012) | `data/media` | Gunicorn con 3 workers; estáticos con WhiteNoise; `HEALTHCHECK` contra `/salud/` |
 
-No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31.0.0/24`, evitan chocar con otro proyecto del equipo (`vigia`). Todo es configurable en `.env`.
+No hay contenedor `worker` (D-010). El servidor MCP (`mcp_bodega/`, D-069) no es un servicio: Claude Code lo lanza por stdio cuando lo usa, en su propio entorno (`mcp_bodega/.venv`), y solo habla con la API; no entra a la imagen (`.dockerignore`). Los puertos 8001 y 5433, y la subred `172.31.0.0/24`, evitan chocar con otro proyecto del equipo (`vigia`). Todo es configurable en `.env`.
 
 **Endurecimiento del contenedor `web`:** usuario sin privilegios con el UID/GID del equipo, sistema de archivos de solo lectura (`read_only`, con `tmpfs` en `/tmp`), `cap_drop: [ALL]` y `no-new-privileges`.
 
@@ -36,6 +37,7 @@ No hay contenedor `worker` (D-010). Los puertos 8001 y 5433, y la subred `172.31
 | `compras` | Tiendas, pedidos con sus líneas y la lista "por comprar" (D-019…D-021). Las tiendas se editan en el admin; el estado "recibido" solo lo pone `servicios.recibir()`: en una transacción y con el pedido bloqueado (`select_for_update`), suma a las existencias "nuevo" y anota lo recibido en cada línea, así que una segunda recepción no suma nada. `costos.py` (COM-8): el costo unitario efectivo de una línea, en pesos y con su parte del envío y los impuestos (`precio_efectivo`, `con_subtotal_del_pedido`), que muestran el pedido y la ficha del componente (filtro `costo_efectivo`) y usa el costo de un proyecto |
 
 | `proyectos` | Proyectos sin fechas límite, su historial de estados, objetivos, tareas y materiales (D-022, D-023). `servicios.instalar()` descuenta en una transacción con el material y la existencia bloqueados (`select_for_update`), así que un segundo envío no descuenta de nuevo; `servicios.factibilidad()` dice qué falta (FAC-1) con el enlace de la última compra (FAC-3, `servicios.ultimas_compras()`, una consulta con `DISTINCT ON`); `factibilidad()`, `cuanto_falta()` y `armables()` cubren lo que falta con lo que sobra de los equivalentes directos (FAC-4, D-044, `servicios._cubrir()`: nada se cuenta dos veces en un proyecto); `servicios.lista_de_compras()` arma la lista calculada (D-026). `servicios.duplicar()` copia un proyecto en una transacción y `servicios.relacionados` son los pares de `Relacion` (PRY-9, PRY-10, D-045). `inventario.formularios.elegir_componente()` prepara el selector de componentes de pedidos y materiales. `proyectos` depende de `inventario`; la única referencia al revés es un import local en `con_cantidades()` y la clave foránea por nombre de `AjusteInventario.material` |
+| `agentes` | Agentes de IA (D-069): `TokenAgente` (solo la huella SHA-256; se revoca, no se borra) y `AccionAgente` (el historial, que no se edita ni se borra). `config.py`: tokens e historial en Config, solo staff. `api.py`: el decorador `herramienta` (token Bearer, método, permiso, límites por minuto, autor en la auditoría con `set_actor`, historial y JSON sin caché), `cuerpo` y `validar` (el formulario de la página como validación). `lectura.py` y `escritura.py`: las herramientas, que reutilizan filtros, servicios y formularios de las demás apps; `urls.py`: `/api/v1/`. **Para agregar una herramienta:** una función con `@herramienta`, su ruta y su función en `mcp_bodega/servidor.py` (un test lo exige) |
 
 ### `core`
 

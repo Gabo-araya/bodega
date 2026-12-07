@@ -12,6 +12,7 @@
   {% for p in por_comprar %}<input type="hidden" name="por_comprar" value="{{ p.pk }}">{% endfor %}
   {% endif %}
   {% include 'parciales/resumen_errores.html' with formulario=formulario secciones=secciones_con_errores %}
+  {% if pedido.recibido %}{% include 'parciales/botones_guardar.html' with arriba=True boton_seguir='' %}{% else %}{% include 'parciales/botones_guardar.html' with arriba=True %}{% endif %}
 
   <fieldset class="mb-4">
     <legend class="h5">Datos del pedido</legend>
@@ -42,10 +43,8 @@
     <p class="text-body-secondary">El pedido ya se recibió: sus líneas no cambian (D-021). Para corregir cantidades, edite las existencias del componente.</p>
     {% include 'compras/parciales/lineas.html' %}
   </section>
-  <div class="d-flex flex-wrap gap-2 mb-4">
-    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
-    <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
-  </div>
+  {# Ya recibido: sin filas, sin «seguir editando». #}
+  {% include 'parciales/botones_guardar.html' with boton_seguir='' %}
   {% else %}
   {% include 'parciales/filas.html' %}
   {% include 'parciales/botones_guardar.html' %}

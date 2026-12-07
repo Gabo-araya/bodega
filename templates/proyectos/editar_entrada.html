@@ -8,6 +8,7 @@
 <form method="post" novalidate class="contenido-simple">
   {% csrf_token %}
   {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+  {% include 'parciales/botones_guardar.html' with arriba=True %}
 
   <fieldset class="mb-3">
     <legend class="h5">La entrada</legend>
@@ -39,10 +40,7 @@
     {% include 'parciales/campo.html' with campo=formulario.solucion %}
   </fieldset>
 
-  <div class="d-flex flex-wrap gap-2 mb-3">
-    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
-    <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
-  </div>
+  {% include 'parciales/botones_guardar.html' %}
   {% if not entrada.pk %}<p class="small text-body-secondary">Las fotos y archivos se agregan después de guardar, desde la página de la entrada.</p>{% endif %}
 </form>
 {% endblock %}

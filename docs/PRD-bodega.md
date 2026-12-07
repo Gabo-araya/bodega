@@ -419,7 +419,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **10** ✔ | Terminar lo pendiente: un documento para varios componentes, arrastrar y soltar archivos (D-049), buscar al escribir (D-050), clonar componentes (D-051) y registrar la publicación. Sin sugerencias de uso ni diagramas con la paleta de Bodega (D-048) | DOC-8, BLG-5 |
 | **11** ✔ | Ordenar la casa: navegación, naranjo en el oscuro, categorías, ubicaciones y tiendas en Config, ordenar arrastrando, crear al vuelo y foto representativa (D-052 a D-057); además, «publicable» al subir (D-058) y archivos Markdown (D-059) | DOC-2 (`.md`) |
 | **12** ✔ | Dónde están las cosas y ayuda: fotos en las ubicaciones (D-060), los `.md` formateados (D-061), portadas (D-062), pestaña Ubicaciones (D-063), texto alternativo desde el título (D-064), fotos ajenas en la ficha y volver a donde se venía (D-065), visor (D-066), la estrella (D-067), ayuda y mapa del sitio (D-068) | DOC-2 |
-| **13** | Conectar un agente de IA: API con tokens, historial de sus acciones y servidor MCP; primero lectura, después crear y editar sin eliminar | — |
+| **13** ✔ | Conectar un agente de IA: API con tokens, historial de sus acciones y servidor MCP; lectura y crear y editar sin eliminar (D-069); además, ubicaciones que llevan a lo que hay (D-070) y coherencia de las listas (D-071) | — |
 | **14** | Etiquetas navegables, editables en Config y con selector buscable | CAT-4 |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
@@ -428,7 +428,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-06, tras la iteración 12. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
+Al 2026-12-06, tras la iteración 13. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
