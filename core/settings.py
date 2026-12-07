@@ -123,6 +123,11 @@ AXES_LOCKOUT_TEMPLATE = 'bloqueado.html'
 # --- Sesión y cookies ---
 
 SESSION_COOKIE_AGE = 60 * 60 * 8  # Una jornada, no dos semanas
+# Nombres propios: el navegador no separa las cookies por puerto, y otro Django en el mismo
+# equipo (vigía, en localhost:8000) usa los nombres por defecto: su `sessionid` pisaba el de
+# Bodega y cerraba la sesión (iteración 15, D-077).
+SESSION_COOKIE_NAME = 'bodega_sesion'
+CSRF_COOKIE_NAME = 'bodega_csrf'
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True  # Con HTMX el token va en hx-headers
 

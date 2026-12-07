@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-07 |
-| **Decisiones** | D-076 |
+| **Decisiones** | D-076, D-077 |
 
 ## Objetivo
 
@@ -34,3 +34,9 @@ Editar la ayuda desde Bodega (P13, pedido en la iteración 12), con un editor de
 - La ayuda (01, «Escribir con formato») lo explica.
 - **Revisión en navegador:** `revisar_editor_markdown` (Ctrl+B, lista sobre línea vacía y con texto, numerada que reemplaza la marca, título que se quita, vista previa que sigue lo escrito, flechas en la barra) con axe con la vista abierta. Encontró que la lista dejaba elegido todo lo insertado (lo siguiente lo reemplazaba) y que «numerada» sobre una lista apilaba marcas: corregidos.
 - **Tests:** 932 pasan; revisión en navegador sin problemas (363 páginas).
+
+### Arreglo — La sesión se cerraba sola (D-077)
+
+- **Qué pasó:** el usuario editaba componentes y, segundos después, Config le pidió la contraseña. Config no tiene protección propia; la sesión del servidor seguía vigente. El navegador había dejado de mandarla: **vigía**, otro Django del mismo equipo en `localhost:8000`, usa la cookie `sessionid`, y el navegador no separa las cookies por puerto, así que al usar vigía se pisaba la de Bodega.
+- **Arreglo:** `SESSION_COOKIE_NAME = 'bodega_sesion'` y `CSRF_COOKIE_NAME = 'bodega_csrf'`. Un test revisa que una cookie `sessionid` ajena no cambie nada. Al desplegarlo hubo que entrar una vez más.
+- 934 tests; revisión en navegador sin problemas.

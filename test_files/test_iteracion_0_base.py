@@ -148,7 +148,7 @@ def test_cabeceras_de_seguridad(cliente_admin):
 def test_cookie_de_sesion_httponly(client, admin):
     client.get('/entrar/')
     respuesta = client.post('/entrar/', {'username': 'admin', 'password': 'clave-de-prueba-larga'})
-    assert respuesta.cookies['sessionid']['httponly']
+    assert respuesta.cookies['bodega_sesion']['httponly']
 
 
 # --- Plantillas sin código en línea (la CSP lo bloquearía) ---
