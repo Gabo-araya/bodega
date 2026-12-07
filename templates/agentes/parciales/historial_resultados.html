@@ -1,3 +1,4 @@
+{% load fechas %}
 <h2 id="resultados-titulo" class="h5 visually-hidden" tabindex="-1">Acciones</h2>
 {% if pagina.object_list %}
 {% include 'parciales/paginacion.html' with objetivo='#resultados' enfocar='#resultados-titulo' arriba=True %}
@@ -7,7 +8,7 @@
   <tbody>
     {% for a in pagina.object_list %}
     <tr>
-      <td class="text-nowrap"><time datetime="{{ a.cuando|date:'c' }}">{{ a.cuando|date:'j M, H:i:s' }}</time></td>
+      <td class="text-nowrap">{{ a.cuando|fecha_hora:'corta' }}</td>
       <td>{% if a.token %}{{ a.token.nombre }}{% else %}<span class="text-body-secondary">Sin token válido</span>{% endif %}{% if a.ip %}<div class="small text-body-secondary">{{ a.ip }}</div>{% endif %}</td>
       <th scope="row" class="fw-normal"><span class="font-monospace">{{ a.herramienta }}</span>{% if a.parametros %}<div class="small text-body-secondary text-break font-monospace">{% for k, v in a.parametros.items %}{{ k }}={{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}</th>
       <td>{% if a.exitosa %}<i class="bi bi-check-circle" aria-hidden="true"></i>{% else %}<i class="bi bi-x-circle" aria-hidden="true"></i>{% endif %} {{ a.estado }}{% if a.resultado %}<div class="small text-body-secondary">{{ a.resultado }}</div>{% endif %}<div class="small text-body-secondary">{{ a.duracion_ms }} ms</div></td>

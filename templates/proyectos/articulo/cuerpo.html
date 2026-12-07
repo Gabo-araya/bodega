@@ -1,4 +1,4 @@
-{% load textos %}
+{% load textos fechas %}
 {# El artículo en HTML (BLG-2): la vista previa y la exportación usan esta misma plantilla.    #}
 {# `articulo` (proyectos.articulo.armar) y `n`: niveles de título (titulo, seccion, entrada, texto). #}
 <header>
@@ -44,7 +44,7 @@
   <h{{ n.seccion }}>{{ titulo }}</h{{ n.seccion }}>
   {% for a in entradas %}{% with e=a.entrada %}
   <h{{ n.entrada }}>{{ e }}</h{{ n.entrada }}>
-  <p class="fecha"><time datetime="{{ e.fecha|date:'Y-m-d' }}">{{ e.fecha|date:'j \d\e F \d\e Y' }}</time></p>
+  <p class="fecha">{{ e.fecha|fecha }}</p>
   {% if e.texto_mas_que_resumen %}{{ e.texto|markdown_seguro:n.texto }}{% endif %}
   {% if e.sintoma %}<p><strong>Síntoma:</strong> {{ e.sintoma|linebreaksbr }}</p>{% endif %}
   {% if e.causa %}<p><strong>Causa:</strong> {{ e.causa|linebreaksbr }}</p>{% endif %}

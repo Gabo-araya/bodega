@@ -1,8 +1,8 @@
-{% load proyectos textos %}
+{% load proyectos textos fechas %}
 {# Una entrada en una lista: título, tipo, fecha, texto completo y sus fotos en pequeño. #}
 <article class="border-bottom pb-3 mb-3" aria-labelledby="entrada-{{ entrada.pk }}">
   <h3 class="h5 mb-1" id="entrada-{{ entrada.pk }}"><a href="{{ entrada.get_absolute_url }}">{{ entrada }}</a></h3>
-  <p class="small text-body-secondary mb-2">{% tipo_entrada entrada %} · {% include 'proyectos/parciales/fecha_entrada.html' %}{% if entrada.publicable %} · publicable{% endif %}</p>
+  <p class="small text-body-secondary mb-2">{% tipo_entrada entrada %} · {{ entrada.fecha|fecha_hora }}{% if entrada.publicable %} · publicable{% endif %}</p>
   {% if entrada.texto_mas_que_resumen %}
   <div class="contenido-markdown">{{ entrada.texto|markdown_seguro:4 }}</div>
   {% endif %}

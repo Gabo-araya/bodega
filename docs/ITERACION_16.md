@@ -1,0 +1,37 @@
+# Iteración 16 — Coherencia: fechas, inicio, ajustes y ubicaciones
+
+| | |
+|---|---|
+| **Estado** | En curso |
+| **Decisiones** | D-080 a … |
+
+## Objetivo
+
+Cerrar las propuestas de la revisión de coherencia de la iteración 13 que el usuario eligió: **R4** (fechas con un solo formato), **R6** (números en el inicio), **R3** (ajustar cantidades desde la lista) y **R2** (ubicaciones en un solo lugar).
+
+## Decisiones del usuario
+
+- **Elegidas:** R2, R3, R4 y R6.
+- **R9 (HTTPS en la casa):** todavía no. Es parte de un cambio mayor en la red del usuario y se verá entonces.
+- **Respaldos (R8):** fuera del proyecto (D-036).
+
+## Plan por pasos
+
+| Paso | Qué | Estado |
+|---|---|---|
+| 1 | R4: fechas con un solo formato, larga en fichas y corta en listas | Hecho |
+| 2 | R6: una fila de números en el inicio, cada uno con su enlace | Pendiente |
+| 3 | R3: «Ajustar» en la columna «Acciones» del inventario | Pendiente |
+| 4 | R2: ubicaciones en un solo lugar; revisión en navegador, documentación y cierre | Pendiente |
+
+## Resultado de cada paso
+
+### Paso 1 — Fechas con un solo formato (D-080)
+
+- **`core/fechas.py`:** `texto(valor, corta, hora)` y `etiqueta_time(...)`, que entrega `<time datetime="…">` con la fecha para máquinas (ISO, con zona horaria si la tiene) y el texto en hora de Chile. Larga: «6 de diciembre de 2026»; corta: «6 dic 2026»; con hora se agrega «, 14:30».
+- **`core/templatetags/fechas.py`:** los filtros `{{ x|fecha }}` y `{{ x|fecha_hora }}`, con `'corta'` para las listas. Un estilo desconocido es un error de plantilla.
+- **Larga** en fichas y textos: componente (registrado, modificado, ajustes), pedido, proyecto (cambios de estado, materiales, publicación), entrada de bitácora, artículo y galería. **Corta** en listas: proyectos, bitácora, tokens de los agentes, historial de los agentes (ya sin segundos) y las últimas entradas del inicio. El nombre de un pedido («Tienda del 5 de enero de 2026») usa la misma función.
+- Se quitó la parcial `proyectos/parciales/fecha_entrada.html`: era solo la fecha.
+- Las fechas que antes no tenían `<time>` (registrado, modificado, pedido, materiales) ahora lo tienen.
+- **Tests:** `test_iteracion_16_fechas.py`, que también revisa que ninguna plantilla use `|date`.
+- 949 tests pasan; revisión en navegador sin problemas (375 páginas); `ruff` limpio; sin migraciones; `check --deploy` sin avisos; desplegado.

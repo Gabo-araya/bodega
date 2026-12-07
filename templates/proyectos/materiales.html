@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load proyectos compras %}
+{% load proyectos compras fechas %}
 {% block titulo %}Materiales de {{ proyecto.nombre }}{% endblock %}
 {% block contenido %}
 {% include 'proyectos/parciales/cabecera.html' %}
@@ -70,7 +70,7 @@
         <a class="enlace-tactil" href="{{ m.componente.get_absolute_url }}">{{ m.componente.nombre }}</a>
         {% if m.rol %}<div class="small text-body-secondary">{{ m.rol }}</div>{% endif %}
         {% if m.nota %}<div class="small text-body-secondary">{{ m.nota }}</div>{% endif %}
-        {% for a in m.ajustes.all %}<div class="small text-body-secondary">Salió de {{ a.ubicacion.ruta }} el {{ a.creado|date:'j \d\e F \d\e Y' }}</div>{% endfor %}
+        {% for a in m.ajustes.all %}<div class="small text-body-secondary">Salió de {{ a.ubicacion.ruta }} el {{ a.creado|fecha }}</div>{% endfor %}
       </th>
       <td>{{ m.cantidad }}</td>
       <td>

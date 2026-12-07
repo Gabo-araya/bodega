@@ -1,4 +1,4 @@
-{% load proyectos %}
+{% load proyectos fechas %}
 <h2 id="resultados-titulo" class="h5" tabindex="-1">Resultados</h2>
 {% if pagina.object_list %}
 {% include 'parciales/paginacion.html' with pagina=pagina objetivo='#resultados' enfocar='#resultados-titulo' arriba=True %}
@@ -32,7 +32,7 @@
         {% if p.faltan == 0 %}<div class="small"><i class="bi bi-check2-circle" aria-hidden="true"></i> Se puede armar</div>{% elif p.faltan %}<div class="small text-body-secondary">Falta{{ p.faltan|pluralize:"n" }} {{ p.faltan }} componente{{ p.faltan|pluralize }}</div>{% endif %}
       </td>
       <td class="d-none d-md-table-cell">{% include 'parciales/etiquetas.html' with etiquetas=p.etiquetas.all %}</td>
-      <td class="d-none d-md-table-cell">{{ p.modificado|date:'j b Y' }}</td>
+      <td class="d-none d-md-table-cell">{{ p.modificado|fecha:'corta' }}</td>
       <td class="d-none d-sm-table-cell">{% url 'proyectos:editar' p.pk as url %}{% include 'parciales/boton_editar.html' with nombre=p.nombre %}</td>
     </tr>
     {% endfor %}

@@ -6,8 +6,8 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.formats import date_format
 
+from core.fechas import texto as texto_fecha
 from core.models import CampoURL, ModeloBase
 
 CERO = Decimal('0')
@@ -88,7 +88,7 @@ class Pedido(ModeloBase):
         ordering = ['-fecha_compra', '-pk']
 
     def __str__(self):
-        return f'{self.tienda} del {date_format(self.fecha_compra)}'
+        return f'{self.tienda} del {texto_fecha(self.fecha_compra)}'
 
     def get_absolute_url(self):
         return reverse('compras:pedido', args=[self.pk])

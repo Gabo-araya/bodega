@@ -1,4 +1,4 @@
-{% load proyectos %}
+{% load proyectos fechas %}
 {# FAC-5: en qué proyectos se usa un componente (`componente.materiales`, con su proyecto). #}
 <section aria-labelledby="titulo-proyectos" class="mb-4">
   <h2 id="titulo-proyectos" class="h4">En proyectos</h2>
@@ -27,7 +27,7 @@
   <h3 class="h5 mt-3">En la bitácora</h3>
   <ul class="list-unstyled">
     {% for e in entradas %}
-    <li class="mb-1"><a class="enlace-tactil" href="{{ e.get_absolute_url }}">{{ e }}</a> <span class="small text-body-secondary">· {{ e.proyecto.nombre }} · {% include 'proyectos/parciales/fecha_entrada.html' with entrada=e %}</span></li>
+    <li class="mb-1"><a class="enlace-tactil" href="{{ e.get_absolute_url }}">{{ e }}</a> <span class="small text-body-secondary">· {{ e.proyecto.nombre }} · {{ e.fecha|fecha_hora }}</span></li>
     {% endfor %}
   </ul>
   {% endif %}{% endwith %}

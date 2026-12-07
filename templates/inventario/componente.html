@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load textos etiquetas %}
+{% load textos etiquetas fechas %}
 {% block titulo %}{{ componente.nombre }}{% endblock %}
 {% block contenido %}
 {% include 'parciales/migas.html' with migas=componente.migas|slice:':-1' actual=componente.nombre %}
@@ -81,7 +81,7 @@
     {% for a in ajustes|slice:ajustes_en_la_ficha %}
     <li class="mb-2">
       <strong>{{ a.diferencia|stringformat:'+d' }}</strong> · {{ a.get_motivo_display }}{% if a.material %} «<a href="{% url 'proyectos:materiales' a.material.proyecto_id %}">{{ a.material.proyecto.nombre }}</a>»{% elif a.nota %}: {{ a.nota }}{% endif %}
-      <div class="small text-body-secondary">{{ a.ubicacion.ruta }} · {{ a.get_estado_display|lower }} · <time datetime="{{ a.creado|date:'c' }}">{{ a.creado|date:'j \d\e F \d\e Y' }}</time></div>
+      <div class="small text-body-secondary">{{ a.ubicacion.ruta }} · {{ a.get_estado_display|lower }} · {{ a.creado|fecha }}</div>
     </li>
     {% endfor %}
   </ul>
@@ -156,5 +156,5 @@ equivalentes); de dónde viene (compras) y las notas.{% endcomment %}
 </section>
 {% endif %}
 
-<p class="small text-body-secondary">Registrado el {{ componente.creado|date:'j \d\e F \d\e Y' }}; modificado el {{ componente.modificado|date:'j \d\e F \d\e Y, H:i' }}.</p>
+<p class="small text-body-secondary">Registrado el {{ componente.creado|fecha }}; modificado el {{ componente.modificado|fecha_hora }}.</p>
 {% endblock %}

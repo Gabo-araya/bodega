@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load compras %}
+{% load compras fechas %}
 {% block titulo %}Pedido {{ pedido }}{% endblock %}
 {% block contenido %}
 {% include 'parciales/migas.html' with migas=pedido.migas|slice:':-1' actual=pedido %}
@@ -24,8 +24,8 @@
 <dl class="row mb-4">
   {% if pedido.vendedor %}<dt class="col-sm-4 col-lg-3">Vendedor</dt><dd class="col-sm-8 col-lg-9">{{ pedido.vendedor }}</dd>{% endif %}
   {% if pedido.numero_orden %}<dt class="col-sm-4 col-lg-3">Número de orden</dt><dd class="col-sm-8 col-lg-9">{{ pedido.numero_orden }}</dd>{% endif %}
-  <dt class="col-sm-4 col-lg-3">Fecha de compra</dt><dd class="col-sm-8 col-lg-9">{{ pedido.fecha_compra|date:'j \d\e F \d\e Y' }}</dd>
-  {% if pedido.fecha_recepcion %}<dt class="col-sm-4 col-lg-3">Fecha de recepción</dt><dd class="col-sm-8 col-lg-9">{{ pedido.fecha_recepcion|date:'j \d\e F \d\e Y' }}</dd>{% endif %}
+  <dt class="col-sm-4 col-lg-3">Fecha de compra</dt><dd class="col-sm-8 col-lg-9">{{ pedido.fecha_compra|fecha }}</dd>
+  {% if pedido.fecha_recepcion %}<dt class="col-sm-4 col-lg-3">Fecha de recepción</dt><dd class="col-sm-8 col-lg-9">{{ pedido.fecha_recepcion|fecha }}</dd>{% endif %}
   {% if pedido.tienda.sitio_web %}<dt class="col-sm-4 col-lg-3">Tienda</dt><dd class="col-sm-8 col-lg-9"><a href="{{ pedido.tienda.sitio_web }}" target="_blank" rel="noopener noreferrer">{{ pedido.tienda }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (se abre en otra pestaña)</span></a></dd>{% endif %}
 </dl>
 
@@ -43,5 +43,5 @@
 </section>
 {% endif %}
 
-<p class="small text-body-secondary">Registrado el {{ pedido.creado|date:'j \d\e F \d\e Y' }}; modificado el {{ pedido.modificado|date:'j \d\e F \d\e Y, H:i' }}.</p>
+<p class="small text-body-secondary">Registrado el {{ pedido.creado|fecha }}; modificado el {{ pedido.modificado|fecha_hora }}.</p>
 {% endblock %}

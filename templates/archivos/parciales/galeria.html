@@ -1,3 +1,4 @@
+{% load fechas %}
 {% comment %}
 DOC-7, D-043: una galería de `imagenes` (archivos.views.galeria). Cada una dice de dónde viene;
 `con_proyecto`: también el proyecto de la entrada (en la ficha de un componente).
@@ -15,7 +16,7 @@ La miniatura lleva a la imagen completa.
         <span class="d-block text-body-secondary">
           {% if a.entrada %}<a href="{{ a.entrada.get_absolute_url }}">{{ a.entrada }}</a>{% if con_proyecto %} · {{ a.entrada.proyecto.nombre }}{% endif %}{% elif a.ubicacion %}De la ubicación <a href="{% url 'inventario:lista' %}?ubicacion={{ a.ubicacion_id }}">{{ a.ubicacion.nombre }}</a>{% elif a.componente %}De <a href="{{ a.componente.get_absolute_url }}#adjuntos">{{ a.componente.nombre }}</a>{% else %}Del proyecto{% endif %}
           {% if representativa and a.pk == representativa %}· se ve en la lista{% endif %}
-          {% if a.fecha_foto %}· <time datetime="{{ a.fecha_foto|date:'c' }}">{{ a.fecha_foto|date:'j \d\e F \d\e Y' }}</time>{% endif %}
+          {% if a.fecha_foto %}· {{ a.fecha_foto|fecha }}{% endif %}
         </span>
       </figcaption>
     </figure>

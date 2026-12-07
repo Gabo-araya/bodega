@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load fechas %}
 {# D-069: los tokens de los agentes de IA (agentes/config.py). #}
 {% block titulo %}Agentes · Config{% endblock %}
 {% block contenido %}
@@ -31,8 +32,8 @@
       <tr>
         <th scope="row" class="fw-normal">{{ t.nombre }}<div class="small text-body-secondary font-monospace">{{ t.prefijo }}…</div></th>
         <td>{{ t.get_permiso_display }}</td>
-        <td class="d-none d-md-table-cell">{% if t.ultimo_uso %}<time datetime="{{ t.ultimo_uso|date:'c' }}">{{ t.ultimo_uso|date:'j \d\e F, H:i' }}</time>{% else %}Nunca{% endif %}</td>
-        <td>{% if t.activo %}Activo{% else %}Revocado el <time datetime="{{ t.revocado|date:'c' }}">{{ t.revocado|date:'j \d\e F' }}</time>{% endif %}</td>
+        <td class="d-none d-md-table-cell">{% if t.ultimo_uso %}{{ t.ultimo_uso|fecha_hora:'corta' }}{% else %}Nunca{% endif %}</td>
+        <td>{% if t.activo %}Activo{% else %}Revocado el {{ t.revocado|fecha:'corta' }}{% endif %}</td>
         <td>{% if t.activo %}<a class="btn btn-outline-secondary btn-sm text-nowrap" href="{% url 'config:agente_revocar' t.pk %}" aria-label="Revocar {{ t.nombre }}"><i class="bi bi-x-circle" aria-hidden="true"></i><span class="d-none d-md-inline"> Revocar</span></a>{% endif %}</td>
       </tr>
       {% endfor %}

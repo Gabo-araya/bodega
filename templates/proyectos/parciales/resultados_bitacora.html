@@ -1,4 +1,4 @@
-{% load proyectos %}
+{% load proyectos fechas %}
 <h2 id="resultados-titulo" class="h5" tabindex="-1">Resultados</h2>
 {% if pagina.object_list %}
 {% include 'parciales/paginacion.html' with pagina=pagina objetivo='#resultados' enfocar='#resultados-titulo' arriba=True %}
@@ -19,11 +19,11 @@
         <a class="enlace-tactil" href="{{ entrada.get_absolute_url }}">{{ entrada }}</a>
         <div class="small text-body-secondary">
           De <a href="{% url 'proyectos:bitacora' entrada.proyecto_id %}">{{ entrada.proyecto.nombre }}</a>{% if entrada.publicable %} · publicable{% endif %}
-          <span class="d-md-none"> · {{ entrada.fecha|date:'j b Y' }}</span>
+          <span class="d-md-none"> · {{ entrada.fecha|fecha:'corta' }}</span>
         </div>
       </th>
       <td>{% tipo_entrada entrada %}</td>
-      <td class="d-none d-md-table-cell"><time datetime="{{ entrada.fecha|date:'c' }}">{{ entrada.fecha|date:'j b Y, H:i' }}</time></td>
+      <td class="d-none d-md-table-cell">{{ entrada.fecha|fecha_hora:'corta' }}</td>
       <td class="d-none d-sm-table-cell">{% url 'proyectos:editar_entrada' entrada.proyecto_id entrada.pk as url %}{% include 'parciales/boton_editar.html' with nombre=entrada %}</td>
     </tr>
     {% endfor %}

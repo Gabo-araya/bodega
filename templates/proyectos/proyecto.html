@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load textos etiquetas %}
+{% load textos etiquetas fechas %}
 {% block titulo %}{{ proyecto.nombre }}{% endblock %}
 {% block contenido %}
 {% include 'proyectos/parciales/cabecera.html' %}
@@ -61,7 +61,7 @@
       <p class="small text-body-secondary">Sin plazos: solo cuándo cambió.</p>
       <ol class="list-unstyled small">
         {% for c in proyecto.cambios_de_estado.all %}
-        <li class="mb-1"><time datetime="{{ c.creado|date:'c' }}">{{ c.creado|date:'j \d\e F \d\e Y' }}</time>: {% if c.anterior %}{{ c.get_anterior_display }} → {{ c.get_nuevo_display }}{% else %}se anotó como «{{ c.get_nuevo_display }}»{% endif %}</li>
+        <li class="mb-1">{{ c.creado|fecha }}: {% if c.anterior %}{{ c.get_anterior_display }} → {{ c.get_nuevo_display }}{% else %}se anotó como «{{ c.get_nuevo_display }}»{% endif %}</li>
         {% endfor %}
       </ol>
     </section>

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load proyectos compras %}
+{% load proyectos compras fechas %}
 {% block titulo %}Inicio{% endblock %}
 {% block contenido %}
 <h1 class="h3 mb-1">Bodega</h1>
@@ -37,7 +37,7 @@
     <ul class="list-unstyled mb-2">
       {% for entrada in entradas.lista %}
       <li class="mb-2"><a class="enlace-tactil" href="{{ entrada.get_absolute_url }}">{{ entrada }}</a>
-        <div class="small text-body-secondary">{% tipo_entrada entrada %} · {{ entrada.proyecto.nombre }} · {% include 'proyectos/parciales/fecha_entrada.html' %}</div></li>
+        <div class="small text-body-secondary">{% tipo_entrada entrada %} · {{ entrada.proyecto.nombre }} · {{ entrada.fecha|fecha_hora:'corta' }}</div></li>
       {% endfor %}
     </ul>
     {% else %}<p class="text-body-secondary">Todavía no hay entradas.</p>{% endif %}
