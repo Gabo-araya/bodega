@@ -1,10 +1,11 @@
 {% comment %}Los botones de un formulario de edición, arriba y abajo (iteración 13: arriba, para
 guardar rápido un cambio en el nombre). `volver`: a dónde lleva Cancelar. `boton_seguir`: solo en
 los formularios con filas (core/filas.py), agrega «Guardar y seguir editando». `arriba`: sin la
-explicación, que va una vez, abajo. Guardar es el primer botón del formulario: Enter guarda.{% endcomment %}
-<div class="d-flex flex-wrap gap-2 {% if arriba %}mb-3{% else %}mb-4{% endif %}">
+explicación, que va una vez, abajo. A la derecha (iteración 14). Guardar es el primer botón del
+formulario: Enter guarda.{% endcomment %}
+<div class="d-flex flex-wrap justify-content-end gap-2 {% if arriba %}mb-3{% else %}mb-4{% endif %}">
   <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar</button>
   {% if boton_seguir %}<button type="submit" name="{{ boton_seguir }}" value="1" class="btn btn-outline-secondary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Guardar y seguir editando</button>{% endif %}
   <a class="btn btn-link" href="{{ volver }}">Cancelar</a>
 </div>
-{% if boton_seguir and not arriba %}<p class="small text-body-secondary">«Guardar y seguir editando» vuelve a este formulario con filas vacías nuevas.</p>{% endif %}
+{% if boton_seguir and not arriba %}<p class="small text-body-secondary text-end">«Guardar y seguir editando» vuelve a este formulario con filas vacías nuevas.</p>{% endif %}

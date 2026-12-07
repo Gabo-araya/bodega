@@ -1,6 +1,7 @@
 {% load proyectos %}
 <h2 id="resultados-titulo" class="h5" tabindex="-1">Resultados</h2>
 {% if pagina.object_list %}
+{% include 'parciales/paginacion.html' with pagina=pagina objetivo='#resultados' enfocar='#resultados-titulo' arriba=True %}
 <table class="table table-hover align-middle tabla-inventario">
   <caption>Entradas de todos los proyectos, la más nueva primero.</caption>
   <thead>

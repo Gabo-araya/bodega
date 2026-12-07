@@ -831,6 +831,39 @@ def revisar_modo(navegador, revisor, modo, clave):
         revisor.anotar(m, 'subir-soltado', 'funcional', f'al soltar un archivo: {soltado}')
     revisor.revisar(page, m, 'subir-soltado', errores)
 
+    # Iteración 14: soltar algo que no es un archivo (una imagen de otra página) avisa y no sale.
+    page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
+    page.evaluate(
+        """() => {
+            const datos = new DataTransfer();
+            datos.setData('text/uri-list', 'https://ejemplo.cl/foto.jpg');
+            for (const tipo of ['dragenter', 'dragover', 'drop']) {
+                document.body.dispatchEvent(
+                    new DragEvent(tipo, {dataTransfer: datos, bubbles: true, cancelable: true}));
+            }
+        }"""
+    )
+    aviso = page.locator('[role=status]').inner_text()
+    if 'no es un archivo del equipo' not in aviso or '/adjuntos/nuevo/' not in page.url:
+        revisor.anotar(m, 'subir-no-archivo', 'funcional', f'al soltar un enlace: {aviso}')
+
+    # Iteración 14 (lo que le pasó al usuario): subir una imagen y después otra al mismo
+    # componente; las dos quedan.
+    antes = page.goto(f'{URL}/inventario/1/').text().count('class="adjunto-miniatura')
+    for nombre in ('primera', 'segunda'):
+        page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
+        page.set_input_files(
+            '#id_archivo',
+            files=[
+                {'name': f'{nombre}.png', 'mimeType': 'image/png', 'buffer': imagen_de_prueba(300)}
+            ],
+        )
+        page.locator('button:has-text("Guardar")').first.click()
+        page.wait_for_load_state()
+    despues = page.content().count('class="adjunto-miniatura')
+    if despues != antes + 2 or 'Foto de primera' in page.content():
+        revisor.anotar(m, 'subir-dos', 'funcional', f'miniaturas: {antes} → {despues}')
+
     # D-064: escribir el título lo copia al texto alternativo; uno escrito a mano se respeta.
     page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
     page.fill('#id_titulo', 'Vista inferior')
@@ -1343,6 +1376,9 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
     page.fill('#id_texto_alternativo', 'Otra placa azul')
     page.click('button:has-text("Guardar")')
     miniatura = page.locator('img[alt="Otra placa azul"]')
+    # Es de carga diferida (loading="lazy"): se carga al acercarse a la vista.
+    miniatura.scroll_into_view_if_needed()
+    page.wait_for_load_state('networkidle')
     if 'Se agregó «Subida sin JavaScript»' not in page.content() or not miniatura.evaluate(
         'img => img.complete && img.naturalWidth > 0'
     ):

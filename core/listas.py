@@ -33,5 +33,8 @@ def paginar(request, consulta, por_pagina=POR_PAGINA):
     `pagina.rango` trae los números a mostrar, con "…" en lugar de los del medio.
     """
     pagina = Paginator(consulta, por_pagina).get_page(request.GET.get('pagina'))
-    pagina.rango = pagina.paginator.get_elided_page_range(pagina.number, on_each_side=1, on_ends=1)
+    # Una lista, no el generador: el paginador va arriba y abajo y lo recorre dos veces.
+    pagina.rango = list(
+        pagina.paginator.get_elided_page_range(pagina.number, on_each_side=1, on_ends=1)
+    )
     return pagina

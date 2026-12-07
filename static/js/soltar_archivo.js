@@ -47,8 +47,17 @@
     return { campo: campo, zona: zona, estado: estado };
   }
 
+  // Lo que se arrastra: archivos del equipo o, por ejemplo, una imagen o un enlace de otra
+  // página (iteración 14: eso se perdía sin aviso, o el navegador abría la imagen).
+  const TIPOS = ['Files', 'text/uri-list', 'text/html'];
+
   function conArchivos(evento) {
-    return evento.dataTransfer && Array.from(evento.dataTransfer.types).includes('Files');
+    return (
+      evento.dataTransfer &&
+      Array.from(evento.dataTransfer.types).some(function (tipo) {
+        return TIPOS.includes(tipo);
+      })
+    );
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -88,6 +97,10 @@
       z.zona.classList.remove('zona-soltar-activa');
       const archivos = evento.dataTransfer.files;
       if (!archivos.length) {
+        z.estado.textContent =
+          'Lo que soltó no es un archivo del equipo (por ejemplo, una imagen de otra página): ' +
+          'guárdelo primero en el equipo y suéltelo, o elíjalo con el botón.';
+        z.campo.focus();
         return;
       }
       const elegido = new DataTransfer();

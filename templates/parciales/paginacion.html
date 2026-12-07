@@ -1,8 +1,10 @@
-{# Paginación común. Recibe `pagina` (de core.listas.paginar), `objetivo` (destino HTMX) y #}
-{# `enfocar` (elemento que recibe el foco después del cambio, ver static/js/listas.js).    #}
+{% comment %}Paginación común. Recibe `pagina` (de core.listas.paginar), `objetivo` (destino HTMX)
+y `enfocar` (elemento que recibe el foco después del cambio, ver static/js/listas.js). Va arriba
+y abajo de cada lista, a la derecha (iteración 14); `arriba` le da otro nombre, para que el lector
+de pantalla distinga las dos.{% endcomment %}
 {% if pagina.has_other_pages %}
-<nav aria-label="Páginas de resultados">
-  <ul class="pagination flex-wrap">
+<nav aria-label="{% if arriba %}Páginas de resultados, arriba{% else %}Páginas de resultados{% endif %}">
+  <ul class="pagination flex-wrap justify-content-end{% if arriba %} mb-2{% endif %}">
     {% if pagina.has_previous %}
     <li class="page-item">
       <a class="page-link" href="{% querystring pagina=pagina.previous_page_number %}" hx-get="{% querystring pagina=pagina.previous_page_number %}" hx-target="{{ objetivo }}" hx-push-url="true" data-enfocar="{{ enfocar }}">Anterior</a>

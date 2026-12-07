@@ -1,5 +1,6 @@
 <h2 id="resultados-titulo" class="h5 visually-hidden" tabindex="-1">Acciones</h2>
 {% if pagina.object_list %}
+{% include 'parciales/paginacion.html' with objetivo='#resultados' enfocar='#resultados-titulo' arriba=True %}
 <table class="table table-sm align-middle tabla-inventario">
   <caption>Cada llamada a la API, también las rechazadas. No se cambia ni se borra.</caption>
   <thead><tr><th scope="col">Cuándo</th><th scope="col">Agente</th><th scope="col">Qué</th><th scope="col">Resultado</th></tr></thead>

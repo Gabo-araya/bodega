@@ -1,5 +1,6 @@
 <h2 id="resultados-titulo" class="h5" tabindex="-1">Resultados</h2>
 {% if pagina.object_list %}
+{% include 'parciales/paginacion.html' with objetivo='#resultados' enfocar='#resultados-titulo' arriba=True %}
 <table class="table table-hover align-middle tabla-inventario">
   <caption>Ubicaciones en el orden del árbol: su foto principal y cuántos componentes distintos y cuántas unidades en total tiene cada una, contando lo que está dentro de ella.</caption>
   <thead>

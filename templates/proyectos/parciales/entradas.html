@@ -1,4 +1,5 @@
 {# Entradas de la bitácora de un proyecto: `pagina` (core.listas.paginar). #}
+{% include 'parciales/paginacion.html' with pagina=pagina objetivo='#entradas' enfocar='#titulo-entradas' arriba=True %}
 {% for entrada in pagina %}
 {% include 'proyectos/parciales/entrada.html' %}
 {% empty %}
