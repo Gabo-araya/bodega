@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-072, D-073 |
+| **Decisiones** | D-072, D-073, D-074 |
 
 ## Objetivo
 
@@ -16,7 +16,7 @@ Que las etiquetas sirvan para navegar, como las categorías: su propia página c
 | P1 | Botones de guardar alineados a la derecha | Hecho (paso 1) |
 | P2 | El paginador también arriba de las listas, a la derecha | Hecho (paso 1) |
 | P3 | Un problema al subir una imagen y luego otra (componente 68) | Revisado (paso 1) |
-| P4 | Etiquetas navegables, comunes, editables en cada elemento y en Config, con selector buscable (de la iteración 12). **Se comparten entre componentes y proyectos** (confirmado) | Pendiente (pasos 3 y siguientes) |
+| P4 | Etiquetas navegables, comunes, editables en cada elemento y en Config, con selector buscable (de la iteración 12). **Se comparten entre componentes y proyectos** (confirmado) | Paso 3 hecho (página, renombrar, fusionar, quitar); paso 4: selector buscable y edición desde la ficha |
 | P5 | En la ficha de un componente, foto principal, descargar, editar y quitar como botones solo con ícono | Hecho (paso 2) |
 | P6 | Un orden más coherente de la ficha del componente | Hecho (paso 2): «por pregunta», elegido por el usuario |
 | P7 | Que el buscador busque en todos lados, con resultados diferenciados por tipo | Hecho (paso 2) |
@@ -27,7 +27,8 @@ Que las etiquetas sirvan para navegar, como las categorías: su propia página c
 |---|---|---|
 | 1 | Ajustes de uso: guardar y paginador a la derecha, paginador arriba; soltar algo que no es un archivo avisa | Hecho |
 | 2 | Ficha del componente por pregunta, acciones de archivo con ícono, búsqueda en todo | Hecho |
-| 3… | Etiquetas: su página, edición en Config y desde cada elemento, selector buscable | Pendiente |
+| 3 | Etiquetas: su página, lista en Config, renombrar, fusionar y quitar; los chips llevan a su página | Hecho |
+| 4 | Etiquetas: selector buscable con «crear al vuelo» y edición desde la ficha | Pendiente |
 
 ## Resultado de cada paso
 
@@ -46,3 +47,11 @@ Que las etiquetas sirvan para navegar, como las categorías: su propia página c
 - **Búsqueda global** (`core/busqueda.py`): suma **Ubicaciones** (a lo que hay en ella), **Categorías** y **Tiendas** (a su lista filtrada, con cuántos componentes o pedidos), **Etiquetas** (con cuántos componentes y proyectos; por ahora al inventario filtrado), **Objetivos y tareas** (a la pestaña Objetivos de su proyecto) y, en los componentes, sus enlaces y la nota de cada existencia. La página (`core/buscar.html`) tiene un índice de tipos con cuántos hay en cada uno, y la cantidad en cada título. El MCP `buscar` recibe lo mismo, sin cambios.
 - **Consultas:** una por grupo; el árbol de categorías o ubicaciones, solo si alguna coincide (16 en total para «relé»).
 - **Tests:** 904 pasan; revisión en navegador sin problemas (339 páginas).
+
+### Paso 3 — Etiquetas navegables (D-074)
+
+- **`core/etiquetas.py`** y **`core/urls_etiquetas.py`** (`/etiquetas/`): la lista con cuántos componentes y proyectos lleva cada una (`con_cuentas()`), la página de una (componentes, con los desactivados al final, y proyectos, más enlaces a sus listas filtradas), **renombrar** (reusa `core/catalogo_editar.html` y `botones_guardar`; sin comas y sin chocar con otra, sugiriendo fusionar), **fusionar** (las dos bloqueadas con `select_for_update`, en una transacción; no repite lo que ya tenía la otra) y **quitar** (dice de cuántos la saca; no borra nada más).
+- `Etiqueta.get_absolute_url()`; los chips (`parciales/etiquetas.html`) son enlaces a su página, subrayados al pasar o enfocar; la búsqueda también lleva ahí.
+- Config › Etiquetas, en el mapa del sitio («Una etiqueta» en lo de cada uno) y en la ayuda (07).
+- La revisión en navegador suma 5 páginas; la prueba sin JavaScript de la bitácora con foto se desplaza hasta la imagen (carga diferida), como la de subir en el paso 1.
+- **Tests:** 920 pasan; revisión en navegador sin problemas.

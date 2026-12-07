@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{# Iteración 14 (D-074): juntar una etiqueta con otra (core/etiquetas.fusionar). #}
+{% block titulo %}Fusionar {{ etiqueta.nombre }} · Etiquetas{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Fusionar' %}
+
+<h1 class="h3 mb-3">Fusionar «{{ etiqueta.nombre }}» con otra</h1>
+<p class="contenido-simple">Sus {{ etiqueta.n_componentes }} componente{{ etiqueta.n_componentes|pluralize }} y {{ etiqueta.n_proyectos }} proyecto{{ etiqueta.n_proyectos|pluralize }} pasan a llevar la etiqueta elegida, y «{{ etiqueta.nombre }}» se quita. Sirve para juntar «wifi» y «WiFi 2.4» o un error de tipeo.</p>
+<form method="post" novalidate class="contenido-simple">
+  {% csrf_token %}
+  {% include 'parciales/resumen_errores.html' with formulario=formulario %}
+  {% include 'parciales/campo.html' with campo=formulario.destino %}
+  <div class="d-flex flex-wrap justify-content-end gap-2">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-intersect" aria-hidden="true"></i> Fusionar</button>
+    <a class="btn btn-outline-secondary" href="{% url 'etiquetas:editar' etiqueta.pk %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

@@ -72,6 +72,7 @@ SECCIONES = (
             Pagina('Categorías', 'config:categorias', 'El árbol de categorías.'),
             Pagina('Ubicaciones', 'config:ubicaciones', 'El árbol de ubicaciones y sus fotos.'),
             Pagina('Tiendas', 'config:tiendas', 'Donde se compra.'),
+            Pagina('Etiquetas', 'etiquetas:lista', 'Las de componentes y proyectos, juntas.'),
             Pagina(
                 'Agentes de IA', 'config:agentes', 'Los tokens para que Claude Code use Bodega.'
             ),
@@ -85,8 +86,8 @@ SECCIONES = (
 DENTRO_DE_CADA_UNO = (
     (
         'Un componente',
-        'Su ficha: cuántos hay y dónde, equivalentes, especificaciones, fotos y documentos, '
-        'compras, proyectos que lo usan, explicación y notas. Desde ahí: editar, clonar, '
+        'Su ficha: cuántos hay y dónde, especificaciones, explicación, fotos y documentos, '
+        'enlaces, proyectos que lo usan, equivalentes, compras y notas. Desde ahí: editar, clonar, '
         'ajustar una cantidad y anotarlo por comprar.',
     ),
     (
@@ -98,6 +99,11 @@ DENTRO_DE_CADA_UNO = (
         'Una ubicación',
         'El inventario filtrado por ella: su foto, descripción, las de adentro y todo lo que '
         'tiene. Desde ahí: editarla, agregarle fotos y agregar un componente en ella.',
+    ),
+    (
+        'Una etiqueta',
+        'Los componentes y proyectos que la llevan. Desde ahí: renombrarla, fusionarla con otra '
+        'o quitarla.',
     ),
     (
         'Un archivo',

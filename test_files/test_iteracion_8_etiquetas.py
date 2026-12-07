@@ -61,9 +61,9 @@ def test_ficha_lista_y_filtro(cliente_admin, categoria):
     con = Componente.objects.create(nombre='ESP32-C3', categoria=categoria)
     con.etiquetas.add(wifi)
     Componente.objects.create(nombre='Resistor XQ', categoria=categoria)
-    assert '>wifi</span>' in cliente_admin.get(con.get_absolute_url()).content.decode()
+    assert '>wifi</a>' in cliente_admin.get(con.get_absolute_url()).content.decode()
     html = cliente_admin.get('/inventario/', {'etiqueta': wifi.pk}).content.decode()
-    assert 'ESP32-C3' in html and 'Resistor XQ' not in html and '>wifi</span>' in html
+    assert 'ESP32-C3' in html and 'Resistor XQ' not in html and '>wifi</a>' in html
     # El filtro solo ofrece las etiquetas que tienen componentes.
     assert f'<option value="{wifi.pk}"' in html and 'solo-de-proyecto' not in html
 

@@ -175,7 +175,7 @@ def buscar(texto):
             .order_by('nombre'),
             lambda e: Resultado(
                 e.nombre,
-                _filtrada('inventario:lista', etiqueta=e.pk),
+                e.get_absolute_url(),  # D-074: su página
                 ' · '.join(
                     [
                         _plural(e.n_componentes, 'componente', 'componentes'),

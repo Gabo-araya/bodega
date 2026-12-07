@@ -13,3 +13,11 @@ Las listas (inventario, ubicaciones, proyectos, pedidos) tienen además sus prop
 ## Etiquetas
 
 Las **etiquetas** son palabras libres que agrupan componentes y proyectos (por ejemplo, «wifi» o «bajo consumo»). Se escriben separadas por comas al editar; las que ya existen se reusan sin importar las mayúsculas. Son las mismas para componentes y proyectos.
+
+Cada etiqueta lleva a **su página**: tóquela en una ficha o en una lista para ver todos los componentes y proyectos que la llevan. Todas están en **Config › Etiquetas**, con cuántos componentes y proyectos tiene cada una.
+
+Desde **Editar** de una etiqueta:
+
+- **Renombrar:** cambia en todo lo que la lleva. Si el nombre ya es de otra, avisa.
+- **Fusionar con otra:** junta dos, por ejemplo «wifi» y «WiFi 2.4», o un error de tipeo. Lo que llevaba esta pasa a llevar la otra, y esta se quita.
+- **Quitar:** la saca de todo lo que la lleva; los componentes y proyectos no se borran.

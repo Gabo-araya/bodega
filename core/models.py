@@ -3,6 +3,7 @@
 from django.core.validators import URLValidator
 from django.db import models
 from django.db.models.functions import Lower
+from django.urls import reverse
 
 
 class ModeloBase(models.Model):
@@ -50,3 +51,7 @@ class Etiqueta(ModeloBase):
 
     def __str__(self):
         return self.nombre
+
+    def get_absolute_url(self):
+        """Iteración 14, D-074: su página, con sus componentes y proyectos."""
+        return reverse('etiquetas:etiqueta', args=[self.pk])

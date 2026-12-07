@@ -88,6 +88,12 @@ PAGINAS_CON_SESION = (
     ('config-categorias', '/config/categorias/'),
     ('config-ubicaciones', '/config/ubicaciones/'),
     ('config-tiendas', '/config/tiendas/'),
+    # Iteración 14 (D-074): las etiquetas. La 1 es «bajo consumo» (la primera que se crea).
+    ('etiquetas', '/etiquetas/'),
+    ('etiqueta', '/etiquetas/1/'),
+    ('etiqueta-editar', '/etiquetas/1/editar/'),
+    ('etiqueta-fusionar', '/etiquetas/1/fusionar/'),
+    ('etiqueta-quitar', '/etiquetas/1/quitar/'),
     ('config-categoria-editar', '/config/categorias/1/'),
     ('config-ubicacion-nueva', '/config/ubicaciones/nueva/?padre=1'),
     ('config-ubicacion-no-se-quita', '/config/ubicaciones/1/quitar/'),
@@ -1332,9 +1338,12 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
     )
     page.fill('#id_texto_alternativo', 'Sensor BME280 conectado por I2C')
     page.click('button:has-text("Anotar")')
-    if 'Se anotó' not in page.content() or not page.locator(
-        'img[alt="Sensor BME280 conectado por I2C"]'
-    ).evaluate('img => img.complete && img.naturalWidth > 0'):
+    foto_bme = page.locator('img[alt="Sensor BME280 conectado por I2C"]')
+    foto_bme.scroll_into_view_if_needed()  # Carga diferida (loading="lazy")
+    page.wait_for_load_state('networkidle')
+    if 'Se anotó' not in page.content() or not foto_bme.evaluate(
+        'img => img.complete && img.naturalWidth > 0'
+    ):
         revisor.anotar('sin-js', 'bitacora', 'funcional', 'no se pudo anotar con foto')
 
     # Inventario en CSV con los filtros de la pantalla (INV-8): las 30 resistencias, sin paginar.

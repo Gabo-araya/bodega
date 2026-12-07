@@ -459,3 +459,12 @@ main:focus {
 .estrella[aria-pressed="true"] .bi {
   color: var(--bodega-mandarina);
 }
+
+/* Iteración 14 (D-074): una etiqueta lleva a su página; se subraya al pasar o enfocarla. */
+a.etiqueta {
+  text-decoration: none;
+}
+a.etiqueta:hover,
+a.etiqueta:focus-visible {
+  text-decoration: underline;
+}

@@ -36,6 +36,7 @@ urlpatterns = [
     path('admin/login/', views.admin_entrar),
     path('admin/', admin.site.urls),
     path('api/v1/', include('agentes.urls')),  # D-069: para agentes de IA, con token
+    path('etiquetas/', include('core.urls_etiquetas')),  # Iteración 14, D-074
     path('inventario/', include('inventario.urls')),
     path('archivos/', include('archivos.urls')),
     path('pedidos/', include('compras.urls')),

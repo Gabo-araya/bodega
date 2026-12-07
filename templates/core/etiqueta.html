@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{# Iteración 14 (D-074): una etiqueta, con todo lo que la lleva. #}
+{% block titulo %}{{ etiqueta.nombre }} · Etiquetas{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual=etiqueta.nombre %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-tag" aria-hidden="true"></i> {{ etiqueta.nombre }}</h1>
+  {% url 'etiquetas:editar' etiqueta.pk as url %}{% include 'parciales/boton_editar.html' with url=url nombre=etiqueta.nombre %}
+</div>
+
+<section aria-labelledby="titulo-componentes" class="mb-4">
+  <h2 id="titulo-componentes" class="h4">Componentes <span class="text-body-secondary fw-normal fs-6">({{ etiqueta.n_componentes }})</span></h2>
+  {% if componentes %}
+  <ul class="list-unstyled mb-2">
+    {% for c in componentes %}
+    <li class="mb-2"><a class="enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a><div class="small text-body-secondary">{{ c.categoria.ruta }}{% if not c.activo %} · desactivado{% endif %}</div></li>
+    {% endfor %}
+  </ul>
+  <p class="small"><a href="{% url 'inventario:lista' %}?etiqueta={{ etiqueta.pk }}">Verlos en el inventario, con cantidades y filtros</a></p>
+  {% else %}
+  <p class="text-body-secondary">Ningún componente la lleva.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="titulo-proyectos" class="mb-4">
+  <h2 id="titulo-proyectos" class="h4">Proyectos <span class="text-body-secondary fw-normal fs-6">({{ etiqueta.n_proyectos }})</span></h2>
+  {% if proyectos %}
+  <ul class="list-unstyled mb-2">
+    {% for p in proyectos %}
+    <li class="mb-2"><a class="enlace-tactil" href="{{ p.get_absolute_url }}">{{ p.nombre }}</a><div class="small text-body-secondary">{{ p.get_estado_display }}</div></li>
+    {% endfor %}
+  </ul>
+  <p class="small"><a href="{% url 'proyectos:lista' %}?etiqueta={{ etiqueta.pk }}">Verlos en la lista de proyectos</a></p>
+  {% else %}
+  <p class="text-body-secondary">Ningún proyecto la lleva.</p>
+  {% endif %}
+</section>
+{% endblock %}

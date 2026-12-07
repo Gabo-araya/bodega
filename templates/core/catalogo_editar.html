@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{# D-054: crear o editar una categoría, una ubicación o una tienda (core/catalogos.py). #}
+{# D-054: crear o editar una categoría, una ubicación, una tienda o una etiqueta (core/catalogos.py). #}
 {% block titulo %}{{ titulo }} · Config{% endblock %}
 {% block contenido %}
 {% include 'parciales/migas.html' with actual=titulo %}
@@ -10,6 +10,8 @@
   {% include 'core/parciales/catalogo_campos.html' %}
   {% include 'parciales/botones_guardar.html' %}
 </form>
+{% comment %}Iteración 14: más acciones bajo el formulario (fusionar o quitar una etiqueta).{% endcomment %}
+{% if extra_plantilla %}{% include extra_plantilla %}{% endif %}
 {% comment %}D-060: las fotos y documentos de una ubicación; se guardan aparte del formulario.{% endcomment %}
 {% if url_agregar %}<div class="mt-5">{% include 'archivos/parciales/adjuntos.html' %}</div>{% endif %}
 {% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{# Iteración 14 (D-074): quitar una etiqueta; lo que la lleva sigue igual, sin ella. #}
+{% block titulo %}Quitar {{ etiqueta.nombre }} · Etiquetas{% endblock %}
+{% block contenido %}
+{% include 'parciales/migas.html' with actual='Quitar' %}
+
+<h1 class="h3 mb-3">¿Quitar «{{ etiqueta.nombre }}»?</h1>
+{% if etiqueta.n_componentes or etiqueta.n_proyectos %}
+<p class="contenido-simple">La llevan {{ etiqueta.n_componentes }} componente{{ etiqueta.n_componentes|pluralize }} y {{ etiqueta.n_proyectos }} proyecto{{ etiqueta.n_proyectos|pluralize }}: no se borran, solo quedan sin esta etiqueta. Para juntarla con otra en vez de perderla, use <a href="{% url 'etiquetas:fusionar' etiqueta.pk %}">Fusionar con otra</a>.</p>
+{% else %}
+<p>Nada la lleva.</p>
+{% endif %}
+<form method="post" class="d-flex flex-wrap gap-2">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger"><i class="bi bi-trash" aria-hidden="true"></i> Quitar</button>
+  <a class="btn btn-outline-secondary" href="{% url 'etiquetas:editar' etiqueta.pk %}">Cancelar</a>
+</form>
+{% endblock %}

@@ -1,1 +1,2 @@
-{% if etiquetas %}<ul class="list-unstyled d-flex flex-wrap gap-1 mb-0">{% for e in etiquetas %}<li><span class="badge rounded-pill bg-body-tertiary text-body border">{{ e.nombre }}</span></li>{% endfor %}</ul>{% else %}<span class="text-body-secondary">—</span>{% endif %}
+{% comment %}Las etiquetas de algo. Desde la iteración 14 (D-074), cada una lleva a su página.{% endcomment %}
+{% if etiquetas %}<ul class="list-unstyled d-flex flex-wrap gap-1 mb-0">{% for e in etiquetas %}<li><a class="badge rounded-pill bg-body-tertiary text-body border etiqueta" href="{{ e.get_absolute_url }}">{{ e.nombre }}</a></li>{% endfor %}</ul>{% else %}<span class="text-body-secondary">—</span>{% endif %}
