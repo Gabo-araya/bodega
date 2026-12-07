@@ -68,6 +68,7 @@ No hay contenedor `worker` (D-010). El servidor MCP (`mcp_bodega/`, D-069) no es
 | `/salud/` | `core.views.salud` | Pública, sin caché | GET |
 | `/admin/login/` | `core.views.admin_entrar` → `/entrar/?next=…` | Pública | GET |
 | `/admin/` | Admin de Django | Staff | — |
+| `/markdown/vista-previa/` | `core.editor_markdown.vista_previa` (D-076): el HTML saneado de un texto para la vista previa del editor (`static/js/editor_markdown.js`); hasta 100.000 caracteres, `no-store` | Con sesión | POST |
 | `/etiquetas/nombres.json`, `/etiquetas/de/<componente\|proyecto>/<id>/` | `core.etiquetas` (D-075): los nombres para el selector (`static/js/etiquetas.js`, sin caché); cambiar solo las etiquetas desde la ficha (`{% editar_etiquetas %}`, en `core/templatetags/etiquetas.py`) | Con sesión | GET; POST |
 | `/etiquetas/`, `/etiquetas/<id>/` (y `editar/`, `fusionar/`, `quitar/`) | `core.etiquetas` (D-074): la lista con cuentas, la página de una con sus componentes y proyectos; renombrar, fusionar (en una transacción) y quitar (solo la saca de lo que la lleva) | Con sesión | GET, POST |
 | `/config/categorias/`, `/config/ubicaciones/`, `/config/tiendas/` (y `nueva/`, `<id>/`, `<id>/quitar/`) | `inventario.config` y `compras.config` (D-054): el árbol o la lista; crear, editar y mover; quitar solo lo vacío | Con sesión | GET, POST |

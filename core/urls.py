@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
-from core import views
+from core import editor_markdown, views
 from core.formularios import FormularioEntrar
 from core.menu import SECCIONES
 
@@ -25,6 +25,8 @@ urlpatterns = [
     path('salir/', auth_views.LogoutView.as_view(), name='salir'),
     path('salud/', views.salud, name='salud'),
     path('buscar/', views.buscar, name='buscar'),
+    # Iteración 15, D-076: la vista previa del editor de Markdown.
+    path('markdown/vista-previa/', editor_markdown.vista_previa, name='vista_previa_markdown'),
     path('ayuda/', views.ayuda, name='ayuda'),  # P11, D-068
     path('ayuda/<slug:slug>/', views.ayuda_tema, name='ayuda_tema'),
     path('mapa/', views.mapa, name='mapa'),

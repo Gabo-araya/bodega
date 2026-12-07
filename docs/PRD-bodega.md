@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-075) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-076) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -403,6 +403,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-073 | Ficha del componente por pregunta; acciones de archivo con ícono; la búsqueda llega a todo, agrupada por tipo |
 | D-074 | Etiquetas navegables: su página, renombrar, fusionar y quitar; los chips llevan a ella |
 | D-075 | Selector de etiquetas buscable con «crear al vuelo»; editar las etiquetas desde la ficha |
+| D-076 | Editor de Markdown común con barra y vista previa; la ayuda sigue en archivos, con notas del usuario |
 
 ---
 
@@ -425,6 +426,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **12** ✔ | Dónde están las cosas y ayuda: fotos en las ubicaciones (D-060), los `.md` formateados (D-061), portadas (D-062), pestaña Ubicaciones (D-063), texto alternativo desde el título (D-064), fotos ajenas en la ficha y volver a donde se venía (D-065), visor (D-066), la estrella (D-067), ayuda y mapa del sitio (D-068) | DOC-2 |
 | **13** ✔ | Conectar un agente de IA: API con tokens, historial de sus acciones y servidor MCP; lectura y crear y editar sin eliminar (D-069); además, ubicaciones que llevan a lo que hay (D-070) y coherencia de las listas (D-071) | — |
 | **14** ✔ | Etiquetas navegables: su página, renombrar, fusionar y quitar (D-074), selector buscable y edición desde la ficha (D-075); además, guardar y paginador a la derecha (D-072), ficha por pregunta, acciones con ícono y búsqueda en todo (D-073) | CAT-4 |
+| **15** | Editar la ayuda: notas propias en cada tema y temas propios, con un editor de Markdown común a todo Bodega (D-076) | — |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 

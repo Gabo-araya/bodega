@@ -995,6 +995,7 @@ def revisar_modo(navegador, revisor, modo, clave):
     revisar_ordenar(page, revisor, m, errores)
     revisar_crear_al_vuelo(page, revisor, m, errores)
     revisar_etiquetas(page, revisor, m, errores)
+    revisar_editor_markdown(page, revisor, m, errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')
@@ -1106,6 +1107,55 @@ def revisar_etiquetas(page, revisor, modo, errores):
     chips = page.locator('#etiquetas a.etiqueta').all_inner_texts()
     if 'wifi' in chips or nueva not in chips or 'Se guardaron las etiquetas' not in page.content():
         revisor.anotar(modo, 'etiquetas', 'funcional', f'desde la ficha quedaron: {chips}')
+
+
+def revisar_editor_markdown(page, revisor, modo, errores):
+    """D-076: la barra pone las marcas (y Ctrl+B), las flechas recorren la barra, y la vista
+    previa muestra el texto formateado al lado y se actualiza al escribir."""
+    page.goto(f'{URL}/inventario/3/editar/')
+    area = page.locator('#id_notas')
+    area.fill('')
+    area.focus()
+    page.keyboard.press('Control+b')  # Sin nada elegido: «**texto en negrita**», con eso elegido
+    page.keyboard.type('fuerte')
+    page.keyboard.press('End')
+    page.keyboard.press('Enter')
+    barra = page.locator('[role=toolbar][aria-controls=id_notas]')
+    barra.locator('button[aria-label="Lista"]').click()  # Línea vacía: «- elemento», elegido
+    page.keyboard.type('uno')
+    barra.locator('button[aria-label="Lista numerada"]').click()  # Sobre la línea con texto
+    page.keyboard.type(' y más')
+    valor = area.input_value()
+    page.keyboard.press('Enter')
+    barra.locator('button[aria-label="Título"]').click()  # Línea vacía: «## Título», elegido
+    page.keyboard.type('Fin')
+    barra.locator('button[aria-label="Título"]').click()  # Ya es título: se le quita la marca
+    valor = area.input_value()
+    if valor != '**fuerte**\n1. uno y más\nFin':
+        revisor.anotar(modo, 'editor-markdown', 'funcional', f'tras Ctrl+B y Lista: {valor!r}')
+    area.fill('Texto con **negrita**\n\n- uno\n- dos')
+    barra.locator('button:has-text("Vista previa")').click()
+    vista = page.locator('[role=region][aria-label="Vista previa de notas personales"]')
+    if not esperar(
+        page,
+        "(() => { const v = document.querySelector('.editor-markdown-vista:not([hidden])');"
+        " return v && v.querySelector('strong') && v.querySelectorAll('li').length === 2; })()",
+    ):
+        revisor.anotar(modo, 'editor-markdown', 'funcional', 'la vista previa no se arma')
+    revisor.revisar(page, modo, 'editor-markdown', errores)
+    area.focus()
+    page.keyboard.press('End')
+    page.keyboard.type('\n- tres')
+    if not esperar(page, "document.querySelectorAll('.editor-markdown-vista li').length === 3"):
+        revisor.anotar(modo, 'editor-markdown', 'funcional', 'la vista no sigue lo escrito')
+    # Una sola parada de Tab en la barra; las flechas se mueven.
+    primero = barra.locator('button').first
+    primero.focus()
+    page.keyboard.press('ArrowRight')
+    if page.evaluate('document.activeElement.getAttribute("aria-label")') != 'Cursiva':
+        revisor.anotar(modo, 'editor-markdown', 'funcional', 'las flechas no recorren la barra')
+    if vista.count() != 1:
+        revisor.anotar(modo, 'editor-markdown', 'funcional', 'la vista no tiene su nombre')
 
 
 def arrastrar(page, asa, destino, abajo):

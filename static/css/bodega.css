@@ -491,3 +491,32 @@ a.etiqueta:focus-visible {
 .etiqueta-quitar:focus-visible {
   background-color: var(--bs-secondary-bg);
 }
+
+/* Editor de Markdown (static/js/editor_markdown.js, D-076): con la vista previa abierta, al
+   lado en pantallas anchas y debajo en las angostas. */
+.editor-markdown-vista {
+  max-height: 32rem;
+  overflow: auto;
+  background-color: var(--bs-body-bg);
+}
+.editor-markdown.con-vista .editor-markdown-cuerpo {
+  display: grid;
+  gap: 0.5rem;
+}
+@media (min-width: 992px) {
+  .editor-markdown.con-vista .editor-markdown-cuerpo {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* «Vista previa» presionado: se nota que está activo y se lee bien, también con el puntero encima. */
+.editor-markdown-barra .btn[aria-pressed="true"],
+.editor-markdown-barra .btn[aria-pressed="true"]:hover {
+  --bs-btn-bg: var(--bs-secondary-bg);
+  --bs-btn-hover-bg: var(--bs-secondary-bg);
+  --bs-btn-active-bg: var(--bs-secondary-bg);
+  --bs-btn-color: var(--bs-emphasis-color);
+  --bs-btn-hover-color: var(--bs-emphasis-color);
+  --bs-btn-active-color: var(--bs-emphasis-color);
+  --bs-btn-border-color: var(--bs-emphasis-color);
+  --bs-btn-hover-border-color: var(--bs-emphasis-color);
+}

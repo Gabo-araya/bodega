@@ -10,6 +10,7 @@ from archivos.formularios import RevisaArchivo
 from archivos.models import Adjunto, TipoAdjunto
 from archivos.revision import IMAGEN
 from archivos.servicios import crear_adjunto
+from core.editor_markdown import EditorMarkdown
 from core.filas import ConOrden, Seccion, filas
 from core.formularios import ConEtiquetas, EstiloBootstrap, buscable
 from inventario.formularios import elegir_componente
@@ -29,7 +30,7 @@ class FormularioProyecto(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
     class Meta:
         model = Proyecto
         fields = ['nombre', 'resumen', 'estado', 'repositorio', 'descripcion', 'portada']
-        widgets = {'descripcion': forms.Textarea(attrs={'rows': 10})}
+        widgets = {'descripcion': EditorMarkdown(attrs={'rows': 10})}  # D-076
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -297,7 +298,9 @@ class FormularioEntrada(EstiloBootstrap, forms.ModelForm):
         ]  # fmt: skip
         widgets = {
             'fecha': FECHA_Y_HORA,
-            'texto': forms.Textarea(attrs={'rows': 8}),
+            'texto': EditorMarkdown(
+                attrs={'rows': 8}, nivel=2
+            ),  # D-076; en su página, bajo el <h1>
             'sintoma': forms.Textarea(attrs={'rows': 3}),
             'causa': forms.Textarea(attrs={'rows': 3}),
             'solucion': forms.Textarea(attrs={'rows': 3}),
@@ -350,7 +353,7 @@ class FormularioEntradaRapida(RevisaArchivo, EstiloBootstrap, forms.ModelForm):
     class Meta:
         model = EntradaBitacora
         fields = ['tipo', 'texto']
-        widgets = {'texto': forms.Textarea(attrs={'rows': 4})}
+        widgets = {'texto': EditorMarkdown(attrs={'rows': 4}, nivel=2)}  # D-076
 
     def clean_archivo(self):
         archivo = super().clean_archivo()

@@ -4,6 +4,7 @@ from functools import partial
 
 from django import forms
 
+from core.editor_markdown import EditorMarkdown
 from core.filas import MAXIMO_FILAS, ConOrden, Seccion, filas
 from core.formularios import ConEtiquetas, EstiloBootstrap, buscable
 from inventario.config import crear_al_vuelo
@@ -57,8 +58,9 @@ class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
             'foto',
         ]
         widgets = {
-            'explicacion': forms.Textarea(attrs={'rows': 10}),
-            'notas': forms.Textarea(attrs={'rows': 4}),
+            # D-076: con barra de formato y vista previa.
+            'explicacion': EditorMarkdown(attrs={'rows': 10}),
+            'notas': EditorMarkdown(attrs={'rows': 4}),
         }
 
     def __init__(self, *args, **kwargs):
