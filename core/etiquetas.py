@@ -11,11 +11,12 @@ from django import forms
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core import catalogos
-from core.formularios import EstiloBootstrap
+from core.formularios import ConEtiquetas, EstiloBootstrap
 from core.models import Etiqueta
 
 ETIQUETAS = catalogos.Textos(
@@ -66,6 +67,14 @@ class FormularioFusionar(EstiloBootstrap, forms.Form):
 def lista(request):
     contexto = {'etiquetas': con_cuentas().order_by('nombre'), 'textos': ETIQUETAS}
     return render(request, 'core/etiquetas.html', contexto)
+
+
+@require_GET
+def nombres(request):
+    """D-075: los nombres de todas, para el selector (static/js/etiquetas.js)."""
+    respuesta = JsonResponse(list(Etiqueta.objects.values_list('nombre', flat=True)), safe=False)
+    respuesta['Cache-Control'] = 'no-store'  # Una recién creada debe aparecer
+    return respuesta
 
 
 @require_GET
@@ -132,3 +141,40 @@ def quitar(request, pk):
         return redirect('etiquetas:lista')
     contexto = {'etiqueta': e, 'migas': catalogos.migas(ETIQUETAS)}
     return render(request, 'core/etiqueta_quitar.html', contexto)
+
+
+# D-075: editar solo las etiquetas de un componente o un proyecto, desde su ficha.
+
+
+def _modelos():
+    from inventario.models import Componente
+    from proyectos.models import Proyecto
+
+    return {'componente': Componente, 'proyecto': Proyecto}
+
+
+def formulario_etiquetas_de(objeto, datos=None):
+    """Un formulario con solo el campo de etiquetas (ConEtiquetas) para `objeto`."""
+
+    class FormularioEtiquetasDe(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
+        class Meta:
+            model = type(objeto)
+            fields = []
+
+    return FormularioEtiquetasDe(datos, instance=objeto, prefix='etiquetas')
+
+
+@require_POST
+def editar_de(request, tipo, pk):
+    modelo = _modelos().get(tipo)
+    if modelo is None:
+        raise Http404
+    objeto = get_object_or_404(modelo, pk=pk)
+    formulario = formulario_etiquetas_de(objeto, request.POST)
+    if formulario.is_valid():
+        formulario.save()
+        messages.success(request, 'Se guardaron las etiquetas.')
+    else:
+        errores = ' '.join(e for lista in formulario.errors.values() for e in lista)
+        messages.error(request, f'No se guardaron las etiquetas: {errores}')
+    return redirect(f'{objeto.get_absolute_url()}#etiquetas')

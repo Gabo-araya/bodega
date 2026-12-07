@@ -42,8 +42,6 @@ def _nombre_de_foto(adjunto, componente_id):
 
 
 class FormularioComponente(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
-    ayuda_etiquetas = 'Separadas por comas, por ejemplo: wifi, bajo consumo, 5V tolerante.'
-
     class Meta:
         model = Componente
         fields = [

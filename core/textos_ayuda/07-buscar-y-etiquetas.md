@@ -12,7 +12,9 @@ Las listas (inventario, ubicaciones, proyectos, pedidos) tienen además sus prop
 
 ## Etiquetas
 
-Las **etiquetas** son palabras libres que agrupan componentes y proyectos (por ejemplo, «wifi» o «bajo consumo»). Se escriben separadas por comas al editar; las que ya existen se reusan sin importar las mayúsculas. Son las mismas para componentes y proyectos.
+Las **etiquetas** son palabras libres que agrupan componentes y proyectos (por ejemplo, «wifi» o «bajo consumo»). Son las mismas para componentes y proyectos.
+
+**Para ponerlas:** en el formulario de un componente o un proyecto, o directamente en su ficha con **Editar etiquetas** (o **Agregar etiquetas**), sin abrir el formulario completo. Al escribir aparecen las que ya existen; elija una con las flechas y Enter, o con el puntero. Si lo escrito es nuevo, la última opción es **Crear «…»**: Enter o una coma la agrega. Cada etiqueta elegida tiene su botón **Quitar** (×); con el cuadro vacío, Retroceso quita la última. Lo que quede escrito sin Enter también se guarda. Las que ya existen se reusan sin importar las mayúsculas.
 
 Cada etiqueta lleva a **su página**: tóquela en una ficha o en una lista para ver todos los componentes y proyectos que la llevan. Todas están en **Config › Etiquetas**, con cuántos componentes y proyectos tiene cada una.
 

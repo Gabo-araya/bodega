@@ -1,0 +1,13 @@
+{% comment %}D-075: las etiquetas de algo, con un desplegable para cambiarlas ahí mismo. Con
+`<details>`: se abre sin JavaScript; con JavaScript, el campo es el selector buscable.{% endcomment %}
+<div id="etiquetas" tabindex="-1" class="d-flex flex-wrap align-items-center gap-1 editar-etiquetas">
+  {% if etiquetas %}<span class="visually-hidden">Etiquetas: </span>{% include 'parciales/etiquetas.html' %}{% endif %}
+  <details class="w-100">
+    <summary class="btn btn-outline-secondary btn-sm"><i class="bi bi-tags" aria-hidden="true"></i> {% if etiquetas %}Editar etiquetas{% else %}Agregar etiquetas{% endif %}</summary>
+    <form method="post" action="{{ accion }}" class="contenido-simple mt-2">
+      {% csrf_token %}
+      {% include 'parciales/campo.html' with campo=formulario.etiquetas_texto %}
+      <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar etiquetas</button>
+    </form>
+  </details>
+</div>

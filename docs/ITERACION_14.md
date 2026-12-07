@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-06 |
-| **Decisiones** | D-072, D-073, D-074 |
+| **Decisiones** | D-072 a D-075 |
 
 ## Objetivo
 
@@ -16,7 +16,7 @@ Que las etiquetas sirvan para navegar, como las categorías: su propia página c
 | P1 | Botones de guardar alineados a la derecha | Hecho (paso 1) |
 | P2 | El paginador también arriba de las listas, a la derecha | Hecho (paso 1) |
 | P3 | Un problema al subir una imagen y luego otra (componente 68) | Revisado (paso 1) |
-| P4 | Etiquetas navegables, comunes, editables en cada elemento y en Config, con selector buscable (de la iteración 12). **Se comparten entre componentes y proyectos** (confirmado) | Paso 3 hecho (página, renombrar, fusionar, quitar); paso 4: selector buscable y edición desde la ficha |
+| P4 | Etiquetas navegables, comunes, editables en cada elemento y en Config, con selector buscable (de la iteración 12). **Se comparten entre componentes y proyectos** (confirmado) | Hecho (pasos 3 y 4) |
 | P5 | En la ficha de un componente, foto principal, descargar, editar y quitar como botones solo con ícono | Hecho (paso 2) |
 | P6 | Un orden más coherente de la ficha del componente | Hecho (paso 2): «por pregunta», elegido por el usuario |
 | P7 | Que el buscador busque en todos lados, con resultados diferenciados por tipo | Hecho (paso 2) |
@@ -28,7 +28,7 @@ Que las etiquetas sirvan para navegar, como las categorías: su propia página c
 | 1 | Ajustes de uso: guardar y paginador a la derecha, paginador arriba; soltar algo que no es un archivo avisa | Hecho |
 | 2 | Ficha del componente por pregunta, acciones de archivo con ícono, búsqueda en todo | Hecho |
 | 3 | Etiquetas: su página, lista en Config, renombrar, fusionar y quitar; los chips llevan a su página | Hecho |
-| 4 | Etiquetas: selector buscable con «crear al vuelo» y edición desde la ficha | Pendiente |
+| 4 | Etiquetas: selector buscable con «crear al vuelo» y edición desde la ficha | Hecho |
 
 ## Resultado de cada paso
 
@@ -55,3 +55,12 @@ Que las etiquetas sirvan para navegar, como las categorías: su propia página c
 - Config › Etiquetas, en el mapa del sitio («Una etiqueta» en lo de cada uno) y en la ayuda (07).
 - La revisión en navegador suma 5 páginas; la prueba sin JavaScript de la bitácora con foto se desplaza hasta la imagen (carga diferida), como la de subir en el paso 1.
 - **Tests:** 920 pasan; revisión en navegador sin problemas.
+
+### Paso 4 — Selector de etiquetas y edición desde la ficha (D-075)
+
+- **`static/js/etiquetas.js`:** cambia cada `input[data-etiquetas]` por las elegidas (chips con su botón «Quitar …», de 24 px como mínimo) y un combobox ARIA 1.2 que reusa los estilos de `buscador.js`. Sugiere las existentes sin tildes ni mayúsculas (hasta 30), termina en «Crear «…»» si lo escrito es nuevo; Enter o coma agrega (pegar «a, b» agrega las dos), Retroceso con el cuadro vacío quita la última, y lo escrito sin Enter se agrega al enviar. Avisa en `role=status` lo agregado, lo quitado, lo repetido y el máximo. El `input` original queda oculto con el texto con comas: el servidor no cambia y sin JavaScript se escribe como antes.
+- Las sugerencias se piden a **`/etiquetas/nombres.json`** al enfocar el cuadro (`no-store`); así ni la ficha ni el formulario hacen otra consulta.
+- **Desde la ficha** de un componente (bajo el nombre) o un proyecto (en Datos): `{% editar_etiquetas objeto %}` muestra los chips y un `<details>` «Editar etiquetas» (o «Agregar etiquetas») con solo ese campo, que se envía a **`/etiquetas/de/<componente|proyecto>/<id>/`** (`formulario_etiquetas_de`, el mismo `ConEtiquetas`) y vuelve a `#etiquetas` con el aviso; si no vale (más de 10, muy larga), lo dice en el aviso y no cambia nada.
+- La ayuda del campo pasa a ser común: «Separadas por comas; al escribir aparecen las que ya existen.»
+- **Revisión en navegador:** `revisar_etiquetas` (buscar «wi» → «wifi», crear una nueva, Retroceso, guardar sin Enter, y quitar desde la ficha), con axe con la lista abierta y en la ficha.
+- **Tests:** 926 pasan; revisión en navegador sin problemas (360 páginas).

@@ -5,6 +5,7 @@ import re
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
+from django.urls import reverse_lazy
 
 from core.models import Etiqueta
 
@@ -82,7 +83,14 @@ def separar_etiquetas(texto):
 class ConEtiquetas:
     """Para un ModelForm cuyo modelo tiene `etiquetas` (ManyToMany a core.Etiqueta): un campo
     de texto separado por comas que crea las etiquetas nuevas y reusa las que ya existen, sin
-    distinguir mayúsculas. Va antes de forms.ModelForm y después de EstiloBootstrap."""
+    distinguir mayúsculas. Va antes de forms.ModelForm y después de EstiloBootstrap.
+
+    Iteración 14 (D-075): con JavaScript, el campo se vuelve un selector buscable con las
+    etiquetas que ya existen (las pide a `data-sugerencias`) y «crear al vuelo»
+    (static/js/etiquetas.js);
+    lo que se envía sigue siendo este texto con comas, así que sin JavaScript funciona igual."""
+
+    ayuda_etiquetas = 'Separadas por comas; al escribir aparecen las que ya existen.'
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -91,6 +99,16 @@ class ConEtiquetas:
             required=False,
             max_length=500,
             help_text=self.ayuda_etiquetas,
+            widget=forms.TextInput(
+                attrs={
+                    'data-etiquetas': '',
+                    # Las que ya existen se piden al usarlo: la página no hace otra consulta.
+                    'data-sugerencias': reverse_lazy('etiquetas:nombres'),
+                    'data-maximo': MAXIMO_ETIQUETAS,
+                    'data-largo': LARGO_ETIQUETA,
+                    'autocomplete': 'off',
+                }
+            ),
         )
         if self.instance.pk:
             self.initial['etiquetas_texto'] = ', '.join(

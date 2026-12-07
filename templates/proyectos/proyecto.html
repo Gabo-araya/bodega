@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load textos %}
+{% load textos etiquetas %}
 {% block titulo %}{{ proyecto.nombre }}{% endblock %}
 {% block contenido %}
 {% include 'proyectos/parciales/cabecera.html' %}
@@ -29,7 +29,7 @@
       <h2 id="titulo-datos" class="h5">Datos</h2>
       <dl class="mb-0">
         <dt>Etiquetas</dt>
-        <dd>{% include 'parciales/etiquetas.html' with etiquetas=proyecto.etiquetas.all %}</dd>
+        <dd>{% editar_etiquetas proyecto %}</dd>
         <dt>Costo estimado</dt>
         <dd>{% include 'proyectos/parciales/costo_total.html' %} <a class="small" href="{% url 'proyectos:materiales' proyecto.pk %}#titulo-costo">Detalle<span class="visually-hidden"> del costo</span></a></dd>
         {% if proyecto.url_publicacion %}

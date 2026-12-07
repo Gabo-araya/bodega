@@ -994,6 +994,7 @@ def revisar_modo(navegador, revisor, modo, clave):
 
     revisar_ordenar(page, revisor, m, errores)
     revisar_crear_al_vuelo(page, revisor, m, errores)
+    revisar_etiquetas(page, revisor, m, errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')
@@ -1062,6 +1063,49 @@ def revisar_crear_al_vuelo(page, revisor, modo, errores):
     page.fill('#id_categoria-buscar', 'optic ' + modo)
     if page.locator('#id_categoria-opciones [role=option]').count() != 1:
         revisor.anotar(modo, 'crear-al-vuelo', 'funcional', 'el buscador no la encuentra')
+
+
+def revisar_etiquetas(page, revisor, modo, errores):
+    """D-075: el selector de etiquetas. Busca entre las que existen, crea una nueva, Retroceso
+    quita la última, y lo elegido se guarda. Desde la ficha, «Quitar» saca una."""
+    nueva = f'probada {modo}'
+    page.goto(f'{URL}/inventario/2/editar/')
+    cuadro = page.locator('#id_etiquetas_texto-agregar')
+    cuadro.fill('wi')
+    if not esperar(
+        page,
+        "[...document.querySelectorAll('#id_etiquetas_texto-opciones [role=option]')]"
+        ".some(o => o.textContent === 'wifi')",
+    ):
+        revisor.anotar(modo, 'etiquetas', 'funcional', 'no sugiere «wifi» al escribir «wi»')
+        return
+    revisor.revisar(page, modo, 'etiquetas-selector', errores)
+    page.keyboard.press('ArrowDown')
+    page.keyboard.press('Enter')
+    cuadro.fill(nueva)
+    page.keyboard.press('Enter')
+    valor = page.evaluate("document.getElementById('id_etiquetas_texto').value")
+    if 'wifi' not in valor or nueva not in valor:
+        revisor.anotar(modo, 'etiquetas', 'funcional', f'tras agregar: «{valor}»')
+    page.keyboard.press('Backspace')  # Con el cuadro vacío, quita la última
+    valor = page.evaluate("document.getElementById('id_etiquetas_texto').value")
+    if nueva in valor:
+        revisor.anotar(modo, 'etiquetas', 'funcional', f'Retroceso no quita la última: «{valor}»')
+    cuadro.fill(nueva)  # Sin Enter: vale igual al guardar
+    page.locator('button:has-text("Guardar")').first.click()
+    page.wait_for_load_state()
+    chips = page.locator('#etiquetas a.etiqueta').all_inner_texts()
+    if 'wifi' not in chips or nueva not in chips:
+        revisor.anotar(modo, 'etiquetas', 'funcional', f'en la ficha quedaron: {chips}')
+    # Desde la ficha: abrir, quitar «wifi» y guardar.
+    page.click('#etiquetas summary')
+    page.click('#etiquetas button[aria-label="Quitar wifi"]')
+    revisor.revisar(page, modo, 'etiquetas-en-la-ficha', errores)
+    page.click('button:has-text("Guardar etiquetas")')
+    page.wait_for_load_state()
+    chips = page.locator('#etiquetas a.etiqueta').all_inner_texts()
+    if 'wifi' in chips or nueva not in chips or 'Se guardaron las etiquetas' not in page.content():
+        revisor.anotar(modo, 'etiquetas', 'funcional', f'desde la ficha quedaron: {chips}')
 
 
 def arrastrar(page, asa, destino, abajo):

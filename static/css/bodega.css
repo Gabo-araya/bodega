@@ -468,3 +468,26 @@ a.etiqueta:hover,
 a.etiqueta:focus-visible {
   text-decoration: underline;
 }
+
+/* Selector de etiquetas (static/js/etiquetas.js, D-075): cada elegida con su botón Quitar. */
+.etiqueta-elegida {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding-right: 0.25rem;
+}
+.etiqueta-quitar {
+  /* 24 × 24 como mínimo (WCAG 2.5.8) */
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 0.25rem;
+  line-height: 1;
+  border-radius: 50rem;
+  color: inherit;
+}
+.etiqueta-quitar:hover,
+.etiqueta-quitar:focus-visible {
+  background-color: var(--bs-secondary-bg);
+}

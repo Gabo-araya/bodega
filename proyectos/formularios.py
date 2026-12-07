@@ -26,8 +26,6 @@ from proyectos.models import (
 
 
 class FormularioProyecto(EstiloBootstrap, ConEtiquetas, forms.ModelForm):
-    ayuda_etiquetas = 'Separadas por comas, por ejemplo: riego, wifi, bajo consumo.'
-
     class Meta:
         model = Proyecto
         fields = ['nombre', 'resumen', 'estado', 'repositorio', 'descripcion', 'portada']

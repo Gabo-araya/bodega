@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load textos %}
+{% load textos etiquetas %}
 {% block titulo %}{{ componente.nombre }}{% endblock %}
 {% block contenido %}
 {% include 'parciales/migas.html' with migas=componente.migas|slice:':-1' actual=componente.nombre %}
@@ -13,7 +13,7 @@
     <p class="mb-1 text-body-secondary">
       {{ componente.categoria.ruta }}{% if componente.fabricante %} · {{ componente.fabricante }}{% endif %}
     </p>
-    {% if componente.etiquetas.all %}<div class="mb-1"><span class="visually-hidden">Etiquetas: </span>{% include 'parciales/etiquetas.html' with etiquetas=componente.etiquetas.all %}</div>{% endif %}
+    <div class="mb-1">{% editar_etiquetas componente %}</div>
     {% if not componente.activo %}<p class="mb-1"><span class="badge text-bg-secondary">Desactivado</span> No aparece en la lista del inventario.</p>{% endif %}
   </div>
   </div>

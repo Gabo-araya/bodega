@@ -99,3 +99,62 @@ def test_exige_sesion_y_post(cliente_admin, datos):
 
     assert Client().get('/etiquetas/').status_code == 302
     assert cliente_admin.delete(f'/etiquetas/{datos["wifi"].pk}/quitar/').status_code == 405
+
+
+# Paso 4 (D-075): selector buscable y edición desde la ficha.
+
+
+def test_el_campo_lleva_el_selector(cliente_admin, datos):
+    html = cliente_admin.get(f'/inventario/{datos["esp"].pk}/editar/').content.decode()
+    assert 'data-etiquetas=""' in html and 'data-sugerencias="/etiquetas/nombres.json"' in html
+    assert 'data-maximo="10"' in html and 'data-largo="40"' in html
+    assert 'js/etiquetas.js' in html
+
+
+def test_nombres_para_el_selector(cliente_admin, datos):
+    from django.test import Client
+
+    r = cliente_admin.get('/etiquetas/nombres.json')
+    assert sorted(r.json()) == ['WiFi 2.4', 'wifi']
+    assert r['Cache-Control'] == 'no-store'
+    assert Client().get('/etiquetas/nombres.json').status_code == 302
+
+
+def test_la_ficha_ofrece_editarlas(cliente_admin, datos):
+    html = cliente_admin.get(datos['esp'].get_absolute_url()).content.decode()
+    assert 'Editar etiquetas</summary>' in html
+    assert f'action="/etiquetas/de/componente/{datos["esp"].pk}/"' in html
+    html = cliente_admin.get(datos['sensor'].get_absolute_url()).content.decode()
+    assert 'Editar etiquetas</summary>' in html  # Tiene «WiFi 2.4»
+    sin = Componente.objects.create(nombre='Sin', categoria=Categoria.objects.first())
+    assert (
+        'Agregar etiquetas</summary>' in cliente_admin.get(sin.get_absolute_url()).content.decode()
+    )
+    html = cliente_admin.get(datos['riego'].get_absolute_url()).content.decode()
+    assert f'action="/etiquetas/de/proyecto/{datos["riego"].pk}/"' in html
+
+
+def test_editar_desde_la_ficha(cliente_admin, datos):
+    esp = datos['esp']
+    r = cliente_admin.post(
+        f'/etiquetas/de/componente/{esp.pk}/', {'etiquetas-etiquetas_texto': 'WIFI, sensor nuevo'}
+    )
+    assert r.status_code == 302 and r.url == f'{esp.get_absolute_url()}#etiquetas'
+    # «WIFI» reusa «wifi»; «sensor nuevo» se crea.
+    assert sorted(e.nombre for e in esp.etiquetas.all()) == ['sensor nuevo', 'wifi']
+    assert Etiqueta.objects.filter(nombre__iexact='wifi').count() == 1
+    riego = datos['riego']
+    cliente_admin.post(f'/etiquetas/de/proyecto/{riego.pk}/', {'etiquetas-etiquetas_texto': ''})
+    assert not riego.etiquetas.exists()
+
+
+def test_editar_desde_la_ficha_rechaza(cliente_admin, datos):
+    esp = datos['esp']
+    once = ', '.join(f'e{i}' for i in range(11))
+    r = cliente_admin.post(
+        f'/etiquetas/de/componente/{esp.pk}/', {'etiquetas-etiquetas_texto': once}, follow=True
+    )
+    assert 'No se guardaron las etiquetas: Como máximo 10 etiquetas.' in r.content.decode()
+    assert sorted(e.nombre for e in esp.etiquetas.all()) == ['WiFi 2.4', 'wifi']
+    assert cliente_admin.post('/etiquetas/de/pedido/1/', {}).status_code == 404
+    assert cliente_admin.get(f'/etiquetas/de/componente/{esp.pk}/').status_code == 405
