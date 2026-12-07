@@ -129,6 +129,7 @@ def test_componentes_y_donde(get, taller):
     assert c['nombre'] == 'ESP32-C3' and c['disponible'] == 3
     assert c['donde'] == [
         {
+            'existencia_id': taller['esp'].existencias.get().pk,
             'ubicacion': 'Estante › Caja azul',
             'ubicacion_id': taller['caja'].pk,
             'cantidad': 3,

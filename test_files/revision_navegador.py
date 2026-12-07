@@ -51,6 +51,7 @@ from django.conf import settings  # noqa: E402
 from django.contrib.auth import get_user_model  # noqa: E402
 from django.core.management import call_command  # noqa: E402
 from django.db import connections  # noqa: E402
+from playwright.sync_api import Error as PlaywrightError  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from psycopg import sql  # noqa: E402
 
@@ -1132,8 +1133,11 @@ def esperar(page, expresion, segundos=5):
     de la aplicación bloquea (bien hecho); page.evaluate no pasa por la CSP."""
     limite = time.monotonic() + segundos
     while time.monotonic() < limite:
-        if page.evaluate(expresion):
-            return True
+        try:
+            if page.evaluate(expresion):
+                return True
+        except PlaywrightError:  # La página se recargó a mitad (p. ej., Atrás): se reintenta
+            pass
         time.sleep(0.05)
     return False
 
@@ -1167,7 +1171,10 @@ def revisar_lista_con_htmx(page, revisor, modo):
         revisor.anotar(modo, 'inventario', 'htmx', 'la paginación no cambió la URL')
     page.go_back()
     page.wait_for_url(lambda u: 'pagina=2' not in u)
-    if page.locator('#total-resultados').inner_text().find('página 1 de 2') < 0:
+    # Iteración 13: sin copias en el historial, Atrás pide la página de nuevo; se espera que llegue.
+    if not esperar(
+        page, 'document.querySelector("#total-resultados").textContent.includes("página 1 de 2")'
+    ):
         revisor.anotar(modo, 'inventario', 'htmx', 'Atrás no volvió a la página 1')
 
 

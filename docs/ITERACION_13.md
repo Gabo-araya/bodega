@@ -40,7 +40,7 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 | 1 | Tokens e historial: modelos, Config › Agentes (crear, mostrar una vez, revocar) e historial | Hecho |
 | 2 | API de lectura: buscar, componente, dónde está, qué hay en una ubicación, por comprar, pedidos en camino, proyecto y su bitácora, ayuda; cada llamada al historial, con límite por minuto | Hecho |
 | 3 | Servidor MCP de lectura, registro en Claude Code (M720q y notebook) y prueba real | Hecho |
-| 4 | Escritura sin eliminar: anotar por comprar, entrada de bitácora y ajustar una cantidad con motivo, con un token de escritura | Pendiente |
+| 4 | Escritura sin eliminar: anotar por comprar, entrada de bitácora y ajustar una cantidad con motivo, con un token de escritura | Hecho |
 | 5 | El MCP de escritura, la ayuda y el mapa al día | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
@@ -108,3 +108,19 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 | R8 | Sin respaldos automáticos (D-036): un disco que falla se lleva todo | Un `pg_dump` y `data/media` diarios a otro disco con `cron`/systemd y rotación de 7 días; probar la restauración |
 | R9 | El token de los agentes viaja sin cifrar desde el notebook (D-012) | Caddy con `tls internal` delante de Bodega cuando se use desde el notebook o se agregue escritura |
 - **Elegido por el usuario:** R1 (hecho: encabezado de la ubicación en el inventario filtrado). Las demás quedan anotadas («Ninguna por ahora» en buenas prácticas). También pidió que clonar traiga las ubicaciones del original (hecho). 877 tests; revisión en navegador sin problemas, con la página nueva `inventario-en-una-ubicacion`.
+- **Lista vieja al volver:** el usuario creó una ubicación y no la vio en la pestaña. El servidor sí la entregaba: el navegador mostraba una copia (historial de HTMX o bfcache). Corregido (D-071, punto 7); la revisión en navegador ahora espera la recarga al ir Atrás. 878 tests.
+
+### Paso 4 — Escritura sin eliminar
+
+- **Archivos:** `agentes/escritura.py` (3 herramientas), `agentes/api.py` (`cuerpo`: JSON; `validar`: el formulario de la página o 400 con sus `errores` por campo; límite de escrituras; autor en la auditoría), `agentes/urls.py`; `test_files/test_iteracion_13_escritura.py`.
+
+| Herramienta | Ruta (POST, JSON) | Usa |
+|---|---|---|
+| `anotar_por_comprar` | `/api/v1/por-comprar/anotar/` `{componente, cantidad, nota}` | `FormularioPorComprar`: anota o cambia (dice `ya_estaba`) |
+| `nueva_entrada` | `/api/v1/proyectos/<id>/bitacora/nueva/` `{tipo, titulo, texto, sintoma, causa, solucion, componentes, objetivos, tareas, fecha}` | `FormularioEntrada`: citas solo del proyecto; sin fecha, ahora; **nunca publicable** |
+| `ajustar` | `/api/v1/existencias/<id>/ajustar/` `{sentido, cantidad, motivo, nota}` | `FormularioAjuste` y `servicios.ajustar` (existencia bloqueada); la **nota es obligatoria** para un agente |
+
+- **Reglas:** solo con un token de **escritura** (uno de lectura: 403, y queda en el historial). Nada borra: ni DELETE ni «quitar» (test). Además del límite general, 10 cambios por minuto por token (429). Lo que cambia queda en la **auditoría a nombre de quien creó el token** (`auditlog.set_actor`, con la IP), y la llamada en el historial de agentes con lo que se envió (recortado), aunque falle. Responde 201 al crear o cambiar.
+- **Lectura:** cada existencia trae su `existencia_id` (en `componentes` y en la ficha), para poder ajustarla.
+- **Probado en la instancia real:** el token de lectura del usuario recibió 403 al intentar anotar por comprar; el intento quedó en el historial y no se anotó nada.
+- **Tests:** 896 pasan (18 nuevos); revisión en navegador sin problemas; sin migraciones; `check --deploy` sin avisos.

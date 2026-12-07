@@ -136,7 +136,7 @@ def test_el_servidor_mcp_de_punta_a_punta(live_server, secreto, esp):
 
 
 def test_todas_las_herramientas_de_lectura_estan_en_el_mcp():
-    """Cada herramienta de la API (menos el índice) tiene la suya en servidor.py."""
+    """Cada herramienta de lectura de la API (menos el índice) tiene la suya en servidor.py."""
     from agentes.api import HERRAMIENTAS
 
     codigo = (RAIZ / 'mcp_bodega' / 'servidor.py').read_text()
@@ -154,7 +154,8 @@ def test_todas_las_herramientas_de_lectura_estan_en_el_mcp():
         'ayuda': "'ayuda/'",
         'ayuda_tema': "f'ayuda/{tema}/'",
     }
-    assert set(HERRAMIENTAS) - {'indice'} == set(rutas)
+    lectura = {n for n, (metodo, _, _) in HERRAMIENTAS.items() if metodo == 'GET'}
+    assert lectura - {'indice'} == set(rutas)
     for nombre, ruta in rutas.items():
         assert ruta in codigo, nombre
     assert sys.version_info >= (3, 10)

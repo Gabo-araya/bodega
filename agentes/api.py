@@ -5,15 +5,21 @@ Cada vista se declara con `@herramienta`, que hace lo común: pide `Authorizatio
 (`AccionAgente`), también las rechazadas, y responde JSON sin caché. La vista solo devuelve
 (datos, resumen) o lanza `ErrorApi`. Sin sesión ni cookies: no hay CSRF que pedir.
 
-Paso 2: solo lectura. Lo que se lee es lo mismo que ve una persona en Bodega.
+Paso 2: lectura (agentes/lectura.py). Paso 4: escritura **sin eliminar** (agentes/escritura.py),
+solo con un token de escritura, con los mismos formularios y servicios que las páginas, y con la
+dueña del token como autora en la auditoría.
 """
 
+import json
 import logging
 import time
+from contextlib import nullcontext
 from functools import wraps
 
+from auditlog.context import set_actor
 from django.contrib.auth.decorators import login_not_required
 from django.http import JsonResponse
+from django.http.request import RawPostDataException
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
@@ -22,6 +28,7 @@ from agentes.models import AccionAgente, Permiso, TokenAgente
 logger = logging.getLogger(__name__)
 
 LIMITE_POR_MINUTO = 60  # Por token: un agente en un bucle no satura el M720q
+LIMITE_ESCRITURAS_POR_MINUTO = 10  # Un agente equivocado no llena la bitácora en un minuto
 MAXIMO = 50  # Resultados por lista; si hay más, `hay_mas`
 LARGO_PARAMETRO = 200  # Lo que se guarda de cada parámetro en el historial
 
@@ -30,9 +37,11 @@ HERRAMIENTAS = {}
 
 
 class ErrorApi(Exception):
-    def __init__(self, estado, mensaje):
+    """`errores`: los de un formulario, {campo: [mensajes]}, para que el agente los corrija."""
+
+    def __init__(self, estado, mensaje, errores=None):
         super().__init__(mensaje)
-        self.estado, self.mensaje = estado, mensaje
+        self.estado, self.mensaje, self.errores = estado, mensaje, errores
 
 
 def _token(request):
@@ -43,16 +52,48 @@ def _token(request):
     return token
 
 
-def _limitar(token):
-    hace_un_minuto = timezone.now() - timezone.timedelta(minutes=1)
-    if token.acciones.filter(cuando__gte=hace_un_minuto).count() >= LIMITE_POR_MINUTO:
+def _limitar(token, escribe):
+    recientes = token.acciones.filter(cuando__gte=timezone.now() - timezone.timedelta(minutes=1))
+    if recientes.count() >= LIMITE_POR_MINUTO:
         raise ErrorApi(429, f'Más de {LIMITE_POR_MINUTO} llamadas por minuto: espere un poco.')
+    if escribe and recientes.exclude(metodo='GET').count() >= LIMITE_ESCRITURAS_POR_MINUTO:
+        raise ErrorApi(
+            429, f'Más de {LIMITE_ESCRITURAS_POR_MINUTO} cambios por minuto: espere un poco.'
+        )
+
+
+def cuerpo(request):
+    """El JSON enviado, como diccionario. El tamaño lo limita DATA_UPLOAD_MAX_MEMORY_SIZE."""
+    if request.content_type != 'application/json':
+        raise ErrorApi(415, 'Envíe JSON (Content-Type: application/json).')
+    try:
+        datos = json.loads(request.body or b'{}')
+    except ValueError:
+        raise ErrorApi(400, 'El cuerpo no es JSON válido.') from None
+    if not isinstance(datos, dict):
+        raise ErrorApi(400, 'El cuerpo debe ser un objeto JSON.')
+    return datos
+
+
+def validar(formulario):
+    """El formulario de la página, o ErrorApi(400) con sus errores."""
+    if not formulario.is_valid():
+        errores = {campo: [str(m) for m in lista] for campo, lista in formulario.errors.items()}
+        raise ErrorApi(400, 'Datos inválidos.', errores)
+    return formulario
 
 
 def _parametros(request, kwargs):
     """Lo que pidió, para el historial: los de la URL y los de la ruta, recortados."""
     datos = {k: v for k, v in kwargs.items()}
     datos.update({k: request.GET.get(k, '')[:LARGO_PARAMETRO] for k in list(request.GET)[:10]})
+    if request.method == 'POST':  # Lo que envió (paso 4): qué quiso cambiar, aunque falle
+        try:
+            enviado = json.loads(request.body or b'{}')
+        except (ValueError, RawPostDataException):
+            enviado = {}
+        if isinstance(enviado, dict):
+            datos.update({k: str(v)[:LARGO_PARAMETRO] for k, v in list(enviado.items())[:10]})
     return datos
 
 
@@ -66,17 +107,25 @@ def herramienta(nombre, ejemplo, descripcion, permiso=Permiso.LECTURA, metodo='G
         def vista(request, *args, **kwargs):
             inicio = time.monotonic()
             token = None
+            ip = request.META.get('REMOTE_ADDR') or None
+            escribe = permiso == Permiso.ESCRITURA
             try:
                 token = _token(request)
                 if request.method != metodo:
                     raise ErrorApi(405, f'Use {metodo}.')
-                if permiso == Permiso.ESCRITURA and token.permiso != Permiso.ESCRITURA:
+                if escribe and token.permiso != Permiso.ESCRITURA:
                     raise ErrorApi(403, 'Este token es de solo lectura.')
-                _limitar(token)
-                datos, resumen = funcion(request, *args, **kwargs)
-                estado = 200
+                _limitar(token, escribe)
+                # Lo que cambie queda en la auditoría a nombre de quien creó el token.
+                autor = set_actor(token.creado_por, remote_addr=ip) if escribe else nullcontext()
+                with autor:
+                    datos, resumen = funcion(request, *args, **kwargs)
+                estado = 201 if escribe else 200
             except ErrorApi as error:
                 datos, resumen, estado = {'error': error.mensaje}, error.mensaje, error.estado
+                if error.errores:
+                    datos['errores'] = error.errores
+                    resumen = f'{error.mensaje} {", ".join(error.errores)}'
             except Exception:
                 logger.exception('Error en la herramienta %s', nombre)
                 datos, resumen, estado = {'error': 'Error interno.'}, 'Error interno', 500
@@ -88,7 +137,7 @@ def herramienta(nombre, ejemplo, descripcion, permiso=Permiso.LECTURA, metodo='G
                 parametros=_parametros(request, kwargs),
                 estado=estado,
                 resultado=str(resumen)[:300],
-                ip=request.META.get('REMOTE_ADDR') or None,
+                ip=ip,
                 duracion_ms=int((time.monotonic() - inicio) * 1000),
             )
             if token is not None:

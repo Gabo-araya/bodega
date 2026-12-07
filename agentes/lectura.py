@@ -15,6 +15,7 @@ from core.listas import valores_de_filtros
 
 def _existencia(e):
     return {
+        'existencia_id': e.pk,  # Para ajustar (paso 4)
         'ubicacion': e.ubicacion.ruta,
         'ubicacion_id': e.ubicacion_id,
         'cantidad': e.cantidad,

@@ -193,3 +193,14 @@ def test_clonar_parte_con_las_ubicaciones_del_original(cliente_admin, esp):
     assert f'<option value="{otra.pk}" selected>Otra</option>' in html
     assert html.count(' selected>Caja</option>') == 1  # Sin repetir la caja
     assert 'name="existencias-0-cantidad" value="1"' not in html  # Sin copiar cantidades
+
+
+def test_atras_no_muestra_una_lista_vieja(cliente_admin):
+    """Una ubicación recién creada no aparecía al volver: HTMX ya no guarda copias de las
+    páginas y listas.js recarga la que el navegador congeló (bfcache)."""
+    from pathlib import Path
+
+    html = cliente_admin.get('/inventario/ubicaciones/').content.decode()
+    assert '"historyCacheSize": 0, "refreshOnHistoryMiss": true' in html
+    js = (Path(__file__).resolve().parent.parent / 'static/js/listas.js').read_text()
+    assert "addEventListener('pageshow'" in js and 'evento.persisted' in js

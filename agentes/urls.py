@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from agentes import lectura
+from agentes import escritura, lectura
 
 app_name = 'api'
 
@@ -20,4 +20,8 @@ urlpatterns = [
     path('proyectos/<int:pk>/bitacora/', lectura.bitacora, name='bitacora'),
     path('ayuda/', lectura.ayuda_temas, name='ayuda'),
     path('ayuda/<slug:slug>/', lectura.ayuda_tema, name='ayuda_tema'),
+    # Paso 4: escritura, sin eliminar (solo con un token de escritura).
+    path('por-comprar/anotar/', escritura.anotar_por_comprar, name='anotar_por_comprar'),
+    path('proyectos/<int:pk>/bitacora/nueva/', escritura.nueva_entrada, name='nueva_entrada'),
+    path('existencias/<int:pk>/ajustar/', escritura.ajustar, name='ajustar'),
 ]
