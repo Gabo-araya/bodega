@@ -28,6 +28,14 @@ def iniciales(original):
     filas = {
         'especificaciones': list(original.especificaciones.values('nombre', 'valor', 'unidad')),
         'enlaces': list(original.enlaces.values('titulo', 'url')),
+        # Pedido del usuario (iteración 13): sus ubicaciones ya elegidas, sin cantidad; las que
+        # no reciban una cantidad no se guardan (core/filas.py).
+        'existencias': [
+            {'ubicacion': pk}
+            for pk in dict.fromkeys(
+                original.existencias.order_by('pk').values_list('ubicacion_id', flat=True)
+            )
+        ],
     }
     return ficha, filas
 

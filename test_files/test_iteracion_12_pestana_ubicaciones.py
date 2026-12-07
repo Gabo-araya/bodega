@@ -83,8 +83,9 @@ def test_consultas(cliente_admin, cajas, django_assert_max_num_queries):
         u = Ubicacion.objects.create(nombre=f'Cajón {i}', padre=cajas[1])
         crear_adjunto(png(), ubicacion=u, titulo='Foto', texto_alternativo='x')
     # Sesión, usuario, las dos de las pestañas, el árbol para el filtro, el árbol y los datos de
-    # todas: no una por fila.
-    with django_assert_max_num_queries(8):
+    # todas: no una por fila. Iteración 13 (D-071): +2, los padres y las existencias para sumar
+    # con lo de adentro.
+    with django_assert_max_num_queries(10):
         cliente_admin.get(URL)
 
 

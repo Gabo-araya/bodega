@@ -410,6 +410,13 @@ main:focus {
 
 /* Foto representativa en la lista del inventario (D-057): un cuadrado, recortado al centro.
    Sin foto, un cuadrado del mismo tamaño con un icono: las filas quedan alineadas. */
+/* R1 (iteración 13): la foto de la ubicación sobre el inventario filtrado por ella. */
+.miniatura-ubicacion {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+}
+
 .miniatura-lista {
   flex: none;
   width: 56px;

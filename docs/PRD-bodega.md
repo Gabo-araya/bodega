@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-070) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-071) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -398,6 +398,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-068 | Ayuda en Markdown, mapa del sitio y la ayuda en el buscador; pie con ambos en todas las páginas |
 | D-069 | Agentes de IA por una API con tokens revocables (solo su huella) e historial de cada acción; nunca eliminar |
 | D-070 | Las ubicaciones llevan al inventario filtrado por ellas; ahí, «3 de 10» y «Agregar componente» con la ubicación elegida; especificaciones en cada fila; «Editar» como botón; la estrella también en el visor |
+| D-071 | Ubicaciones cuentan con lo de adentro («10 componentes / 200 en total»); columna «Acciones» con «Editar» al final de toda lista con edición |
 
 ---
 

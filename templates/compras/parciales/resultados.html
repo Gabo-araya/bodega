@@ -10,6 +10,7 @@
       <th scope="col" class="d-none d-md-table-cell">Líneas</th>
       <th scope="col">Total</th>
       <th scope="col" class="d-none d-md-table-cell">Pagado</th>
+      <th scope="col" class="d-none d-sm-table-cell">Acciones</th>
     </tr>
   </thead>
   <tbody>
@@ -23,6 +24,7 @@
       <td class="d-none d-md-table-cell">{{ p.n_lineas }}</td>
       <td>{{ p.monto_total|dinero:p.moneda }}</td>
       <td class="d-none d-md-table-cell">{% if p.total_clp is not None %}{{ p.total_clp|dinero:'CLP' }}{% else %}<span class="text-body-secondary">—</span>{% endif %}</td>
+      <td class="d-none d-sm-table-cell">{% url 'compras:editar' p.pk as url %}{% include 'parciales/boton_editar.html' with nombre=p %}</td>
     </tr>
     {% endfor %}
   </tbody>

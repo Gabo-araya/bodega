@@ -39,7 +39,7 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 |---|---|---|
 | 1 | Tokens e historial: modelos, Config › Agentes (crear, mostrar una vez, revocar) e historial | Hecho |
 | 2 | API de lectura: buscar, componente, dónde está, qué hay en una ubicación, por comprar, pedidos en camino, proyecto y su bitácora, ayuda; cada llamada al historial, con límite por minuto | Hecho |
-| 3 | Servidor MCP de lectura, registro en Claude Code (M720q y notebook) y prueba real | Hecho (falta la prueba real con su token) |
+| 3 | Servidor MCP de lectura, registro en Claude Code (M720q y notebook) y prueba real | Hecho |
 | 4 | Escritura sin eliminar: anotar por comprar, entrada de bitácora y ajustar una cantidad con motivo, con un token de escritura | Pendiente |
 | 5 | El MCP de escritura, la ayuda y el mapa al día | Pendiente |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
@@ -89,3 +89,22 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 - **Tests:** el cliente contra un Bodega de verdad (`live_server`), los errores sin lanzar, el archivo del token y sus permisos, y **de punta a punta**: el servidor lanzado como lo hace Claude Code, `initialize`, `tools/list` y una llamada real a `buscar` que queda en el historial. Que cada herramienta de la API tenga la suya en el MCP. Los tests con `live_server` usan `transaction=True, serialized_rollback=True`; el test transaccional de la iteración 2 también, porque el vaciado borraba los datos iniciales que necesita.
 - **Pedidos del usuario durante el paso (D-070):** la ubicación lleva al inventario filtrado por ella (ficha, «Dónde» y pestaña Ubicaciones); filtrado por ubicación, «3 de 10»; especificaciones en cada fila; «Editar» como botón (en el inventario, en una columna al final, oculta en el celular). «Agregar componente» con la ubicación ya elegida (`inventario/parciales/boton_nuevo.html`, renovado fuera de banda); la estrella en el visor. `Existencia.cuantos` («3 (dañado)») y `inventario.models.suma` (la suma por subconsulta, sacada de `con_cantidades` para reutilizarla).
 - **Tests:** 867 pasan; revisión en navegador sin problemas, con la estrella del visor probada de verdad (marca y desmarca; la primera versión de la lista desbordaba el inventario en el celular); `ruff` limpio; sin migraciones; `check --deploy` sin avisos.
+- **Prueba real (M720q):** con el token «Claude en el M720q» guardado por el usuario en `~/.config/bodega/token`, Claude Code usó `componentes` («esp32»: 4, con su caja), `proyectos`, `ubicaciones`, `que_hay_en` (incluye las bolsas de adentro) y `por_comprar`; todo quedó en el historial. La primera conexión falló porque la sesión arrancó antes de guardar el token: se arregla con `/mcp` › Reconnect (anotado en el README). Encontró que la `url` de una ubicación llevaba a Config: ahora lleva al inventario filtrado (D-070).
+
+### Entre los pasos 3 y 4 — Coherencia (D-071) y revisión
+
+- **Hecho:** conteos de Ubicaciones con lo de adentro; columna «Acciones» en inventario, ubicaciones, proyectos, pedidos, bitácora y tokens; la galería lleva a lo que hay en la ubicación; «Limpiar filtros» en todas las listas vacías. 874 tests; revisión en navegador sin problemas (corrigió contraste y desborde de la tabla de tokens).
+- **Revisión de coherencia y usabilidad** (propuestas, pendientes de que el usuario elija):
+
+| # | Hallazgo | Propuesta |
+|---|---|---|
+| R1 ✔ | Una ubicación no tiene página propia: su «ficha» es el inventario filtrado, que no muestra su foto, descripción ni las de adentro; su página de Config es solo para editar | Encabezado en `/inventario/?ubicacion=N`: ruta con migas, foto principal (visor), descripción, ubicaciones de adentro como enlaces, «Editar» y «Agregar foto» |
+| R2 | Las ubicaciones se manejan en dos lugares: Config › Ubicaciones (árbol, ordenar, quitar) e Inventario › Ubicaciones (lista) | Que Config › Ubicaciones sea solo «ordenar el árbol», y crear, editar y fotos se hagan desde la pestaña del inventario |
+| R3 | Ajustar una cantidad exige entrar a la ficha | «Ajustar» en la columna «Acciones» del inventario (con una sola existencia, directo; con varias, la ficha en «Cuántos hay y dónde») |
+| R4 | Fechas con cinco formatos («6 dic 2026», «6 de diciembre de 2026», con y sin hora) | Un filtro `fecha` y otro `fecha_hora` en `core`: largo en fichas, corto en listas |
+| R5 | En las tablas de las páginas de detalle (archivos, existencias) las acciones son enlaces de texto; en las listas, botones | Dejarlo así (el usuario pidió no tocar el detalle) o pasarlas a botones pequeños |
+| R6 | El inicio no dice cuánto hay ni avisa de lo pendiente de un vistazo | Una fila de números: componentes, unidades, por comprar, pedidos en camino, proyectos en curso (cada uno un enlace) |
+| R7 | En el celular no se edita desde las listas (columna oculta) | Aceptado: se edita desde la ficha. Revisar si se extraña |
+| R8 | Sin respaldos automáticos (D-036): un disco que falla se lleva todo | Un `pg_dump` y `data/media` diarios a otro disco con `cron`/systemd y rotación de 7 días; probar la restauración |
+| R9 | El token de los agentes viaja sin cifrar desde el notebook (D-012) | Caddy con `tls internal` delante de Bodega cuando se use desde el notebook o se agregue escritura |
+- **Elegido por el usuario:** R1 (hecho: encabezado de la ubicación en el inventario filtrado). Las demás quedan anotadas («Ninguna por ahora» en buenas prácticas). También pidió que clonar traiga las ubicaciones del original (hecho). 877 tests; revisión en navegador sin problemas, con la página nueva `inventario-en-una-ubicacion`.

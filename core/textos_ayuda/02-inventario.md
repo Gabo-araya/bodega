@@ -16,6 +16,6 @@ Al abrir un componente se ve todo lo suyo:
 
 ## Crear, editar y clonar
 
-«+ Nuevo › Componente» crea uno. En la ficha, «Editar» cambia sus datos, especificaciones, cantidades y enlaces en una sola página; «Clonar» crea uno nuevo a partir de este, sin copiar cantidades, fotos ni compras.
+«+ Nuevo › Componente» crea uno. En la ficha, «Editar» cambia sus datos, especificaciones, cantidades y enlaces en una sola página; «Clonar» crea uno nuevo a partir de este, con sus mismas ubicaciones ya elegidas, pero sin copiar cantidades, fotos ni compras: escriba la cantidad en las ubicaciones que correspondan (las que queden sin cantidad no se guardan).
 
 La **cantidad mínima** avisa cuando quedan pocos: el filtro «Bajo su mínimo» los muestra.

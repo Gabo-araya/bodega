@@ -9,6 +9,7 @@
       <th scope="col">Estado</th>
       <th scope="col" class="d-none d-md-table-cell">Etiquetas</th>
       <th scope="col" class="d-none d-md-table-cell">Modificado</th>
+      <th scope="col" class="d-none d-sm-table-cell">Acciones</th>
     </tr>
   </thead>
   <tbody>
@@ -31,6 +32,7 @@
       </td>
       <td class="d-none d-md-table-cell">{% include 'parciales/etiquetas.html' with etiquetas=p.etiquetas.all %}</td>
       <td class="d-none d-md-table-cell">{{ p.modificado|date:'j b Y' }}</td>
+      <td class="d-none d-sm-table-cell">{% url 'proyectos:editar' p.pk as url %}{% include 'parciales/boton_editar.html' with nombre=p.nombre %}</td>
     </tr>
     {% endfor %}
   </tbody>

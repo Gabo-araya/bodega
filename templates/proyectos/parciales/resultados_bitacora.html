@@ -8,6 +8,7 @@
       <th scope="col">Entrada</th>
       <th scope="col">Tipo</th>
       <th scope="col" class="d-none d-md-table-cell">Fecha</th>
+      <th scope="col" class="d-none d-sm-table-cell">Acciones</th>
     </tr>
   </thead>
   <tbody>
@@ -22,6 +23,7 @@
       </th>
       <td>{% tipo_entrada entrada %}</td>
       <td class="d-none d-md-table-cell"><time datetime="{{ entrada.fecha|date:'c' }}">{{ entrada.fecha|date:'j b Y, H:i' }}</time></td>
+      <td class="d-none d-sm-table-cell">{% url 'proyectos:editar_entrada' entrada.proyecto_id entrada.pk as url %}{% include 'parciales/boton_editar.html' with nombre=entrada %}</td>
     </tr>
     {% endfor %}
   </tbody>

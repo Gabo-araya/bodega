@@ -1,11 +1,12 @@
 <h2 id="resultados-titulo" class="h5" tabindex="-1">Resultados</h2>
 {% if pagina.object_list %}
 <table class="table table-hover align-middle tabla-inventario">
-  <caption>Ubicaciones en el orden del árbol: su primera foto y cuántos componentes tiene cada una, sin contar los de las que están dentro.</caption>
+  <caption>Ubicaciones en el orden del árbol: su foto principal y cuántos componentes distintos y cuántas unidades en total tiene cada una, contando lo que está dentro de ella.</caption>
   <thead>
     <tr>
       <th scope="col">Ubicación</th>
-      <th scope="col">Componentes</th>
+      <th scope="col">Contenido</th>
+      <th scope="col">Acciones</th>
     </tr>
   </thead>
   <tbody>
@@ -20,13 +21,20 @@
         {% comment %}Pedido del usuario (iteración 13): el nombre lleva a lo que hay ahí.{% endcomment %}
         <a class="fw-semibold enlace-tactil" href="{% url 'inventario:lista' %}?ubicacion={{ u.pk }}">{{ u.ruta_completa }}<span class="visually-hidden">: ver qué hay</span></a>
         {% if u.descripcion %}<div class="small text-body-secondary">{{ u.descripcion }}</div>{% endif %}
-        {% if not u.foto_lista_id %}<div class="small"><a class="enlace-tactil" href="{% url 'config:ubicacion_adjunto' u.pk %}">Agregar foto<span class="visually-hidden"> de {{ u.nombre }}</span></a></div>{% endif %}
         </div>
         </div>
       </th>
       <td>
-        {{ u.componentes_n }}
-        <div class="mt-1"><a class="btn btn-outline-secondary btn-sm text-nowrap" href="{{ u.get_absolute_url }}?volver={{ request.get_full_path|urlencode }}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> {{ u.nombre }}</span></a></div>
+        {% comment %}D-071: unidades y componentes distintos, con lo de adentro (como «ver qué hay»).{% endcomment %}
+        <span class="text-nowrap">{{ u.componentes_n }} componente{{ u.componentes_n|pluralize }}</span> / <span class="text-nowrap">{{ u.unidades }}<span class="visually-hidden"> unidades</span> en total</span>
+      </td>
+      {# Sin ficha propia: también en el celular. #}
+      <td>
+        <div class="d-flex flex-wrap gap-1">
+        {% comment %}D-065: guardar o cancelar vuelven a esta lista, con sus filtros.{% endcomment %}
+        {% with volver=request.get_full_path|urlencode %}{% with url=u.get_absolute_url|add:'?volver='|add:volver %}{% include 'parciales/boton_editar.html' with nombre=u.nombre %}{% endwith %}{% endwith %}
+        {% if not u.foto_lista_id %}<a class="btn btn-outline-secondary btn-sm text-nowrap" href="{% url 'config:ubicacion_adjunto' u.pk %}" aria-label="Agregar foto de {{ u.nombre }}"><i class="bi bi-camera" aria-hidden="true"></i><span class="d-none d-md-inline"> Agregar foto</span></a>{% endif %}
+        </div>
       </td>
     </tr>
     {% endfor %}
@@ -36,5 +44,5 @@
 {% elif sin_ubicaciones %}
 <p>Todavía no hay ubicaciones. <a href="{% url 'config:ubicacion_nueva' %}">Cree la primera</a>.</p>
 {% else %}
-<p>Ninguna ubicación coincide con los filtros. <a href="{% url 'inventario:ubicaciones' %}">Ver todas</a>.</p>
+<p>Ninguna ubicación coincide con los filtros. <a href="{% url 'inventario:ubicaciones' %}">Limpiar filtros</a>.</p>
 {% endif %}

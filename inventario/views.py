@@ -35,6 +35,20 @@ from inventario.servicios import NoSePuedeAjustar
 from inventario.servicios import ajustar as ajustar_existencia
 
 
+def _encabezado_de_ubicacion(pk):
+    """R1 (iteración 13): la ubicación filtrada, para verla arriba de lo que tiene: su foto
+    principal (`foto_lista_id`), sus padres (`ancestros()`) y las de adentro (`hijas`)."""
+    from archivos.models import foto_de_lista  # archivos depende de inventario, no al revés
+
+    return (
+        Ubicacion.objects.select_related('padre__padre__padre')
+        .prefetch_related('hijas')
+        .annotate(foto_lista_id=foto_de_lista('ubicacion', 'foto_id'))
+        .filter(pk=pk)
+        .first()
+    )
+
+
 def _ubicacion_inicial(request):
     """La ubicación de `?ubicacion=<pk>` (en GET o en la URL del POST), o None."""
     valor = request.GET.get('ubicacion', '')
@@ -49,12 +63,14 @@ def lista(request):
     # Sus especificaciones, en cada fila (pedido del usuario en la iteración 13).
     componentes = filtrar_componentes(valores_de_filtros(filtros)).con_foto()
     pagina = paginar(request, componentes.prefetch_related('especificaciones'))
+    por_ubicacion = filtros.cleaned_data['ubicacion'] if filtros.is_valid() else None
     contexto = {
         'filtros': filtros,
         'pagina': pagina,
+        'ubicacion': _encabezado_de_ubicacion(por_ubicacion) if por_ubicacion else None,
         'inventario_vacio': not Componente.objects.activos().exists(),
         # D-070: el id de la ubicación filtrada, o None.
-        'por_ubicacion': filtros.cleaned_data['ubicacion'] if filtros.is_valid() else None,
+        'por_ubicacion': por_ubicacion,
         'plantilla_oob': 'inventario/parciales/boton_nuevo.html',
         'sustantivo': 'componente',
         'plantilla_resultados': 'inventario/parciales/resultados.html',

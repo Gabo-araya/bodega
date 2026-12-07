@@ -25,14 +25,15 @@
   {% if tokens %}
   <table class="table align-middle tabla-inventario">
     <caption>Los activos primero; los revocados quedan para su historial.</caption>
-    <thead><tr><th scope="col">Nombre</th><th scope="col">Permiso</th><th scope="col">Último uso</th><th scope="col">Estado</th></tr></thead>
+    <thead><tr><th scope="col">Nombre</th><th scope="col">Permiso</th><th scope="col" class="d-none d-md-table-cell">Último uso</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
     <tbody>
       {% for t in tokens %}
       <tr>
         <th scope="row" class="fw-normal">{{ t.nombre }}<div class="small text-body-secondary font-monospace">{{ t.prefijo }}…</div></th>
         <td>{{ t.get_permiso_display }}</td>
-        <td>{% if t.ultimo_uso %}<time datetime="{{ t.ultimo_uso|date:'c' }}">{{ t.ultimo_uso|date:'j \d\e F, H:i' }}</time>{% else %}Nunca{% endif %}</td>
-        <td>{% if t.activo %}Activo · <a class="enlace-tactil small" href="{% url 'config:agente_revocar' t.pk %}">Revocar<span class="visually-hidden"> {{ t.nombre }}</span></a>{% else %}Revocado el <time datetime="{{ t.revocado|date:'c' }}">{{ t.revocado|date:'j \d\e F' }}</time>{% endif %}</td>
+        <td class="d-none d-md-table-cell">{% if t.ultimo_uso %}<time datetime="{{ t.ultimo_uso|date:'c' }}">{{ t.ultimo_uso|date:'j \d\e F, H:i' }}</time>{% else %}Nunca{% endif %}</td>
+        <td>{% if t.activo %}Activo{% else %}Revocado el <time datetime="{{ t.revocado|date:'c' }}">{{ t.revocado|date:'j \d\e F' }}</time>{% endif %}</td>
+        <td>{% if t.activo %}<a class="btn btn-outline-secondary btn-sm text-nowrap" href="{% url 'config:agente_revocar' t.pk %}" aria-label="Revocar {{ t.nombre }}"><i class="bi bi-x-circle" aria-hidden="true"></i><span class="d-none d-md-inline"> Revocar</span></a>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

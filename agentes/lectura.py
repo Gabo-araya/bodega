@@ -57,6 +57,11 @@ def _pedido(request, p):
     }
 
 
+def _url_ubicacion(request, u):
+    """D-070: lo que hay ahí (el inventario filtrado por ella), no su página de Config."""
+    return request.build_absolute_uri(u.url_contenido())
+
+
 # --- Herramientas ---
 
 
@@ -211,7 +216,8 @@ def componente(request, pk):
 @herramienta(
     'ubicaciones',
     '/api/v1/ubicaciones/?q=caja',
-    'Las ubicaciones en el orden del árbol, con cuántos componentes tiene cada una. Filtro: q.',
+    'Las ubicaciones en el orden del árbol, con cuántos componentes distintos y cuántas unidades '
+    'tiene cada una, contando lo que está dentro de ella. Filtro: q.',
 )
 def ubicaciones(request):
     from inventario.filtros import filtrar_ubicaciones
@@ -222,8 +228,9 @@ def ubicaciones(request):
             'id': u.pk,
             'ruta': u.ruta_completa,
             'descripcion': u.descripcion,
-            'componentes': u.componentes_n,
-            'url': _url(request, u),
+            'componentes': u.componentes_n,  # Distintos, con lo de adentro (D-071)
+            'unidades': u.unidades,
+            'url': _url_ubicacion(request, u),
         }
         for u in lista[:MAXIMO]
     ]
@@ -256,7 +263,7 @@ def ubicacion(request, pk):
         'descripcion': u.descripcion,
         'contenido': contenido,
         'hay_mas': hay_mas,
-        'url': _url(request, u),
+        'url': _url_ubicacion(request, u),
     }
     return datos, f'{u.ruta}: {len(contenido)} existencias'
 

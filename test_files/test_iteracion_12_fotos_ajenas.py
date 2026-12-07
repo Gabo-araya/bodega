@@ -38,7 +38,8 @@ def test_la_ficha_muestra_las_de_su_ubicacion(cliente_admin, placa):
     html = cliente_admin.get(f'/inventario/{placa["esp"].pk}/').content.decode()
     assert 'Fotos de sus ubicaciones' in html
     assert (
-        f'De la ubicación <a href="/config/ubicaciones/{placa["caja"].pk}/">Caja azul</a>' in html
+        # Iteración 13 (D-070): lleva a lo que hay ahí.
+        f'De la ubicación <a href="/inventario/?ubicacion={placa["caja"].pk}">Caja azul</a>' in html
     )
     assert 'Fotos de otros componentes' not in html  # Todavía no usa ninguna
     # Una ubicación donde no está no aparece.

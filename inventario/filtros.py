@@ -103,22 +103,43 @@ class FiltrosUbicaciones(EstiloBootstrap, forms.Form):
 
 def filtrar_ubicaciones(valores):
     """Las ubicaciones según los filtros, en el orden del árbol y con su ruta ya armada
-    (`ruta_completa`), su foto (`foto_lista_id`: la de la estrella o la primera, D-067) y
-    cuántos componentes tiene. Dos consultas."""
+    (`ruta_completa`), su foto (`foto_lista_id`: la de la estrella o la primera, D-067) y,
+    **con lo que está dentro** (como «ver qué hay»), cuántos componentes distintos tiene
+    (`componentes_n`) y cuántas unidades (`unidades`) (D-071). Tres consultas."""
     from archivos.models import foto_de_lista  # archivos depende de inventario, no al revés
-    from inventario.config import CONTAR
 
     consulta = Ubicacion.objects.annotate(
-        componentes_n=CONTAR[Ubicacion], foto_lista_id=foto_de_lista('ubicacion', 'foto_id')
+        foto_lista_id=foto_de_lista('ubicacion', 'foto_id')
     ).order_by()
     if texto := valores['q']:
         consulta = consulta.filter(contiene(texto, 'nombre', 'descripcion'))
     if dentro := valores['dentro']:
         consulta = consulta.filter(pk__in=Ubicacion.con_descendientes(dentro))
     datos = {u.pk: u for u in consulta}
+    componentes, unidades = _contenido_acumulado()
     lista = []
     for pk, ruta in Ubicacion.en_orden_de_arbol():
         if pk in datos:
-            datos[pk].ruta_completa = ruta  # Sin subir por los padres de cada una
-            lista.append(datos[pk])
+            u = datos[pk]
+            u.ruta_completa = ruta  # Sin subir por los padres de cada una
+            u.componentes_n, u.unidades = len(componentes[pk]), unidades[pk]
+            lista.append(u)
     return lista
+
+
+def _contenido_acumulado():
+    """({ubicación: componentes distintos}, {ubicación: unidades}), cada una con lo de las que
+    están dentro de ella. Solo componentes activos, como el inventario. El árbol es chico: se suma
+    en Python, subiendo cada existencia por sus padres."""
+    padres = dict(Ubicacion.objects.values_list('pk', 'padre_id'))
+    componentes = {pk: set() for pk in padres}
+    unidades = dict.fromkeys(padres, 0)
+    existencias = Existencia.objects.filter(componente__activo=True).values_list(
+        'ubicacion_id', 'componente_id', 'cantidad'
+    )
+    for ubicacion, componente, cantidad in existencias:
+        while ubicacion is not None:
+            componentes[ubicacion].add(componente)
+            unidades[ubicacion] += cantidad
+            ubicacion = padres[ubicacion]
+    return componentes, unidades

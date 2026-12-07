@@ -39,7 +39,7 @@ claude mcp add bodega --scope user \
   -- "$PWD/mcp_bodega/.venv/bin/python" "$PWD/mcp_bodega/servidor.py"
 ```
 
-Para revisarlo: `claude mcp list` (debe decir «Connected») y, dentro de Claude Code, `/mcp`. Para quitarlo: `claude mcp remove bodega --scope user`.
+Para revisarlo: `claude mcp list` (debe decir «Connected») y, dentro de Claude Code, `/mcp`. Si Claude Code se abrió antes de guardar el token, el servidor no conecta: `/mcp` › bodega › Reconnect. Para quitarlo: `claude mcp remove bodega --scope user`.
 
 ## Desde el notebook (WiFi de la casa)
 

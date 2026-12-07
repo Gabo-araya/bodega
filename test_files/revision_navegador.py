@@ -134,6 +134,8 @@ PAGINAS_CON_SESION = (
     # Lista de compras: el riego (Resistencia 01 kΩ), un mínimo (Resistencia 02 kΩ) y lo anotado.
     ('lista-de-compras', '/por-comprar/lista/'),
     ('inventario-quedan-pocos', '/inventario/?stock=pocos'),
+    # R1 (iteración 13): el encabezado de la ubicación, con sus padres, foto y las de adentro.
+    ('inventario-en-una-ubicacion', '/inventario/?ubicacion=1'),
     ('pedido-recibido', '/pedidos/3/'),
     ('pedido', '/pedidos/1/'),
     ('pedido-nuevo', '/pedidos/nuevo/'),

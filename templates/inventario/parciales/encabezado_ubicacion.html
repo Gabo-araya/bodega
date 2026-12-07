@@ -1,0 +1,23 @@
+{% comment %}R1 (iteración 13): la ubicación por la que se filtra, arriba de lo que tiene. Va dentro
+de los resultados: HTMX la renueva con cada filtro. Su ruta, su foto principal (en el visor, D-066),
+su descripción, las de adentro y sus acciones.{% endcomment %}
+<section class="card mb-3" aria-labelledby="ubicacion-titulo">
+  <div class="card-body d-flex flex-wrap gap-3 align-items-start">
+    {% if ubicacion.foto_lista_id %}<a class="flex-shrink-0" href="{% url 'archivos:ver' ubicacion.foto_lista_id %}" data-visor="{{ ubicacion.nombre }}" data-visor-alt="Foto de {{ ubicacion.nombre }}"><img class="miniatura-ubicacion rounded border" src="{% url 'archivos:miniatura' ubicacion.foto_lista_id %}" alt="Ver la foto de {{ ubicacion.nombre }}" width="120" height="120"></a>{% endif %}
+    <div class="min-w-0 flex-grow-1">
+      {% with ancestros=ubicacion.ancestros %}{% if ancestros %}
+      <p class="small mb-1 text-body-secondary"><span class="visually-hidden">Dentro de: </span>{% for a in ancestros %}<a href="{{ a.url_contenido }}">{{ a.nombre }}</a> › {% endfor %}</p>
+      {% endif %}{% endwith %}
+      <h2 id="ubicacion-titulo" class="h5 mb-1"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ ubicacion.nombre }}</h2>
+      {% if ubicacion.descripcion %}<p class="mb-1">{{ ubicacion.descripcion }}</p>{% endif %}
+      {% with hijas=ubicacion.hijas.all %}{% if hijas %}
+      <p class="small mb-2">Dentro de ella (también se cuenta abajo): {% for h in hijas %}<a href="{{ h.url_contenido }}">{{ h.nombre }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+      {% endif %}{% endwith %}
+      <div class="d-flex flex-wrap gap-1">
+        {% with volver=request.get_full_path|urlencode %}{% with url=ubicacion.get_absolute_url|add:'?volver='|add:volver %}{% include 'parciales/boton_editar.html' with nombre=ubicacion.nombre %}{% endwith %}{% endwith %}
+        <a class="btn btn-outline-secondary btn-sm text-nowrap" href="{% url 'config:ubicacion_adjunto' ubicacion.pk %}"><i class="bi bi-camera" aria-hidden="true"></i> Agregar foto<span class="visually-hidden"> de {{ ubicacion.nombre }}</span></a>
+        <a class="btn btn-outline-secondary btn-sm text-nowrap" href="{% url 'inventario:ubicaciones' %}"><i class="bi bi-list-ul" aria-hidden="true"></i> Todas las ubicaciones</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -140,6 +140,10 @@ class Ubicacion(Jerarquia):
         if self.foto_id and (self.foto.ubicacion_id != self.pk or not self.foto.es_imagen):
             raise ValidationError({'foto': 'Debe ser una foto de esta ubicación.'})
 
+    def url_contenido(self):
+        """Lo que hay en ella, con lo de adentro: el inventario filtrado (D-070)."""
+        return f'{reverse("inventario:lista")}?ubicacion={self.pk}'
+
     def migas(self):
         """Ruta de navegación hasta esta ubicación, para sus adjuntos: [(texto, url)]. Desde la
         pestaña Ubicaciones del inventario (iteración 12, paso 9)."""

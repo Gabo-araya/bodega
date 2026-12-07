@@ -154,6 +154,8 @@ def test_ubicaciones_y_que_hay(get, taller):
     # Lo de adentro también cuenta.
     datos = get(f'/api/v1/ubicaciones/{taller["estante"].pk}/').json()
     assert datos['contenido'][0]['componente'] == 'ESP32-C3'
+    # D-070: la url lleva a lo que hay ahí.
+    assert datos['url'] == f'http://testserver/inventario/?ubicacion={taller["estante"].pk}'
 
 
 def test_por_comprar_pedidos(get, taller):

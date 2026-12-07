@@ -148,7 +148,8 @@ def test_filtros(cliente_admin, pedido, filtro, encuentra):
 def test_buscar_por_componente_no_duplica(cliente_admin, pedido, bme):
     LineaPedido.objects.create(pedido=pedido, componente=bme, cantidad=1)
     html = cliente_admin.get('/pedidos/?q=bme').content.decode()
-    assert html.count('AliExpress del 20 de noviembre') == 1
+    # Una sola fila (iteración 13: el nombre también va en «Editar …» de su fila).
+    assert html.count('>AliExpress del 20 de noviembre') == 1
     assert 'US$\xa04,70' in html  # La segunda línea no tiene precio: el total no se duplica
 
 

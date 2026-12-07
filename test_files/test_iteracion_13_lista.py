@@ -52,8 +52,8 @@ def test_en_la_pestana_ubicaciones_el_nombre_lleva_a_lo_que_hay(cliente_admin, e
         f'href="/inventario/?ubicacion={caja.pk}">Caja<span class="visually-hidden">'
         ': ver qué hay</span></a>'
     ) in html
-    assert '<i class="bi bi-pencil" aria-hidden="true"></i> Editar' in html
-    assert 'Ver qué hay<' not in html
+    assert 'aria-label="Editar Caja"><i class="bi bi-pencil"' in html
+    assert '<th scope="col">Acciones</th>' in html and 'Ver qué hay<' not in html
 
 
 def test_en_el_inventario_donde_enlaza_y_editar_es_un_boton_al_final(cliente_admin, esp):
@@ -63,9 +63,8 @@ def test_en_el_inventario_donde_enlaza_y_editar_es_un_boton_al_final(cliente_adm
         f'href="/inventario/?ubicacion={caja.pk}">Caja<span class="visually-hidden">'
         ': ver qué hay</span></a>: 1</div>'
     ) in html
-    assert 'd-sm-table-cell"><span class="visually-hidden">Acciones</span></th>' in html
+    assert '<th scope="col" class="d-none d-sm-table-cell">Acciones</th>' in html
     assert (
-        '<td class="text-end d-none d-sm-table-cell">'
         '<a class="btn btn-outline-secondary btn-sm text-nowrap" '
         f'href="/inventario/{c.pk}/editar/" aria-label="Editar ESP32"><i class="bi bi-pencil"'
     ) in html
@@ -127,3 +126,70 @@ def test_una_ubicacion_que_no_existe_se_ignora(cliente_admin, esp, valor):
     r = cliente_admin.get('/inventario/nuevo/', {'ubicacion': valor})
     assert r.status_code == 200
     assert f'<option value="{caja.pk}" selected>' not in r.content.decode()
+
+
+def test_la_pestana_ubicaciones_cuenta_unidades_y_distintos_con_lo_de_adentro(cliente_admin):
+    """D-071: «10 componentes / 200 en total», como «ver qué hay» (con lo de adentro)."""
+    categoria = Categoria.objects.first()
+    caja = Ubicacion.objects.create(nombre='Caja')
+    bolsa = Ubicacion.objects.create(nombre='Bolsa', padre=caja)
+    for i in range(3):
+        c = Componente.objects.create(nombre=f'T{i}', categoria=categoria)
+        Existencia.objects.create(componente=c, ubicacion=bolsa, cantidad=20)
+    Existencia.objects.create(componente=c, ubicacion=caja, cantidad=5)  # Repetido: 3 distintos
+    viejo = Componente.objects.create(nombre='Viejo', categoria=categoria, activo=False)
+    Existencia.objects.create(componente=viejo, ubicacion=caja, cantidad=99)  # No cuenta
+    plano = ' '.join(cliente_admin.get('/inventario/ubicaciones/').content.decode().split())
+    oculto = '<span class="visually-hidden"> unidades</span> en total'
+    assert f'3 componentes</span> / <span class="text-nowrap">65{oculto}' in plano  # La caja
+    assert f'3 componentes</span> / <span class="text-nowrap">60{oculto}' in plano  # La bolsa
+
+
+@pytest.mark.parametrize(
+    'url', ['/inventario/', '/inventario/ubicaciones/', '/proyectos/', '/pedidos/', '/bitacora/']
+)
+def test_toda_lista_con_edicion_tiene_la_columna_acciones(cliente_admin, url):
+    """D-071: «Editar» va en una última columna «Acciones» en todas las listas."""
+    from compras.models import Pedido, Tienda
+    from proyectos.models import EntradaBitacora, Proyecto
+
+    categoria = Categoria.objects.first()
+    Componente.objects.create(nombre='C', categoria=categoria)
+    Ubicacion.objects.create(nombre='U')
+    p = Proyecto.objects.create(nombre='P')
+    EntradaBitacora.objects.create(proyecto=p, texto='E')
+    Pedido.objects.create(tienda=Tienda.objects.first())
+    html = cliente_admin.get(url).content.decode()
+    cabecera = html[html.index('<thead>') : html.index('</thead>')]
+    assert 'Acciones' in cabecera.split('<th')[-1]  # La última columna
+    assert 'aria-label="Editar ' in html
+
+
+def test_el_inventario_filtrado_muestra_la_ubicacion_arriba(cliente_admin):
+    """R1: ruta, descripción, las de adentro y sus acciones; sin filtro, nada."""
+    estante = Ubicacion.objects.create(nombre='Estante')
+    caja = Ubicacion.objects.create(nombre='Caja', padre=estante, descripcion='Tapa azul')
+    Ubicacion.objects.create(nombre='Bolsa', padre=caja)
+    html = cliente_admin.get('/inventario/', {'ubicacion': caja.pk}).content.decode()
+    assert 'id="ubicacion-titulo"' in html and 'Tapa azul' in html
+    assert f'<a href="/inventario/?ubicacion={estante.pk}">Estante</a> ›' in html
+    assert '>Bolsa</a>' in html
+    assert f'href="/config/ubicaciones/{caja.pk}/adjuntos/nuevo/"' in html
+    assert 'aria-label="Editar Caja"' in html
+    # Con HTMX también: va dentro de los resultados.
+    htmx = cliente_admin.get('/inventario/', {'ubicacion': caja.pk}, HTTP_HX_REQUEST='true')
+    assert 'id="ubicacion-titulo"' in htmx.content.decode()
+    assert 'id="ubicacion-titulo"' not in cliente_admin.get('/inventario/').content.decode()
+
+
+def test_clonar_parte_con_las_ubicaciones_del_original(cliente_admin, esp):
+    """Pedido del usuario: la copia ya trae sus ubicaciones elegidas, sin cantidad."""
+    c, caja = esp  # Ya en la caja
+    otra = Ubicacion.objects.create(nombre='Otra')
+    Existencia.objects.create(componente=c, ubicacion=otra, cantidad=2, estado='usado')
+    Existencia.objects.create(componente=c, ubicacion=caja, cantidad=1, estado='dañado')
+    html = cliente_admin.get('/inventario/nuevo/', {'desde': c.pk}).content.decode()
+    assert f'<option value="{caja.pk}" selected>Caja</option>' in html
+    assert f'<option value="{otra.pk}" selected>Otra</option>' in html
+    assert html.count(' selected>Caja</option>') == 1  # Sin repetir la caja
+    assert 'name="existencias-0-cantidad" value="1"' not in html  # Sin copiar cantidades
