@@ -1,4 +1,2 @@
-{% comment %}El botón «Editar» de la columna «Acciones» de una lista (D-071): `url` y `nombre` (lo
-que se edita). Entre el celular y la pantalla mediana, solo el ícono; su nombre accesible empieza
-con el texto visible (WCAG 2.5.3). Cada lista decide si la columna se oculta en el celular.{% endcomment %}
-<a class="btn btn-outline-secondary btn-sm text-nowrap" href="{{ url }}" aria-label="Editar {{ nombre }}"><i class="bi bi-pencil" aria-hidden="true"></i><span class="d-none d-md-inline"> Editar</span></a>
+{# «Editar» en la columna «Acciones» de una lista (D-071): `url` y `nombre`. #}
+{% include 'parciales/boton_accion.html' with icono='pencil' texto='Editar' %}

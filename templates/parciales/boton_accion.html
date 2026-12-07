@@ -1,0 +1,5 @@
+{% comment %}Un botón de la columna «Acciones» de una lista (D-071): `url`, `icono` (de Bootstrap Icons,
+sin «bi-»), `texto` (el verbo) y `nombre` (sobre qué actúa). Entre el celular y la pantalla mediana,
+solo el ícono; su nombre accesible empieza con el texto visible (WCAG 2.5.3). Cada lista decide si la
+columna se oculta en el celular.{% endcomment %}
+<a class="btn btn-outline-secondary btn-sm text-nowrap" href="{{ url }}" aria-label="{{ texto }} {{ nombre }}"><i class="bi bi-{{ icono }}" aria-hidden="true"></i><span class="d-none d-md-inline"> {{ texto }}</span></a>

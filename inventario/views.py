@@ -12,6 +12,7 @@ from archivos.models import foto_de_lista
 from compras.costos import con_subtotal_del_pedido
 from compras.models import LineaPedido
 from core import filas, pares
+from core.catalogos import destino_local
 from core.csv_excel import respuesta_csv
 from core.htmx import render_htmx
 from core.listas import paginar, valores_de_filtros
@@ -347,13 +348,15 @@ def soltar_documento(request, pk, adjunto):
 
 @require_http_methods(['GET', 'POST'])
 def ajustar(request, pk, existencia):
-    """INV-5: sumar o restar unidades de una existencia, con su motivo (D-037)."""
+    """INV-5: sumar o restar unidades de una existencia, con su motivo (D-037). Con `?volver=`
+    (desde la lista del inventario, R3, D-082), ajustar y cancelar vuelven ahí, con sus filtros."""
     existencia = get_object_or_404(
         Existencia.objects.select_related('componente', 'ubicacion__padre__padre'),
         pk=existencia,
         componente=pk,
     )
     componente = existencia.componente
+    volver = destino_local(request) or f'{componente.get_absolute_url()}#titulo-existencias'
     formulario = FormularioAjuste(request.POST or None)
     if request.method == 'POST' and formulario.is_valid():
         try:
@@ -371,9 +374,10 @@ def ajustar(request, pk, existencia):
                 f'{componente.nombre}: {ajuste.diferencia:+} en {existencia.ubicacion.ruta} '
                 f'({ajuste.get_motivo_display().lower()}).',
             )
-            return redirect(f'{componente.get_absolute_url()}#titulo-existencias')
+            return redirect(volver)
     contexto = {
         'formulario': formulario,
+        'volver': volver,
         'existencia': existencia,
         'componente': componente,
         'migas': componente.migas(),

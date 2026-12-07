@@ -54,8 +54,14 @@
         <span class="text-body-secondary">Sin existencias</span>
         {% endfor %}
       </td>
-      {# En el celular no cabe: se edita desde la ficha. #}
-      <td class="d-none d-sm-table-cell">{% url 'inventario:editar' c.pk as url %}{% include 'parciales/boton_editar.html' with nombre=c.nombre %}</td>
+      {% comment %}En el celular no cabe: se edita y ajusta desde la ficha. R3, D-082: «Ajustar» con una
+      sola existencia lleva directo a ajustarla (y vuelve a esta lista); con varias, a la ficha, donde
+      se elige cuál. Sin existencias no hay qué ajustar.{% endcomment %}
+      <td class="d-none d-sm-table-cell"><div class="d-flex flex-wrap gap-1">
+        {% url 'inventario:editar' c.pk as url %}{% include 'parciales/boton_editar.html' with nombre=c.nombre %}
+        {% with existencias=c.existencias.all %}{% if existencias|length == 1 %}{% with e=existencias.0 volver=request.get_full_path|urlencode %}{% url 'inventario:ajustar' c.pk e.pk as url_ajustar %}{% with url=url_ajustar|add:'?volver='|add:volver %}{% include 'parciales/boton_accion.html' with icono='plus-slash-minus' texto='Ajustar' nombre=c.nombre %}{% endwith %}{% endwith %}
+        {% elif existencias %}{% with url=c.get_absolute_url|add:'#titulo-existencias' %}{% include 'parciales/boton_accion.html' with icono='plus-slash-minus' texto='Ajustar' nombre=c.nombre %}{% endwith %}{% endif %}{% endwith %}
+      </div></td>
     </tr>
     {% endfor %}
   </tbody>

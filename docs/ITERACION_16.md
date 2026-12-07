@@ -21,7 +21,7 @@ Cerrar las propuestas de la revisión de coherencia de la iteración 13 que el u
 |---|---|---|
 | 1 | R4: fechas con un solo formato, larga en fichas y corta en listas | Hecho |
 | 2 | R6: una fila de números en el inicio, cada uno con su enlace | Hecho |
-| 3 | R3: «Ajustar» en la columna «Acciones» del inventario | Pendiente |
+| 3 | R3: «Ajustar» en la columna «Acciones» del inventario | Hecho |
 | 4 | R2: ubicaciones en un solo lugar; revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -44,3 +44,13 @@ Cerrar las propuestas de la revisión de coherencia de la iteración 13 que el u
 - La ayuda (01) lo explica.
 - **Tests:** `test_iteracion_16_inicio.py` (cifras con datos y sin datos, enlaces y separador de miles); `test_iteracion_7_inicio.py` acepta una consulta más.
 - 952 tests pasan; revisión en navegador sin problemas (375 páginas); `ruff` limpio; sin migraciones; `check --deploy` sin avisos; desplegado.
+
+### Paso 3 — Ajustar desde la lista (D-082)
+
+- **`templates/inventario/parciales/resultados.html`:** en la columna «Acciones», «Ajustar» junto a «Editar». Con una sola existencia lleva a `inventario:ajustar` con `?volver=` (la lista con sus filtros y su página); con varias, a la ficha en `#titulo-existencias`; sin existencias no aparece. Usa las existencias que la lista ya trae: ninguna consulta más.
+- **`parciales/boton_accion.html`:** el botón de las columnas «Acciones» (ícono, verbo y sobre qué actúa; solo el ícono entre el celular y la pantalla mediana). `boton_editar.html` ahora la usa.
+- **`inventario.views.ajustar`:** con `?volver=` (`core.catalogos.destino_local`, que solo acepta rutas de este sitio), ajustar y cancelar vuelven ahí; sin él, a la ficha como antes.
+- La ayuda (02) lo explica.
+- **Revisión en navegador:** `revisar_ajustar_desde_lista` (ajusta desde la lista filtrada y revisa que vuelva con el mensaje; en el celular, que la columna siga oculta) y la página nueva `inventario-tras-ajustar`.
+- **Tests:** `test_iteracion_16_ajustar.py` (directo con una existencia, a la ficha con varias, sin botón sin existencias, vuelve a la lista, ignora un `volver` a otro sitio y sin `volver` sigue igual).
+- 959 tests pasan; revisión en navegador sin problemas (377 páginas); `ruff` limpio; sin migraciones; `check --deploy` sin avisos; desplegado.

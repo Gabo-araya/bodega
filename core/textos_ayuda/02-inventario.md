@@ -6,7 +6,7 @@ La lista de **Inventario** muestra cada componente con su foto principal, su cat
 
 Al abrir un componente se ve todo lo suyo:
 
-- **Cuántos hay y dónde**: la cantidad en cada ubicación y su estado. «Ajustar» corrige una cantidad dejando registro del motivo; los ajustes quedan en el historial de la ficha.
+- **Cuántos hay y dónde**: la cantidad en cada ubicación y su estado. «Ajustar» corrige una cantidad dejando registro del motivo; los ajustes quedan en el historial de la ficha. En la lista del inventario, «Ajustar» (en la columna Acciones) lleva directo a ajustar si el componente está en un solo lugar, y después vuelve a la lista con los mismos filtros; si está en varios, abre la ficha en «Cuántos hay y dónde» para elegir cuál.
 - **Equivalentes**: otros componentes que sirven para lo mismo.
 - **Especificaciones**: características con su valor y unidad (por ejemplo, «Voltaje de operación: 3,3 V»).
 - **Fotos y documentos**: ver [Fotos y documentos](/ayuda/fotos-y-documentos/).

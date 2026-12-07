@@ -1000,6 +1000,7 @@ def revisar_modo(navegador, revisor, modo, clave):
     revisar_etiquetas(page, revisor, m, errores)
     revisar_editor_markdown(page, revisor, m, errores)
     revisar_editar_ayuda(page, revisor, m, errores)
+    revisar_ajustar_desde_lista(page, revisor, m, errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')
@@ -1183,6 +1184,29 @@ def revisar_editar_ayuda(page, revisor, modo, errores):
     page.goto(f'{URL}/ayuda/')
     if not page.locator(f'#titulo-mis-temas ~ ul a:has-text("Trucos del taller {modo}")').count():
         revisor.anotar(modo, 'ayuda-propio', 'funcional', 'no aparece en Mis temas')
+
+
+def revisar_ajustar_desde_lista(page, revisor, modo, errores):
+    """R3, D-082: «Ajustar» en la lista del inventario lleva a ajustar y vuelve a la lista con sus
+    filtros. En el celular la columna «Acciones» no se ve (se ajusta desde la ficha)."""
+    lista = f'{URL}/inventario/?stock=con'
+    page.goto(lista)
+    boton = page.locator('a[aria-label^="Ajustar "][href*="/ajustar/"]').first
+    if modo == 'celular':
+        if boton.is_visible():
+            revisor.anotar(modo, 'ajustar-lista', 'funcional', 'la columna Acciones se ve')
+        return
+    boton.click()
+    page.wait_for_load_state()
+    page.select_option('#id_sentido', 'entran')
+    page.fill('#id_cantidad', '1')
+    page.select_option('#id_motivo', 'conteo')
+    page.fill('#id_nota', f'Revisión en navegador ({modo})')
+    page.locator('button:has-text("Ajustar")').click()
+    page.wait_for_load_state()
+    if page.url != lista or not page.locator('.alert-success').count():
+        revisor.anotar(modo, 'ajustar-lista', 'funcional', f'no volvió a la lista: {page.url}')
+    revisor.revisar(page, modo, 'inventario-tras-ajustar', errores)
 
 
 def arrastrar(page, asa, destino, abajo):
