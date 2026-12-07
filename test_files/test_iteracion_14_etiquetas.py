@@ -158,3 +158,38 @@ def test_editar_desde_la_ficha_rechaza(cliente_admin, datos):
     assert sorted(e.nombre for e in esp.etiquetas.all()) == ['WiFi 2.4', 'wifi']
     assert cliente_admin.post('/etiquetas/de/pedido/1/', {}).status_code == 404
     assert cliente_admin.get(f'/etiquetas/de/componente/{esp.pk}/').status_code == 405
+
+
+# Cierre: el agente de IA usa las etiquetas por su nombre.
+
+
+@pytest.fixture
+def get_api(client, admin):
+    from agentes.models import Permiso, TokenAgente
+
+    secreto = TokenAgente.crear('Claude', Permiso.LECTURA, admin)[1]
+
+    def pedir(url, **parametros):
+        return client.get(url, parametros, HTTP_AUTHORIZATION=f'Bearer {secreto}')
+
+    return pedir
+
+
+def test_api_lista_las_etiquetas(get_api, datos):
+    r = get_api('/api/v1/etiquetas/').json()
+    cuentas = {e['nombre']: (e['componentes'], e['proyectos']) for e in r['etiquetas']}
+    assert cuentas == {'wifi': (1, 1), 'WiFi 2.4': (2, 0)}
+    assert r['etiquetas'][0]['url'].startswith('http://testserver/etiquetas/')
+
+
+def test_api_filtra_por_nombre_de_etiqueta(get_api, datos):
+    r = get_api('/api/v1/componentes/', etiqueta='WIFI 2.4').json()
+    nombres = [c['nombre'] for c in r['componentes']]
+    assert sorted(nombres) == ['BME280', 'ESP32-C3']
+    proyectos = get_api('/api/v1/proyectos/', etiqueta='wifi').json()['proyectos']
+    assert [p['nombre'] for p in proyectos] == ['Riego']
+    # Por id, como antes.
+    porid = get_api('/api/v1/proyectos/', etiqueta=str(datos['wifi'].pk)).json()['proyectos']
+    assert [p['nombre'] for p in porid] == ['Riego']
+    r = get_api('/api/v1/componentes/', etiqueta='no existe')
+    assert r.status_code == 404 and 'No existe la etiqueta «no existe»' in r.json()['error']

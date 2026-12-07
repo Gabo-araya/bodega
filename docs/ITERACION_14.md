@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-06 |
+| **Estado** | Cerrada (2026-12-06 – 2026-12-07) |
 | **Decisiones** | D-072 a D-075 |
 
 ## Objetivo
@@ -29,6 +29,7 @@ Que las etiquetas sirvan para navegar, como las categorías: su propia página c
 | 2 | Ficha del componente por pregunta, acciones de archivo con ícono, búsqueda en todo | Hecho |
 | 3 | Etiquetas: su página, lista en Config, renombrar, fusionar y quitar; los chips llevan a su página | Hecho |
 | 4 | Etiquetas: selector buscable con «crear al vuelo» y edición desde la ficha | Hecho |
+| 5 | Cierre: el agente de IA usa las etiquetas por su nombre; documentación | Hecho |
 
 ## Resultado de cada paso
 
@@ -64,3 +65,26 @@ Que las etiquetas sirvan para navegar, como las categorías: su propia página c
 - La ayuda del campo pasa a ser común: «Separadas por comas; al escribir aparecen las que ya existen.»
 - **Revisión en navegador:** `revisar_etiquetas` (buscar «wi» → «wifi», crear una nueva, Retroceso, guardar sin Enter, y quitar desde la ficha), con axe con la lista abierta y en la ficha.
 - **Tests:** 926 pasan; revisión en navegador sin problemas (360 páginas).
+
+### Paso 5 — Cierre
+
+- **Agentes de IA:** el filtro `etiqueta` de `componentes` y `proyectos` acepta su **nombre** (sin distinguir mayúsculas) además del id; uno que no existe responde 404 y sugiere la herramienta nueva **`etiquetas`** (`/api/v1/etiquetas/`: nombre, cuántos componentes y proyectos, url). El servidor MCP la ofrece (14 herramientas; 12 de lectura) y su `proyectos` suma el filtro. Hay que **reconectar el MCP** (`/mcp`) para verla.
+- 928 tests; revisión en navegador sin problemas (360 páginas, claro, oscuro y celular); `ruff` limpio; sin migraciones; `check --deploy` sin avisos; desplegado.
+
+## Resultado de la iteración
+
+Las **etiquetas son navegables**: cada una tiene su página con los componentes y proyectos que la llevan (una sola lista para los dos), y a ella llevan los chips de fichas y listas y el buscador. En **Config › Etiquetas** se ven todas con sus cuentas, y se **renombran, fusionan y quitan**. Se ponen con un **selector buscable** que sugiere las existentes y crea al vuelo, en los formularios y **directamente desde la ficha**. El agente de IA las lista y filtra por su nombre.
+
+Además, por pedidos del usuario: **botones de guardar y paginador a la derecha**, con el **paginador también arriba**; la **ficha del componente ordenada por pregunta** (cuánto hay; qué es; cómo se usa; de dónde viene), con su **foto principal junto al nombre**; las **acciones de cada archivo como botones con ícono**; y el **buscador llega a todo** (también ubicaciones, categorías, etiquetas, objetivos y tareas, tiendas, enlaces y notas de existencias) con los resultados **separados por tipo** y un índice arriba. Soltar algo que no es un archivo en la página de subida ahora avisa.
+
+Quedaron como piezas comunes `core/etiquetas.py` (`con_cuentas`, `formulario_etiquetas_de`), el tag `{% editar_etiquetas objeto %}`, `static/js/etiquetas.js` y `archivos/parciales/acciones.html` (con la estrella adentro).
+
+Conviene saber: quitar una etiqueta en uso está permitido (solo la saca; la confirmación dice de cuántos). Las sugerencias del selector se piden al enfocar el cuadro. Los cambios de etiquetas de un componente o proyecto (muchos a muchos) no quedan en la auditoría; renombrar, fusionar y quitar una etiqueta, sí.
+
+## Propuesta para la iteración siguiente
+
+De la revisión de coherencia de la iteración 13, sin elegir todavía:
+
+- **R8 Respaldos automáticos** de la base y los archivos (recomendado: hoy no hay ninguno y un disco que falla se lleva todo).
+- R3 ajustar cantidades desde la lista; R6 números en el inicio; R4 fechas uniformes; R2 ubicaciones en un solo lugar; R9 HTTPS en la casa.
+- Más adelante (P13): editar la ayuda desde Bodega con un editor de Markdown simple.

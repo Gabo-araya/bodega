@@ -6,7 +6,7 @@ Un agente de IA como **Claude Code** puede consultar Bodega y, si se le permite,
 
 El agente entra con un **token**, que se crea en **Config › Agentes de IA** (solo para el personal administrador). Hay dos tipos:
 
-- **Solo lectura**: busca, ve fichas, ubicaciones, por comprar, pedidos, proyectos, la bitácora y esta ayuda.
+- **Solo lectura**: busca, ve fichas, ubicaciones, por comprar, pedidos, etiquetas, proyectos, la bitácora y esta ayuda. Filtra componentes y proyectos por el nombre de una etiqueta («¿qué tengo con wifi?»).
 - **Lectura, crear y editar**: además, anota por comprar, escribe en la bitácora de un proyecto y ajusta cantidades con su motivo y una nota. **Nunca elimina.**
 
 El token se muestra **una sola vez** al crearlo: guárdelo en el archivo que dice `mcp_bodega/README.md`, no lo pegue en una conversación. Si se pierde o ya no se usa, **revóquelo**: deja de servir al instante. Use un token por equipo (uno para el M720q, otro para el notebook) para distinguirlos y revocar uno sin tocar el otro.

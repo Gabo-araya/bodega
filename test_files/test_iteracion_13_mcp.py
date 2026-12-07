@@ -183,6 +183,7 @@ def test_todas_las_herramientas_de_lectura_estan_en_el_mcp():
         'ubicacion': "f'ubicaciones/",
         'por_comprar': "'por-comprar/'",
         'pedidos': "'pedidos/'",
+        'etiquetas': "'etiquetas/'",  # Iteración 14
         'proyectos': "'proyectos/'",
         'proyecto': "f'proyectos/{int(id)}/'",
         'bitacora': '/bitacora/',

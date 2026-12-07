@@ -58,6 +58,21 @@ def _pedido(request, p):
     }
 
 
+def _con_etiqueta_por_nombre(request):
+    """Iteración 14: `etiqueta` puede ser su id o su nombre (sin distinguir mayúsculas); el
+    agente suele saber el nombre. Devuelve los parámetros con el id."""
+    from core.models import Etiqueta
+
+    parametros = request.GET.copy()
+    valor = parametros.get('etiqueta', '').strip()
+    if valor and not valor.isdigit():
+        e = Etiqueta.objects.filter(nombre__iexact=' '.join(valor.split())).first()
+        if e is None:
+            raise ErrorApi(404, f'No existe la etiqueta «{valor}». Vea la herramienta etiquetas.')
+        parametros['etiqueta'] = str(e.pk)
+    return parametros
+
+
 def _url_ubicacion(request, u):
     """D-070: lo que hay ahí (el inventario filtrado por ella), no su página de Config."""
     return request.build_absolute_uri(u.url_contenido())
@@ -116,12 +131,12 @@ def buscar(request):
     'componentes',
     '/api/v1/componentes/?q=rele&ubicacion=3&stock=pocos',
     'Lista componentes activos con cuántos hay y dónde. Filtros: q (texto), categoria (id), '
-    'ubicacion (id, incluye lo de adentro), etiqueta (id), stock (con, sin, pocos).',
+    'ubicacion (id, incluye lo de adentro), etiqueta (id o nombre), stock (con, sin, pocos).',
 )
 def componentes(request):
     from inventario.filtros import FiltrosInventario, filtrar_componentes
 
-    filtros = FiltrosInventario(request.GET)
+    filtros = FiltrosInventario(_con_etiqueta_por_nombre(request))
     if not filtros.is_valid():
         raise ErrorApi(400, f'Filtros inválidos: {", ".join(filtros.errors)}.')
     lista, hay_mas = _lista(
@@ -315,15 +330,37 @@ def pedidos(request):
 
 
 @herramienta(
+    'etiquetas',
+    '/api/v1/etiquetas/',
+    'Las etiquetas, comunes a componentes y proyectos, con cuántos de cada uno las llevan. Su '
+    'nombre sirve como filtro etiqueta en componentes y proyectos.',
+)
+def etiquetas(request):
+    from core.etiquetas import con_cuentas
+
+    lista, hay_mas = _lista(
+        con_cuentas().order_by('nombre'),
+        lambda e: {
+            'id': e.pk,
+            'nombre': e.nombre,
+            'componentes': e.n_componentes,
+            'proyectos': e.n_proyectos,
+            'url': _url(request, e),
+        },
+    )
+    return {'etiquetas': lista, 'hay_mas': hay_mas}, f'{len(lista)} etiquetas'
+
+
+@herramienta(
     'proyectos',
     '/api/v1/proyectos/?q=riego&estado=en_curso',
     'Los proyectos, los modificados más recientemente primero. Filtros: q, estado, etiqueta '
-    '(id), armar (ahora, poco, mucho).',
+    '(id o nombre), armar (ahora, poco, mucho).',
 )
 def proyectos(request):
     from proyectos.filtros import FiltrosProyectos, filtrar_proyectos
 
-    filtros = FiltrosProyectos(request.GET)
+    filtros = FiltrosProyectos(_con_etiqueta_por_nombre(request))
     if not filtros.is_valid():
         raise ErrorApi(400, f'Filtros inválidos: {", ".join(filtros.errors)}.')
     lista, hay_mas = _lista(

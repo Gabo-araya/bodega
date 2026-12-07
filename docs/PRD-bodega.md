@@ -424,7 +424,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **11** ✔ | Ordenar la casa: navegación, naranjo en el oscuro, categorías, ubicaciones y tiendas en Config, ordenar arrastrando, crear al vuelo y foto representativa (D-052 a D-057); además, «publicable» al subir (D-058) y archivos Markdown (D-059) | DOC-2 (`.md`) |
 | **12** ✔ | Dónde están las cosas y ayuda: fotos en las ubicaciones (D-060), los `.md` formateados (D-061), portadas (D-062), pestaña Ubicaciones (D-063), texto alternativo desde el título (D-064), fotos ajenas en la ficha y volver a donde se venía (D-065), visor (D-066), la estrella (D-067), ayuda y mapa del sitio (D-068) | DOC-2 |
 | **13** ✔ | Conectar un agente de IA: API con tokens, historial de sus acciones y servidor MCP; lectura y crear y editar sin eliminar (D-069); además, ubicaciones que llevan a lo que hay (D-070) y coherencia de las listas (D-071) | — |
-| **14** | Etiquetas navegables, editables en Config y con selector buscable | CAT-4 |
+| **14** ✔ | Etiquetas navegables: su página, renombrar, fusionar y quitar (D-074), selector buscable y edición desde la ficha (D-075); además, guardar y paginador a la derecha (D-072), ficha por pregunta, acciones con ícono y búsqueda en todo (D-073) | CAT-4 |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
@@ -432,7 +432,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-06, tras la iteración 13. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
+Al 2026-12-07, tras la iteración 14. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|
@@ -453,7 +453,7 @@ Al 2026-12-06, tras la iteración 13. Los que no aparecen están **pendientes**;
 | CAT-1 | Hecho | 1 | Formulario propio desde la iteración 2 (D-016) |
 | CAT-2 | Hecho | 1 | Con 85 categorías iniciales |
 | CAT-3 | Hecho | 1 | |
-| CAT-4 | Hecho | 8 | Las mismas etiquetas de los proyectos (D-038): ficha, lista, filtro, CSV y búsqueda global |
+| CAT-4 | Hecho | 8, 14 | Las mismas etiquetas de los proyectos (D-038): ficha, lista, filtro, CSV y búsqueda global; desde la 14, su página, renombrar y fusionar, selector buscable (D-074, D-075) |
 | CAT-8 | Hecho | 9 | Pares en ambos sentidos y sin cadenas, con nota, desde su propia página (D-044) |
 | CAT-5 | Hecho | 2 | Sección "Fotos y documentos" en la ficha |
 | CAT-6 | Hecho | 1 | |

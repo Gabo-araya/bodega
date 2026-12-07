@@ -58,12 +58,12 @@ def componentes(
     q: str = '',
     categoria: int | None = None,
     ubicacion: int | None = None,
-    etiqueta: int | None = None,
+    etiqueta: str = '',
     stock: str = '',
 ) -> dict:
     """Lista componentes activos con cuántos hay disponibles y dónde están (cada existencia con
-    su `existencia_id`). `ubicacion` (id) incluye lo que está dentro de ella. `stock`: «con»,
-    «sin» o «pocos» (bajo su mínimo)."""
+    su `existencia_id`). `ubicacion` (id) incluye lo que está dentro de ella. `etiqueta`: su
+    nombre o id (ver `etiquetas`). `stock`: «con», «sin» o «pocos» (bajo su mínimo)."""
     return cliente().get(
         'componentes/',
         q=q,
@@ -102,10 +102,16 @@ def pedidos(todos: bool = False) -> dict:
     return cliente().get('pedidos/', todos='1' if todos else '')
 
 
-def proyectos(q: str = '', estado: str = '', armar: str = '') -> dict:
+def proyectos(q: str = '', estado: str = '', etiqueta: str = '', armar: str = '') -> dict:
     """Los proyectos. `estado`: idea, planificacion, en_curso, en_pausa, funcionando o
-    abandonado. `armar`: «ahora» (se arman con lo disponible), «poco» o «mucho» (lo que falta)."""
-    return cliente().get('proyectos/', q=q, estado=estado, armar=armar)
+    abandonado. `etiqueta`: su nombre o id (ver `etiquetas`). `armar`: «ahora» (se arman con lo
+    disponible), «poco» o «mucho» (lo que falta)."""
+    return cliente().get('proyectos/', q=q, estado=estado, etiqueta=etiqueta, armar=armar)
+
+
+def etiquetas() -> dict:
+    """Las etiquetas, comunes a componentes y proyectos, con cuántos de cada uno las llevan."""
+    return cliente().get('etiquetas/')
 
 
 def proyecto(id: int) -> dict:
@@ -124,8 +130,8 @@ def ayuda(tema: str = '') -> dict:
 
 
 DE_LECTURA = (
-    buscar, componentes, componente, ubicaciones, que_hay_en, por_comprar, pedidos, proyectos,
-    proyecto, bitacora, ayuda,
+    buscar, componentes, componente, ubicaciones, que_hay_en, por_comprar, pedidos, etiquetas,
+    proyectos, proyecto, bitacora, ayuda,
 )  # fmt: skip
 
 

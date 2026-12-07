@@ -15,6 +15,7 @@ urlpatterns = [
     path('ubicaciones/<int:pk>/', lectura.ubicacion, name='ubicacion'),
     path('por-comprar/', lectura.por_comprar, name='por_comprar'),
     path('pedidos/', lectura.pedidos, name='pedidos'),
+    path('etiquetas/', lectura.etiquetas, name='etiquetas'),  # Iteración 14
     path('proyectos/', lectura.proyectos, name='proyectos'),
     path('proyectos/<int:pk>/', lectura.proyecto, name='proyecto'),
     path('proyectos/<int:pk>/bitacora/', lectura.bitacora, name='bitacora'),
