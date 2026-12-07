@@ -55,8 +55,8 @@ def test_lista_en_orden_de_arbol_con_foto(cliente_admin, cajas):
     assert '2 ubicaciones' in html
     assert f'href="/inventario/?ubicacion={caja.pk}"' in html
     # Sin foto: ofrece agregarla.
-    assert f'href="/config/ubicaciones/{estante.pk}/adjuntos/nuevo/"' in html
-    assert f'href="/config/ubicaciones/{caja.pk}/adjuntos/nuevo/"' not in html
+    assert f'href="/inventario/ubicaciones/{estante.pk}/adjuntos/nuevo/"' in html
+    assert f'href="/inventario/ubicaciones/{caja.pk}/adjuntos/nuevo/"' not in html
 
 
 def test_sin_ubicaciones(cliente_admin):
@@ -75,7 +75,7 @@ def test_filtros(cliente_admin, cajas):
     # Con HTMX, solo los resultados y el total fuera de banda.
     parcial = cliente_admin.get(URL, {'q': 'repi'}, HTTP_HX_REQUEST='true').content.decode()
     assert '<html' not in parcial and 'hx-swap-oob' in parcial
-    assert f'/config/ubicaciones/{otra.pk}/' in parcial
+    assert f'/inventario/ubicaciones/{otra.pk}/' in parcial
 
 
 def test_consultas(cliente_admin, cajas, django_assert_max_num_queries):

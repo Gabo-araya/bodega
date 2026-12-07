@@ -30,7 +30,7 @@ def urls():
     p = Proyecto.objects.create(nombre='Riego')
     return [
         f'/inventario/{c.pk}/adjuntos/nuevo/',
-        f'/config/ubicaciones/{u.pk}/adjuntos/nuevo/',
+        f'/inventario/ubicaciones/{u.pk}/adjuntos/nuevo/',
         f'/proyectos/{p.pk}/adjuntos/nuevo/',
     ]
 

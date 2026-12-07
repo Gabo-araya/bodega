@@ -10,11 +10,16 @@
         <span class="fw-semibold">{{ n.nombre }}</span>
         <span class="small text-body-secondary">{{ n.componentes_n }} componente{{ n.componentes_n|pluralize }}{% if n.descripcion %} · {{ n.descripcion }}{% endif %}</span>
       </div>
+      {% if solo_ordenar %}
+      {% comment %}R2, D-083: sin JavaScript, el orden se cambia editando su número.{% endcomment %}
+      <a class="enlace-tactil small text-nowrap" href="{% url ruta_editar n.pk %}?volver={% url 'config:ubicaciones' %}" data-sin-js><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> {{ n.nombre }}</span></a>
+      {% else %}
       <ul class="list-inline small mb-0 text-nowrap">
         <li class="list-inline-item"><a class="enlace-tactil" href="{% url ruta_nueva %}?padre={{ n.pk }}"><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="texto-accion"> Agregar dentro<span class="visually-hidden"> de {{ n.nombre }}</span></span></a></li>
         <li class="list-inline-item"><a class="enlace-tactil" href="{% url ruta_editar n.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i><span class="texto-accion"> Editar<span class="visually-hidden"> {{ n.nombre }}</span></span></a></li>
         <li class="list-inline-item"><a class="enlace-tactil" href="{% url ruta_quitar n.pk %}"><i class="bi bi-trash" aria-hidden="true"></i><span class="texto-accion"> Quitar<span class="visually-hidden"> {{ n.nombre }}</span></span></a></li>
       </ul>
+      {% endif %}
     </div>
     {% if n.hijas_en_arbol %}{% include 'inventario/parciales/arbol.html' with nodos=n.hijas_en_arbol %}{% endif %}
   </li>

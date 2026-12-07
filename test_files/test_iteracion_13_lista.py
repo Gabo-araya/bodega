@@ -174,7 +174,7 @@ def test_el_inventario_filtrado_muestra_la_ubicacion_arriba(cliente_admin):
     assert 'id="ubicacion-titulo"' in html and 'Tapa azul' in html
     assert f'<a href="/inventario/?ubicacion={estante.pk}">Estante</a> ›' in html
     assert '>Bolsa</a>' in html
-    assert f'href="/config/ubicaciones/{caja.pk}/adjuntos/nuevo/"' in html
+    assert f'href="/inventario/ubicaciones/{caja.pk}/adjuntos/nuevo/"' in html
     assert 'aria-label="Editar Caja"' in html
     # Con HTMX también: va dentro de los resultados.
     htmx = cliente_admin.get('/inventario/', {'ubicacion': caja.pk}, HTTP_HX_REQUEST='true')
@@ -231,7 +231,7 @@ def test_las_pantallas_de_edicion_tienen_los_botones_arriba_y_abajo(cliente_admi
         '/proyectos/nuevo/',
         f'/proyectos/{p.pk}/bitacora/nueva/',
         f'/proyectos/{p.pk}/bitacora/{entrada.pk}/editar/',
-        f'/config/ubicaciones/{caja.pk}/',
+        f'/inventario/ubicaciones/{caja.pk}/',
         f'/config/tiendas/{Tienda.objects.first().pk}/',
         f'/por-comprar/anotar/{c.pk}/',
         f'/archivos/{foto.pk}/editar/',

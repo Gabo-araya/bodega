@@ -86,7 +86,7 @@ PAGINAS_CON_SESION = (
     ('config', '/config/'),  # D-052
     # D-054: los árboles y las tiendas. La ubicación 1 (Estante A) tiene otras dentro.
     ('config-categorias', '/config/categorias/'),
-    ('config-ubicaciones', '/config/ubicaciones/'),
+    ('config-ordenar-ubicaciones', '/config/ubicaciones/'),
     ('config-tiendas', '/config/tiendas/'),
     # Iteración 14 (D-074): las etiquetas. La 1 es «bajo consumo» (la primera que se crea).
     # Iteración 15 (D-078): editar la ayuda.
@@ -98,11 +98,11 @@ PAGINAS_CON_SESION = (
     ('etiqueta-fusionar', '/etiquetas/1/fusionar/'),
     ('etiqueta-quitar', '/etiquetas/1/quitar/'),
     ('config-categoria-editar', '/config/categorias/1/'),
-    ('config-ubicacion-nueva', '/config/ubicaciones/nueva/?padre=1'),
-    ('config-ubicacion-no-se-quita', '/config/ubicaciones/1/quitar/'),
+    ('ubicacion-nueva', '/inventario/ubicaciones/nueva/?padre=1'),
+    ('ubicacion-no-se-quita', '/inventario/ubicaciones/1/quitar/'),
     # D-060: la caja (2) tiene una foto; subir otra.
-    ('config-ubicacion-con-fotos', '/config/ubicaciones/2/'),
-    ('config-ubicacion-subir', '/config/ubicaciones/2/adjuntos/nuevo/'),
+    ('ubicacion-con-fotos', '/inventario/ubicaciones/2/'),
+    ('ubicacion-subir', '/inventario/ubicaciones/2/adjuntos/nuevo/'),
     ('leer-markdown', '/archivos/5/leer/'),  # D-061
     # D-068: la ayuda, el mapa del sitio y la ayuda en el buscador.
     ('ayuda', '/ayuda/'),

@@ -60,7 +60,7 @@ def test_cabecera(cliente_admin):
 def test_config(cliente_admin):
     html = cliente_admin.get('/config/').content.decode()
     assert html.count('name="tema"') == 3 and 'data-tema-opciones hidden' in html
-    assert 'Categorías' in html and 'Ubicaciones' in html and 'Tiendas' in html
+    assert 'Categorías' in html and 'Ordenar ubicaciones' in html and 'Tiendas' in html
     assert 'action="/descargar-base/"' in html and 'href="/admin/"' in html
 
 

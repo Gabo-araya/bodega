@@ -83,11 +83,11 @@ def test_exigen_sesion(client):
 
 def test_migas_de_una_ubicacion_van_al_inventario(cliente_admin):
     caja = Ubicacion.objects.create(nombre='BOX Cables 01')
-    html = cliente_admin.get(f'/config/ubicaciones/{caja.pk}/').content.decode()
+    html = cliente_admin.get(f'/inventario/ubicaciones/{caja.pk}/').content.decode()
     assert 'href="/inventario/ubicaciones/">Ubicaciones</a>' in html
     assert 'href="/inventario/">Inventario</a>' in html
     assert 'href="/config/ubicaciones/">Ubicaciones</a>' not in html
-    subir = cliente_admin.get(f'/config/ubicaciones/{caja.pk}/adjuntos/nuevo/').content.decode()
+    subir = cliente_admin.get(f'/inventario/ubicaciones/{caja.pk}/adjuntos/nuevo/').content.decode()
     assert 'href="/inventario/ubicaciones/">Ubicaciones</a>' in subir
     # Las categorías siguen en Config.
     arbol = cliente_admin.get('/config/categorias/nueva/').content.decode()

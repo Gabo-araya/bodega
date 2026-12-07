@@ -25,27 +25,29 @@ def caja():
 
 
 def test_subir_desde_su_pagina(cliente_admin, caja):
-    html = cliente_admin.get(f'/config/ubicaciones/{caja.pk}/').content.decode()
-    assert f'href="/config/ubicaciones/{caja.pk}/adjuntos/nuevo/"' in html
+    html = cliente_admin.get(f'/inventario/ubicaciones/{caja.pk}/').content.decode()
+    assert f'href="/inventario/ubicaciones/{caja.pk}/adjuntos/nuevo/"' in html
     assert 'Fotos y documentos' in html
-    pagina = cliente_admin.get(f'/config/ubicaciones/{caja.pk}/adjuntos/nuevo/').content.decode()
-    assert f'href="/config/ubicaciones/{caja.pk}/">Caja</a>' in pagina  # Migas hasta ella
+    pagina = cliente_admin.get(
+        f'/inventario/ubicaciones/{caja.pk}/adjuntos/nuevo/'
+    ).content.decode()
+    assert f'href="/inventario/ubicaciones/{caja.pk}/">Caja</a>' in pagina  # Migas hasta ella
     datos = {
         'archivo': png(),
         'titulo': 'Caja abierta',
         'tipo': 'foto',
         'texto_alternativo': 'Caja azul con separadores',
     }
-    r = cliente_admin.post(f'/config/ubicaciones/{caja.pk}/adjuntos/nuevo/', datos)
-    assert r.status_code == 302 and r.url == f'/config/ubicaciones/{caja.pk}/#adjuntos'
+    r = cliente_admin.post(f'/inventario/ubicaciones/{caja.pk}/adjuntos/nuevo/', datos)
+    assert r.status_code == 302 and r.url == f'/inventario/ubicaciones/{caja.pk}/#adjuntos'
     foto = Adjunto.objects.get()
     assert foto.ubicacion == caja and foto.dueno == caja and foto.es_imagen
-    html = cliente_admin.get(f'/config/ubicaciones/{caja.pk}/').content.decode()
+    html = cliente_admin.get(f'/inventario/ubicaciones/{caja.pk}/').content.decode()
     assert f'src="/archivos/{foto.pk}/miniatura/"' in html and 'Caja abierta' in html
 
 
 def test_nueva_no_ofrece_archivos(cliente_admin):
-    html = cliente_admin.get('/config/ubicaciones/nueva/').content.decode()
+    html = cliente_admin.get('/inventario/ubicaciones/nueva/').content.decode()
     assert 'Fotos y documentos' not in html
 
 
@@ -84,16 +86,16 @@ def test_ficha_sin_consultas_de_mas(cliente_admin, caja, django_assert_max_num_q
 
 def test_con_fotos_no_se_quita(cliente_admin, caja):
     crear_adjunto(png(), ubicacion=caja, titulo='Caja', texto_alternativo='x')
-    html = cliente_admin.get(f'/config/ubicaciones/{caja.pk}/quitar/').content.decode()
+    html = cliente_admin.get(f'/inventario/ubicaciones/{caja.pk}/quitar/').content.decode()
     assert 'no se puede quitar' in html and '1 adjunto' in html
 
 
 def test_busqueda_y_archivo_llevan_a_la_ubicacion(cliente_admin, caja):
     foto = crear_adjunto(png(), ubicacion=caja, titulo='Cajón rojo', texto_alternativo='x')
     html = cliente_admin.get('/buscar/?q=cajon rojo').content.decode()
-    assert f'/config/ubicaciones/{caja.pk}/#adjuntos' in html and 'de Estante › Caja' in html
+    assert f'/inventario/ubicaciones/{caja.pk}/#adjuntos' in html and 'de Estante › Caja' in html
     pagina = cliente_admin.get(f'/archivos/{foto.pk}/editar/').content.decode()
-    assert f'href="/config/ubicaciones/{caja.pk}/"' in pagina
+    assert f'href="/inventario/ubicaciones/{caja.pk}/"' in pagina
 
 
 def test_un_solo_dueno(caja):
@@ -103,7 +105,7 @@ def test_un_solo_dueno(caja):
 
 
 def test_subir_exige_sesion(client, caja):
-    url = f'/config/ubicaciones/{caja.pk}/adjuntos/nuevo/'
+    url = f'/inventario/ubicaciones/{caja.pk}/adjuntos/nuevo/'
     assert client.get(url).status_code == 302
     assert client.post(url, {'titulo': 'x'}).status_code in (302, 403)
     assert not Adjunto.objects.exists()

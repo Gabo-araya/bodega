@@ -15,7 +15,7 @@ su descripción, las de adentro y sus acciones.{% endcomment %}
       {% endif %}{% endwith %}
       <div class="d-flex flex-wrap gap-1">
         {% with volver=request.get_full_path|urlencode %}{% with url=ubicacion.get_absolute_url|add:'?volver='|add:volver %}{% include 'parciales/boton_editar.html' with nombre=ubicacion.nombre %}{% endwith %}{% endwith %}
-        <a class="btn btn-outline-secondary btn-sm text-nowrap" href="{% url 'config:ubicacion_adjunto' ubicacion.pk %}"><i class="bi bi-camera" aria-hidden="true"></i> Agregar foto<span class="visually-hidden"> de {{ ubicacion.nombre }}</span></a>
+        <a class="btn btn-outline-secondary btn-sm text-nowrap" href="{% url 'inventario:ubicacion_adjunto' ubicacion.pk %}"><i class="bi bi-camera" aria-hidden="true"></i> Agregar foto<span class="visually-hidden"> de {{ ubicacion.nombre }}</span></a>
         <a class="btn btn-outline-secondary btn-sm text-nowrap" href="{% url 'inventario:ubicaciones' %}"><i class="bi bi-list-ul" aria-hidden="true"></i> Todas las ubicaciones</a>
       </div>
     </div>

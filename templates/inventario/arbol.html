@@ -1,14 +1,21 @@
 {% extends 'base.html' %}
 {# D-054: el árbol de categorías o de ubicaciones (inventario/config.py). #}
-{% block titulo %}{{ textos.plural|capfirst }} · Config{% endblock %}
+{% block titulo %}{% if solo_ordenar %}Ordenar {{ textos.plural }}{% else %}{{ textos.plural|capfirst }}{% endif %} · Config{% endblock %}
 {% block contenido %}
-{% include 'parciales/migas.html' with actual=textos.plural|capfirst %}
+{% if solo_ordenar %}{% include 'parciales/migas.html' with actual='Ordenar '|add:textos.plural %}
+{% else %}{% include 'parciales/migas.html' with actual=textos.plural|capfirst %}{% endif %}
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">{{ textos.plural|capfirst }}</h1>
-  <a class="btn btn-primary btn-sm" href="{% url ruta_nueva %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ textos.nueva }}</a>
+  <h1 class="h3 mb-0">{% if solo_ordenar %}Ordenar {{ textos.plural }}{% else %}{{ textos.plural|capfirst }}{% endif %}</h1>
+  {% if not solo_ordenar %}<a class="btn btn-primary btn-sm" href="{% url ruta_nueva %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ textos.nueva }}</a>{% endif %}
 </div>
+{% if solo_ordenar %}
+{% comment %}R2, D-083: aquí solo se ordena; lo demás, en la pestaña del inventario.{% endcomment %}
+<p class="contenido-simple">Aquí solo se ordenan. Para agregar, editar, mover a otro lugar, subir fotos o quitar una, vaya a <a href="{% url 'inventario:ubicaciones' %}">Inventario › Ubicaciones</a>.</p>
+<p class="text-body-secondary contenido-simple">Cada una dice cuántos componentes tiene, sin contar los de las que están dentro de ella.</p>
+{% else %}
 <p class="text-body-secondary contenido-simple">Cada una dice cuántos componentes tiene, sin contar los de las que están dentro de ella. Solo se quita una que está vacía.</p>
+{% endif %}
 <p class="text-body-secondary contenido-simple" data-sin-js>Para ordenarlas, edite su número de orden; para moverlas a otro lugar, cambie «Dentro de».</p>
 <p class="text-body-secondary contenido-simple" data-con-js hidden>Para ordenarlas, arrastre el asa <i class="bi bi-grip-vertical" aria-hidden="true"></i> o use las flechas: el orden se guarda al soltar. Para moverlas a otro lugar, edítelas y cambie «Dentro de».</p>
 {% include 'parciales/estado_orden.html' %}

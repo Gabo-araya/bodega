@@ -1,4 +1,8 @@
-"""Categorías y ubicaciones en Config (D-054): el árbol, y crear, editar, mover y quitar.
+"""Categorías y ubicaciones (D-054): el árbol, y crear, editar, mover y quitar.
+
+Las categorías se manejan enteras en Config. Las ubicaciones, desde la iteración 16 (R2, D-083),
+se crean, editan, quitan y reciben fotos en Inventario › Ubicaciones (rutas
+`inventario:ubicacion…`); en Config solo se ordena su árbol.
 
 Arrastrar solo ordena entre hermanas (D-055); el padre se cambia en el formulario («Dentro
 de»). Un nodo no puede quedar dentro de sí mismo ni de sus descendientes, y solo se quita si nada
@@ -39,9 +43,10 @@ UBICACIONES = catalogos.Textos(
     'ubicaciones',
     'la',
     'Nueva ubicación',
-    'config:ubicaciones',
+    'inventario:ubicaciones',  # R2, D-083: guardar y quitar vuelven a la pestaña
     # Pedido del usuario (paso 9): las migas llevan a la pestaña Ubicaciones del inventario.
     migas=(('Inventario', 'inventario:lista'), ('Ubicaciones', 'inventario:ubicaciones')),
+    seccion='Inventario',  # R2, D-083
 )
 
 # Cuántos componentes tiene cada nodo, sin contar los de sus descendientes.
@@ -104,8 +109,11 @@ CATALOGOS = {
     'categorias': (Categoria, FormularioCategoria, CATEGORIAS),
     'ubicaciones': (Ubicacion, FormularioUbicacion, UBICACIONES),
 }
-# Los nombres de sus rutas (core/urls_config.py), por catálogo.
-SINGULAR = {'categorias': 'categoria', 'ubicaciones': 'ubicacion'}
+# El prefijo de los nombres de las rutas de un nodo (`…`, `…_nueva`, `…_quitar`), por catálogo:
+# core/urls_config.py e inventario/urls.py.
+RUTA = {'categorias': 'config:categoria', 'ubicaciones': 'inventario:ubicacion'}
+# R2, D-083: en Config, el árbol de ubicaciones solo se ordena.
+SOLO_ORDENAR = {'ubicaciones'}
 
 
 @require_GET
@@ -114,10 +122,11 @@ def lista(request, catalogo):
     contexto = {
         'nodos': arbol(modelo),
         'textos': textos,
-        'ruta_nueva': f'config:{SINGULAR[catalogo]}_nueva',
-        'ruta_editar': f'config:{SINGULAR[catalogo]}',
-        'ruta_quitar': f'config:{SINGULAR[catalogo]}_quitar',
+        'ruta_nueva': f'{RUTA[catalogo]}_nueva',
+        'ruta_editar': RUTA[catalogo],
+        'ruta_quitar': f'{RUTA[catalogo]}_quitar',
         'ruta_ordenar': f'config:{catalogo}_ordenar',
+        'solo_ordenar': catalogo in SOLO_ORDENAR,
         'migas': [('Config', reverse('config'))],
     }
     return render(request, 'inventario/arbol.html', contexto)
@@ -128,7 +137,7 @@ def crear_al_vuelo(campo, catalogo):
     (templates/parciales/campo.html). `data-catalogo`: qué listas recargar al crearla."""
     _, _, textos = CATALOGOS[catalogo]
     campo.widget.attrs['data-catalogo'] = catalogo
-    campo.crear_al_vuelo = (textos.nueva, reverse(f'config:{SINGULAR[catalogo]}_nueva'))
+    campo.crear_al_vuelo = (textos.nueva, reverse(f'{RUTA[catalogo]}_nueva'))
 
 
 @require_http_methods(['GET', 'POST'])
@@ -150,9 +159,12 @@ def editar(request, catalogo, pk=None):
         if pk and modelo is Ubicacion:  # D-060: sus fotos y documentos, bajo el formulario
             extra = {
                 **archivos.contexto_adjuntos(
-                    nodo.adjuntos.all(), reverse('config:ubicacion_adjunto', args=[pk])
+                    nodo.adjuntos.all(), reverse('inventario:ubicacion_adjunto', args=[pk])
                 ),
                 'estrella': {'principal': nodo.foto_id},  # D-067
+                # R2, D-083: quitarla, bajo el formulario (ya no está en el árbol de Config).
+                'ubicacion': nodo,
+                'extra_plantilla': 'inventario/parciales/ubicacion_otras_acciones.html',
             }
         respuesta = catalogos.editar(request, nodo, formulario, textos, extra)
     # La misma dirección entrega la página o la ventana: que el caché no las mezcle.
@@ -249,7 +261,7 @@ def ordenar(request, catalogo):
     if es_parcial(request):
         return HttpResponse(texto)
     (messages.success if exito else messages.error)(request, texto)
-    return redirect(textos.ruta_lista)
+    return redirect(f'config:{catalogo}')  # El árbol, donde se ordena
 
 
 @require_http_methods(['GET', 'POST'])

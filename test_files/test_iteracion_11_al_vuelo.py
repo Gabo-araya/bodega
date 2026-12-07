@@ -18,7 +18,7 @@ def test_enlaces_en_el_formulario_del_componente(cliente_admin):
     assert 'data-crear-en="id_existencias-0-ubicacion"' in html
     # Sin JavaScript: la página de Config, en otra pestaña.
     assert 'href="/config/categorias/nueva/" target="_blank" rel="noopener"' in html
-    assert 'hx-get="/config/ubicaciones/nueva/"' in html
+    assert 'hx-get="/inventario/ubicaciones/nueva/"' in html
     assert '<dialog id="dialogo-crear"' in html
     assert 'data-catalogo="categorias"' in html and 'data-catalogo="ubicaciones"' in html
     # El diálogo va fuera del formulario del componente.
@@ -58,7 +58,7 @@ def test_crear_y_recargar(cliente_admin):
 
 def test_con_errores_vuelve_la_ventana(cliente_admin):
     Ubicacion.objects.create(nombre='Caja')
-    r = cliente_admin.post('/config/ubicaciones/nueva/', {'nueva-nombre': 'Caja'}, **HTMX)
+    r = cliente_admin.post('/inventario/ubicaciones/nueva/', {'nueva-nombre': 'Caja'}, **HTMX)
     html = r.content.decode()
     assert r.status_code == 200 and 'Hay errores en el formulario' in html
     assert 'Ya existe una con ese nombre en el mismo lugar.' in html
@@ -68,7 +68,7 @@ def test_con_errores_vuelve_la_ventana(cliente_admin):
 def test_editar_no_es_al_vuelo(cliente_admin):
     caja = Ubicacion.objects.create(nombre='Caja')
     r = cliente_admin.post(
-        f'/config/ubicaciones/{caja.pk}/', {'nombre': 'Caja 2', 'orden': 0}, **HTMX
+        f'/inventario/ubicaciones/{caja.pk}/', {'nombre': 'Caja 2', 'orden': 0}, **HTMX
     )
     assert r.status_code == 302
 

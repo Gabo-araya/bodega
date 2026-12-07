@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Estado** | En curso |
-| **Decisiones** | D-080 a … |
+| **Estado** | Cerrada (2026-12-07) |
+| **Decisiones** | D-080 a D-083 |
 
 ## Objetivo
 
@@ -12,6 +12,7 @@ Cerrar las propuestas de la revisión de coherencia de la iteración 13 que el u
 ## Decisiones del usuario
 
 - **Elegidas:** R2, R3, R4 y R6.
+- **R2:** «Config solo para ordenar» (entre «todo en Inventario», esta y «solo mover las rutas»).
 - **R9 (HTTPS en la casa):** todavía no. Es parte de un cambio mayor en la red del usuario y se verá entonces.
 - **Respaldos (R8):** fuera del proyecto (D-036).
 
@@ -22,7 +23,7 @@ Cerrar las propuestas de la revisión de coherencia de la iteración 13 que el u
 | 1 | R4: fechas con un solo formato, larga en fichas y corta en listas | Hecho |
 | 2 | R6: una fila de números en el inicio, cada uno con su enlace | Hecho |
 | 3 | R3: «Ajustar» en la columna «Acciones» del inventario | Hecho |
-| 4 | R2: ubicaciones en un solo lugar; revisión en navegador, documentación y cierre | Pendiente |
+| 4 | R2: ubicaciones en un solo lugar; revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -54,3 +55,24 @@ Cerrar las propuestas de la revisión de coherencia de la iteración 13 que el u
 - **Revisión en navegador:** `revisar_ajustar_desde_lista` (ajusta desde la lista filtrada y revisa que vuelva con el mensaje; en el celular, que la columna siga oculta) y la página nueva `inventario-tras-ajustar`.
 - **Tests:** `test_iteracion_16_ajustar.py` (directo con una existencia, a la ficha con varias, sin botón sin existencias, vuelve a la lista, ignora un `volver` a otro sitio y sin `volver` sigue igual).
 - 959 tests pasan; revisión en navegador sin problemas (377 páginas); `ruff` limpio; sin migraciones; `check --deploy` sin avisos; desplegado.
+
+### Paso 4 — Ubicaciones en un solo lugar y cierre (D-083)
+
+- **Rutas:** crear, editar, quitar y subir fotos de una ubicación pasan a `inventario/urls.py` (`/inventario/ubicaciones/nueva/`, `<pk>/`, `<pk>/quitar/`, `<pk>/adjuntos/nuevo/`, con los nombres `inventario:ubicacion…`). En `core/urls_config.py` quedan el árbol y ordenarlo (`_ordenar`); las direcciones viejas redirigen con 301 y su consulta (`_antes`). `Ubicacion.get_absolute_url` lleva a su página en el inventario; el menú marca Inventario.
+- **`inventario/config.py`:** `RUTA` (dónde están las rutas de cada árbol) reemplaza a `SINGULAR`; `SOLO_ORDENAR`. Guardar y quitar vuelven a la pestaña (`UBICACIONES.ruta_lista`); ordenar sin JavaScript vuelve al árbol. `Textos.seccion` pone «Inventario» en el título de la pestaña del navegador de sus páginas.
+- **Config › Ordenar ubicaciones:** sin «Nueva ubicación» ni las acciones de cada una; dice que lo demás está en Inventario › Ubicaciones, con el enlace. Sin JavaScript, cada una tiene «Editar» (para cambiar su número de orden), que vuelve al árbol. Config, el mapa del sitio y la ayuda (03) lo nombran así.
+- **Su página** (`inventario/parciales/ubicacion_otras_acciones.html`): «Otras acciones» con «Agregar una dentro de esta» y «Quitar». Las filas de la pestaña tienen `id="nodo-…"`, adonde vuelve guardar.
+- **Tests:** `test_iteracion_16_ubicaciones.py` (redirecciones, árbol solo para ordenar, categorías enteras en Config, su página, quitar, ordenar sin JavaScript, crear al vuelo, menú y títulos); se actualizaron las direcciones en los tests de las iteraciones 11 a 13.
+- 974 tests pasan; revisión en navegador sin problemas (377 páginas, claro, oscuro y celular); `ruff` limpio; sin migraciones; `check --deploy` sin avisos; desplegado.
+
+## Resultado de la iteración
+
+**Bodega es más coherente:** las fechas se leen igual en todas partes (larga en fichas, corta en listas, siempre en `<time>`); **el inicio muestra el taller en números** (componentes y unidades, por comprar, pedidos por recibir, proyectos en curso y bajo su mínimo), cada uno con el enlace a su lista; **las cantidades se ajustan desde la lista del inventario**, que vuelve a la lista con sus filtros; y **las ubicaciones se manejan en un solo lugar**, Inventario › Ubicaciones, mientras Config solo ordena su árbol.
+
+Quedaron como piezas comunes los filtros `fecha` y `fecha_hora` (`core/fechas.py`), `core.inicio._cifras` (varias cuentas en una consulta) y `parciales/boton_accion.html` (los botones de las columnas «Acciones»).
+
+Conviene saber: en el celular la columna «Acciones» sigue oculta (R7): se ajusta y edita desde la ficha. Las direcciones viejas de las ubicaciones en Config siguen funcionando por redirección. HTTPS (R9) queda para el cambio de la red; los respaldos quedan fuera del proyecto (D-036).
+
+## Propuesta para la iteración siguiente
+
+La revisión de coherencia de la iteración 13 quedó resuelta (R9 espera el cambio de la red). El usuario decide lo próximo; si sirve, una nueva revisión de coherencia y usabilidad con el uso real de estas semanas.

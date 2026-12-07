@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-082) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-083) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -410,6 +410,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-080 | Fechas con un solo formato: larga en fichas, corta en listas |
 | D-081 | El taller en números en el inicio |
 | D-082 | «Ajustar» desde la lista del inventario |
+| D-083 | Ubicaciones en un solo lugar: el inventario; Config solo ordena |
 
 ---
 
@@ -433,7 +434,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **13** ✔ | Conectar un agente de IA: API con tokens, historial de sus acciones y servidor MCP; lectura y crear y editar sin eliminar (D-069); además, ubicaciones que llevan a lo que hay (D-070) y coherencia de las listas (D-071) | — |
 | **14** ✔ | Etiquetas navegables: su página, renombrar, fusionar y quitar (D-074), selector buscable y edición desde la ficha (D-075); además, guardar y paginador a la derecha (D-072), ficha por pregunta, acciones con ícono y búsqueda en todo (D-073) | CAT-4 |
 | **15** ✔ | Editar la ayuda: notas propias en cada tema y temas propios (D-078), con un editor de Markdown común a todo Bodega (D-076); además, cookies con nombre propio (D-077) y sesión de 30 días (D-079) | — |
-| **16** | Coherencia de la revisión de la iteración 13: fechas con un solo formato (D-080), números en el inicio (D-081), ajustar desde la lista (D-082) y ubicaciones en un solo lugar | — |
+| **16** ✔ | Coherencia de la revisión de la iteración 13: fechas con un solo formato (D-080), números en el inicio (D-081), ajustar desde la lista (D-082) y ubicaciones en un solo lugar (D-083) | — |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
@@ -441,7 +442,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-07, tras la iteración 15. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
+Al 2026-12-07, tras la iteración 16. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {# D-054: quitar una categoría, una ubicación o una tienda, solo si nada la usa. #}
-{% block titulo %}Quitar {{ objeto.nombre }} · Config{% endblock %}
+{% block titulo %}Quitar {{ objeto.nombre }} · {{ seccion }}{% endblock %}
 {% block contenido %}
 {% include 'parciales/migas.html' with actual='Quitar' %}
 

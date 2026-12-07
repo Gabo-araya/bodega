@@ -35,21 +35,26 @@ def test_arbol_anidado_con_lo_que_tiene(cliente_admin, caja):
     assert estante < html.index(f'id="nodo-{caja.pk}"')
     # Paso 4: la sangría de la plantilla cambió; se compara sin espacios.
     assert 'Caja</span><spanclass="smalltext-body-secondary">1componente' in ''.join(html.split())
-    assert f'href="/config/ubicaciones/nueva/?padre={caja.pk}"' in html
+    # R2, D-083: en Config solo se ordena; agregar dentro está en la página de la ubicación.
+    assert (
+        '?padre=' not in html and 'href="/inventario/ubicaciones/">Inventario › Ubicaciones' in html
+    )
+    pagina = cliente_admin.get(f'/inventario/ubicaciones/{caja.pk}/').content.decode()
+    assert f'href="/inventario/ubicaciones/nueva/?padre={caja.pk}"' in pagina
 
 
 def test_crear_dentro_de_otra(cliente_admin, caja):
-    url = f'/config/ubicaciones/nueva/?padre={caja.pk}'
+    url = f'/inventario/ubicaciones/nueva/?padre={caja.pk}'
     assert f'<option value="{caja.pk}" selected>' in cliente_admin.get(url).content.decode()
     r = cliente_admin.post(url, {'nombre': 'Cajón 1', 'padre': caja.pk, 'orden': 0})
     nueva = Ubicacion.objects.get(nombre='Cajón 1')
-    assert r.status_code == 302 and r.url == f'/config/ubicaciones/#nodo-{nueva.pk}'
+    assert r.status_code == 302 and r.url == f'/inventario/ubicaciones/#nodo-{nueva.pk}'
     assert nueva.ruta == 'Estante › Caja › Cajón 1'
 
 
 def test_nombre_repetido_entre_hermanas(cliente_admin, caja):
     r = cliente_admin.post(
-        '/config/ubicaciones/nueva/', {'nombre': 'Caja', 'padre': caja.padre_id, 'orden': 0}
+        '/inventario/ubicaciones/nueva/', {'nombre': 'Caja', 'padre': caja.padre_id, 'orden': 0}
     )
     assert r.status_code == 200 and 'Ya existe una con ese nombre en el mismo lugar.' in (
         r.content.decode()
@@ -58,18 +63,19 @@ def test_nombre_repetido_entre_hermanas(cliente_admin, caja):
 
 def test_mover_y_no_dentro_de_si_misma(cliente_admin, caja):
     estante = caja.padre
-    html = cliente_admin.get(f'/config/ubicaciones/{estante.pk}/').content.decode()
+    html = cliente_admin.get(f'/inventario/ubicaciones/{estante.pk}/').content.decode()
     # Ni ella ni lo que tiene dentro se ofrecen como lugar.
     assert f'<option value="{caja.pk}"' not in html and f'<option value="{estante.pk}"' not in html
     r = cliente_admin.post(
-        f'/config/ubicaciones/{estante.pk}/', {'nombre': 'Estante', 'padre': caja.pk, 'orden': 0}
+        f'/inventario/ubicaciones/{estante.pk}/',
+        {'nombre': 'Estante', 'padre': caja.pk, 'orden': 0},
     )
     assert r.status_code == 200
     estante.refresh_from_db()
     assert estante.padre is None
     # Mover la caja al primer nivel.
     cliente_admin.post(
-        f'/config/ubicaciones/{caja.pk}/', {'nombre': 'Caja', 'padre': '', 'orden': 0}
+        f'/inventario/ubicaciones/{caja.pk}/', {'nombre': 'Caja', 'padre': '', 'orden': 0}
     )
     caja.refresh_from_db()
     assert caja.padre is None
@@ -78,9 +84,9 @@ def test_mover_y_no_dentro_de_si_misma(cliente_admin, caja):
 def test_quitar_solo_lo_vacio(cliente_admin, caja):
     estante = caja.padre
     # Con una ubicación dentro, no.
-    html = cliente_admin.get(f'/config/ubicaciones/{estante.pk}/quitar/').content.decode()
+    html = cliente_admin.get(f'/inventario/ubicaciones/{estante.pk}/quitar/').content.decode()
     assert 'no se puede quitar' in html and '1 ubicación' in html
-    assert cliente_admin.post(f'/config/ubicaciones/{estante.pk}/quitar/').status_code == 200
+    assert cliente_admin.post(f'/inventario/ubicaciones/{estante.pk}/quitar/').status_code == 200
     assert Ubicacion.objects.filter(pk=estante.pk).exists()
     # Con existencias y ajustes, tampoco: dice cuántos.
     c = Componente.objects.create(nombre='ESP32', categoria=Categoria.objects.first())
@@ -88,12 +94,12 @@ def test_quitar_solo_lo_vacio(cliente_admin, caja):
     AjusteInventario.objects.create(
         componente=c, ubicacion=caja, estado='nuevo', diferencia=-1, motivo='perdido'
     )
-    html = cliente_admin.get(f'/config/ubicaciones/{caja.pk}/quitar/').content.decode()
+    html = cliente_admin.get(f'/inventario/ubicaciones/{caja.pk}/quitar/').content.decode()
     assert '1 ajuste de inventario' in html
     assert '1 existencia' in html
     # Vacía, sí.
     vacia = Ubicacion.objects.create(nombre='Vacía')
-    assert cliente_admin.post(f'/config/ubicaciones/{vacia.pk}/quitar/').status_code == 302
+    assert cliente_admin.post(f'/inventario/ubicaciones/{vacia.pk}/quitar/').status_code == 302
     assert not Ubicacion.objects.filter(pk=vacia.pk).exists()
 
 
@@ -117,12 +123,12 @@ def test_tiendas(cliente_admin):
 
 def test_quitar_pide_post(cliente_admin):
     vacia = Ubicacion.objects.create(nombre='Vacía')
-    cliente_admin.get(f'/config/ubicaciones/{vacia.pk}/quitar/')
+    cliente_admin.get(f'/inventario/ubicaciones/{vacia.pk}/quitar/')
     assert Ubicacion.objects.filter(pk=vacia.pk).exists()
 
 
 @pytest.mark.parametrize(
-    'url', ['/config/categorias/', '/config/ubicaciones/nueva/', '/config/tiendas/']
+    'url', ['/config/categorias/', '/inventario/ubicaciones/nueva/', '/config/tiendas/']
 )
 def test_exigen_sesion(client, url):
     assert client.get(url).status_code == 302

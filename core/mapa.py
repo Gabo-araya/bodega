@@ -71,7 +71,7 @@ SECCIONES = (
         (
             Pagina('Config', 'config', 'El tema, la descarga de la base y el admin.'),
             Pagina('Categorías', 'config:categorias', 'El árbol de categorías.'),
-            Pagina('Ubicaciones', 'config:ubicaciones', 'El árbol de ubicaciones y sus fotos.'),
+            Pagina('Ordenar ubicaciones', 'config:ubicaciones', 'El árbol, para ordenarlo.'),
             Pagina('Tiendas', 'config:tiendas', 'Donde se compra.'),
             Pagina('Etiquetas', 'etiquetas:lista', 'Las de componentes y proyectos, juntas.'),
             Pagina(

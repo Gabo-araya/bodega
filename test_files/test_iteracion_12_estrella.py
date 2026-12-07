@@ -92,10 +92,10 @@ def test_en_una_ubicacion(cliente_admin):
     caja = Ubicacion.objects.create(nombre='Caja')
     foto('A', ubicacion=caja)
     b = foto('B', ubicacion=caja)
-    html = cliente_admin.get(f'/config/ubicaciones/{caja.pk}/').content.decode()
+    html = cliente_admin.get(f'/inventario/ubicaciones/{caja.pk}/').content.decode()
     assert f'action="/archivos/{b.pk}/principal/"' in html
     r = cliente_admin.post(url(b))
-    assert r.url == f'/config/ubicaciones/{caja.pk}/#adjuntos'
+    assert r.url == f'/inventario/ubicaciones/{caja.pk}/#adjuntos'
     caja.refresh_from_db()
     assert caja.foto == b
     # En la pestaña del inventario y junto a la existencia, la marcada.

@@ -132,8 +132,8 @@ class Ubicacion(Jerarquia):
         constraints = [_nombre_unico_entre_hermanas('ubicacion')]
 
     def get_absolute_url(self):
-        """Su página en Config, con sus fotos (D-054, D-060)."""
-        return reverse('config:ubicacion', args=[self.pk])
+        """Su página para editarla, con sus fotos (D-054, D-060), en el inventario (R2, D-083)."""
+        return reverse('inventario:ubicacion', args=[self.pk])
 
     def clean(self):
         super().clean()

@@ -109,32 +109,32 @@ VOLVER = '?volver=/inventario/ubicaciones/%3Fq%3Dcaja'
 
 def test_la_pestana_pasa_a_donde_volver(cliente_admin, placa):
     html = cliente_admin.get(TAB).content.decode()
-    assert f'href="/config/ubicaciones/{placa["caja"].pk}/{VOLVER}"' in html
-    assert f'href="/config/ubicaciones/nueva/{VOLVER}"' in html
+    assert f'href="/inventario/ubicaciones/{placa["caja"].pk}/{VOLVER}"' in html
+    assert f'href="/inventario/ubicaciones/nueva/{VOLVER}"' in html
 
 
 def test_guardar_y_cancelar_vuelven(cliente_admin, placa):
-    url = f'/config/ubicaciones/{placa["caja"].pk}/{VOLVER}'
+    url = f'/inventario/ubicaciones/{placa["caja"].pk}/{VOLVER}'
     html = cliente_admin.get(url).content.decode()
     assert '<a class="btn btn-link" href="/inventario/ubicaciones/?q=caja">Cancelar</a>' in html
     r = cliente_admin.post(url, {'nombre': 'Caja verde', 'padre': '', 'descripcion': ''})
     assert r.status_code == 302 and r.url == '/inventario/ubicaciones/?q=caja'
 
 
-def test_sin_volver_sigue_en_config(cliente_admin, placa):
-    url = f'/config/ubicaciones/{placa["caja"].pk}/'
+def test_sin_volver_va_a_la_pestana(cliente_admin, placa):
+    url = f'/inventario/ubicaciones/{placa["caja"].pk}/'
     r = cliente_admin.post(url, {'nombre': 'Caja verde', 'padre': '', 'descripcion': ''})
-    assert r.url.startswith('/config/ubicaciones/#nodo-')
+    assert r.url.startswith('/inventario/ubicaciones/#nodo-')
 
 
 @pytest.mark.parametrize(
     'destino', ['https://malo.example/', '//malo.example/', '/\\malo.example', 'javascript:x']
 )
 def test_volver_no_sale_del_sitio(cliente_admin, placa, destino):
-    url = f'/config/ubicaciones/{placa["caja"].pk}/'
+    url = f'/inventario/ubicaciones/{placa["caja"].pk}/'
     r = cliente_admin.post(
         url, {'nombre': 'Caja', 'padre': '', 'descripcion': ''}, QUERY_STRING=f'volver={destino}'
     )
-    assert r.url.startswith('/config/ubicaciones/#nodo-')
+    assert r.url.startswith('/inventario/ubicaciones/#nodo-')
     html = cliente_admin.get(url, {'volver': destino}).content.decode()
     assert 'malo.example' not in html

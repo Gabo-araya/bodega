@@ -25,9 +25,12 @@ class Textos:
     plural: str
     articulo: str  # «la» o «el»: «Se guardó la categoría…»
     nueva: str  # «Nueva categoría»
-    ruta_lista: str  # Nombre de la ruta de su lista en Config
+    ruta_lista: (
+        str  # Nombre de la ruta de su lista (en Config o, las ubicaciones, en el inventario)
+    )
     # Las migas de sus páginas, si no son Config › el catálogo: [(texto, nombre de ruta)].
     migas: tuple = ()
+    seccion: str = 'Config'  # Para el título de la pestaña del navegador
 
 
 def migas(textos):
@@ -80,6 +83,7 @@ def editar(request, objeto, formulario, textos, extra=None):
         'titulo': titulo,
         'migas': migas(textos),
         'volver': volver or reverse(textos.ruta_lista),
+        'seccion': textos.seccion,
         **(extra or {}),
     }
     return render(request, 'core/catalogo_editar.html', contexto)
@@ -104,5 +108,6 @@ def quitar(request, objeto, textos):
         'impide': impide,
         'migas': migas(textos),
         'volver': reverse(textos.ruta_lista),
+        'seccion': textos.seccion,
     }
     return render(request, 'core/catalogo_quitar.html', contexto)

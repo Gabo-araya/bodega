@@ -213,8 +213,8 @@ def editar_componente(request, pk=None):
     avisos = {}
     if not Ubicacion.objects.exists():
         avisos['existencias'] = format_html(
-            'Todavía no hay ubicaciones. <a href="{}">Cree la primera en Config</a> y vuelva aquí.',
-            reverse('config:ubicacion_nueva'),
+            'Todavía no hay ubicaciones. <a href="{}">Cree la primera</a> y vuelva aquí.',
+            reverse('inventario:ubicacion_nueva'),
         )
     ubicacion = _ubicacion_inicial(request) if pk is None and original is None else None
     if ubicacion and datos is None:
