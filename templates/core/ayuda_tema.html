@@ -6,8 +6,29 @@
 <nav aria-label="Migas de pan"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'ayuda' %}">Ayuda</a></li><li class="breadcrumb-item active" aria-current="page">{{ tema.titulo }}</li></ol></nav>
 <div class="row g-4">
   <article class="col-12 col-lg-8" aria-labelledby="titulo-tema">
-    <h1 id="titulo-tema" class="h3 mb-3">{{ tema.titulo }}</h1>
-    <div class="contenido-markdown">{{ tema.texto|markdown_seguro:2 }}</div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h1 id="titulo-tema" class="h3 mb-0">{{ tema.titulo }}</h1>
+      {% if tema.propio %}
+      <div class="d-flex flex-wrap gap-2">
+        {% url 'ayuda_editar' tema.slug as url %}{% include 'parciales/boton_editar.html' with url=url nombre=tema.titulo %}
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'ayuda_quitar' tema.slug %}" aria-label="Quitar {{ tema.titulo }}"><i class="bi bi-trash" aria-hidden="true"></i><span class="d-none d-md-inline"> Quitar</span></a>
+      </div>
+      {% endif %}
+    </div>
+    {% if tema.propio %}<p class="small text-body-secondary">Tema propio: lo escribió usted.</p>{% endif %}
+    <div class="contenido-markdown">{% if tema.texto %}{{ tema.texto|markdown_seguro:2 }}{% else %}<p class="text-body-secondary">Sin texto todavía.</p>{% endif %}</div>
+
+    {% comment %}D-078: las notas del usuario en un tema de archivo; van aparte, así las
+    actualizaciones del tema no las tocan.{% endcomment %}
+    {% if not tema.propio %}
+    <section id="mis-notas" tabindex="-1" aria-labelledby="titulo-mis-notas" class="mt-4 pt-3 border-top">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 id="titulo-mis-notas" class="h4 mb-0"><i class="bi bi-pencil-square" aria-hidden="true"></i> Mis notas</h2>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'ayuda_notas' tema.slug %}"><i class="bi bi-pencil" aria-hidden="true"></i> {% if notas %}Editar mis notas{% else %}Agregar mis notas{% endif %}</a>
+      </div>
+      {% if notas %}<div class="contenido-markdown">{{ notas|markdown_seguro:3 }}</div>{% else %}<p class="text-body-secondary">Lo que quiera recordar de este tema, con sus palabras.</p>{% endif %}
+    </section>
+    {% endif %}
     <nav aria-label="Temas vecinos" class="d-flex flex-wrap justify-content-between gap-2 mt-4 border-top pt-3">
       {% if anterior %}<a class="enlace-tactil" href="{{ anterior.get_absolute_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ anterior.titulo }}</a>{% else %}<span></span>{% endif %}
       {% if siguiente %}<a class="enlace-tactil" href="{{ siguiente.get_absolute_url }}">{{ siguiente.titulo }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% endif %}
@@ -17,6 +38,7 @@
     <h2 id="titulo-temas" class="h6">Temas</h2>
     <ul class="list-unstyled small">
       {% for t in temas %}
+      {% if t.propio and not forloop.first %}{% ifchanged t.propio %}<li class="mt-2 mb-1 text-body-secondary">Mis temas</li>{% endifchanged %}{% endif %}
       <li class="mb-1">{% if t == tema %}<span class="fw-semibold" aria-current="page">{{ t.titulo }}</span>{% else %}<a class="enlace-tactil" href="{{ t.get_absolute_url }}">{{ t.titulo }}</a>{% endif %}</li>
       {% endfor %}
     </ul>

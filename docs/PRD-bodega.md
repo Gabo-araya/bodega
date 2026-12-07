@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-077) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-078) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -405,6 +405,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-075 | Selector de etiquetas buscable con «crear al vuelo»; editar las etiquetas desde la ficha |
 | D-076 | Editor de Markdown común con barra y vista previa; la ayuda sigue en archivos, con notas del usuario |
 | D-077 | Cookies con nombre propio: otro Django en el mismo equipo cerraba la sesión |
+| D-078 | «Mis notas» en cada tema de la ayuda y temas propios |
 
 ---
 

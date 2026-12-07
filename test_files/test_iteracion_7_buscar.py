@@ -104,7 +104,8 @@ def test_texto_hostil_se_escapa(cliente_admin):
 def test_consultas_acotadas(cliente_admin, datos, django_assert_max_num_queries):
     # Sesión, usuario, los avisos del menú y una por grupo (objetivos y tareas, dos): desde la
     # iteración 14 hay 12. Más el árbol de categorías, que se lee solo porque coincide «Relés».
-    with django_assert_max_num_queries(16):
+    # Desde la 15, dos más para la ayuda: los temas propios y las notas (D-078).
+    with django_assert_max_num_queries(18):
         cliente_admin.get('/buscar/', {'q': 'rele'})
 
 

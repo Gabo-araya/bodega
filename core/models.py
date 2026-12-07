@@ -55,3 +55,39 @@ class Etiqueta(ModeloBase):
     def get_absolute_url(self):
         """Iteración 14, D-074: su página, con sus componentes y proyectos."""
         return reverse('etiquetas:etiqueta', args=[self.pk])
+
+
+class NotaAyuda(ModeloBase):
+    """Iteración 15, D-078: «Mis notas» del usuario en un tema de la ayuda. Los temas son archivos
+    (core/textos_ayuda/) que se actualizan con el código; las notas son del usuario y viven aparte,
+    así nunca chocan. Una por tema, por su slug."""
+
+    tema = models.SlugField('tema', max_length=80, unique=True)
+    texto = models.TextField('mis notas', blank=True)
+
+    class Meta:
+        verbose_name = 'nota de la ayuda'
+        verbose_name_plural = 'notas de la ayuda'
+
+    def __str__(self):
+        return self.tema
+
+
+class TemaPropio(ModeloBase):
+    """Iteración 15, D-078: un tema de la ayuda escrito por el usuario. Su slug se fija al crearlo
+    (la dirección no cambia al renombrarlo) y no repite el de un tema de archivo."""
+
+    titulo = models.CharField('título', max_length=120)
+    slug = models.SlugField('dirección', max_length=80, unique=True)
+    texto = models.TextField('texto', blank=True, help_text='En Markdown.')
+
+    class Meta:
+        verbose_name = 'tema propio de la ayuda'
+        verbose_name_plural = 'temas propios de la ayuda'
+        ordering = ['titulo']
+
+    def __str__(self):
+        return self.titulo
+
+    def get_absolute_url(self):
+        return reverse('ayuda_tema', args=[self.slug])

@@ -89,6 +89,9 @@ PAGINAS_CON_SESION = (
     ('config-ubicaciones', '/config/ubicaciones/'),
     ('config-tiendas', '/config/tiendas/'),
     # Iteración 14 (D-074): las etiquetas. La 1 es «bajo consumo» (la primera que se crea).
+    # Iteración 15 (D-078): editar la ayuda.
+    ('ayuda-nuevo-tema', '/ayuda/nuevo/'),
+    ('ayuda-mis-notas', '/ayuda/inventario/notas/'),
     ('etiquetas', '/etiquetas/'),
     ('etiqueta', '/etiquetas/1/'),
     ('etiqueta-editar', '/etiquetas/1/editar/'),
@@ -996,6 +999,7 @@ def revisar_modo(navegador, revisor, modo, clave):
     revisar_crear_al_vuelo(page, revisor, m, errores)
     revisar_etiquetas(page, revisor, m, errores)
     revisar_editor_markdown(page, revisor, m, errores)
+    revisar_editar_ayuda(page, revisor, m, errores)
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')
@@ -1156,6 +1160,29 @@ def revisar_editor_markdown(page, revisor, modo, errores):
         revisor.anotar(modo, 'editor-markdown', 'funcional', 'las flechas no recorren la barra')
     if vista.count() != 1:
         revisor.anotar(modo, 'editor-markdown', 'funcional', 'la vista no tiene su nombre')
+
+
+def revisar_editar_ayuda(page, revisor, modo, errores):
+    """D-078: mis notas en un tema de archivo y un tema propio, con el editor común."""
+    page.goto(f'{URL}/ayuda/compras/')
+    page.click('a:has-text("mis notas")')
+    page.fill('#id_texto', f'Compro en **AliExpress** ({modo}).')
+    page.locator('button:has-text("Guardar")').first.click()
+    page.wait_for_load_state()
+    if not page.locator('#mis-notas strong:has-text("AliExpress")').count():
+        revisor.anotar(modo, 'ayuda-notas', 'funcional', 'no se ven las notas guardadas')
+    revisor.revisar(page, modo, 'ayuda-con-notas', errores)
+    page.goto(f'{URL}/ayuda/nuevo/')
+    page.fill('#id_titulo', f'Trucos del taller {modo}')
+    page.fill('#id_texto', 'Usar **flux** siempre.')
+    page.locator('button:has-text("Guardar")').first.click()
+    page.wait_for_load_state()
+    if f'/ayuda/trucos-del-taller-{modo}/' not in page.url or 'Tema propio' not in page.content():
+        revisor.anotar(modo, 'ayuda-propio', 'funcional', f'al crear un tema: {page.url}')
+    revisor.revisar(page, modo, 'ayuda-tema-propio', errores)
+    page.goto(f'{URL}/ayuda/')
+    if not page.locator(f'#titulo-mis-temas ~ ul a:has-text("Trucos del taller {modo}")').count():
+        revisor.anotar(modo, 'ayuda-propio', 'funcional', 'no aparece en Mis temas')
 
 
 def arrastrar(page, asa, destino, abajo):

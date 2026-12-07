@@ -187,6 +187,8 @@ AUDITLOG_INCLUDE_TRACKING_MODELS = (
     'compras.lineapedido',
     'compras.porcomprar',
     'core.etiqueta',
+    'core.notaayuda',
+    'core.temapropio',
     'inventario.ajusteinventario',
     'proyectos.proyecto',
     'proyectos.cambioestado',

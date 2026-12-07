@@ -464,14 +464,22 @@ def bitacora(request, pk):
 @herramienta(
     'ayuda',
     '/api/v1/ayuda/',
-    'Los temas de la ayuda de Bodega: cómo funciona cada parte.',
+    'Los temas de la ayuda de Bodega: cómo funciona cada parte, y los que escribió el usuario '
+    '(propio: true).',
 )
 def ayuda_temas(request):
-    temas = [{'tema': t.slug, 'titulo': t.titulo, 'resumen': t.resumen} for t in ayuda.temas()]
+    temas = [
+        {'tema': t.slug, 'titulo': t.titulo, 'resumen': t.resumen, 'propio': t.propio}
+        for t in ayuda.todos()
+    ]
     return {'temas': temas}, f'{len(temas)} temas'
 
 
-@herramienta('ayuda_tema', '/api/v1/ayuda/inventario/', 'Un tema de la ayuda, en Markdown.')
+@herramienta(
+    'ayuda_tema',
+    '/api/v1/ayuda/inventario/',
+    'Un tema de la ayuda, en Markdown, con las notas que el usuario le agregó (notas).',
+)
 def ayuda_tema(request, slug):
     tema = ayuda.tema(slug)
     if tema is None:
@@ -480,6 +488,8 @@ def ayuda_tema(request, slug):
         'tema': tema.slug,
         'titulo': tema.titulo,
         'texto': tema.texto,
+        'propio': tema.propio,
+        'notas': '' if tema.propio else ayuda.notas(tema.slug),  # D-078
         'url': request.build_absolute_uri(tema.get_absolute_url()),
     }
     return datos, tema.titulo

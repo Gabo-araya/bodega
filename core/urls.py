@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
-from core import editor_markdown, views
+from core import ayuda_edicion, editor_markdown, views
 from core.formularios import FormularioEntrar
 from core.menu import SECCIONES
 
@@ -28,7 +28,12 @@ urlpatterns = [
     # Iteración 15, D-076: la vista previa del editor de Markdown.
     path('markdown/vista-previa/', editor_markdown.vista_previa, name='vista_previa_markdown'),
     path('ayuda/', views.ayuda, name='ayuda'),  # P11, D-068
+    # D-078: temas propios y «Mis notas» (antes que <slug>/, por /ayuda/nuevo/).
+    path('ayuda/nuevo/', ayuda_edicion.editar_tema, name='ayuda_nuevo'),
     path('ayuda/<slug:slug>/', views.ayuda_tema, name='ayuda_tema'),
+    path('ayuda/<slug:slug>/editar/', ayuda_edicion.editar_tema, name='ayuda_editar'),
+    path('ayuda/<slug:slug>/quitar/', ayuda_edicion.quitar_tema, name='ayuda_quitar'),
+    path('ayuda/<slug:slug>/notas/', ayuda_edicion.editar_notas, name='ayuda_notas'),
     path('mapa/', views.mapa, name='mapa'),
     path('config/', views.config, name='config'),
     path('config/', include('core.urls_config')),

@@ -2,7 +2,10 @@
 {# P11, D-068: los temas de la ayuda (core/ayuda.py; el texto, en core/textos_ayuda/). #}
 {% block titulo %}Ayuda{% endblock %}
 {% block contenido %}
-<h1 class="h3 mb-3"><i class="bi bi-question-circle" aria-hidden="true"></i> Ayuda</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-question-circle" aria-hidden="true"></i> Ayuda</h1>
+  <a class="btn btn-primary btn-sm" href="{% url 'ayuda_nuevo' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo tema</a>
+</div>
 <p class="contenido-simple">Cómo funciona Bodega, por temas. El buscador de arriba también busca aquí. Para ver todas las páginas de un vistazo, el <a href="{% url 'mapa' %}">mapa del sitio</a>.</p>
 <ol class="list-unstyled contenido-simple">
   {% for t in temas %}
@@ -10,4 +13,19 @@
     <div class="small text-body-secondary">{{ t.resumen }}</div></li>
   {% endfor %}
 </ol>
+
+{% comment %}D-078: los temas que escribió el usuario.{% endcomment %}
+<section aria-labelledby="titulo-mis-temas" class="contenido-simple mt-4">
+  <h2 id="titulo-mis-temas" class="h5">Mis temas</h2>
+  {% if propios %}
+  <ul class="list-unstyled">
+    {% for t in propios %}
+    <li class="mb-3"><a class="enlace-tactil fw-semibold" href="{{ t.get_absolute_url }}">{{ t.titulo }}</a>
+      {% if t.resumen %}<div class="small text-body-secondary">{{ t.resumen }}</div>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-body-secondary">Todavía no escribe ninguno. Con <a href="{% url 'ayuda_nuevo' %}">Nuevo tema</a> anota lo suyo: cómo ordena el taller, trucos, recordatorios. En cada tema de arriba también puede agregar sus notas.</p>
+  {% endif %}
+</section>
 {% endblock %}

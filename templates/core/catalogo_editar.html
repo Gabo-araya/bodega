@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {# D-054: crear o editar una categoría, una ubicación, una tienda o una etiqueta (core/catalogos.py). #}
-{% block titulo %}{{ titulo }} · Config{% endblock %}
+{% block titulo %}{{ titulo }} · {{ seccion|default:'Config' }}{% endblock %}
 {% block contenido %}
 {% include 'parciales/migas.html' with actual=titulo %}
 

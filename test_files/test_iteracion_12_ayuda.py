@@ -22,7 +22,7 @@ def test_indice_y_tema(cliente_admin):
     for t in ayuda.temas():
         assert f'href="{t.get_absolute_url()}"' in html
     html = cliente_admin.get('/ayuda/inventario/').content.decode()
-    assert '<h1 id="titulo-tema" class="h3 mb-3">Inventario y componentes</h1>' in html
+    assert '<h1 id="titulo-tema" class="h3 mb-0">Inventario y componentes</h1>' in html
     assert '<h2>La ficha de un componente</h2>' in html  # Markdown bajo el h1
     assert 'aria-current="page">Inventario y componentes</span>' in html
     assert (

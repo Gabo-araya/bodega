@@ -39,18 +39,20 @@ def config(request):
 @require_GET
 def ayuda(request):
     """P11, D-068: los temas de la ayuda (core/ayuda.py)."""
-    return render(request, 'core/ayuda.html', {'temas': ayuda_.temas()})
+    contexto = {'temas': ayuda_.temas(), 'propios': ayuda_.propios()}  # D-078
+    return render(request, 'core/ayuda.html', contexto)
 
 
 @require_GET
 def ayuda_tema(request, slug):
-    temas = ayuda_.temas()
+    temas = ayuda_.todos()  # D-078: también los propios, al final
     tema = ayuda_.tema(slug)
     if tema is None:
         raise Http404
     i = temas.index(tema)
     contexto = {
         'tema': tema,
+        'notas': '' if tema.propio else ayuda_.notas(slug),
         'temas': temas,
         'anterior': temas[i - 1] if i > 0 else None,
         'siguiente': temas[i + 1] if i + 1 < len(temas) else None,

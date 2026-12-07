@@ -34,7 +34,8 @@ SECCIONES = (
         (
             Pagina('Inicio', 'inicio', 'Lo que falta, lo que está por llegar y lo último anotado.'),
             Pagina('Buscar en Bodega', 'buscar', 'En todo Bodega, también en la ayuda.'),
-            Pagina('Ayuda', 'ayuda', 'Cómo funciona Bodega, por temas.'),
+            Pagina('Ayuda', 'ayuda', 'Cómo funciona Bodega, por temas; con sus notas y temas.'),
+            Pagina('Nuevo tema de la ayuda', 'ayuda_nuevo', 'Un tema escrito por usted.'),
             Pagina('Mapa del sitio', 'mapa', 'Esta página.'),
         ),
     ),

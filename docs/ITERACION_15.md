@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Estado** | En curso desde el 2026-12-07 |
-| **Decisiones** | D-076, D-077 |
+| **Decisiones** | D-076 a D-078 |
 
 ## Objetivo
 
@@ -21,7 +21,7 @@ Editar la ayuda desde Bodega (P13, pedido en la iteración 12), con un editor de
 | Paso | Qué | Estado |
 |---|---|---|
 | 1 | Editor de Markdown común (barra, atajos, vista previa) en todos los campos de Markdown | Hecho |
-| 2 | Ayuda: «Mis notas» en cada tema y temas propios, en la búsqueda y para el agente | Pendiente |
+| 2 | Ayuda: «Mis notas» en cada tema y temas propios, en la búsqueda y para el agente | Hecho |
 | 3 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -40,3 +40,13 @@ Editar la ayuda desde Bodega (P13, pedido en la iteración 12), con un editor de
 - **Qué pasó:** el usuario editaba componentes y, segundos después, Config le pidió la contraseña. Config no tiene protección propia; la sesión del servidor seguía vigente. El navegador había dejado de mandarla: **vigía**, otro Django del mismo equipo en `localhost:8000`, usa la cookie `sessionid`, y el navegador no separa las cookies por puerto, así que al usar vigía se pisaba la de Bodega.
 - **Arreglo:** `SESSION_COOKIE_NAME = 'bodega_sesion'` y `CSRF_COOKIE_NAME = 'bodega_csrf'`. Un test revisa que una cookie `sessionid` ajena no cambie nada. Al desplegarlo hubo que entrar una vez más.
 - 934 tests; revisión en navegador sin problemas.
+
+### Paso 2 — Mis notas y temas propios (D-078)
+
+- **Modelos** (`core`, migración `0003`): `NotaAyuda` (slug del tema, texto) y `TemaPropio` (título, slug fijo, texto). En la auditoría.
+- **`core/ayuda.py`:** `temas()` sigue siendo solo los de archivo (en memoria); `propios()`, `todos()` (archivo y después propios), `tema(slug)` (de archivo o propio) y `notas(slug)`. `buscar()` busca en los tres (dos consultas más en la búsqueda global).
+- **`core/ayuda_edicion.py`:** `editar_notas` (solo temas de archivo; vacías, se quitan), `editar_tema` (crear y editar; `slug_libre` no repite uno de archivo, uno propio ni `nuevo`) y `quitar_tema`. Reusan `core/catalogo_editar.html` (ahora con `seccion`, para el título de la pestaña) y `botones_guardar`; el editor común con el nivel de títulos de donde se muestra.
+- **Páginas:** la ayuda tiene «Nuevo tema» y la sección «Mis temas»; cada tema de archivo termina en «Mis notas» (con «Agregar» o «Editar mis notas»); un tema propio dice que es propio y tiene Editar y Quitar. La lista de temas al lado los separa con «Mis temas». En el mapa del sitio y en la ayuda (01, «Su propia ayuda»).
+- **Agentes:** `ayuda` marca `propio`; `ayuda_tema` trae `notas`.
+- **Revisión en navegador:** `revisar_editar_ayuda` (notas en «Por comprar y pedidos» y un tema propio) y dos páginas nuevas.
+- **Tests:** 942 pasan; revisión en navegador sin problemas (375 páginas).

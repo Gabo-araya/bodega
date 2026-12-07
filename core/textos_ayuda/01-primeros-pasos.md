@@ -17,6 +17,10 @@ El logo **Bodega** lleva al inicio, que resume lo que está pasando: lo que falt
 - **+ Nuevo**: crea un componente, un pedido o un proyecto.
 - Al pie de cada página están la **Ayuda** y el **Mapa del sitio**.
 
+## Su propia ayuda
+
+En cada tema de la ayuda, **Agregar mis notas** guarda lo que quiera recordar, con sus palabras: aparece al final del tema, bajo «Mis notas». Con **Nuevo tema** (en la página de la ayuda) escribe temas enteros, que quedan en «Mis temas». El texto de los temas de Bodega se actualiza con el sistema; sus notas y sus temas no se tocan. El buscador encuentra también lo suyo.
+
 ## Escribir con formato
 
 La explicación y las notas de un componente, la descripción de un proyecto y el texto de una entrada de bitácora se escriben en **Markdown**. Sobre cada uno hay una barra con botones:

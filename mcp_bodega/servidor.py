@@ -125,7 +125,8 @@ def bitacora(proyecto: int) -> dict:
 
 
 def ayuda(tema: str = '') -> dict:
-    """La ayuda de Bodega: sin `tema`, la lista de temas; con uno, su texto en Markdown."""
+    """La ayuda de Bodega: sin `tema`, la lista de temas (también los que escribió el usuario);
+    con uno, su texto en Markdown y las notas que el usuario le agregó."""
     return cliente().get(f'ayuda/{tema}/' if tema else 'ayuda/')
 
 
