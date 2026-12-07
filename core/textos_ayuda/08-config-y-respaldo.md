@@ -5,6 +5,7 @@
 - **Tema**: automático (como el sistema), claro u oscuro.
 - **Categorías**, **Ubicaciones** y **Tiendas**: ver [Ubicaciones y categorías](/ayuda/ubicaciones-y-categorias/).
 - **Descargar la base**: una copia de los datos en SQLite, para consultarla fuera de Bodega.
+- **Agentes de IA**: los tokens para que un agente como Claude Code use Bodega, y el historial de lo que hizo. Ver [Agentes de IA](/ayuda/agentes-de-ia/).
 - **Admin**: la administración de Django, para casos especiales.
 
 ## Accesibilidad

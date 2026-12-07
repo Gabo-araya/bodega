@@ -41,7 +41,7 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 | 2 | API de lectura: buscar, componente, dónde está, qué hay en una ubicación, por comprar, pedidos en camino, proyecto y su bitácora, ayuda; cada llamada al historial, con límite por minuto | Hecho |
 | 3 | Servidor MCP de lectura, registro en Claude Code (M720q y notebook) y prueba real | Hecho |
 | 4 | Escritura sin eliminar: anotar por comprar, entrada de bitácora y ajustar una cantidad con motivo, con un token de escritura | Hecho |
-| 5 | El MCP de escritura, la ayuda y el mapa al día | Pendiente |
+| 5 | El MCP de escritura, la ayuda y el mapa al día | Hecho (falta la prueba real con un token de escritura) |
 | 6 | Revisión en navegador, documentación y cierre | Pendiente |
 
 ## Resultado de cada paso
@@ -124,3 +124,11 @@ Que un agente de IA como Claude Code consulte Bodega (y, en un segundo momento, 
 - **Lectura:** cada existencia trae su `existencia_id` (en `componentes` y en la ficha), para poder ajustarla.
 - **Probado en la instancia real:** el token de lectura del usuario recibió 403 al intentar anotar por comprar; el intento quedó en el historial y no se anotó nada.
 - **Tests:** 896 pasan (18 nuevos); revisión en navegador sin problemas; sin migraciones; `check --deploy` sin avisos.
+
+### Paso 5 — MCP de escritura, ayuda y mapa
+
+- **Servidor MCP** (`mcp_bodega/servidor.py`, reescrito): `crear_servidor(escribe)` registra las 11 de lectura (`readOnlyHint`) y, solo si el token es de escritura, `anotar_por_comprar`, `nueva_entrada` y `ajustar` (`readOnlyHint=False`, `destructiveHint=False`). Al arrancar pregunta al índice de la API qué puede hacer el token (`/api/v1/` ahora trae `token: {nombre, permiso}`); ante un error, no escribe. Las instrucciones al agente cambian: con escritura, «cambie algo solo cuando el usuario lo pida, diga qué va a cambiar antes, escriba el porqué al ajustar, explique los errores en vez de insistir». `Cliente.post` (JSON, sin los vacíos).
+- **Ayuda:** tema nuevo `09-agentes-de-ia.md` (tokens, historial, cuidados); Config lo enlaza. **Mapa:** Agentes de IA, Historial de agentes y «Una ubicación» (D-071).
+- **README del MCP:** cómo pasar a un token de escritura (reemplazar el archivo, revocar el anterior, Reconnect) y la recomendación de escribir solo desde el M720q.
+- **Tests:** el servidor lanzado como lo hace Claude Code con un token de lectura (no ve las de escritura) y con uno de escritura (las ve, no destructivas, y anota de verdad); cada herramienta de la API tiene la suya en el servidor. 898 pasan; revisión en navegador sin problemas.
+- **En la instancia real:** con el token de lectura del usuario, el servidor ofrece las 11 de lectura.

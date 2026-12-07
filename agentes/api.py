@@ -116,6 +116,7 @@ def herramienta(nombre, ejemplo, descripcion, permiso=Permiso.LECTURA, metodo='G
                 if escribe and token.permiso != Permiso.ESCRITURA:
                     raise ErrorApi(403, 'Este token es de solo lectura.')
                 _limitar(token, escribe)
+                request.token_agente = token  # Para el índice: qué puede hacer este token
                 # Lo que cambie queda en la auditoría a nombre de quien creó el token.
                 autor = set_actor(token.creado_por, remote_addr=ip) if escribe else nullcontext()
                 with autor:

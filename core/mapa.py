@@ -72,6 +72,12 @@ SECCIONES = (
             Pagina('Categorías', 'config:categorias', 'El árbol de categorías.'),
             Pagina('Ubicaciones', 'config:ubicaciones', 'El árbol de ubicaciones y sus fotos.'),
             Pagina('Tiendas', 'config:tiendas', 'Donde se compra.'),
+            Pagina(
+                'Agentes de IA', 'config:agentes', 'Los tokens para que Claude Code use Bodega.'
+            ),
+            Pagina(
+                'Historial de agentes', 'config:agentes_historial', 'Todo lo que hizo cada agente.'
+            ),
         ),
     ),
 )
@@ -88,6 +94,11 @@ DENTRO_DE_CADA_UNO = (
         'Sus pestañas: Resumen, Objetivos, Materiales, Bitácora, Galería, Archivos y Artículo.',
     ),
     ('Un pedido', 'Sus líneas, costos y archivos; desde ahí se edita y se recibe.'),
+    (
+        'Una ubicación',
+        'El inventario filtrado por ella: su foto, descripción, las de adentro y todo lo que '
+        'tiene. Desde ahí: editarla, agregarle fotos y agregar un componente en ella.',
+    ),
     (
         'Un archivo',
         'Una imagen se ve sobre la página; un PDF, en el navegador; un Markdown, formateado. '

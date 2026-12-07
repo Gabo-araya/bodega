@@ -50,11 +50,20 @@ class Cliente:
         consulta = urllib.parse.urlencode(
             {k: v for k, v in parametros.items() if v not in (None, '')}
         )
-        direccion = f'{self.url}/api/v1/{ruta.lstrip("/")}' + (f'?{consulta}' if consulta else '')
+        return self._pedir(ruta + (f'?{consulta}' if consulta else ''))
+
+    def post(self, ruta, datos):
+        """POST /api/v1/<ruta> con `datos` en JSON, sin los vacíos (paso 4: escribir)."""
+        datos = {k: v for k, v in datos.items() if v not in (None, '', [])}
+        return self._pedir(ruta, json.dumps(datos).encode())
+
+    def _pedir(self, ruta, cuerpo=None):
+        cabeceras = {'Authorization': f'Bearer {self.token}', 'Accept': 'application/json'}
+        if cuerpo is not None:
+            cabeceras['Content-Type'] = 'application/json'
         # La dirección la arma este cliente con BODEGA_URL (http o https, revisado arriba).
         pedido = urllib.request.Request(  # noqa: S310
-            direccion,
-            headers={'Authorization': f'Bearer {self.token}', 'Accept': 'application/json'},
+            f'{self.url}/api/v1/{ruta.lstrip("/")}', data=cuerpo, headers=cabeceras
         )
         try:
             with urllib.request.urlopen(pedido, timeout=TIEMPO_MAXIMO) as respuesta:  # noqa: S310

@@ -68,11 +68,14 @@ def _url_ubicacion(request, u):
 
 @herramienta('indice', '/api/v1/', 'Las herramientas de esta API.')
 def indice(request):
+    token = request.token_agente
     datos = {
+        # Paso 5: el servidor MCP ofrece las de escritura solo si el token puede escribir.
+        'token': {'nombre': token.nombre, 'permiso': token.permiso},
         'herramientas': [
             {'nombre': n, 'metodo': m, 'ejemplo': e, 'descripcion': d}
             for n, (m, e, d) in HERRAMIENTAS.items()
-        ]
+        ],
     }
     return datos, f'{len(HERRAMIENTAS)} herramientas'
 

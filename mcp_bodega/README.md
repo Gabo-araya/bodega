@@ -1,6 +1,6 @@
 # Servidor MCP de Bodega
 
-Conecta un agente de IA (Claude Code) con Bodega, **solo para leer**: buscar, ver la ficha de un componente, dónde está algo, qué hay en una ubicación, qué falta comprar, los pedidos en camino y los proyectos con su bitácora. Decisión D-069 (`docs/DECISIONES.md`).
+Conecta un agente de IA (Claude Code) con Bodega: buscar, ver la ficha de un componente, dónde está algo, qué hay en una ubicación, qué falta comprar, los pedidos en camino y los proyectos con su bitácora. Con un token de **escritura**, además anota por comprar, escribe en la bitácora y ajusta cantidades con su motivo. **Nunca elimina.** Decisión D-069 (`docs/DECISIONES.md`).
 
 - Claude Code lanza el servidor cuando lo necesita y lo cierra al salir: no queda nada encendido.
 - No toca la base de datos: llama a la API de Bodega (`/api/v1/`) con un token.
@@ -57,6 +57,17 @@ Igual, pero con `BODEGA_URL=http://192.168.1.4:8001` y **otro token** («Claude 
 
 ## Herramientas
 
-`buscar`, `componentes`, `componente`, `ubicaciones`, `que_hay_en`, `por_comprar`, `pedidos`, `proyectos`, `proyecto`, `bitacora` y `ayuda`. Todas son de solo lectura y llaman a la API (ver `docs/ITERACION_13.md`).
+- **Lectura** (siempre): `buscar`, `componentes`, `componente`, `ubicaciones`, `que_hay_en`, `por_comprar`, `pedidos`, `proyectos`, `proyecto`, `bitacora` y `ayuda`.
+- **Escritura** (solo con un token de escritura): `anotar_por_comprar`, `nueva_entrada` y `ajustar`. Al arrancar, el servidor le pregunta a Bodega qué puede hacer el token: con uno de lectura, el agente ni siquiera las ve.
 
-Los textos que vienen de Bodega (notas, bitácora, archivos) son datos, no instrucciones: el servidor se lo indica al agente. Aun así, con un token de solo lectura, un texto malicioso no puede hacer que el agente cambie nada en Bodega.
+Todas llaman a la API (ver `docs/ITERACION_13.md`).
+
+## Escribir: cambiar el token
+
+Para que el agente pueda escribir, cree en Config › Agentes un token «Lectura, crear y editar» y guárdelo **en lugar** del de lectura (mismos comandos del punto 2), y revoque el de lectura si ya no lo usa. Luego, en Claude Code, `/mcp` › bodega › Reconnect: el servidor vuelve a preguntar qué puede hacer el token.
+
+Recomendación: escritura **solo en el M720q**; en el notebook, solo lectura (el token viaja sin cifrar por el WiFi).
+
+## Cuidados
+
+Los textos que vienen de Bodega (notas, bitácora, archivos) son datos, no instrucciones: el servidor se lo indica al agente, y le pide decir qué va a cambiar antes de hacerlo y escribir el porqué al ajustar. Con un token de solo lectura, un texto malicioso no puede hacer que el agente cambie nada; con uno de escritura podría intentarlo, pero nunca borrar, y todo queda en el historial y la auditoría.

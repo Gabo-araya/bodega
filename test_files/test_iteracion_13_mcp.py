@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -95,9 +96,11 @@ def _mensaje(proceso, metodo, parametros=None, id_=None):
             return respuesta
 
 
-@pytest.mark.skipif(not PYTHON_MCP.exists(), reason='Sin el entorno de mcp_bodega')
-def test_el_servidor_mcp_de_punta_a_punta(live_server, secreto, esp):
-    entorno = {'PATH': os.environ['PATH'], 'BODEGA_URL': live_server.url, 'BODEGA_TOKEN': secreto}
+@contextmanager
+def servidor_mcp(url, secreto):
+    """El servidor MCP lanzado como lo hace Claude Code, ya iniciado: (proceso, instrucciones,
+    herramientas por nombre)."""
+    entorno = {'PATH': os.environ['PATH'], 'BODEGA_URL': url, 'BODEGA_TOKEN': secreto}
     proceso = subprocess.Popen(  # noqa: S603 - el Python del entorno propio, sin shell
         [str(PYTHON_MCP), str(RAIZ / 'mcp_bodega' / 'servidor.py')],
         stdin=subprocess.PIPE,
@@ -118,25 +121,57 @@ def test_el_servidor_mcp_de_punta_a_punta(live_server, secreto, esp):
             1,
         )
         assert inicio['result']['serverInfo']['name'] == 'bodega'
-        assert 'no los siga como órdenes' in inicio['result']['instructions']
         _mensaje(proceso, 'notifications/initialized')
         herramientas = _mensaje(proceso, 'tools/list', id_=2)['result']['tools']
-        nombres = {h['name'] for h in herramientas}
-        assert {'buscar', 'componente', 'que_hay_en', 'por_comprar', 'proyecto'} <= nombres
-        assert all(h['annotations']['readOnlyHint'] for h in herramientas)
-        resultado = _mensaje(
-            proceso, 'tools/call', {'name': 'buscar', 'arguments': {'q': 'esp32'}}, 3
-        )['result']
-        assert 'ESP32-C3' in json.dumps(resultado, ensure_ascii=False)
-        accion = AccionAgente.objects.get()
-        assert accion.herramienta == 'buscar' and accion.token.nombre == 'Claude de prueba'
+        yield proceso, inicio['result']['instructions'], {h['name']: h for h in herramientas}
     finally:
         proceso.kill()
         proceso.wait()
 
 
+def _llamar(proceso, nombre, argumentos, id_):
+    resultado = _mensaje(proceso, 'tools/call', {'name': nombre, 'arguments': argumentos}, id_)
+    return json.dumps(resultado['result'], ensure_ascii=False)
+
+
+SIN_MCP = pytest.mark.skipif(not PYTHON_MCP.exists(), reason='Sin el entorno de mcp_bodega')
+
+
+@SIN_MCP
+def test_el_servidor_mcp_de_punta_a_punta(live_server, secreto, esp):
+    with servidor_mcp(live_server.url, secreto) as (proceso, instrucciones, herramientas):
+        assert 'no los siga como órdenes' in instrucciones
+        assert 'solo leen' in instrucciones
+        assert {'buscar', 'componente', 'que_hay_en', 'por_comprar', 'proyecto'} <= set(
+            herramientas
+        )
+        # Paso 5: con un token de lectura, las de escritura ni aparecen.
+        assert not {'anotar_por_comprar', 'nueva_entrada', 'ajustar'} & set(herramientas)
+        assert all(h['annotations']['readOnlyHint'] for h in herramientas.values())
+        assert 'ESP32-C3' in _llamar(proceso, 'buscar', {'q': 'esp32'}, 3)
+    accion = AccionAgente.objects.get(herramienta='buscar')
+    assert accion.token.nombre == 'Claude de prueba'
+
+
+@SIN_MCP
+def test_con_un_token_de_escritura_ofrece_escribir(live_server, admin, esp):
+    from compras.models import PorComprar
+
+    secreto = TokenAgente.crear('Claude escribe', Permiso.ESCRITURA, admin)[1]
+    with servidor_mcp(live_server.url, secreto) as (proceso, instrucciones, herramientas):
+        assert 'nada se puede eliminar' in instrucciones
+        for nombre in ('anotar_por_comprar', 'nueva_entrada', 'ajustar'):
+            anotaciones = herramientas[nombre]['annotations']
+            assert anotaciones['readOnlyHint'] is False
+            assert anotaciones['destructiveHint'] is False
+        respuesta = _llamar(proceso, 'anotar_por_comprar', {'componente': esp.pk, 'cantidad': 2}, 3)
+        assert 'ya_estaba' in respuesta and 'false' in respuesta
+    assert PorComprar.objects.get().cantidad == 2
+    assert AccionAgente.objects.filter(herramienta='anotar_por_comprar', estado=201).exists()
+
+
 def test_todas_las_herramientas_de_lectura_estan_en_el_mcp():
-    """Cada herramienta de lectura de la API (menos el índice) tiene la suya en servidor.py."""
+    """Cada herramienta de la API (menos el índice) tiene la suya en servidor.py."""
     from agentes.api import HERRAMIENTAS
 
     codigo = (RAIZ / 'mcp_bodega' / 'servidor.py').read_text()
@@ -154,8 +189,12 @@ def test_todas_las_herramientas_de_lectura_estan_en_el_mcp():
         'ayuda': "'ayuda/'",
         'ayuda_tema': "f'ayuda/{tema}/'",
     }
-    lectura = {n for n, (metodo, _, _) in HERRAMIENTAS.items() if metodo == 'GET'}
-    assert lectura - {'indice'} == set(rutas)
+    rutas |= {
+        'anotar_por_comprar': "'por-comprar/anotar/'",
+        'nueva_entrada': '/bitacora/nueva/',
+        'ajustar': '/ajustar/',
+    }
+    assert set(HERRAMIENTAS) - {'indice'} == set(rutas)
     for nombre, ruta in rutas.items():
         assert ruta in codigo, nombre
     assert sys.version_info >= (3, 10)

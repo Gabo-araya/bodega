@@ -184,3 +184,15 @@ def test_ajustes_que_no_se_aceptan(escribir, taller, datos, campo_o_mensaje):
     assert campo_o_mensaje in respuesta.get('errores', {}) or campo_o_mensaje in respuesta['error']
     taller['existencia'].refresh_from_db()
     assert taller['existencia'].cantidad == 5 and not AjusteInventario.objects.exists()
+
+
+# --- Ayuda y mapa (paso 5) ---
+
+
+def test_la_ayuda_y_el_mapa_explican_los_agentes(cliente_admin):
+    tema = cliente_admin.get('/ayuda/agentes-de-ia/').content.decode()
+    assert 'Nunca elimina' in tema and 'revóquelo' in tema
+    mapa = cliente_admin.get('/mapa/').content.decode()
+    assert 'href="/config/agentes/"' in mapa and 'Una ubicación' in mapa
+    busqueda = cliente_admin.get('/buscar/', {'q': 'token'}).content.decode()
+    assert 'Agentes de IA' in busqueda
