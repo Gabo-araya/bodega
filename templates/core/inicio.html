@@ -5,6 +5,20 @@
 <h1 class="h3 mb-1">Bodega</h1>
 <p class="text-body-secondary mb-4">La memoria del taller: qué componentes hay, dónde están, qué falta comprar y qué se aprendió en cada proyecto.</p>
 
+{% comment %}
+R6, D-081: el taller en números. Cada número lleva a la lista que cuenta (con su filtro).
+{% endcomment %}
+<section class="mb-4" aria-labelledby="titulo-cifras">
+  <h2 id="titulo-cifras" class="visually-hidden">El taller en números</h2>
+  <ul class="cifras list-unstyled mb-0">
+    <li><a class="cifra" href="{% url 'inventario:lista' %}"><span class="cifra-numero">{{ cifras.componentes|floatformat:'g' }}</span> componente{{ cifras.componentes|pluralize }} <span class="cifra-detalle">{{ cifras.unidades|floatformat:'g' }} unidad{{ cifras.unidades|pluralize:'es' }}</span></a></li>
+    <li><a class="cifra" href="{% url 'por_comprar:lista' %}"><span class="cifra-numero">{{ cifras.por_comprar|floatformat:'g' }}</span> por comprar</a></li>
+    <li><a class="cifra" href="{% url 'compras:lista' %}?estado=pendientes"><span class="cifra-numero">{{ cifras.por_recibir|floatformat:'g' }}</span> pedido{{ cifras.por_recibir|pluralize }} por recibir</a></li>
+    <li><a class="cifra" href="{% url 'proyectos:lista' %}?estado=en_curso"><span class="cifra-numero">{{ cifras.en_curso|floatformat:'g' }}</span> proyecto{{ cifras.en_curso|pluralize }} en curso</a></li>
+    <li><a class="cifra" href="{% url 'inventario:lista' %}?stock=pocos"><span class="cifra-numero">{{ cifras.bajo_minimo|floatformat:'g' }}</span> bajo su mínimo</a></li>
+  </ul>
+</section>
+
 {# BUS-2. Cada sección dice cuántos muestra y lleva a la lista completa, con su filtro. #}
 <div class="row g-4">
   <section class="col-lg-6" aria-labelledby="titulo-en-curso">

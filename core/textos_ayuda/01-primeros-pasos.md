@@ -9,7 +9,7 @@ Bodega es el inventario del taller: qué componentes hay y dónde, qué falta co
 - **Bitácora**: las entradas de todos los proyectos, de la más reciente a la más antigua.
 - **Config**: el tema (claro u oscuro), las categorías, las ubicaciones, las tiendas, la descarga de la base y el admin.
 
-El logo **Bodega** lleva al inicio, que resume lo que está pasando: lo que falta, lo que está por llegar y lo último anotado.
+El logo **Bodega** lleva al inicio, que resume lo que está pasando: lo que falta, lo que está por llegar y lo último anotado. Arriba, una fila de números (componentes y unidades, por comprar, pedidos por recibir, proyectos en curso y bajo su mínimo); cada número abre la lista de lo que cuenta.
 
 ## Desde cualquier página
 

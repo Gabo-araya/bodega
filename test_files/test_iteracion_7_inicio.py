@@ -99,7 +99,8 @@ def test_pagina_vacia(cliente_admin):
 
 
 def test_consultas_acotadas(cliente_admin, taller, django_assert_max_num_queries):
-    with django_assert_max_num_queries(10):  # Sesión, usuario y unas pocas por sección
+    # Sesión, usuario, unas pocas por sección y una para todos los números (R6, D-081).
+    with django_assert_max_num_queries(11):
         cliente_admin.get('/')
 
 

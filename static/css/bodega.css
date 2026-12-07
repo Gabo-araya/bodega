@@ -520,3 +520,39 @@ a.etiqueta:focus-visible {
   --bs-btn-border-color: var(--bs-emphasis-color);
   --bs-btn-hover-border-color: var(--bs-emphasis-color);
 }
+
+/* R6, D-081: el taller en números, en el inicio. Cada número es un enlace a su lista. */
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.cifra {
+  display: block;
+  height: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+.cifra:hover,
+.cifra:focus-visible {
+  border-color: currentcolor;
+  text-decoration: underline;
+}
+
+.cifra-numero {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cifra-detalle {
+  display: block;
+  font-size: 0.875em;
+  color: var(--bs-secondary-color);
+}

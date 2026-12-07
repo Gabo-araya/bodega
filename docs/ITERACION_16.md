@@ -20,7 +20,7 @@ Cerrar las propuestas de la revisión de coherencia de la iteración 13 que el u
 | Paso | Qué | Estado |
 |---|---|---|
 | 1 | R4: fechas con un solo formato, larga en fichas y corta en listas | Hecho |
-| 2 | R6: una fila de números en el inicio, cada uno con su enlace | Pendiente |
+| 2 | R6: una fila de números en el inicio, cada uno con su enlace | Hecho |
 | 3 | R3: «Ajustar» en la columna «Acciones» del inventario | Pendiente |
 | 4 | R2: ubicaciones en un solo lugar; revisión en navegador, documentación y cierre | Pendiente |
 
@@ -35,3 +35,12 @@ Cerrar las propuestas de la revisión de coherencia de la iteración 13 que el u
 - Las fechas que antes no tenían `<time>` (registrado, modificado, pedido, materiales) ahora lo tienen.
 - **Tests:** `test_iteracion_16_fechas.py`, que también revisa que ninguna plantilla use `|date`.
 - 949 tests pasan; revisión en navegador sin problemas (375 páginas); `ruff` limpio; sin migraciones; `check --deploy` sin avisos; desplegado.
+
+### Paso 2 — El taller en números (D-081)
+
+- **`core/inicio.py`:** `resumen()` entrega `cifras`: componentes activos, unidades (la suma de sus existencias), por comprar, pedidos por recibir, proyectos en curso y bajo su mínimo. Las listas cortas del inicio y los números usan las mismas consultas, así que nunca se contradicen.
+- **`_cifras()`:** junta todas las cuentas en una sola consulta (`SELECT (SELECT COUNT(*) FROM (…)), …`). Cada parte la arma el ORM con sus parámetros; `_cifras` solo la envuelve. El inicio hace una consulta más que antes (11 como máximo).
+- **`templates/core/inicio.html`:** una sección «El taller en números» (título oculto) con una lista de enlaces; cada uno lleva a su lista con el mismo filtro (`?stock=pocos`, `?estado=pendientes`, `?estado=en_curso`). Los números grandes usan el separador de miles chileno. CSS `.cifras` (grilla que se acomoda al ancho: cinco en una fila en el escritorio, dos por fila en el celular) y `.cifra`.
+- La ayuda (01) lo explica.
+- **Tests:** `test_iteracion_16_inicio.py` (cifras con datos y sin datos, enlaces y separador de miles); `test_iteracion_7_inicio.py` acepta una consulta más.
+- 952 tests pasan; revisión en navegador sin problemas (375 páginas); `ruff` limpio; sin migraciones; `check --deploy` sin avisos; desplegado.
