@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Estado** | En curso desde el 2026-12-07 |
-| **Decisiones** | D-076 a D-078 |
+| **Estado** | Cerrada (2026-12-07) |
+| **Decisiones** | D-076 a D-079 |
 
 ## Objetivo
 
@@ -22,7 +22,7 @@ Editar la ayuda desde Bodega (P13, pedido en la iteración 12), con un editor de
 |---|---|---|
 | 1 | Editor de Markdown común (barra, atajos, vista previa) en todos los campos de Markdown | Hecho |
 | 2 | Ayuda: «Mis notas» en cada tema y temas propios, en la búsqueda y para el agente | Hecho |
-| 3 | Revisión en navegador, documentación y cierre | Pendiente |
+| 3 | Sesión de 30 días; revisión en navegador, documentación y cierre | Hecho |
 
 ## Resultado de cada paso
 
@@ -50,3 +50,22 @@ Editar la ayuda desde Bodega (P13, pedido en la iteración 12), con un editor de
 - **Agentes:** `ayuda` marca `propio`; `ayuda_tema` trae `notas`.
 - **Revisión en navegador:** `revisar_editar_ayuda` (notas en «Por comprar y pedidos» y un tema propio) y dos páginas nuevas.
 - **Tests:** 942 pasan; revisión en navegador sin problemas (375 páginas).
+
+### Paso 3 — Sesión de 30 días y cierre (D-079)
+
+- **Sesión de 30 días** (antes 8 horas), pedido del usuario: `SESSION_COOKIE_AGE`. Vale desde la próxima vez que se entra (la sesión abierta conserva su vencimiento). «Salir» la cierra en el servidor; la ayuda (01) lo dice. El riesgo aceptado de D-012 lo menciona.
+- 943 tests; revisión en navegador sin problemas (375 páginas, claro, oscuro y celular); `ruff` limpio; sin migraciones pendientes; `check --deploy` sin avisos; desplegado.
+
+## Resultado de la iteración
+
+**La ayuda es también del usuario:** en cada tema agrega «Mis notas» y escribe temas propios, que el buscador y el agente de IA encuentran; el texto de Bodega sigue en archivos que se actualizan con el sistema, sin tocar lo suyo. Todo campo de **Markdown tiene un editor** con barra de formato (negrita, cursiva, título, listas, enlace, código, tabla y sus atajos) y **vista previa al lado**, accesible con teclado y sin aflojar la CSP.
+
+Además: la **sesión ya no se cierra sola** al usar vigía en el mismo equipo (cookies con nombre propio) y **dura 30 días**.
+
+Quedaron como piezas comunes `core.editor_markdown.EditorMarkdown` (para cualquier campo de Markdown nuevo) y `static/js/editor_markdown.js`, y `core.ayuda.todos()`, `tema()` y `notas()`.
+
+Conviene saber: la vista previa no dibuja diagramas Mermaid (en la página sí). Si un tema de archivo cambiara de slug, sus notas quedarían huérfanas: no se cambian los slugs. Los respaldos quedan fuera del proyecto (D-036): no se proponen.
+
+## Propuesta para la iteración siguiente
+
+De la revisión de coherencia de la iteración 13, sin elegir todavía: **R3** ajustar cantidades desde la lista; **R6** números en el inicio; **R4** fechas con el mismo formato en todas partes; **R2** ubicaciones en un solo lugar; **R9** HTTPS en la casa.

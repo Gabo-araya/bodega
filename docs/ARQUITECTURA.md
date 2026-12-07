@@ -218,7 +218,7 @@ sequenceDiagram
 | Markdown del usuario sanitizado con lista blanca; nunca `\|safe` sobre texto del usuario | `core/textos.py` (`nh3`) |
 | Enlaces solo `http`/`https` | `CampoURL` |
 | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: same-origin`, COOP | `settings.py` |
-| Cookies `HttpOnly`; sesión de 8 horas | `settings.py` |
+| Cookies `HttpOnly` con nombre propio (D-077); sesión de 30 días (D-079) | `settings.py` |
 | No arranca con una clave de ejemplo o corta (salvo `DEBUG=True`) | `settings.py` |
 | `Host` permitido solo si está en `DJANGO_ALLOWED_HOSTS` | `settings.py`, `.env` |
 | Auditoría de usuarios y grupos, sin contraseña ni último acceso; de solo lectura en el admin | `django-auditlog` |

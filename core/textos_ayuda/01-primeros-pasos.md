@@ -16,6 +16,7 @@ El logo **Bodega** lleva al inicio, que resume lo que está pasando: lo que falt
 - **Buscar en Bodega** (arriba): busca en todo, también en esta ayuda.
 - **+ Nuevo**: crea un componente, un pedido o un proyecto.
 - Al pie de cada página están la **Ayuda** y el **Mapa del sitio**.
+- **Salir** (el último botón de arriba) cierra la sesión. Si no sale, la sesión dura 30 días en ese navegador; en un equipo prestado, salga siempre.
 
 ## Su propia ayuda
 

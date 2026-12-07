@@ -122,7 +122,7 @@ AXES_LOCKOUT_TEMPLATE = 'bloqueado.html'
 
 # --- Sesión y cookies ---
 
-SESSION_COOKIE_AGE = 60 * 60 * 8  # Una jornada, no dos semanas
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30  # 30 días (D-079, pedido del usuario)
 # Nombres propios: el navegador no separa las cookies por puerto, y otro Django en el mismo
 # equipo (vigía, en localhost:8000) usa los nombres por defecto: su `sessionid` pisaba el de
 # Bodega y cerraba la sesión (iteración 15, D-077).

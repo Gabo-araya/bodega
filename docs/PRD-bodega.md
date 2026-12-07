@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-078) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-079) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -297,7 +297,7 @@ Además de lo que exige la metodología (§8):
 | Bomba de descompresión en imágenes | Límite de píxeles de Pillow (`MAX_IMAGE_PIXELS`) y tamaño máximo de archivo |
 | Filtrar precios, vendedores o enlaces de compra al blog | BLG-2: la exportación solo toma lo publicable y omite precios y enlaces por defecto |
 | Pérdida de datos | OPE-1: respaldo de la base **y** de los archivos, que sin la base pierden su contexto. Al correr en un solo equipo (D-012), el respaldo va a **otro disco** (externo o NAS), no al mismo |
-| Contraseña y sesión sin cifrar por el WiFi de la casa (D-012) | Riesgo aceptado en `DECISIONES.md`: WiFi cifrado, bloqueo por fuerza bruta, sesión de 8 horas. La base de datos no se ve desde la red |
+| Contraseña y sesión sin cifrar por el WiFi de la casa (D-012) | Riesgo aceptado en `DECISIONES.md`: WiFi cifrado, bloqueo por fuerza bruta, sesión de 30 días (D-079). La base de datos no se ve desde la red |
 
 **Datos personales:** el sistema casi no guarda datos personales de terceros (como mucho, nombres de vendedores). No requiere plazos de retención en la primera versión.
 
@@ -406,6 +406,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-076 | Editor de Markdown común con barra y vista previa; la ayuda sigue en archivos, con notas del usuario |
 | D-077 | Cookies con nombre propio: otro Django en el mismo equipo cerraba la sesión |
 | D-078 | «Mis notas» en cada tema de la ayuda y temas propios |
+| D-079 | Sesión de 30 días |
 
 ---
 
@@ -428,7 +429,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **12** ✔ | Dónde están las cosas y ayuda: fotos en las ubicaciones (D-060), los `.md` formateados (D-061), portadas (D-062), pestaña Ubicaciones (D-063), texto alternativo desde el título (D-064), fotos ajenas en la ficha y volver a donde se venía (D-065), visor (D-066), la estrella (D-067), ayuda y mapa del sitio (D-068) | DOC-2 |
 | **13** ✔ | Conectar un agente de IA: API con tokens, historial de sus acciones y servidor MCP; lectura y crear y editar sin eliminar (D-069); además, ubicaciones que llevan a lo que hay (D-070) y coherencia de las listas (D-071) | — |
 | **14** ✔ | Etiquetas navegables: su página, renombrar, fusionar y quitar (D-074), selector buscable y edición desde la ficha (D-075); además, guardar y paginador a la derecha (D-072), ficha por pregunta, acciones con ícono y búsqueda en todo (D-073) | CAT-4 |
-| **15** | Editar la ayuda: notas propias en cada tema y temas propios, con un editor de Markdown común a todo Bodega (D-076) | — |
+| **15** ✔ | Editar la ayuda: notas propias en cada tema y temas propios (D-078), con un editor de Markdown común a todo Bodega (D-076); además, cookies con nombre propio (D-077) y sesión de 30 días (D-079) | — |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
@@ -436,7 +437,7 @@ Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en n
 
 ## 13. Estado de los requisitos
 
-Al 2026-12-07, tras la iteración 14. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
+Al 2026-12-07, tras la iteración 15. Los que no aparecen están **pendientes**; los **descartados** quedan fuera por decisión del usuario.
 
 | Código | Estado | Iteración | Nota |
 |---|---|---|---|

@@ -7,6 +7,10 @@ from django.conf import settings
 pytestmark = pytest.mark.django_db
 
 
+def test_la_sesion_dura_30_dias():  # D-079
+    assert settings.SESSION_COOKIE_AGE == 30 * 24 * 60 * 60
+
+
 def test_nombres_propios():
     assert settings.SESSION_COOKIE_NAME == 'bodega_sesion'
     assert settings.CSRF_COOKIE_NAME == 'bodega_csrf'
