@@ -17,7 +17,9 @@ Los archivos se revisan por su contenido y a las fotos se les quitan los datos d
 
 ## La foto principal
 
-La **estrella** («Foto principal») bajo una imagen la marca como la que representa al componente, la ubicación o el proyecto en las listas. Tocarla otra vez la desmarca: entonces se usa la primera foto. Al ver una imagen grande, la misma estrella aparece junto a «Abrir más grande».
+La **estrella** («Foto principal») bajo una imagen la marca como la que representa al componente, la ubicación o el proyecto en las listas. Tocarla otra vez la desmarca: entonces se usa la primera foto. Al ver una imagen grande, la misma estrella aparece junto a «Abrir más grande». La foto principal de un componente también se ve en su ficha, junto al nombre.
+
+Bajo cada archivo, sus acciones son botones con ícono: la estrella, descargar (flecha hacia abajo), editar (lápiz) y quitar (papelero). Al pasar el puntero se ve el nombre de cada uno, y el lector de pantalla lo lee con el título del archivo.
 
 ## Usar un archivo de otro componente
 

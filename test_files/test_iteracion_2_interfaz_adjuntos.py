@@ -135,7 +135,9 @@ def test_ficha_muestra_galeria_y_documentos(cliente_admin, componente, adjuntos)
     assert f'href="/archivos/{pdf.pk}/">Datasheet</a>' in html  # El PDF se abre
     assert f'href="/archivos/{ino.pk}/"' not in html  # El código solo se descarga
     assert f'href="/archivos/{ino.pk}/descargar/"' in html
-    assert 'Quitar<span class="visually-hidden"> Blink</span>' in html
+    assert (
+        'aria-label="Quitar Blink" title="Quitar"><i class="bi bi-trash"' in html
+    )  # Iteración 14: solo ícono
 
 
 def test_ficha_sin_adjuntos(cliente_admin, componente):

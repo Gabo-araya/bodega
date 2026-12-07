@@ -53,6 +53,7 @@ def test_rele_en_todo(datos):
     assert r['Bitácora'] == ['El relé no conmuta']
     assert len(r['Pedidos']) == 1  # Por el componente de su línea
     assert 'Especificaciones' not in r and 'Archivos' not in r
+    assert r['Categorías'] == ['Actuadores y motores › Relés']  # Iteración 14
 
 
 @pytest.mark.parametrize('texto', ['3,3 V', '3,3v', 'voltaje de operacion', '3,3'])
@@ -85,8 +86,8 @@ def test_pagina(cliente_admin, datos):
     assert 'id="buscar-cabecera" name="q"' in html and 'action="/buscar/"' in html
     assert 'value="relé"' in html and 'autofocus' not in html
     assert f'href="{datos["rele"].get_absolute_url()}"' in html
-    assert '4 resultados' in html
-    assert '<h2 id="grupo-1" class="h5">' in html
+    assert '5 resultados' in html  # Desde la iteración 14, también la categoría «Relés»
+    assert '<h2 id="grupo-1" class="h5 border-bottom pb-1" tabindex="-1">' in html
 
 
 def test_pagina_sin_resultados_y_corta(cliente_admin):
@@ -101,7 +102,9 @@ def test_texto_hostil_se_escapa(cliente_admin):
 
 
 def test_consultas_acotadas(cliente_admin, datos, django_assert_max_num_queries):
-    with django_assert_max_num_queries(9):  # Sesión, usuario y una por grupo
+    # Sesión, usuario, los avisos del menú y una por grupo (objetivos y tareas, dos): desde la
+    # iteración 14 hay 12. Más el árbol de categorías, que se lee solo porque coincide «Relés».
+    with django_assert_max_num_queries(16):
         cliente_admin.get('/buscar/', {'q': 'rele'})
 
 

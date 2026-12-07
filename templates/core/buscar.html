@@ -10,7 +10,7 @@
     <input type="search" name="q" id="id_q" class="form-control" value="{{ texto }}" maxlength="{{ largo_busqueda }}" autocomplete="off" aria-describedby="id_q_helptext"{% if not texto %} autofocus{% endif %}>
     <button type="submit" class="btn btn-primary text-nowrap"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
   </div>
-  <div class="form-text" id="id_q_helptext">Componentes, especificaciones («3,3 V»), proyectos, bitácora, pedidos, títulos de archivos y la ayuda. Sin importar tildes ni mayúsculas.</div>
+  <div class="form-text" id="id_q_helptext">Componentes (también por sus enlaces y notas), especificaciones («3,3 V»), ubicaciones, categorías, etiquetas, proyectos, objetivos y tareas, bitácora, pedidos, tiendas, títulos de archivos y la ayuda. Sin importar tildes ni mayúsculas.</div>
 </form>
 
 {% if texto %}
@@ -20,9 +20,20 @@
   {% else %}No se encontró «{{ texto }}».{% endif %}
 </p>
 
+{% comment %}Iteración 14: con varios tipos, un índice para saltar al que interesa, con cuántos hay.{% endcomment %}
+{% if grupos|length > 1 %}
+<nav aria-label="Tipos de resultado" class="mb-3">
+  <ul class="list-inline mb-0">
+    {% for g in grupos %}
+    <li class="list-inline-item mb-1"><a class="btn btn-outline-secondary btn-sm" href="#grupo-{{ forloop.counter }}"><i class="bi bi-{{ g.icono }}" aria-hidden="true"></i> {{ g.titulo }} <span class="badge text-bg-secondary">{{ g.resultados|length }}{% if g.hay_mas %}+{% endif %}</span></a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+
 {% for g in grupos %}
-<section aria-labelledby="grupo-{{ forloop.counter }}" class="mb-4">
-  <h2 id="grupo-{{ forloop.counter }}" class="h5"><i class="bi bi-{{ g.icono }}" aria-hidden="true"></i> {{ g.titulo }}</h2>
+<section aria-labelledby="grupo-{{ forloop.counter }}" class="mb-4 grupo-busqueda">
+  <h2 id="grupo-{{ forloop.counter }}" class="h5 border-bottom pb-1" tabindex="-1"><i class="bi bi-{{ g.icono }}" aria-hidden="true"></i> {{ g.titulo }} <span class="text-body-secondary fw-normal">({{ g.resultados|length }}{% if g.hay_mas %}+{% endif %})</span></h2>
   <ul class="list-unstyled mb-1">
     {% for r in g.resultados %}
     <li class="mb-2"><a class="enlace-tactil" href="{{ r.url }}">{{ r.titulo }}</a>{% if r.detalle %}<div class="small text-body-secondary">{{ r.detalle }}</div>{% endif %}</li>

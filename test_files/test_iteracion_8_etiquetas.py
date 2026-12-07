@@ -76,7 +76,12 @@ def test_csv_y_busqueda_global(cliente_admin, categoria):
     csv = cliente_admin.get('/inventario/csv/').content.decode('utf-8-sig')
     assert ';bajo consumo;' in csv
     grupos = {g.titulo: [r.titulo for r in g.resultados] for g in busqueda.buscar('bajo consumo')}
-    assert grupos == {'Componentes': ['ESP32-C3'], 'Proyectos': ['Riego']}
+    # Desde la iteración 14, también la etiqueta misma.
+    assert grupos == {
+        'Componentes': ['ESP32-C3'],
+        'Etiquetas': ['bajo consumo'],
+        'Proyectos': ['Riego'],
+    }
 
 
 def test_una_etiqueta_no_repite_resultados(categoria):
@@ -84,5 +89,6 @@ def test_una_etiqueta_no_repite_resultados(categoria):
     c.etiquetas.add(
         Etiqueta.objects.create(nombre='wifi'), Etiqueta.objects.create(nombre='wifi 6')
     )
-    (grupo,) = busqueda.buscar('wifi')
-    assert [r.titulo for r in grupo.resultados] == ['Sensor wifi']
+    grupos = {g.titulo: [r.titulo for r in g.resultados] for g in busqueda.buscar('wifi')}
+    assert grupos['Componentes'] == ['Sensor wifi']
+    assert grupos['Etiquetas'] == ['wifi', 'wifi 6']  # Iteración 14: también las etiquetas

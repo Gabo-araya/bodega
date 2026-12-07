@@ -5,6 +5,9 @@
 {% include 'parciales/migas.html' with migas=componente.migas|slice:':-1' actual=componente.nombre %}
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div class="d-flex gap-3 align-items-start">
+  {% comment %}Iteración 14: su foto principal (la de la estrella o la primera), junto al nombre.{% endcomment %}
+  {% if componente.foto_lista_id %}<a class="flex-shrink-0" href="{% url 'archivos:ver' componente.foto_lista_id %}" data-visor="{{ componente.nombre }}" data-visor-alt="Foto de {{ componente.nombre }}"><img class="miniatura-ubicacion rounded border" src="{% url 'archivos:miniatura' componente.foto_lista_id %}" alt="Ver la foto de {{ componente.nombre }}" width="120" height="120"></a>{% endif %}
   <div>
     <h1 class="h3 mb-1">{{ componente.nombre }}{% if componente.modelo %} <span class="text-body-secondary fs-5">{{ componente.modelo }}</span>{% endif %}</h1>
     <p class="mb-1 text-body-secondary">
@@ -12,6 +15,7 @@
     </p>
     {% if componente.etiquetas.all %}<div class="mb-1"><span class="visually-hidden">Etiquetas: </span>{% include 'parciales/etiquetas.html' with etiquetas=componente.etiquetas.all %}</div>{% endif %}
     {% if not componente.activo %}<p class="mb-1"><span class="badge text-bg-secondary">Desactivado</span> No aparece en la lista del inventario.</p>{% endif %}
+  </div>
   </div>
   <div class="d-flex flex-wrap gap-2">
     {# D-019. Si ya está en la lista, el mismo botón la cambia. #}
@@ -87,21 +91,9 @@
   {% endif %}
 </section>
 
-{# CAT-8, D-044 #}
-<section aria-labelledby="titulo-equivalentes" class="mb-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-    <h2 id="titulo-equivalentes" class="h4 mb-0">Equivalentes</h2>
-    <a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:equivalentes' componente.pk %}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Editar<span class="visually-hidden"> equivalentes</span></a>
-  </div>
-  {% if equivalentes %}
-  <ul class="list-unstyled mb-0">
-    {% for p in equivalentes %}<li>{% include 'inventario/parciales/equivalente.html' %}</li>{% endfor %}
-  </ul>
-  {% else %}
-  <p class="text-body-secondary mb-0">Ninguno marcado. Un equivalente (un clon, otra marca) cuenta al ver qué proyectos se pueden armar.</p>
-  {% endif %}
-</section>
-
+{% comment %}Orden por pregunta (iteración 14, elegido por el usuario): cuánto hay; qué es
+(especificaciones, explicación, archivos, enlaces); cómo se usa (proyectos y bitácora,
+equivalentes); de dónde viene (compras) y las notas.{% endcomment %}
 {% if componente.especificaciones.all %}
 <section aria-labelledby="titulo-especificaciones" class="mb-4">
   <h2 id="titulo-especificaciones" class="h4">Especificaciones</h2>
@@ -117,12 +109,6 @@
 </section>
 {% endif %}
 
-{% include 'archivos/parciales/adjuntos.html' %}
-
-{% include 'compras/parciales/compras_de_componente.html' %}
-
-{% include 'proyectos/parciales/proyectos_de_componente.html' %}
-
 {% if componente.explicacion %}
 <section aria-labelledby="titulo-explicacion" class="mb-4">
   <h2 id="titulo-explicacion" class="h4">Explicación</h2>
@@ -130,12 +116,7 @@
 </section>
 {% endif %}
 
-{% if componente.notas %}
-<section aria-labelledby="titulo-notas" class="mb-4">
-  <h2 id="titulo-notas" class="h4">Notas personales</h2>
-  <div class="contenido-markdown">{{ componente.notas|markdown_seguro }}</div>
-</section>
-{% endif %}
+{% include 'archivos/parciales/adjuntos.html' %}
 
 {% if componente.enlaces.all %}
 <section aria-labelledby="titulo-enlaces" class="mb-4">
@@ -146,6 +127,32 @@
     <li><a href="{{ enlace.url }}" target="_blank" rel="noopener noreferrer">{{ enlace.titulo }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
     {% endfor %}
   </ul>
+</section>
+{% endif %}
+
+{% include 'proyectos/parciales/proyectos_de_componente.html' %}
+
+{# CAT-8, D-044 #}
+<section aria-labelledby="titulo-equivalentes" class="mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 id="titulo-equivalentes" class="h4 mb-0">Equivalentes</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'inventario:equivalentes' componente.pk %}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Editar<span class="visually-hidden"> equivalentes</span></a>
+  </div>
+  {% if equivalentes %}
+  <ul class="list-unstyled mb-0">
+    {% for p in equivalentes %}<li>{% include 'inventario/parciales/equivalente.html' %}</li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-body-secondary mb-0">Ninguno marcado. Un equivalente (un clon, otra marca) cuenta al ver qué proyectos se pueden armar.</p>
+  {% endif %}
+</section>
+
+{% include 'compras/parciales/compras_de_componente.html' %}
+
+{% if componente.notas %}
+<section aria-labelledby="titulo-notas" class="mb-4">
+  <h2 id="titulo-notas" class="h4">Notas personales</h2>
+  <div class="contenido-markdown">{{ componente.notas|markdown_seguro }}</div>
 </section>
 {% endif %}
 

@@ -1,13 +1,10 @@
 {% comment %}D-067: la estrella de una imagen `a`. `estrella.principal`: el id de la marcada;
 `estrella.componente`: para un componente, también con fotos de otros o de sus ubicaciones (D-065).
-Un botón de alternar (aria-pressed): el nombre no cambia, cambia si está presionado.
+Un botón de alternar (aria-pressed): el nombre no cambia, cambia si está presionado. Solo el ícono
+(iteración 14): el nombre accesible y el `title` dicen «Foto principal».
 El id lo usa el visor (static/js/visor.js) para ofrecer la misma estrella sobre la imagen.{% endcomment %}
-<form method="post" action="{% url 'archivos:principal' a.pk %}" class="mb-1" id="estrella-{{ a.pk }}">
+<form method="post" action="{% url 'archivos:principal' a.pk %}" class="d-inline" id="estrella-{{ a.pk }}">
   {% csrf_token %}
   {% if estrella.componente %}<input type="hidden" name="componente" value="{{ estrella.componente }}">{% endif %}
-  {% if a.pk == estrella.principal %}
-  <button type="submit" class="btn btn-link btn-sm p-0 enlace-tactil estrella" aria-pressed="true"><i class="bi bi-star-fill" aria-hidden="true"></i> Foto principal<span class="visually-hidden">: {{ a.titulo }}</span></button>
-  {% else %}
-  <button type="submit" class="btn btn-link btn-sm p-0 enlace-tactil estrella" aria-pressed="false"><i class="bi bi-star" aria-hidden="true"></i> Foto principal<span class="visually-hidden">: {{ a.titulo }}</span></button>
-  {% endif %}
+  <button type="submit" class="btn btn-outline-secondary btn-sm estrella" aria-pressed="{% if a.pk == estrella.principal %}true{% else %}false{% endif %}" aria-label="Foto principal: {{ a.titulo }}" title="Foto principal"><i class="bi {% if a.pk == estrella.principal %}bi-star-fill{% else %}bi-star{% endif %}" aria-hidden="true"></i></button>
 </form>

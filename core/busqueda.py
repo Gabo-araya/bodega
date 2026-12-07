@@ -8,8 +8,9 @@ depende de las demás apps al cargarse.
 
 from dataclasses import dataclass
 
-from django.db.models import CharField, Q, Value
+from django.db.models import CharField, Count, Q, Value
 from django.db.models.functions import Concat
+from django.urls import reverse
 
 from core import ayuda
 from core.listas import contiene
@@ -39,13 +40,45 @@ def _grupo(titulo, icono, consulta, resultado):
     return Grupo(titulo, icono, [resultado(o) for o in objetos[:LIMITE]], len(objetos) > LIMITE)
 
 
+def _objetivos_y_tareas(objetivos, tareas):
+    """Resultados de objetivos y de tareas, que se ven en la pestaña Objetivos del proyecto."""
+    resultados = [
+        Resultado(
+            o.texto,
+            reverse('proyectos:objetivos', args=[o.proyecto_id]),
+            f'Objetivo de {o.proyecto.nombre} · {o.get_estado_display().lower()}',
+        )
+        for o in objetivos[: LIMITE + 1]
+    ] + [
+        Resultado(
+            t.titulo,
+            reverse('proyectos:objetivos', args=[t.proyecto_id]),
+            f'Tarea de {t.proyecto.nombre} · {t.get_estado_display().lower()}',
+        )
+        for t in tareas[: LIMITE + 1]
+    ]
+    return sorted(resultados, key=lambda r: r.titulo.lower())
+
+
+def _plural(n, singular, plural):
+    return f'{n} {singular if n == 1 else plural}'
+
+
+def _filtrada(nombre_url, **filtro):
+    """Una lista con un filtro: `/inventario/?categoria=3`."""
+    clave, valor = next(iter(filtro.items()))
+    return f'{reverse(nombre_url)}?{clave}={valor}'
+
+
 def buscar(texto):
-    """Los grupos con algún resultado, en un orden fijo."""
+    """Los grupos con algún resultado, en un orden fijo: lo del inventario, lo de los proyectos,
+    lo de las compras, los archivos y la ayuda."""
     from archivos.models import Adjunto
     from archivos.views import CON_DUENO
-    from compras.models import LineaPedido, Pedido
-    from inventario.models import Componente, Especificacion
-    from proyectos.models import EntradaBitacora, Proyecto
+    from compras.models import LineaPedido, Pedido, Tienda
+    from core.models import Etiqueta
+    from inventario.models import Categoria, Componente, Especificacion, Ubicacion
+    from proyectos.models import EntradaBitacora, Objetivo, Proyecto, Tarea
 
     texto = ' '.join(texto.split())
     if len(texto) < LARGO_MINIMO:
@@ -62,6 +95,21 @@ def buscar(texto):
         valor_y_unidad=Concat('valor', Value(' '), 'unidad', output_field=CharField()),
         pegada=Concat('valor', 'unidad', output_field=CharField()),
     )
+    # Iteración 14: la ruta de categorías y ubicaciones sin una consulta por cada padre; el árbol
+    # se lee una vez y solo si hay alguna que mostrar.
+    rutas = {}
+
+    def ruta(modelo, pk):
+        if modelo not in rutas:
+            rutas[modelo] = dict(modelo.en_orden_de_arbol())
+        return rutas[modelo][pk]
+
+    # Iteración 14: también por sus enlaces y por la nota de una existencia («en la bolsa roja»).
+    con_enlace_o_nota = Q(
+        pk__in=Componente.objects.filter(
+            contiene(texto, 'enlaces__titulo') | contiene(texto, 'existencias__nota')
+        ).values('pk')
+    )
     grupos = [
         _grupo(
             'Componentes',
@@ -70,6 +118,7 @@ def buscar(texto):
             .filter(
                 contiene(texto, 'nombre', 'modelo', 'fabricante', 'resumen', 'explicacion', 'notas')
                 | Q(pk__in=Componente.objects.filter(con_etiqueta).values('pk'))
+                | con_enlace_o_nota
             )
             .order_by('-activo', 'nombre'),
             lambda c: Resultado(
@@ -92,6 +141,49 @@ def buscar(texto):
                 f'{e.nombre}: {e.valor} {e.unidad}'.strip(),
             ),
         ),
+        # Iteración 14: lo que faltaba. Cada uno lleva a donde se ve lo que contiene.
+        _grupo(
+            'Ubicaciones',
+            'geo-alt',
+            Ubicacion.objects.filter(contiene(texto, 'nombre', 'descripcion')).order_by('nombre'),
+            lambda u: Resultado(
+                ruta(Ubicacion, u.pk),
+                u.url_contenido(),
+                u.descripcion or 'Ver qué hay',
+            ),
+        ),
+        _grupo(
+            'Categorías',
+            'diagram-3',
+            Categoria.objects.annotate(n=Count('componentes'))
+            .filter(contiene(texto, 'nombre'))
+            .order_by('nombre'),
+            lambda c: Resultado(
+                ruta(Categoria, c.pk),
+                _filtrada('inventario:lista', categoria=c.pk),
+                _plural(c.n, 'componente', 'componentes'),
+            ),
+        ),
+        _grupo(
+            'Etiquetas',
+            'tag',
+            Etiqueta.objects.annotate(
+                n_componentes=Count('componentes', distinct=True),
+                n_proyectos=Count('proyectos', distinct=True),
+            )
+            .filter(contiene(texto, 'nombre'))
+            .order_by('nombre'),
+            lambda e: Resultado(
+                e.nombre,
+                _filtrada('inventario:lista', etiqueta=e.pk),
+                ' · '.join(
+                    [
+                        _plural(e.n_componentes, 'componente', 'componentes'),
+                        _plural(e.n_proyectos, 'proyecto', 'proyectos'),
+                    ]
+                ),
+            ),
+        ),
         _grupo(
             'Proyectos',
             'tools',
@@ -100,6 +192,20 @@ def buscar(texto):
                 | Q(pk__in=Proyecto.objects.filter(con_etiqueta).values('pk'))
             ).order_by('-modificado'),
             lambda p: Resultado(p.nombre, p.get_absolute_url(), p.get_estado_display()),
+        ),
+        _grupo(
+            'Objetivos y tareas',
+            'bullseye',
+            # Dos modelos en un grupo: se juntan y ordenan en Python (a lo más 2 × LIMITE + 2).
+            _objetivos_y_tareas(
+                Objetivo.objects.select_related('proyecto').filter(
+                    contiene(texto, 'texto', 'nota_resultado')
+                ),
+                Tarea.objects.select_related('proyecto').filter(
+                    contiene(texto, 'titulo', 'detalle')
+                ),
+            ),
+            lambda r: r,
         ),
         _grupo(
             'Bitácora',
@@ -122,6 +228,16 @@ def buscar(texto):
             )
             .order_by('-fecha_compra'),
             lambda p: Resultado(str(p), p.get_absolute_url(), p.get_estado_display()),
+        ),
+        _grupo(
+            'Tiendas',
+            'shop',
+            Tienda.objects.annotate(n=Count('pedidos'))
+            .filter(contiene(texto, 'nombre'))
+            .order_by('nombre'),
+            lambda t: Resultado(
+                t.nombre, _filtrada('compras:lista', tienda=t.pk), _plural(t.n, 'pedido', 'pedidos')
+            ),
         ),
         _grupo(
             'Archivos',

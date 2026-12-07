@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-072) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-073) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -400,6 +400,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-070 | Las ubicaciones llevan al inventario filtrado por ellas; ahí, «3 de 10» y «Agregar componente» con la ubicación elegida; especificaciones en cada fila; «Editar» como botón; la estrella también en el visor |
 | D-071 | Ubicaciones cuentan con lo de adentro («10 componentes / 200 en total»); columna «Acciones» con «Editar» al final de toda lista con edición |
 | D-072 | Guardar y paginador a la derecha; paginador también arriba; soltar algo que no es un archivo avisa |
+| D-073 | Ficha del componente por pregunta; acciones de archivo con ícono; la búsqueda llega a todo, agrupada por tipo |
 
 ---
 

@@ -20,7 +20,6 @@
         <a href="{{ a.get_absolute_url }}" data-visor="{{ a.titulo }}"{% if estrella %} data-visor-estrella="estrella-{{ a.pk }}"{% endif %}><img class="adjunto-miniatura rounded border" src="{{ a.url_miniatura }}" alt="{{ a.texto_alternativo }}" loading="lazy"></a>
         <figcaption class="small mt-1">{{ a.titulo }} <span class="text-body-secondary">· {{ a.get_tipo_display }}{% if a.publicable %} · publicable{% endif %}{% if a.pk == representativa %} · se ve en la lista{% endif %}</span></figcaption>
       </figure>
-      {% if estrella %}{% include 'archivos/parciales/estrella.html' %}{% endif %}
       {% include 'archivos/parciales/acciones.html' %}
     </li>
     {% endfor %}

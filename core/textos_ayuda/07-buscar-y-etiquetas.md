@@ -2,7 +2,9 @@
 
 ## El buscador
 
-El cuadro **Buscar en Bodega** busca en los componentes (nombre, modelo, fabricante, resumen, explicación y notas), las especificaciones, los proyectos, la bitácora, los pedidos, los títulos de los archivos y esta ayuda. No importan las tildes ni las mayúsculas: «rele» encuentra «Relé».
+El cuadro **Buscar en Bodega** busca en todo: los componentes (nombre, modelo, fabricante, resumen, explicación, notas, sus enlaces y la nota de cada existencia, como «en la bolsa roja»), las especificaciones, las ubicaciones, las categorías, las etiquetas, los proyectos, sus objetivos y tareas, la bitácora, los pedidos, las tiendas, los títulos de los archivos y esta ayuda. No importan las tildes ni las mayúsculas: «rele» encuentra «Relé».
+
+Los resultados vienen separados por tipo, cada uno con su ícono y cuántos hay. Arriba, un botón por tipo salta a ese grupo. Una ubicación lleva a lo que hay en ella; una categoría, una etiqueta o una tienda, a su lista filtrada; un objetivo o una tarea, a la pestaña Objetivos de su proyecto.
 
 Las especificaciones se encuentran con o sin espacio entre el valor y la unidad: «3,3 V» o «3,3V».
 

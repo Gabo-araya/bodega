@@ -1,6 +1,9 @@
-{# Acciones de un adjunto `a`. El título oculto distingue cada enlace para un lector de pantalla. #}
-<ul class="list-inline small mb-0">
-  <li class="list-inline-item"><a class="enlace-tactil" href="{{ a.url_descarga }}">Descargar<span class="visually-hidden"> {{ a.titulo }}</span></a></li>
-  <li class="list-inline-item"><a class="enlace-tactil" href="{% url 'archivos:editar' a.pk %}">Editar<span class="visually-hidden"> {{ a.titulo }}</span></a></li>
-  <li class="list-inline-item"><a class="enlace-tactil" href="{% url 'archivos:quitar' a.pk %}">Quitar<span class="visually-hidden"> {{ a.titulo }}</span></a></li>
-</ul>
+{% comment %}Acciones de un adjunto `a`: botones solo con ícono (iteración 14, pedido del usuario).
+Cada uno con su nombre accesible (aria-label, con el título del archivo para distinguirlos) y un
+`title` que lo muestra al pasar el puntero. Con `estrella`, primero la de foto principal (D-067).{% endcomment %}
+<div class="d-flex flex-wrap gap-1 align-items-center acciones-adjunto">
+  {% if estrella and a.es_imagen %}{% include 'archivos/parciales/estrella.html' %}{% endif %}
+  <a class="btn btn-outline-secondary btn-sm" href="{{ a.url_descarga }}" aria-label="Descargar {{ a.titulo }}" title="Descargar"><i class="bi bi-download" aria-hidden="true"></i></a>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'archivos:editar' a.pk %}" aria-label="Editar {{ a.titulo }}" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'archivos:quitar' a.pk %}" aria-label="Quitar {{ a.titulo }}" title="Quitar"><i class="bi bi-trash" aria-hidden="true"></i></a>
+</div>

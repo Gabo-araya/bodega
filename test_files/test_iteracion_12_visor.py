@@ -32,7 +32,8 @@ def test_las_imagenes_van_al_visor_y_los_documentos_no(cliente_admin):
         f'data-visor-estrella="estrella-{foto.pk}"><img'  # Iteración 13: la estrella en el visor
     ) in html
     assert f'href="/archivos/{hoja.pk}/">Hoja</a>' in html  # El PDF, como antes
-    assert html.count('data-visor="') == 1
+    # La galería y, desde la iteración 14, la foto principal junto al nombre; el PDF no.
+    assert html.count('data-visor="') == 2
 
 
 def test_el_visor_esta_en_las_paginas(cliente_admin):
