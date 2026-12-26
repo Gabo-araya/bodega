@@ -23,18 +23,9 @@ main:focus {
   border-radius: var(--bs-border-radius);
 }
 
-/* Contraste WCAG 1.4.3 (4,5:1). Los colores por defecto de Bootstrap 5.3 no lo alcanzan sobre
-   bg-body-tertiary: el azul de los enlaces del menú en tema claro y el gris de los botones
-   outline-secondary en ambos temas. Las variantes "emphasis" sí, en tema claro y oscuro. */
 .nav-pills {
-  --bs-nav-link-color: var(--bs-primary-text-emphasis);
-  --bs-nav-link-hover-color: var(--bs-emphasis-color);
   /* Con ocho secciones, el menú y los botones de tema y salir caben en una línea a 1280 px. */
   --bs-nav-link-padding-x: 0.4rem;
-}
-
-.btn-outline-secondary {
-  --bs-btn-color: var(--bs-secondary-text-emphasis);
 }
 
 /* Menú plegable del celular (D-035): sin el triángulo del navegador; el ícono ☰ ya lo dice. Las
@@ -99,7 +90,7 @@ main:focus {
 
 .contenido-markdown pre {
   padding: 0.75rem;
-  background-color: var(--bs-tertiary-bg);
+  background-color: var(--bodega-papel);
   border-radius: var(--bs-border-radius);
   /* Las líneas largas se parten en vez de desplazarse de lado: un recuadro con desplazamiento
      no se alcanza con el teclado (axe: scrollable-region-focusable) y en el celular esconde el
@@ -258,7 +249,7 @@ main:focus {
   padding: 0.25rem 0;
   overflow-y: auto;
   list-style: none;
-  background-color: var(--bs-body-bg);
+  background-color: var(--bodega-papel);
   border: var(--bs-border-width) solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
   box-shadow: var(--bs-box-shadow);
@@ -315,7 +306,7 @@ main:focus {
   min-width: 12rem;
   margin: 0.25rem 0 0;
   padding: 0.25rem 0;
-  background-color: var(--bs-body-bg);
+  background-color: var(--bodega-papel);
   border: var(--bs-border-width) solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
   box-shadow: var(--bs-box-shadow);
@@ -457,7 +448,7 @@ main:focus {
 
 /* La estrella de la foto principal (D-067): rellena y de color cuando está marcada. */
 .estrella[aria-pressed="true"] .bi {
-  color: var(--bodega-mandarina);
+  color: var(--bodega-senal);
 }
 
 /* Iteración 14 (D-074): una etiqueta lleva a su página; se subraya al pasar o enfocarla. */
@@ -532,8 +523,9 @@ a.etiqueta:focus-visible {
   display: block;
   height: 100%;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
+  border: 1px solid transparent;
+  border-radius: var(--bodega-radio-tarjeta);
+  box-shadow: var(--bodega-alto);
   color: var(--bs-body-color);
   text-decoration: none;
 }
@@ -542,6 +534,10 @@ a.etiqueta:focus-visible {
 .cifra:focus-visible {
   border-color: currentcolor;
   text-decoration: underline;
+}
+
+.cifra:active {
+  box-shadow: var(--bodega-hundido);
 }
 
 .cifra-numero {

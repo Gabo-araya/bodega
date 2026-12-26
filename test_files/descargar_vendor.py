@@ -84,6 +84,32 @@ PAQUETES = {
             'LICENSE': 'sortable/LICENSE',
         },
     ),
+    # D-084: las fuentes del estilo Material (variables, subconjuntos latinos).
+    '@fontsource-variable/atkinson-hyperlegible-next': (
+        '6.0.0',
+        'OFL-1.1',
+        FRONT_END,
+        {
+            'files/atkinson-hyperlegible-next-latin-wght-normal.woff2': (
+                'atkinson/atkinson-hyperlegible-next-latin-wght-normal.woff2'
+            ),
+            'files/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2': (
+                'atkinson/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2'
+            ),
+            'LICENSE': 'atkinson/LICENSE-next',
+        },
+    ),
+    '@fontsource-variable/atkinson-hyperlegible-mono': (
+        '6.0.0',
+        'OFL-1.1',
+        FRONT_END,
+        {
+            'files/atkinson-hyperlegible-mono-latin-wght-normal.woff2': (
+                'atkinson/atkinson-hyperlegible-mono-latin-wght-normal.woff2'
+            ),
+            'LICENSE': 'atkinson/LICENSE-mono',
+        },
+    ),
     'axe-core': (
         '4.14.1',
         'MPL-2.0',

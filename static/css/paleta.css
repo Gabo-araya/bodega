@@ -1,275 +1,333 @@
-/* Paletas de los temas (D-034), sacadas de un libro japonés de combinaciones de colores.
+/* Colores y letra (D-084): el estilo Material del catálogo do-ob, en claro y oscuro. Morado actúa,
+   rosa señala «estás aquí». La forma (radios y sombras) va aparte, en relieve.css.
 
-   TEMA CLARO:
-   amarillo pálido #F5F5B8, durazno #D99E73, café #5E4017 y azul petróleo #1B3644. Los tonos
-   se ajustaron para el contraste WCAG AA (texto 4,5:1, bordes de campos 3:1):
-   - fondo crema #FCFCEA (el amarillo aclarado); barras, tarjetas y código en amarillo;
-   - texto y botón principal en azul petróleo (12:1 sobre crema);
-   - enlaces en café (9:1); texto secundario café grisáceo #655A3C (6:1);
-   - durazno solo como fondo, con texto azul encima (5,5:1), o en detalles sin texto.
-   :root:not([data-bs-theme=dark]) vale para el tema claro y para la página sin JavaScript (sin
-   data-bs-theme), y pesa más que las reglas de Bootstrap, que van antes.
+   Todo color de la interfaz sale de estos roles. El bloque claro vale también sin JavaScript (sin
+   data-bs-theme); el oscuro solo cambia los roles, y las reglas de abajo sirven para los dos. El
+   código coloreado tiene sus estilos en core/textos.py, con estos mismos tonos.
 
-   TEMA OSCURO (al final del archivo): naranja quemado #B85E00, mandarina #F5A04B (D-053; antes, salmón #F59994), beige #C0B490 y
-   azul marino #0D2B52, sobrio. Ver allí sus contrastes. */
+   Contraste (WCAG AA) sobre el fondo, claro / oscuro: texto 8,0:1 / 13,6:1; secundario 4,9:1 /
+   7,6:1; morado 5,4:1 / 6,9:1. El rosa lleva texto blanco (4,95:1). El borde de campos y botones
+   pasa de 3:1 (lo oscurece relieve.css). */
 
-:root:not([data-bs-theme=dark]) {
-  --bodega-crema: #fcfcea;
-  --bodega-amarillo: #f5f5b8;
-  --bodega-durazno: #d99e73;
-  --bodega-durazno-claro: #f2d6c0;
-  --bodega-cafe: #5e4017;
-  --bodega-cafe-oscuro: #3d290d;
-  --bodega-azul: #1b3644;
-  --bodega-azul-oscuro: #10222b;
-  --bodega-gris-cafe: #655a3c;
-
-  --bs-body-bg: var(--bodega-crema);
-  --bs-body-bg-rgb: 252, 252, 234;
-  --bs-body-color: var(--bodega-azul);
-  --bs-body-color-rgb: 27, 54, 68;
-  --bs-emphasis-color: var(--bodega-azul-oscuro);
-  --bs-emphasis-color-rgb: 16, 34, 43;
-  --bs-secondary-color: var(--bodega-gris-cafe);
-  --bs-secondary-bg: #ededa6;
-  --bs-tertiary-bg: var(--bodega-amarillo);
-  --bs-tertiary-bg-rgb: 245, 245, 184;
-  --bs-border-color: #d8d19a;
-  --bs-heading-color: var(--bodega-azul);
-
-  --bs-link-color: var(--bodega-cafe);
-  --bs-link-color-rgb: 94, 64, 23;
-  --bs-link-hover-color: var(--bodega-cafe-oscuro);
-  --bs-link-hover-color-rgb: 61, 41, 13;
-
-  --bs-primary: var(--bodega-azul);
-  --bs-primary-rgb: 27, 54, 68;
-  --bs-primary-text-emphasis: var(--bodega-azul);
-  --bs-primary-bg-subtle: var(--bodega-durazno-claro);
-  --bs-primary-border-subtle: var(--bodega-durazno);
-  --bs-secondary-text-emphasis: #4f4630;
-  --bs-focus-ring-color: rgba(27, 54, 68, 0.5);
-
-  /* El rojo de los errores y el rosado del código en línea de Bootstrap no llegan a 4,5:1
-     sobre crema: rojo más oscuro (6,3:1) y código en terracota (6,6:1). */
-  --bs-form-invalid-color: #b02a37;
-  --bs-form-invalid-border-color: #b02a37;
-  --bs-code-color: #8a4a1e;
-
-  accent-color: var(--bodega-azul);
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('../vendor/atkinson/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
 }
 
-/* Botón principal: azul petróleo con texto crema. */
-:root:not([data-bs-theme=dark]) .btn-primary {
-  --bs-btn-color: var(--bodega-crema);
-  --bs-btn-bg: var(--bodega-azul);
-  --bs-btn-border-color: var(--bodega-azul);
-  --bs-btn-hover-color: var(--bodega-crema);
-  --bs-btn-hover-bg: var(--bodega-azul-oscuro);
-  --bs-btn-hover-border-color: var(--bodega-azul-oscuro);
-  --bs-btn-active-color: var(--bodega-crema);
-  --bs-btn-active-bg: var(--bodega-azul-oscuro);
-  --bs-btn-active-border-color: var(--bodega-azul-oscuro);
-  --bs-btn-disabled-color: var(--bodega-crema);
-  --bs-btn-disabled-bg: var(--bodega-azul);
-  --bs-btn-disabled-border-color: var(--bodega-azul);
-  --bs-btn-focus-shadow-rgb: 27, 54, 68;
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('../vendor/atkinson/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20C0, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Menú: la sección actual en azul; al pasar, un fondo durazno claro. */
-:root:not([data-bs-theme=dark]) .nav-pills {
-  --bs-nav-pills-link-active-color: var(--bodega-crema);
-  --bs-nav-pills-link-active-bg: var(--bodega-azul);
+@font-face {
+  font-family: 'Atkinson Mono';
+  src: url('../vendor/atkinson/atkinson-hyperlegible-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
 }
 
-:root:not([data-bs-theme=dark]) .nav-pills .nav-link:not(.active):hover {
-  background-color: var(--bodega-durazno-claro);
+/* --- Roles --- */
+
+:root {
+  --bodega-primario: #9c27b0;
+  --bodega-primario-rgb: 156, 39, 176;
+  --bodega-primario-hondo: #7b1fa2;
+  --bodega-primario-suave: #f3e5f5;
+  --bodega-sobre-primario: #ffffff;
+  --bodega-senal: #d81b60;
+  --bodega-tinta: #3c4858;
+  --bodega-tinta-rgb: 60, 72, 88;
+  --bodega-tenue: #5f6770;
+  --bodega-niebla: #eeeeee;
+  --bodega-niebla-rgb: 238, 238, 238;
+  --bodega-niebla-honda: #e2e2e2;
+  --bodega-papel: #ffffff;
+  --bodega-linea: #d4d4d4;
+  --bodega-campo: #8a8a8a;
+  --bodega-exito: #256b29;
+  --bodega-aviso: #a14a00;
+  --bodega-peligro: #c62828;
+  --bodega-info: #006c78;
 }
 
-/* Pestañas: la actual con fondo durazno y texto azul. */
-:root:not([data-bs-theme=dark]) .nav-tabs {
-  --bs-nav-tabs-border-color: var(--bodega-durazno);
-  --bs-nav-tabs-link-active-color: var(--bodega-azul);
-  --bs-nav-tabs-link-active-bg: var(--bodega-durazno-claro);
-  --bs-nav-tabs-link-active-border-color: var(--bodega-durazno) var(--bodega-durazno)
-    var(--bodega-durazno-claro);
-  --bs-nav-link-color: var(--bodega-cafe);
-  --bs-nav-link-hover-color: var(--bodega-cafe-oscuro);
+:root[data-bs-theme='dark'] {
+  --bodega-primario: #ce93d8;
+  --bodega-primario-rgb: 206, 147, 216;
+  --bodega-primario-hondo: #e1bee7;
+  --bodega-primario-suave: #3d2b47;
+  --bodega-sobre-primario: #1b2027;
+  --bodega-tinta: #e8eaed;
+  --bodega-tinta-rgb: 232, 234, 237;
+  --bodega-tenue: #aab2bd;
+  --bodega-niebla: #1b2027;
+  --bodega-niebla-rgb: 27, 32, 39;
+  --bodega-niebla-honda: #323a46;
+  --bodega-papel: #262d37;
+  --bodega-linea: #3b4451;
+  --bodega-campo: #7c8797;
+  --bodega-exito: #81c784;
+  --bodega-aviso: #ffb74d;
+  --bodega-peligro: #ef9a9a;
+  --bodega-info: #4dd0e1;
 }
 
-/* Paginación. */
-:root:not([data-bs-theme=dark]) .pagination {
-  --bs-pagination-color: var(--bodega-cafe);
-  --bs-pagination-hover-color: var(--bodega-cafe-oscuro);
-  --bs-pagination-active-color: var(--bodega-crema);
-  --bs-pagination-active-bg: var(--bodega-azul);
-  --bs-pagination-active-border-color: var(--bodega-azul);
-  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(27, 54, 68, 0.35);
+/* --- Puente a las variables de Bootstrap --- */
+
+/* El segundo selector pesa lo mismo que el [data-bs-theme=dark] de Bootstrap y va después. */
+:root,
+:root[data-bs-theme] {
+  --bs-font-sans-serif: 'Atkinson Next', system-ui, sans-serif;
+  --bs-font-monospace: 'Atkinson Mono', ui-monospace, monospace;
+
+  --bs-body-bg: var(--bodega-niebla);
+  --bs-body-bg-rgb: var(--bodega-niebla-rgb);
+  --bs-body-color: var(--bodega-tinta);
+  --bs-body-color-rgb: var(--bodega-tinta-rgb);
+  --bs-emphasis-color: var(--bodega-tinta);
+  --bs-emphasis-color-rgb: var(--bodega-tinta-rgb);
+  --bs-heading-color: var(--bodega-tinta);
+  --bs-secondary-color: var(--bodega-tenue);
+  --bs-secondary-bg: var(--bodega-niebla-honda);
+  --bs-tertiary-bg: var(--bodega-niebla);
+  --bs-tertiary-bg-rgb: var(--bodega-niebla-rgb);
+  --bs-border-color: var(--bodega-linea);
+
+  --bs-link-color: var(--bodega-primario);
+  --bs-link-color-rgb: var(--bodega-primario-rgb);
+  --bs-link-hover-color: var(--bodega-primario-hondo);
+  --bs-link-hover-color-rgb: var(--bodega-primario-rgb);
+
+  --bs-primary: var(--bodega-primario);
+  --bs-primary-rgb: var(--bodega-primario-rgb);
+  --bs-primary-text-emphasis: var(--bodega-primario-hondo);
+  --bs-primary-bg-subtle: var(--bodega-primario-suave);
+  --bs-primary-border-subtle: var(--bodega-primario);
+  --bs-secondary-text-emphasis: var(--bodega-tinta);
+  --bs-focus-ring-color: rgba(var(--bodega-primario-rgb), 0.5);
+
+  --bs-form-invalid-color: var(--bodega-peligro);
+  --bs-form-invalid-border-color: var(--bodega-peligro);
+  /* El rosado del código en línea de Bootstrap no llega a 4,5:1 sobre el fondo. */
+  --bs-code-color: var(--bodega-primario-hondo);
 }
 
-/* Campos: el borde con 3:1 sobre el fondo (WCAG 1.4.11) y el foco en azul. */
-:root:not([data-bs-theme=dark]) .form-control,
-:root:not([data-bs-theme=dark]) .form-select,
-:root:not([data-bs-theme=dark]) .form-check-input {
-  border-color: #8c8255;
+:root {
+  accent-color: var(--bodega-primario);
 }
 
-:root:not([data-bs-theme=dark]) .form-control:focus,
-:root:not([data-bs-theme=dark]) .form-select:focus,
-:root:not([data-bs-theme=dark]) .form-check-input:focus {
-  border-color: var(--bodega-azul);
-  box-shadow: 0 0 0 0.25rem rgba(27, 54, 68, 0.35);
+::selection {
+  background-color: var(--bodega-primario);
+  color: var(--bodega-sobre-primario);
 }
 
-:root:not([data-bs-theme=dark]) .form-check-input:checked {
-  background-color: var(--bodega-azul);
-  border-color: var(--bodega-azul);
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 750;
+  letter-spacing: -0.012em;
 }
 
-/* Filas de tabla al pasar y texto seleccionado: durazno claro. */
-:root:not([data-bs-theme=dark]) .table-hover > tbody > tr:hover > * {
-  --bs-table-bg-state: var(--bodega-durazno-claro);
+/* Bootstrap quita el contorno y deja una sombra tenue: se repone. */
+:focus-visible,
+.btn:focus-visible,
+.btn-check:focus-visible + .btn,
+.nav-link:focus-visible,
+.page-link:focus-visible,
+.btn-close:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.list-group-item-action:focus-visible {
+  outline: 3px solid var(--bodega-primario);
+  outline-offset: 2px;
 }
 
-:root:not([data-bs-theme=dark]) ::selection {
-  background-color: var(--bodega-durazno-claro);
-  color: var(--bodega-azul-oscuro);
+/* En fecha y hora el foco entra en las partes del campo y :focus-visible no alcanza al campo. */
+.form-control:is([type='date'], [type='datetime-local'], [type='time']):focus-within {
+  outline: 3px solid var(--bodega-primario);
+  outline-offset: 2px;
 }
 
-/* Un detalle durazno en la barra del menú. */
-/* !important: la utilidad .border-bottom de Bootstrap lo lleva; cambiar --bs-border-width en la
-   barra engrosaría también los bordes de sus botones. */
-:root:not([data-bs-theme=dark]) body > header {
-  border-bottom: 3px solid var(--bodega-durazno) !important;
+/* --- Botones --- */
+
+.btn {
+  font-weight: 650;
 }
 
-
-/* --- Tema oscuro (D-034, D-053) ---
-   - fondo azul marino oscuro #0E1A2B (el #0D2B52 oscurecido); barras, tarjetas y código #152640;
-   - texto beige claro #E8E0C9 (13:1); texto secundario beige #ADA184 (5,9:1 sobre las barras);
-   - enlaces, botón principal y sección actual en naranjo mandarina #F5A04B (D-053; antes,
-     salmón): 8,3:1 sobre el fondo, 6,3:1 sobre las barras, y como fondo, con texto azul marino
-     encima (8,3:1). El código coloreado conserva sus colores (core/textos.py);
-   - naranja quemado solo en detalles sin texto (línea bajo el menú, borde de la pestaña actual):
-     con texto, en ningún sentido llega a 4,5:1. */
-
-:root[data-bs-theme=dark] {
-  --bodega-fondo: #0e1a2b;
-  --bodega-barra: #152640;
-  --bodega-barra-2: #1c3050;
-  --bodega-texto: #e8e0c9;
-  --bodega-beige: #ada184;
-  --bodega-mandarina: #f5a04b;
-  --bodega-mandarina-claro: #f8b26a;
-  --bodega-naranja: #b85e00;
-
-  --bs-body-bg: var(--bodega-fondo);
-  --bs-body-bg-rgb: 14, 26, 43;
-  --bs-body-color: var(--bodega-texto);
-  --bs-body-color-rgb: 232, 224, 201;
-  --bs-emphasis-color: #f5efdd;
-  --bs-emphasis-color-rgb: 245, 239, 221;
-  --bs-secondary-color: var(--bodega-beige);
-  --bs-secondary-bg: var(--bodega-barra-2);
-  --bs-tertiary-bg: var(--bodega-barra);
-  --bs-tertiary-bg-rgb: 21, 38, 64;
-  --bs-border-color: #2b3f5f;
-  --bs-heading-color: var(--bodega-texto);
-
-  --bs-link-color: var(--bodega-mandarina);
-  --bs-link-color-rgb: 245, 160, 75;
-  --bs-link-hover-color: var(--bodega-mandarina-claro);
-  --bs-link-hover-color-rgb: 248, 178, 106;
-
-  --bs-primary: var(--bodega-mandarina);
-  --bs-primary-rgb: 245, 160, 75;
-  --bs-primary-text-emphasis: var(--bodega-mandarina);
-  --bs-primary-bg-subtle: var(--bodega-barra-2);
-  --bs-primary-border-subtle: var(--bodega-naranja);
-  --bs-secondary-text-emphasis: #d4cab0;
-  --bs-focus-ring-color: rgba(245, 160, 75, 0.5);
-
-  accent-color: var(--bodega-mandarina);
+.btn-primary {
+  --bs-btn-color: var(--bodega-sobre-primario);
+  --bs-btn-bg: var(--bodega-primario);
+  --bs-btn-border-color: var(--bodega-primario);
+  --bs-btn-hover-color: var(--bodega-sobre-primario);
+  --bs-btn-hover-bg: var(--bodega-primario-hondo);
+  --bs-btn-hover-border-color: var(--bodega-primario-hondo);
+  --bs-btn-active-color: var(--bodega-sobre-primario);
+  --bs-btn-active-bg: var(--bodega-primario-hondo);
+  --bs-btn-active-border-color: var(--bodega-primario-hondo);
+  --bs-btn-disabled-color: var(--bodega-sobre-primario);
+  --bs-btn-disabled-bg: var(--bodega-primario);
+  --bs-btn-disabled-border-color: var(--bodega-primario);
 }
 
-:root[data-bs-theme=dark] .btn-primary {
-  --bs-btn-color: var(--bodega-fondo);
-  --bs-btn-bg: var(--bodega-mandarina);
-  --bs-btn-border-color: var(--bodega-mandarina);
-  --bs-btn-hover-color: var(--bodega-fondo);
-  --bs-btn-hover-bg: var(--bodega-mandarina-claro);
-  --bs-btn-hover-border-color: var(--bodega-mandarina-claro);
-  --bs-btn-active-color: var(--bodega-fondo);
-  --bs-btn-active-bg: var(--bodega-mandarina-claro);
-  --bs-btn-active-border-color: var(--bodega-mandarina-claro);
-  --bs-btn-disabled-color: var(--bodega-fondo);
-  --bs-btn-disabled-bg: var(--bodega-mandarina);
-  --bs-btn-disabled-border-color: var(--bodega-mandarina);
-  --bs-btn-focus-shadow-rgb: 245, 160, 75;
+.btn-outline-secondary {
+  --bs-btn-color: var(--bodega-tinta);
+  --bs-btn-border-color: var(--bodega-campo-borde);
+  --bs-btn-hover-color: var(--bodega-tinta);
+  --bs-btn-hover-bg: var(--bodega-primario-suave);
+  --bs-btn-hover-border-color: var(--bodega-campo);
+  --bs-btn-active-color: var(--bodega-tinta);
+  --bs-btn-active-bg: var(--bodega-primario-suave);
+  --bs-btn-active-border-color: var(--bodega-primario);
+  --bs-btn-disabled-color: var(--bodega-tenue);
+  --bs-btn-disabled-border-color: var(--bodega-campo-borde);
 }
 
-/* text-bg-primary de Bootstrap pone texto blanco: sobre mandarina no se leería. */
-:root[data-bs-theme=dark] .text-bg-primary {
-  color: var(--bodega-fondo) !important;
+.btn-danger {
+  --bs-btn-bg: #d32f2f;
+  --bs-btn-border-color: #d32f2f;
+  --bs-btn-hover-bg: #b32828;
+  --bs-btn-hover-border-color: #b32828;
+  --bs-btn-active-bg: #9e2323;
+  --bs-btn-active-border-color: #9e2323;
+  --bs-btn-disabled-bg: #d32f2f;
+  --bs-btn-disabled-border-color: #d32f2f;
 }
 
-:root[data-bs-theme=dark] .nav-pills {
-  --bs-nav-pills-link-active-color: var(--bodega-fondo);
-  --bs-nav-pills-link-active-bg: var(--bodega-mandarina);
+/* --- Menú, pestañas y paginador --- */
+
+/* La sección actual, en rosa («estás aquí»). */
+.nav-pills {
+  --bs-nav-link-color: var(--bodega-tinta);
+  --bs-nav-link-hover-color: var(--bodega-tinta);
+  --bs-nav-pills-link-active-color: #ffffff;
+  --bs-nav-pills-link-active-bg: var(--bodega-senal);
 }
 
-:root[data-bs-theme=dark] .nav-pills .nav-link:not(.active):hover {
-  background-color: var(--bodega-barra-2);
+.nav-pills .nav-link:not(.active):hover {
+  background-color: var(--bodega-primario-suave);
 }
 
-:root[data-bs-theme=dark] .nav-tabs {
-  --bs-nav-tabs-border-color: var(--bodega-naranja);
-  --bs-nav-tabs-link-active-color: var(--bodega-texto);
-  --bs-nav-tabs-link-active-bg: var(--bodega-barra-2);
-  --bs-nav-tabs-link-active-border-color: var(--bodega-naranja) var(--bodega-naranja)
-    var(--bodega-barra-2);
-  --bs-nav-link-color: var(--bodega-mandarina);
-  --bs-nav-link-hover-color: var(--bodega-mandarina-claro);
+.nav-tabs {
+  --bs-nav-tabs-border-color: var(--bodega-linea);
+  --bs-nav-tabs-link-active-color: var(--bodega-tinta);
+  --bs-nav-tabs-link-active-bg: var(--bodega-niebla);
+  --bs-nav-tabs-link-active-border-color: var(--bodega-linea) var(--bodega-linea)
+    var(--bodega-niebla);
+  --bs-nav-tabs-link-hover-border-color: var(--bodega-linea);
+  --bs-nav-link-color: var(--bodega-tenue);
+  --bs-nav-link-hover-color: var(--bodega-tinta);
 }
 
-:root[data-bs-theme=dark] .pagination {
-  --bs-pagination-color: var(--bodega-mandarina);
-  --bs-pagination-hover-color: var(--bodega-mandarina-claro);
-  --bs-pagination-active-color: var(--bodega-fondo);
-  --bs-pagination-active-bg: var(--bodega-mandarina);
-  --bs-pagination-active-border-color: var(--bodega-mandarina);
-  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(245, 160, 75, 0.35);
+.nav-tabs .nav-link.active {
+  font-weight: 700;
+  box-shadow: inset 0 3px 0 var(--bodega-senal);
 }
 
-/* Bordes de los campos con 3:1 sobre las barras (WCAG 1.4.11); foco en mandarina. */
-:root[data-bs-theme=dark] .form-control,
-:root[data-bs-theme=dark] .form-select,
-:root[data-bs-theme=dark] .form-check-input {
-  border-color: #7a8aa8;
+.pagination {
+  --bs-pagination-color: var(--bodega-primario);
+  --bs-pagination-bg: var(--bodega-niebla);
+  --bs-pagination-border-color: var(--bodega-linea);
+  --bs-pagination-hover-color: var(--bodega-primario-hondo);
+  --bs-pagination-hover-bg: var(--bodega-primario-suave);
+  --bs-pagination-focus-bg: var(--bodega-primario-suave);
+  --bs-pagination-active-color: var(--bodega-sobre-primario);
+  --bs-pagination-active-bg: var(--bodega-primario);
+  --bs-pagination-active-border-color: var(--bodega-primario);
+  --bs-pagination-disabled-color: var(--bodega-tenue);
+  --bs-pagination-disabled-bg: var(--bodega-niebla);
+  --bs-pagination-disabled-border-color: var(--bodega-linea);
 }
 
-:root[data-bs-theme=dark] .form-control:focus,
-:root[data-bs-theme=dark] .form-select:focus,
-:root[data-bs-theme=dark] .form-check-input:focus {
-  border-color: var(--bodega-mandarina);
-  box-shadow: 0 0 0 0.25rem rgba(245, 160, 75, 0.35);
+/* --- Formularios --- */
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--bodega-primario);
 }
 
-:root[data-bs-theme=dark] .form-check-input:checked {
-  background-color: var(--bodega-mandarina);
-  border-color: var(--bodega-mandarina);
+.form-check-input:checked,
+.form-check-input[type='checkbox']:indeterminate {
+  background-color: var(--bodega-primario);
+  border-color: var(--bodega-primario);
 }
 
-:root[data-bs-theme=dark] .table-hover > tbody > tr:hover > * {
-  --bs-table-bg-state: var(--bodega-barra-2);
+/* En oscuro el morado es pastel: la marca blanca de Bootstrap casi no se vería. */
+[data-bs-theme='dark'] .form-check-input:checked[type='checkbox'] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23111' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3E%3C/svg%3E");
 }
 
-:root[data-bs-theme=dark] ::selection {
-  background-color: var(--bodega-mandarina);
-  color: var(--bodega-fondo);
+[data-bs-theme='dark'] .form-check-input:checked[type='radio'] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3E%3Ccircle r='2' fill='%23111'/%3E%3C/svg%3E");
 }
 
-/* !important: ver la misma regla del tema claro. */
-:root[data-bs-theme=dark] body > header {
-  border-bottom: 3px solid var(--bodega-naranja) !important;
+/* --- Tablas, insignias y avisos --- */
+
+.table {
+  --bs-table-color: var(--bodega-tinta);
+  --bs-table-hover-color: var(--bodega-tinta);
+  --bs-table-hover-bg: var(--bodega-primario-suave);
+}
+
+.table thead th {
+  color: var(--bodega-tenue);
+  border-bottom-width: 2px;
+}
+
+/* !important: las utilidades text-bg-* de Bootstrap lo llevan. */
+.text-bg-primary {
+  color: var(--bodega-sobre-primario) !important;
+  background-color: var(--bodega-primario) !important;
+}
+
+.text-bg-success {
+  background-color: #256b29 !important;
+}
+
+.text-bg-danger {
+  background-color: #d32f2f !important;
+}
+
+.text-bg-warning {
+  color: #212121 !important;
+  background-color: #ff9800 !important;
+}
+
+.text-bg-info {
+  color: #212121 !important;
+  background-color: #00bcd4 !important;
+}
+
+/* Avisos: el fondo de la superficie y una franja de color; el texto dice de qué se trata. */
+.alert {
+  --bs-alert-color: var(--bodega-tinta);
+  --bs-alert-bg: var(--bodega-niebla);
+  --bs-alert-border-color: var(--bodega-linea);
+  --bs-alert-link-color: var(--bodega-primario-hondo);
+  border-inline-start: 4px solid var(--bodega-alerta, var(--bodega-primario));
+}
+
+.alert-success {
+  --bodega-alerta: var(--bodega-exito);
+}
+
+.alert-info {
+  --bodega-alerta: var(--bodega-info);
+}
+
+.alert-warning {
+  --bodega-alerta: var(--bodega-aviso);
+}
+
+.alert-danger {
+  --bodega-alerta: var(--bodega-peligro);
 }

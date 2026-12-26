@@ -361,7 +361,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-029 | La iteración 6 se parte: blog (6) y encontrar (7); el inventario se exporta en CSV |
 | D-030 | Artículo en `.zip`: Markdown y HTML genéricos, con las imágenes al lado |
 | D-033 | Búsqueda sin tildes, con adjuntos y especificaciones; CSV del inventario por componente |
-| D-034 | Temas claro y oscuro con paletas del usuario; código coloreado con Pygments con un estilo de cada paleta (reemplaza a D-032) |
+| D-034 | Código coloreado con Pygments en el servidor, con un estilo por tema |
 | D-035 | Menú plegable en el celular, con `<details>`, sin JavaScript |
 | D-036 | Sin respaldos automáticos, sin desmontar proyectos y sin calificar compras |
 | D-037 | Ajustes a mano desde la ficha, con un motivo de una lista fija y una nota |
@@ -380,7 +380,6 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-050 | Buscar al escribir en categoría, ubicación y componente, sin tildes |
 | D-051 | Clonar un componente: el formulario nuevo con su ficha copiada, sin cantidades |
 | D-052 | Menú más corto, búsqueda en la cabecera, Config con el tema y el admin, pestañas en Inventario |
-| D-053 | El resaltado del tema oscuro, naranjo |
 | D-054 | Categorías, ubicaciones y tiendas en Config; solo se quita lo vacío |
 | D-055 | Ordenar arrastrando (SortableJS), con «subir» y «bajar» |
 | D-056 | Crear categorías y ubicaciones al vuelo, en una ventana con HTMX |
@@ -411,6 +410,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-081 | El taller en números en el inicio |
 | D-082 | «Ajustar» desde la lista del inventario |
 | D-083 | Ubicaciones en un solo lugar: el inventario; Config solo ordena |
+| D-084 | Estilo Material con la forma en relieve, claro y oscuro, sin selector (reemplaza a D-053 y a las paletas de D-034) |
 
 ---
 
@@ -498,7 +498,7 @@ Al 2026-12-07, tras la iteración 16. Los que no aparecen están **pendientes**;
 | BIT-5 | Hecho | 5 | Solo en las entradas de tipo «Error» |
 | BIT-7 | Hecho | 5 | En la entrada y en cada adjunto |
 | BIT-8 | Hecho | 5 | `/bitacora/`, con búsqueda y filtros por tipo, proyecto y publicable (D-028) |
-| BIT-6 | Hecho | 6 | Pygments en el servidor, con lenguaje indicado; un estilo propio de cada paleta, claro y oscuro (contraste AA, D-034) |
+| BIT-6 | Hecho | 6 | Pygments en el servidor, con lenguaje indicado; un estilo propio por tema, claro y oscuro (contraste AA, D-034) |
 | BLG-1 | Hecho | 6 | `.zip` con Markdown (*front matter* genérico) y HTML genérico (D-030) |
 | BLG-2 | Hecho | 6 | Solo lo publicable; nunca precios, tiendas ni enlaces de compra (todavía no se puede pedir incluirlos) |
 | BLG-3 | Hecho | 6 | Fotos publicables en `imagenes/`, ya sin metadatos (D-017) |

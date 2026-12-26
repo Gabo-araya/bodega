@@ -113,80 +113,79 @@ CONFIGURACION = {
 
 
 class EstiloClaro(Style):
-    """El código en el tema claro, con la paleta de la interfaz (D-034): fondo amarillo, palabras
-    clave en café, funciones y tipos en azul petróleo, textos en terracota (el durazno oscurecido)
-    y comentarios en café grisáceo. Todos sobre 4,5:1 con el fondo (lo revisa un test)."""
+    """El código en el tema claro, con los tonos de la paleta (D-084): fondo blanco, palabras
+    clave en morado, funciones y tipos en cian oscuro, textos en verde, números en naranja oscuro
+    y comentarios en gris. Todos sobre 4,5:1 con el fondo (lo revisa un test)."""
 
     name = 'bodega-claro'
-    background_color = '#f5f5b8'
-    highlight_color = '#f2d6c0'
+    background_color = '#ffffff'
+    highlight_color = '#f3e5f5'
     styles = {
-        Token: '#1b3644',
-        Comment: 'italic #655a3c',
-        Comment.Preproc: 'noitalic #7a5a1a',
-        Comment.PreprocFile: 'noitalic #8a4a1e',
-        Keyword: 'bold #5e4017',
-        Keyword.Type: 'nobold #245063',
-        Operator: '#5e4017',
-        Operator.Word: 'bold #5e4017',
-        Name.Builtin: '#245063',
-        Name.Function: '#245063',
-        Name.Class: 'bold #245063',
-        Name.Decorator: '#7a5a1a',
-        Name.Constant: '#6b3a5a',
-        Name.Tag: 'bold #5e4017',
-        Name.Attribute: '#245063',
-        String: '#8a4a1e',
-        String.Escape: 'bold #6b3a5a',
-        Number: '#6b3a5a',
-        Generic.Deleted: '#8a4a1e',
-        Generic.Inserted: '#4f5e1e',
-        Generic.Heading: 'bold #1b3644',
-        Generic.Subheading: 'bold #5e4017',
+        Token: '#3c4858',
+        Comment: 'italic #5f6770',
+        Comment.Preproc: 'noitalic #ad1457',
+        Comment.PreprocFile: 'noitalic #256b29',
+        Keyword: 'bold #7b1fa2',
+        Keyword.Type: 'nobold #006c78',
+        Operator: '#7b1fa2',
+        Operator.Word: 'bold #7b1fa2',
+        Name.Builtin: '#006c78',
+        Name.Function: '#006c78',
+        Name.Class: 'bold #006c78',
+        Name.Decorator: '#ad1457',
+        Name.Constant: '#a14a00',
+        Name.Tag: 'bold #7b1fa2',
+        Name.Attribute: '#006c78',
+        String: '#256b29',
+        String.Escape: 'bold #a14a00',
+        Number: '#a14a00',
+        Generic.Deleted: '#c62828',
+        Generic.Inserted: '#256b29',
+        Generic.Heading: 'bold #3c4858',
+        Generic.Subheading: 'bold #7b1fa2',
         Generic.Emph: 'italic',
         Generic.Strong: 'bold',
-        Generic.Prompt: 'bold #655a3c',
-        Generic.Output: '#655a3c',
-        Error: '#8a4a1e',
+        Generic.Prompt: 'bold #5f6770',
+        Generic.Output: '#5f6770',
+        Error: '#c62828',
     }
 
 
 class EstiloOscuro(Style):
-    """El código en el tema oscuro, con su paleta (D-034): fondo de las barras, palabras clave
-    en salmón, funciones y tipos en celeste grisáceo, textos en naranja (el quemado aclarado),
-    números en dorado y comentarios en beige. Todos sobre 4,5:1 con el fondo."""
+    """El código en el tema oscuro, con los mismos tonos aclarados (D-084) sobre el gris azulado
+    de las superficies flotantes. Todos sobre 4,5:1 con el fondo."""
 
     name = 'bodega-oscuro'
-    background_color = '#152640'
-    highlight_color = '#1c3050'
+    background_color = '#262d37'
+    highlight_color = '#3d2b47'
     styles = {
-        Token: '#e8e0c9',
-        Comment: 'italic #a39a80',
-        Comment.Preproc: 'noitalic #c9a27a',
-        Comment.PreprocFile: 'noitalic #f0a35e',
-        Keyword: 'bold #f59994',
-        Keyword.Type: 'nobold #8fb8c9',
-        Operator: '#f59994',
-        Operator.Word: 'bold #f59994',
-        Name.Builtin: '#8fb8c9',
-        Name.Function: '#8fb8c9',
-        Name.Class: 'bold #8fb8c9',
-        Name.Decorator: '#c9a27a',
-        Name.Constant: '#e2c17a',
-        Name.Tag: 'bold #f59994',
-        Name.Attribute: '#8fb8c9',
-        String: '#f0a35e',
-        String.Escape: 'bold #e2c17a',
-        Number: '#e2c17a',
-        Generic.Deleted: '#f59994',
-        Generic.Inserted: '#a9cf8f',
-        Generic.Heading: 'bold #e8e0c9',
-        Generic.Subheading: 'bold #f59994',
+        Token: '#e8eaed',
+        Comment: 'italic #aab2bd',
+        Comment.Preproc: 'noitalic #f48fb1',
+        Comment.PreprocFile: 'noitalic #81c784',
+        Keyword: 'bold #ce93d8',
+        Keyword.Type: 'nobold #4dd0e1',
+        Operator: '#ce93d8',
+        Operator.Word: 'bold #ce93d8',
+        Name.Builtin: '#4dd0e1',
+        Name.Function: '#4dd0e1',
+        Name.Class: 'bold #4dd0e1',
+        Name.Decorator: '#f48fb1',
+        Name.Constant: '#ffb74d',
+        Name.Tag: 'bold #ce93d8',
+        Name.Attribute: '#4dd0e1',
+        String: '#81c784',
+        String.Escape: 'bold #ffb74d',
+        Number: '#ffb74d',
+        Generic.Deleted: '#ef9a9a',
+        Generic.Inserted: '#81c784',
+        Generic.Heading: 'bold #e8eaed',
+        Generic.Subheading: 'bold #ce93d8',
         Generic.Emph: 'italic',
         Generic.Strong: 'bold',
-        Generic.Prompt: 'bold #a39a80',
-        Generic.Output: '#a39a80',
-        Error: '#f59994',
+        Generic.Prompt: 'bold #aab2bd',
+        Generic.Output: '#aab2bd',
+        Error: '#ef9a9a',
     }
 
 

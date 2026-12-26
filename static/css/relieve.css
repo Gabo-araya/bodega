@@ -1,0 +1,149 @@
+/* La forma «En relieve» del catálogo do-ob (D-084): las superficies tienen el color del fondo y se
+   distinguen por dos sombras, una clara y una oscura. Solo radios, sombras y bordes; los colores
+   son los de paleta.css. Los campos y botones conservan su borde: solo con sombras no se llega al
+   contraste 3:1 (WCAG 1.4.11). */
+
+:root {
+  --bodega-luz: color-mix(in srgb, var(--bodega-niebla), #ffffff 80%);
+  --bodega-sombra: color-mix(in srgb, var(--bodega-niebla), #000000 18%);
+}
+
+:root[data-bs-theme='dark'] {
+  --bodega-luz: color-mix(in srgb, var(--bodega-niebla), #ffffff 7%);
+  --bodega-sombra: color-mix(in srgb, var(--bodega-niebla), #000000 45%);
+}
+
+:root,
+:root[data-bs-theme] {
+  --bodega-radio: 0.55rem;
+  --bodega-radio-tarjeta: 0.75rem;
+  --bodega-campo-borde: color-mix(in srgb, var(--bodega-campo), var(--bodega-tinta) 15%);
+
+  --bodega-alto: 6px 6px 12px var(--bodega-sombra), -6px -6px 12px var(--bodega-luz);
+  --bodega-bajo: 3px 3px 6px var(--bodega-sombra), -3px -3px 6px var(--bodega-luz);
+  --bodega-hundido: inset 2px 2px 5px var(--bodega-sombra), inset -3px -3px 7px var(--bodega-luz);
+
+  --bs-border-radius: var(--bodega-radio);
+  --bs-border-radius-sm: var(--bodega-radio);
+  --bs-border-radius-lg: var(--bodega-radio-tarjeta);
+  --bs-box-shadow: var(--bodega-alto);
+}
+
+/* --- Elevado --- */
+
+body > header {
+  box-shadow: var(--bodega-bajo);
+}
+
+.card {
+  --bs-card-bg: var(--bodega-niebla);
+  --bs-card-border-color: transparent;
+  --bs-card-border-radius: var(--bodega-radio-tarjeta);
+  --bs-card-inner-border-radius: var(--bodega-radio-tarjeta);
+  box-shadow: var(--bodega-alto);
+}
+
+.alert,
+.list-group,
+.pagination {
+  box-shadow: var(--bodega-bajo);
+}
+
+/* El paginador mide lo que sus botones: a todo el ancho, la sombra marcaría una franja vacía. */
+.pagination {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+.list-group {
+  --bs-list-group-bg: var(--bodega-niebla);
+}
+
+.btn:not(.btn-link) {
+  box-shadow: var(--bodega-bajo);
+}
+
+/* La tabla entera es una superficie. El título (caption) queda fuera, debajo. */
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--bodega-radio-tarjeta);
+  box-shadow: var(--bodega-alto);
+}
+
+.table > :not(caption) > * > :first-child {
+  padding-inline-start: 0.85rem;
+}
+
+.table > :not(caption) > * > :last-child {
+  padding-inline-end: 0.85rem;
+}
+
+.table > tbody > tr:last-child > * {
+  border-bottom-width: 0;
+}
+
+.table > tbody > tr:last-child > :first-child {
+  border-end-start-radius: var(--bodega-radio-tarjeta);
+}
+
+.table > tbody > tr:last-child > :last-child {
+  border-end-end-radius: var(--bodega-radio-tarjeta);
+}
+
+.table > caption {
+  padding-block-start: 1rem;
+}
+
+/* Dentro de una tarjeta no se apilan relieves. */
+.card .table {
+  box-shadow: none;
+}
+
+/* --- Hundido --- */
+
+.btn:not(.btn-link):is(:active, .active),
+.btn-check:checked + .btn,
+.btn[aria-pressed='true'],
+.menu-movil[open] > summary {
+  box-shadow: var(--bodega-hundido);
+}
+
+.form-control,
+.form-select,
+.input-group-text,
+.form-check-input {
+  border-color: var(--bodega-campo-borde);
+}
+
+.form-control,
+.form-select,
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--bodega-niebla);
+  box-shadow: var(--bodega-hundido);
+}
+
+.form-check-input:focus {
+  box-shadow: none;
+}
+
+.input-group-text {
+  background-color: var(--bodega-niebla);
+}
+
+/* Con borde rojo y sin perder el hueco. */
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--bs-form-invalid-border-color);
+  box-shadow: var(--bodega-hundido);
+}
+
+/* Las sombras desaparecen en alto contraste forzado: las superficies vuelven a tener borde. */
+@media (forced-colors: active) {
+  .card,
+  .table {
+    border: 1px solid CanvasText;
+  }
+}

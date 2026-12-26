@@ -196,8 +196,9 @@ sequenceDiagram
 
 ## Front-end
 
-- Bootstrap 5.3.9, Bootstrap Icons 1.13.2, HTMX 2.0.11 y Mermaid 12.4.1 (D-041) en `static/vendor/`, sin CDN, verificados por SHA-512 y con huellas SHA-256 en [VERSIONES.md](../static/vendor/VERSIONES.md).
-- `static/css/paleta.css`: las paletas de los temas claro y oscuro (D-034), con variables de Bootstrap; se carga antes de `bodega.css`. El claro vale también sin JavaScript (`:root:not([data-bs-theme=dark])`).
+- Bootstrap 5.3.9, Bootstrap Icons 1.13.2, HTMX 2.0.11, Mermaid 12.4.1 (D-041) y las fuentes Atkinson Hyperlegible (D-084) en `static/vendor/`, sin CDN, verificados por SHA-512 y con huellas SHA-256 en [VERSIONES.md](../static/vendor/VERSIONES.md).
+- `static/css/paleta.css` (D-084): los colores y la letra del estilo Material, claro y oscuro, como roles (`--bodega-*`) conectados a las variables de Bootstrap. El claro vale también sin JavaScript. Todo color nuevo sale de un rol.
+- `static/css/relieve.css` (D-084): la forma en relieve (radios, sombras y bordes, sin colores propios). Una sección que deba verse como tarjeta usa `.card`; las tablas toman el relieve solas.
 - `static/css/codigo.css`: los colores del código, generado por `core.textos.css_del_codigo()`.
 - `static/css/bodega.css`: estilos propios, incluidos los ajustes de contraste de Bootstrap.
 - `static/js/tema.js`: tema claro, oscuro o automático, guardado en `localStorage`; desde la iteración 11 se elige en Config, con tres opciones que el script muestra (D-052).

@@ -732,6 +732,13 @@ def abrir_contexto(navegador, modo, javascript=True):
     return contexto, page, errores
 
 
+def enviar(page, selector):
+    """Envía un formulario y espera la página de respuesta: leerla justo después del clic a veces
+    daba todavía la anterior."""
+    with page.expect_navigation():
+        page.click(selector)
+
+
 def entrar(page, usuario, clave):
     page.goto(f'{URL}/entrar/')
     page.fill('#id_username', usuario)
@@ -779,7 +786,7 @@ def revisar_modo(navegador, revisor, modo, clave):
 
     # Formulario enviado vacío: resumen de errores y errores junto a cada campo.
     page.goto(f'{URL}/inventario/nuevo/')
-    page.click('button:has-text("Guardar y seguir editando")')
+    enviar(page, 'button:has-text("Guardar y seguir editando")')
     if 'Hay errores en el formulario' not in page.content():
         revisor.anotar(m, 'nuevo-con-errores', 'funcional', 'no aparece el resumen de errores')
     revisor.revisar(page, m, 'nuevo-con-errores', errores)
@@ -788,7 +795,7 @@ def revisar_modo(navegador, revisor, modo, clave):
     page.goto(f'{URL}/inventario/1/existencias/1/ajustar/')
     page.select_option('#id_motivo', 'otro')
     page.fill('#id_cantidad', '1')
-    page.click('button:has-text("Ajustar")')
+    enviar(page, 'button:has-text("Ajustar")')
     if 'cuente qué pasó' not in page.content():
         revisor.anotar(m, 'ajustar-con-errores', 'funcional', 'no aparece el error de la nota')
     revisor.revisar(page, m, 'ajustar-con-errores', errores)
@@ -796,21 +803,21 @@ def revisar_modo(navegador, revisor, modo, clave):
     # Duplicar con un nombre que ya existe (PRY-10).
     page.goto(f'{URL}/proyectos/1/duplicar/')
     page.fill('#id_nombre', 'Estación meteorológica')
-    page.click('button:has-text("Duplicar")')
+    enviar(page, 'button:has-text("Duplicar")')
     if 'Ya hay un proyecto con ese nombre' not in page.content():
         revisor.anotar(m, 'duplicar-con-errores', 'funcional', 'no aparece el error del nombre')
     revisor.revisar(page, m, 'duplicar-con-errores', errores)
 
     # Equivalente sin elegir (CAT-8).
     page.goto(f'{URL}/inventario/1/equivalentes/')
-    page.click('button:has-text("Marcar como equivalente")')
+    enviar(page, 'button:has-text("Marcar como equivalente")')
     if 'Hay errores en el formulario' not in page.content():
         revisor.anotar(m, 'equivalentes-con-errores', 'funcional', 'no aparece el resumen')
     revisor.revisar(page, m, 'equivalentes-con-errores', errores)
 
     # Documento de otro componente sin elegir (DOC-8).
     page.goto(f'{URL}/inventario/32/documentos/')
-    page.click('button:has-text("Usar este archivo")')
+    enviar(page, 'button:has-text("Usar este archivo")')
     if 'Hay errores en el formulario' not in page.content():
         revisor.anotar(m, 'documentos-con-errores', 'funcional', 'no aparece el resumen')
     revisor.revisar(page, m, 'documentos-con-errores', errores)
@@ -982,7 +989,7 @@ def revisar_modo(navegador, revisor, modo, clave):
     # Publicación con fecha y sin dirección (BLG-5).
     page.goto(f'{URL}/proyectos/2/articulo/')
     page.fill('#id_fecha_publicacion', '2026-11-30')
-    page.click('button:has-text("Guardar")')
+    enviar(page, 'button:has-text("Guardar")')
     if 'Falta la dirección del artículo.' not in page.content():
         revisor.anotar(m, 'publicacion-con-errores', 'funcional', 'no aparece el error')
     revisor.revisar(page, m, 'publicacion-con-errores', errores)
@@ -1004,14 +1011,14 @@ def revisar_modo(navegador, revisor, modo, clave):
 
     # Pedido enviado vacío.
     page.goto(f'{URL}/pedidos/nuevo/')
-    page.click('button:has-text("Guardar y seguir editando")')
+    enviar(page, 'button:has-text("Guardar y seguir editando")')
     if 'Hay errores en el formulario' not in page.content():
         revisor.anotar(m, 'pedido-con-errores', 'funcional', 'no aparece el resumen de errores')
     revisor.revisar(page, m, 'pedido-con-errores', errores)
 
     # Subida enviada sin archivo ni título.
     page.goto(f'{URL}/inventario/1/adjuntos/nuevo/')
-    page.click('button:has-text("Guardar")')
+    enviar(page, 'button:has-text("Guardar")')
     if 'vuelva a elegirlo' not in page.content():
         revisor.anotar(m, 'subir-con-errores', 'funcional', 'no aparece el aviso del archivo')
     revisor.revisar(page, m, 'subir-con-errores', errores)
@@ -1423,7 +1430,7 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
     page.goto(f'{URL}/inventario/nuevo/')
     page.fill('#id_nombre', 'Creado sin JavaScript')
     page.select_option('#id_categoria', label='Pasivos › Resistencias')
-    page.click('button:has-text("Guardar")')
+    enviar(page, 'button:has-text("Guardar")')
     if 'Se guardó «Creado sin JavaScript»' not in page.content():
         revisor.anotar(
             'sin-js', 'nuevo', 'funcional', 'no se pudo crear un componente sin JavaScript'
@@ -1434,14 +1441,14 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
     page.select_option('#id_lineas-0-componente', label='ESP32-C3 SuperMini (ESP32-C3)')
     page.fill('#id_lineas-0-cantidad', '2')
     page.fill('#id_lineas-0-precio_unitario', '4.50')
-    page.click('button:has-text("Guardar")')
+    enviar(page, 'button:has-text("Guardar")')
     if 'Se guardó el pedido «Amazon' not in page.content():
         revisor.anotar('sin-js', 'pedido-nuevo', 'funcional', 'no se pudo crear un pedido')
 
     # Recibir un pedido sin JavaScript: la cantidad propuesta y una ubicación elegida.
     page.goto(f'{URL}/pedidos/2/recibir/')
     page.select_option('select[name$="-ubicacion"]', label='Estante A › Caja de microcontroladores')
-    page.click('button:has-text("Recibir y sumar al inventario")')
+    enviar(page, 'button:has-text("Recibir y sumar al inventario")')
     if 'Al inventario: 50 unidades' not in page.content():
         revisor.anotar('sin-js', 'pedido-recibir', 'funcional', 'no se pudo recibir un pedido')
 
@@ -1451,7 +1458,7 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
     page.select_option('#id_tienda', label='AliExpress')
     page.fill('#id_lineas-0-precio_unitario', '2.10')
     page.fill('#id_lineas-1-precio_unitario', '0.02')
-    page.click('button:has-text("Guardar")')
+    enviar(page, 'button:has-text("Guardar")')
     if 'Salieron de «por comprar»: 2.' not in page.content():
         revisor.anotar('sin-js', 'por-comprar', 'funcional', 'no se pudo armar un pedido')
 
@@ -1469,7 +1476,7 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
 
     # Instalar un material sin JavaScript: sale del inventario.
     page.goto(f'{URL}/proyectos/1/materiales/2/instalar/')
-    page.click('button:has-text("Instalar")')
+    enviar(page, 'button:has-text("Instalar")')
     if 'salió del inventario' not in page.content():
         revisor.anotar('sin-js', 'instalar', 'funcional', 'no se pudo instalar un material')
 
@@ -1516,7 +1523,7 @@ def revisar_sin_javascript(navegador, revisor, clave, carpeta):
     page.goto(f'{URL}/proyectos/2/objetivos/editar/')
     page.fill('#id_objetivos-0-texto', 'Medir temperatura y presión')
     page.fill('#id_tareas-0-titulo', 'Soldar el BME280')
-    page.click('button:has-text("Guardar"):not([name])')
+    enviar(page, 'button:has-text("Guardar"):not([name])')
     if 'Medir temperatura y presión' not in page.content():
         revisor.anotar('sin-js', 'objetivos', 'funcional', 'no se guardaron los objetivos')
 
