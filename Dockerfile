@@ -10,7 +10,8 @@ RUN groupadd --gid "${GID}" app \
 WORKDIR /app
 # Primero solo las dependencias: Docker reutiliza esta capa mientras no cambien.
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+# pip no se usa en ejecución y arrastra CVE: se quita después de instalar (informe de Trivy).
+RUN pip install -r requirements.txt && pip uninstall -y pip
 COPY --chown=app:app . .
 
 # Estáticos dentro de la imagen, con valores de entorno solo para este paso.
