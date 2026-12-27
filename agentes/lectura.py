@@ -64,7 +64,7 @@ def _con_etiqueta_por_nombre(request):
     from core.models import Etiqueta
 
     parametros = request.GET.copy()
-    valor = parametros.get('etiqueta', '').strip()
+    valor = parametros.get('etiqueta', '').replace('\x00', '').strip()
     if valor and not valor.isdigit():
         e = Etiqueta.objects.filter(nombre__iexact=' '.join(valor.split())).first()
         if e is None:

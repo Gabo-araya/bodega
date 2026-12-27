@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-086) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-087) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -413,6 +413,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-084 | Estilo Material con la forma en relieve, claro y oscuro, sin selector (reemplaza a D-053 y a las paletas de D-034) |
 | D-085 | «Por comprar» del inicio cuenta la lista de compras |
 | D-086 | El inicio muestra lo que hay: sus proyectos, sin tarjetas vacías y la bitácora a un paso |
+| D-087 | Endurecimiento del historial de agentes y de las subidas |
 
 ---
 
@@ -438,6 +439,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **15** ✔ | Editar la ayuda: notas propias en cada tema y temas propios (D-078), con un editor de Markdown común a todo Bodega (D-076); además, cookies con nombre propio (D-077) y sesión de 30 días (D-079) | — |
 | **16** ✔ | Coherencia de la revisión de la iteración 13: fechas con un solo formato (D-080), números en el inicio (D-081), ajustar desde la lista (D-082) y ubicaciones en un solo lugar (D-083) | — |
 | **17** ✔ | El inicio con el uso real: la lista de compras en los números (D-085), los proyectos y la bitácora a un paso, sin tarjetas vacías (D-086) | — |
+| **18** ✔ | Seguridad: hallazgos de la revisión de la API y las subidas (D-087) | — |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 

@@ -39,6 +39,8 @@ IMAGENES = {
     'webp': ('WEBP', 'image/webp'),
 }
 FORMATO_A_EXTENSION = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp'}
+# D-087: los únicos lectores de Pillow que tocan lo subido; los demás formatos ni se interpretan.
+FORMATOS_DE_PILLOW = tuple(FORMATO_A_EXTENSION)
 ZIP = {'zip', 'fzz'}  # Un .fzz de Fritzing es un ZIP
 TEXTO = {'ino', 'py', 'txt', 'md', 'svg'}  # md: Markdown (D-059); se lee formateado (D-061)
 PREFIJO_KICAD = 'kicad_'  # .kicad_pcb, .kicad_sch, .kicad_pro…: texto
@@ -131,7 +133,7 @@ def _revisar_imagen(archivo):
         with warnings.catch_warnings():
             # Pillow avisa antes de llegar al doble del máximo: también se rechaza.
             warnings.simplefilter('error', Image.DecompressionBombWarning)
-            with Image.open(archivo) as imagen:
+            with Image.open(archivo, formats=FORMATOS_DE_PILLOW) as imagen:
                 formato = imagen.format
                 if formato not in FORMATO_A_EXTENSION:
                     raise ArchivoRechazado('La imagen debe ser JPG, PNG o WebP.')
@@ -145,7 +147,8 @@ def _revisar_imagen(archivo):
     except (Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise ArchivoRechazado('La imagen es demasiado grande.') from None
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
-        raise ArchivoRechazado('El contenido no es una imagen válida.') from None
+        problema = 'El contenido no es una imagen válida: debe ser JPG, PNG o WebP.'
+        raise ArchivoRechazado(problema) from None
 
     extension = FORMATO_A_EXTENSION[formato]
     tipo = IMAGENES[extension][1]

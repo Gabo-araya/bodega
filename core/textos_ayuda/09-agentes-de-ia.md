@@ -13,7 +13,7 @@ El token se muestra **una sola vez** al crearlo: guárdelo en el archivo que dic
 
 ## Historial
 
-**Config › Agentes de IA › Historial** muestra cada llamada de cada agente, también las rechazadas: cuándo, qué herramienta, qué pidió, el resultado y desde qué equipo. Lo que un agente cambia queda además en la auditoría a nombre de quien creó el token.
+**Config › Agentes de IA › Historial** muestra cada llamada de cada agente, también las rechazadas: cuándo, qué herramienta, qué pidió, el resultado y desde qué equipo. De las llamadas sin un token válido no se guarda lo que enviaron, y se anotan hasta 20 por minuto desde cada equipo. Lo que un agente cambia queda además en la auditoría a nombre de quien creó el token.
 
 ## Cuidados
 

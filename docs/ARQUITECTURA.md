@@ -229,6 +229,9 @@ sequenceDiagram
 | Nombre en disco generado (`adjuntos/AAAA/MM/<uuid>.<ext>`); el del usuario nunca toca el disco | `archivos/models.py` |
 | Adjuntos sin URL pública: solo por vistas con sesión, `Cache-Control: no-store`; SVG y código siempre como descarga | `archivos/views.py`, D-017 |
 | Un archivo de más de 50 MB se corta **mientras llega**: el resto se descarta sin escribirlo en `/tmp` (memoria del contenedor) | `archivos/subidas.py`, `FILE_UPLOAD_HANDLERS` |
+| Un archivo subido sin sesión se descarta al recibirlo, porque CSRF lee el formulario antes de exigir la sesión; `/tmp` tiene un tope de 512 MB (D-087) | `archivos/subidas.py`, `compose.yaml` |
+| El historial de agentes limpia y recorta lo que anota; sin token no guarda lo enviado y limita por IP (D-087) | `agentes/api.py` |
+| Pillow solo interpreta JPG, PNG y WebP (D-087) | `archivos/revision.py` |
 | Texto alternativo obligatorio en imágenes, al subir y al editar (ACC-3) | `archivos/formularios.py` |
 | Archivos con permisos 640 y carpetas 750 | `STORAGES['default']` |
 | PostgreSQL solo en `127.0.0.1` | `compose.yaml` |

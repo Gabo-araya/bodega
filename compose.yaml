@@ -34,7 +34,7 @@ services:
     ports:
       - "${APP_IP_WEB:-127.0.0.1}:${APP_PUERTO_WEB:-8001}:8000"
     read_only: true
-    tmpfs: [/tmp]
+    tmpfs: ['/tmp:size=512m']   # D-087: está en memoria; sin tope podía ocupar la mitad del equipo
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     networks: [interna]

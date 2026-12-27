@@ -18,6 +18,7 @@ from functools import wraps
 
 from auditlog.context import set_actor
 from django.contrib.auth.decorators import login_not_required
+from django.core.exceptions import RequestDataTooBig
 from django.http import JsonResponse
 from django.http.request import RawPostDataException
 from django.utils import timezone
@@ -30,7 +31,10 @@ logger = logging.getLogger(__name__)
 LIMITE_POR_MINUTO = 60  # Por token: un agente en un bucle no satura el M720q
 LIMITE_ESCRITURAS_POR_MINUTO = 10  # Un agente equivocado no llena la bitácora en un minuto
 MAXIMO = 50  # Resultados por lista; si hay más, `hay_mas`
-LARGO_PARAMETRO = 200  # Lo que se guarda de cada parámetro en el historial
+LARGO_PARAMETRO = 200  # Lo que se guarda de cada parámetro (nombre y valor) en el historial
+# D-087: sin un token válido, por IP. Pasado el límite ya no se anota: el historial no se borra y
+# cualquiera en la red podría llenar la base.
+LIMITE_SIN_TOKEN_POR_MINUTO = 20
 
 # nombre: (método, ruta de ejemplo, qué hace). La lista de /api/v1/ y del servidor MCP.
 HERRAMIENTAS = {}
@@ -62,6 +66,20 @@ def _limitar(token, escribe):
         )
 
 
+def _limitar_sin_token(ip):
+    desde = timezone.now() - timezone.timedelta(minutes=1)
+    recientes = AccionAgente.objects.filter(token=None, ip=ip, cuando__gte=desde)
+    return recientes.count() >= LIMITE_SIN_TOKEN_POR_MINUTO
+
+
+def _limpio(valor, largo=LARGO_PARAMETRO):
+    """D-087: un texto que PostgreSQL siempre acepta, recortado. Con un carácter nulo (o medio par
+    de sustitución) la fila del historial no se guardaba: la llamada quedaba sin registro y no
+    contaba para el límite por minuto."""
+    texto = str(valor)[:largo].replace('\x00', '')
+    return texto.encode('utf-8', 'replace').decode('utf-8')
+
+
 def cuerpo(request):
     """El JSON enviado, como diccionario. El tamaño lo limita DATA_UPLOAD_MAX_MEMORY_SIZE."""
     if request.content_type != 'application/json':
@@ -84,17 +102,17 @@ def validar(formulario):
 
 
 def _parametros(request, kwargs):
-    """Lo que pidió, para el historial: los de la URL y los de la ruta, recortados."""
-    datos = {k: v for k, v in kwargs.items()}
-    datos.update({k: request.GET.get(k, '')[:LARGO_PARAMETRO] for k in list(request.GET)[:10]})
+    """Lo que pidió, para el historial: los de la URL y los de la ruta, limpios y recortados."""
+    datos = list(kwargs.items())
+    datos += [(k, request.GET.get(k, '')) for k in list(request.GET)[:10]]
     if request.method == 'POST':  # Lo que envió (paso 4): qué quiso cambiar, aunque falle
         try:
             enviado = json.loads(request.body or b'{}')
-        except (ValueError, RawPostDataException):
+        except (ValueError, RecursionError, RawPostDataException, RequestDataTooBig):
             enviado = {}
         if isinstance(enviado, dict):
-            datos.update({k: str(v)[:LARGO_PARAMETRO] for k, v in list(enviado.items())[:10]})
-    return datos
+            datos += list(enviado.items())[:10]
+    return {_limpio(k): _limpio(v) for k, v in datos}
 
 
 def herramienta(nombre, ejemplo, descripcion, permiso=Permiso.LECTURA, metodo='GET'):
@@ -130,17 +148,23 @@ def herramienta(nombre, ejemplo, descripcion, permiso=Permiso.LECTURA, metodo='G
             except Exception:
                 logger.exception('Error en la herramienta %s', nombre)
                 datos, resumen, estado = {'error': 'Error interno.'}, 'Error interno', 500
-            AccionAgente.objects.create(
-                token=token,
-                herramienta=nombre,
-                metodo=request.method[:8],
-                ruta=request.get_full_path()[:300],
-                parametros=_parametros(request, kwargs),
-                estado=estado,
-                resultado=str(resumen)[:300],
-                ip=ip,
-                duracion_ms=int((time.monotonic() - inicio) * 1000),
-            )
+            anotar = True
+            if token is None and _limitar_sin_token(ip):
+                anotar, estado = False, 429
+                datos = {'error': 'Demasiadas llamadas sin un token válido: espere un poco.'}
+            if anotar:
+                AccionAgente.objects.create(
+                    token=token,
+                    herramienta=nombre,
+                    metodo=_limpio(request.method, 8),
+                    ruta=_limpio(request.get_full_path(), 300),
+                    # D-087: de quien no se identifica no se guarda lo que envió.
+                    parametros=_parametros(request, kwargs) if token else {},
+                    estado=estado,
+                    resultado=_limpio(resumen, 300),
+                    ip=ip,
+                    duracion_ms=int((time.monotonic() - inicio) * 1000),
+                )
             if token is not None:
                 TokenAgente.objects.filter(pk=token.pk).update(ultimo_uso=timezone.now())
             respuesta = JsonResponse(
