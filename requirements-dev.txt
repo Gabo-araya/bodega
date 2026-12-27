@@ -8,8 +8,11 @@ iniconfig==2.3.1                # Dependencia de pytest
 pluggy==1.7.0                   # Dependencia de pytest
 
 # --- Revisión en navegador (test_files/revision_navegador.py) ---
-playwright==1.65.3              # Controla Chromium; el navegador se instala con `playwright install chromium`
+playwright==1.66.1              # Controla Chromium; el navegador se instala con `playwright install chromium`
 greenlet==3.5.6                 # Dependencia de playwright
 
 # --- Estilo ---
-ruff==0.17.6                    # Lint (incluye reglas de seguridad) y formato
+ruff==0.17.8                    # Lint (incluye reglas de seguridad) y formato
+
+# --- Vulnerabilidades en las dependencias ---
+pip-audit==2.10.1               # venv/bin/pip-audit -r requirements.txt

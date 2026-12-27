@@ -3,15 +3,15 @@
 
 # --- Framework ---
 Django==5.2.20                  # Framework web, versión LTS
-asgiref==3.13.0                 # Dependencia de Django
+asgiref==3.14.0                 # Dependencia de Django
 sqlparse==0.6.1                 # Dependencia de Django
 
 # --- Configuración ---
 django-environ==0.14.0          # Lee la configuración y los secretos desde .env
 
 # --- Base de datos ---
-psycopg[binary]==3.3.9          # Conector de PostgreSQL
-psycopg-binary==3.3.9           # Binarios de psycopg (extra [binary])
+psycopg[binary]==3.3.11         # Conector de PostgreSQL
+psycopg-binary==3.3.11          # Binarios de psycopg (extra [binary])
 typing_extensions==4.16.0       # Dependencia de psycopg
 tzdata==2026.6                  # Zonas horarias para psycopg (America/Santiago)
 
@@ -24,13 +24,13 @@ whitenoise==6.12.0              # Sirve los estáticos comprimidos y con hash en
 django-htmx==1.29.0             # request.htmx: distingue peticiones HTMX
 
 # --- Seguridad ---
-django-axes==9.1.0              # Bloquea la fuerza bruta en el login
+django-axes==9.1.1              # Bloquea la fuerza bruta en el login
 django-csp==4.0                 # Content Security Policy
-django-auditlog==3.4.2          # Auditoría de cambios en los modelos
+django-auditlog==3.4.3          # Auditoría de cambios en los modelos
 python-dateutil==4.0.0          # Dependencia de django-auditlog
 
 # --- Contenidos ---
-Markdown==3.11.4                # Explicaciones y notas en Markdown
+Markdown==3.11.5                # Explicaciones y notas en Markdown
 nh3==0.3.8                      # Sanitiza el HTML generado: lista blanca de etiquetas (SEG-2)
-Pygments==2.21.0                # Colorea los bloques de código del Markdown (BIT-6, D-031)
+Pygments==2.21.1                # Colorea los bloques de código del Markdown (BIT-6, D-031)
 pillow==13.0.0                  # Revisa y reprocesa las imágenes subidas: sin EXIF, con miniatura
