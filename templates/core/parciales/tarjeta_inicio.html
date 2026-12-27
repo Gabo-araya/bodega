@@ -1,0 +1,7 @@
+{# Una sección del inicio: `clave`, `titulo`, `icono` (Bootstrap Icons) y `cuerpo` (plantilla). #}
+<section class="col-lg-6" aria-labelledby="titulo-{{ clave }}">
+  <div class="card card-body h-100">
+    <h2 id="titulo-{{ clave }}" class="h5"><i class="bi bi-{{ icono }}" aria-hidden="true"></i> {{ titulo }}</h2>
+    {% include cuerpo %}
+  </div>
+</section>

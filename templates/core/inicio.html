@@ -1,9 +1,8 @@
 {% extends 'base.html' %}
-{% load proyectos compras fechas %}
 {% block titulo %}Inicio{% endblock %}
 {% block contenido %}
-<h1 class="h3 mb-1">Bodega</h1>
-<p class="text-body-secondary mb-4">La memoria del taller: qué componentes hay, dónde están, qué falta comprar y qué se aprendió en cada proyecto.</p>
+{# D-086: el nombre ya está en la cabecera; el título queda para los lectores de pantalla. #}
+<h1 class="visually-hidden">Bodega: inicio</h1>
 
 {% comment %}
 R6, D-081: el taller en números. Cada número lleva a la lista que cuenta (con su filtro).
@@ -12,87 +11,28 @@ R6, D-081: el taller en números. Cada número lleva a la lista que cuenta (con 
   <h2 id="titulo-cifras" class="visually-hidden">El taller en números</h2>
   <ul class="cifras list-unstyled mb-0">
     <li><a class="cifra" href="{% url 'inventario:lista' %}"><span class="cifra-numero">{{ cifras.componentes|floatformat:'g' }}</span> componente{{ cifras.componentes|pluralize }} <span class="cifra-detalle">{{ cifras.unidades|floatformat:'g' }} unidad{{ cifras.unidades|pluralize:'es' }}</span></a></li>
-    <li><a class="cifra" href="{% url 'por_comprar:lista' %}"><span class="cifra-numero">{{ cifras.por_comprar|floatformat:'g' }}</span> por comprar</a></li>
+    <li><a class="cifra" href="{% url 'lista_de_compras:lista' %}"><span class="cifra-numero">{{ cifras.por_comprar|floatformat:'g' }}</span> por comprar <span class="cifra-detalle">lista de compras</span></a></li>
     <li><a class="cifra" href="{% url 'compras:lista' %}?estado=pendientes"><span class="cifra-numero">{{ cifras.por_recibir|floatformat:'g' }}</span> pedido{{ cifras.por_recibir|pluralize }} por recibir</a></li>
     <li><a class="cifra" href="{% url 'proyectos:lista' %}?estado=en_curso"><span class="cifra-numero">{{ cifras.en_curso|floatformat:'g' }}</span> proyecto{{ cifras.en_curso|pluralize }} en curso</a></li>
     <li><a class="cifra" href="{% url 'inventario:lista' %}?stock=pocos"><span class="cifra-numero">{{ cifras.bajo_minimo|floatformat:'g' }}</span> bajo su mínimo</a></li>
   </ul>
 </section>
 
-{# BUS-2. Cada sección dice cuántos muestra y lleva a la lista completa, con su filtro. #}
+{# BUS-2, D-086: solo las secciones con algo que mostrar; cada una lleva a su lista completa. #}
 <div class="row g-4">
-  <section class="col-lg-6" aria-labelledby="titulo-en-curso">
-    <div class="card card-body h-100">
-      <h2 id="titulo-en-curso" class="h5"><i class="bi bi-tools" aria-hidden="true"></i> Proyectos en curso</h2>
-      {% if en_curso.lista %}
-      <ul class="list-unstyled mb-2">
-        {% for p in en_curso.lista %}
-        <li class="mb-2"><a class="enlace-tactil" href="{{ p.get_absolute_url }}">{{ p.nombre }}</a>{% if p.resumen %}<div class="small text-body-secondary">{{ p.resumen }}</div>{% endif %}</li>
-        {% endfor %}
-      </ul>
-      {% else %}<p class="text-body-secondary">Ningún proyecto en curso.</p>{% endif %}
-      <a class="small" href="{% url 'proyectos:lista' %}?estado=en_curso">{% if en_curso.hay_mas %}Ver todos los proyectos en curso{% else %}Ver los proyectos en curso{% endif %}</a>
-    </div>
-  </section>
-
-  <section class="col-lg-6" aria-labelledby="titulo-armables">
-    <div class="card card-body h-100">
-      <h2 id="titulo-armables" class="h5"><i class="bi bi-check2-circle" aria-hidden="true"></i> Se pueden armar ahora</h2>
-      {% if armables %}
-      <p class="small text-body-secondary">Ideas y proyectos en planificación con todos sus materiales disponibles, cada uno por separado.</p>
-      <ul class="list-unstyled mb-2">
-        {% for p in armables %}
-        <li class="mb-2"><a class="enlace-tactil" href="{% url 'proyectos:materiales' p.pk %}">{{ p.nombre }}</a> <span class="badge {{ p.estado|clase_estado_proyecto }}">{{ p.get_estado_display }}</span></li>
-        {% endfor %}
-      </ul>
-      {% else %}<p class="text-body-secondary">Ninguna idea ni proyecto en planificación tiene hoy todos sus materiales. Lo que falta está en la <a href="{% url 'lista_de_compras:lista' %}">lista de compras</a>.</p>{% endif %}
-    </div>
-  </section>
-
-  <section class="col-lg-6" aria-labelledby="titulo-entradas">
-    <div class="card card-body h-100">
-      <h2 id="titulo-entradas" class="h5"><i class="bi bi-journal-text" aria-hidden="true"></i> Últimas entradas de la bitácora</h2>
-      {% if entradas.lista %}
-      <ul class="list-unstyled mb-2">
-        {% for entrada in entradas.lista %}
-        <li class="mb-2"><a class="enlace-tactil" href="{{ entrada.get_absolute_url }}">{{ entrada }}</a>
-          <div class="small text-body-secondary">{% tipo_entrada entrada %} · {{ entrada.proyecto.nombre }} · {{ entrada.fecha|fecha_hora:'corta' }}</div></li>
-        {% endfor %}
-      </ul>
-      {% else %}<p class="text-body-secondary">Todavía no hay entradas.</p>{% endif %}
-      <a class="small" href="{% url 'bitacora:lista' %}">Ver toda la bitácora</a>
-    </div>
-  </section>
-
-  <section class="col-lg-6" aria-labelledby="titulo-por-recibir">
-    <div class="card card-body h-100">
-      <h2 id="titulo-por-recibir" class="h5"><i class="bi bi-truck" aria-hidden="true"></i> Pedidos por recibir</h2>
-      {% if por_recibir.lista %}
-      <ul class="list-unstyled mb-2">
-        {% for p in por_recibir.lista %}
-        <li class="mb-2"><a class="enlace-tactil" href="{{ p.get_absolute_url }}">{{ p }}</a> <span class="badge {{ p.estado|clase_estado }}">{{ p.get_estado_display }}</span>
-          <div class="small text-body-secondary">{{ p.num_lineas }} línea{{ p.num_lineas|pluralize }}{% if p.numero_orden %} · orden {{ p.numero_orden }}{% endif %}</div></li>
-        {% endfor %}
-      </ul>
-      {% else %}<p class="text-body-secondary">Nada por recibir.</p>{% endif %}
-      <a class="small" href="{% url 'compras:lista' %}?estado=pendientes">{% if por_recibir.hay_mas %}Ver todos los pedidos por recibir{% else %}Ver los pedidos por recibir{% endif %}</a>
-    </div>
-  </section>
-
-  <section class="col-lg-6" aria-labelledby="titulo-bajo-minimo">
-    <div class="card card-body h-100">
-      <h2 id="titulo-bajo-minimo" class="h5"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Bajo su mínimo</h2>
-      {% if bajo_minimo.lista %}
-      <ul class="list-unstyled mb-2">
-        {% for c in bajo_minimo.lista %}
-        <li class="mb-2"><a class="enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>
-          <div class="small text-body-secondary">{{ c.disponible }} disponible{{ c.disponible|pluralize }}, mínimo {{ c.cantidad_minima }}</div></li>
-        {% endfor %}
-      </ul>
-      {% else %}<p class="text-body-secondary">Ningún componente bajo su mínimo.</p>{% endif %}
-      <a class="small" href="{% url 'inventario:lista' %}?stock=pocos">{% if bajo_minimo.hay_mas %}Ver todos los que están bajo su mínimo{% else %}Ver en el inventario{% endif %}</a>
-    </div>
-  </section>
-
+  {% if proyectos.lista %}{% include 'core/parciales/tarjeta_inicio.html' with clave='proyectos' titulo='Sus proyectos' icono='tools' cuerpo='core/parciales/inicio_proyectos.html' %}{% endif %}
+  {% if armables.lista or faltan_materiales %}{% include 'core/parciales/tarjeta_inicio.html' with clave='armables' titulo='Se pueden armar ahora' icono='check2-circle' cuerpo='core/parciales/inicio_armables.html' %}{% endif %}
+  {% if entradas.lista %}{% include 'core/parciales/tarjeta_inicio.html' with clave='entradas' titulo='Últimas entradas de la bitácora' icono='journal-text' cuerpo='core/parciales/inicio_entradas.html' %}{% endif %}
+  {% if por_recibir.lista %}{% include 'core/parciales/tarjeta_inicio.html' with clave='por-recibir' titulo='Pedidos por recibir' icono='truck' cuerpo='core/parciales/inicio_pedidos.html' %}{% endif %}
+  {% if bajo_minimo.lista %}{% include 'core/parciales/tarjeta_inicio.html' with clave='bajo-minimo' titulo='Bajo su mínimo' icono='exclamation-triangle' cuerpo='core/parciales/inicio_bajo_minimo.html' %}{% endif %}
 </div>
+
+{% if not proyectos.lista or not entradas.lista or not por_recibir.lista or not bajo_minimo.lista %}
+<p class="text-body-secondary mt-4 mb-0">
+  {% if not proyectos.lista %}Ningún proyecto activo: <a href="{% url 'proyectos:nuevo' %}">agregue uno</a>, basta una idea.{% endif %}
+  {% if not entradas.lista %}Todavía no hay entradas en la bitácora.{% endif %}
+  {% if not por_recibir.lista %}Nada por recibir.{% endif %}
+  {% if not bajo_minimo.lista %}Ningún componente bajo su mínimo.{% endif %}
+</p>
+{% endif %}
 {% endblock %}

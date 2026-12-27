@@ -62,8 +62,8 @@ def test_resumen(taller):
     EntradaBitacora.objects.create(proyecto=taller['en_curso'], titulo='Primera', texto='x')
 
     r = inicio.resumen()
-    assert [p.nombre for p in r['en_curso']['lista']] == ['Riego']
-    assert [p.nombre for p in r['armables']] == ['Reloj']
+    assert r['proyectos']['lista'][0].nombre == 'Riego'  # D-086: en curso primero
+    assert [p.nombre for p in r['armables']['lista']] == ['Reloj']
     assert [str(e) for e in r['entradas']['lista']] == ['Primera']
     assert r['por_recibir']['lista'] == [en_camino] and r['por_recibir']['lista'][0].num_lineas == 1
     # LED: 3 disponibles, mínimo 5. ESP32: 1 en buen estado, pero reservado: 0 < 1.
@@ -73,14 +73,14 @@ def test_resumen(taller):
 def test_limite_y_hay_mas():
     for i in range(inicio.LIMITE + 1):
         Proyecto.objects.create(nombre=f'P{i}', estado=EstadoProyecto.EN_CURSO)
-    en_curso = inicio.resumen()['en_curso']
-    assert len(en_curso['lista']) == inicio.LIMITE and en_curso['hay_mas']
+    proyectos = inicio.resumen()['proyectos']
+    assert len(proyectos['lista']) == inicio.LIMITE and proyectos['hay_mas']
 
 
 def test_pagina(cliente_admin, taller):
     html = cliente_admin.get('/').content.decode()
     for esperado in (
-        'Proyectos en curso',
+        'Sus proyectos',
         f'href="{taller["en_curso"].get_absolute_url()}"',
         f'href="/proyectos/{taller["reservado"].pk}/materiales/"',
         'Nada por recibir.',
@@ -94,13 +94,15 @@ def test_pagina(cliente_admin, taller):
 
 def test_pagina_vacia(cliente_admin):
     html = cliente_admin.get('/').content.decode()
-    assert 'Ningún proyecto en curso.' in html and 'Todavía no hay entradas.' in html
-    assert 'Ningún componente bajo su mínimo.' in html
+    assert 'Ningún proyecto activo' in html and 'Todavía no hay entradas en la bitácora.' in html
+    assert 'Nada por recibir.' in html and 'Ningún componente bajo su mínimo.' in html
+    assert 'class="card ' not in html  # D-086: sin nada, ninguna tarjeta
 
 
 def test_consultas_acotadas(cliente_admin, taller, django_assert_max_num_queries):
-    # Sesión, usuario, unas pocas por sección y una para todos los números (R6, D-081).
-    with django_assert_max_num_queries(11):
+    # Sesión, usuario, unas pocas por sección, una para los números (R6, D-081) y las de la
+    # lista de compras (D-085). No crecen con la cantidad de proyectos ni de componentes.
+    with django_assert_max_num_queries(16):
         cliente_admin.get('/')
 
 

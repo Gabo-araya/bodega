@@ -49,7 +49,13 @@ from proyectos.models import (
     Proyecto,
     Situacion,
 )
-from proyectos.servicios import NoSePuedeInstalar, cuanto_falta, factibilidad, instalar
+from proyectos.servicios import (
+    NoSePuedeInstalar,
+    cuanto_falta,
+    factibilidad,
+    instalar,
+    por_actividad,
+)
 from proyectos.servicios import lista_de_compras as lista_calculada
 
 # PRY-7: (nombre, ruta). Las demás pestañas se suman a medida que existen.
@@ -383,6 +389,14 @@ def todas_las_bitacoras(request):
     return render_htmx(
         request, 'proyectos/todas_las_bitacoras.html', 'parciales/lista_htmx.html', contexto
     )
+
+
+@require_GET
+def elegir_bitacora(request):
+    """D-086: anotar desde cualquier página. Se elige el proyecto y se llega a su entrada rápida,
+    la misma de su pestaña."""
+    proyectos = por_actividad(Proyecto.objects.all())
+    return render(request, 'proyectos/elegir_bitacora.html', {'proyectos': proyectos})
 
 
 def _entrada(pk, entrada_pk, consulta=EntradaBitacora.objects):

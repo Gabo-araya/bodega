@@ -1,0 +1,8 @@
+{% load proyectos fechas %}
+<ul class="list-unstyled mb-2">
+  {% for entrada in entradas.lista %}
+  <li class="mb-2"><a class="enlace-tactil" href="{{ entrada.get_absolute_url }}">{{ entrada }}</a>
+    <div class="small text-body-secondary">{% tipo_entrada entrada %} · {{ entrada.proyecto.nombre }} · {{ entrada.fecha|fecha_hora:'corta' }}</div></li>
+  {% endfor %}
+</ul>
+<a class="small" href="{% url 'bitacora:lista' %}">Ver toda la bitácora</a>

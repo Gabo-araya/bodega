@@ -2,7 +2,8 @@
 {% block titulo %}Bitácora{% endblock %}
 {% block contenido %}
 <h1 class="h3 mb-1"><i class="bi bi-journal-text" aria-hidden="true"></i> Bitácora</h1>
-<p class="text-body-secondary">Las entradas de todos los proyectos. Para anotar, entre a la pestaña Bitácora del proyecto.</p>
+<p class="text-body-secondary">Las entradas de todos los proyectos.</p>
+<p><a class="btn btn-primary btn-sm" href="{% url 'bitacora:nueva' %}"><i class="bi bi-journal-plus" aria-hidden="true"></i> Nueva entrada</a></p>
 
 {# Sin JavaScript es un formulario GET normal; con HTMX pide solo los resultados. #}
 <form method="get" action="{% url 'bitacora:lista' %}" role="search" aria-label="Filtrar las entradas"

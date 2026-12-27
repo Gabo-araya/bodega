@@ -54,7 +54,7 @@ No hay contenedor `worker` (D-010). El servidor MCP (`mcp_bodega/`, D-069) no es
 | `textos.py` y `templatetags/textos.py` | `markdown_a_html` y el filtro `markdown_seguro`: Markdown convertido y sanitizado con `nh3` (SEG-2). Los títulos se corren para que el más alto del texto quede en `<h3>` (sin saltos de nivel, escriba el usuario `#` o `###`), o en el nivel que se pida (`markdown_seguro:4` bajo un `<h3>` propio, `:2` bajo el `<h1>` de una entrada). Los bloques de código con lenguaje se colorean con Pygments (BIT-6, D-034; `EstiloClaro` y `EstiloOscuro`, con la paleta de cada tema) y nh3 solo deja pasar las clases de Pygments (`allowed_classes`); `css_del_codigo()` genera `static/css/codigo.css` (un test revisa que esté al día y que los colores cumplan AA); sin `id`, sin imágenes, enlaces solo http, https o mailto |
 | `exportar_sqlite.py` | D-027: crea las tablas de `core`, `inventario`, `archivos`, `compras` y `proyectos` con el editor de esquemas de SQLite, en una conexión suelta (un `DatabaseWrapper` propio, sin tocar `django.db.connections`) y en un directorio temporal que se borra siempre. Copia valor por valor (sin `save()` ni `bulk_create()`, que reescribirían `creado` y `modificado`) desde una foto `REPEATABLE READ READ ONLY` de PostgreSQL. Agrega la tabla `bodega_exportacion` (fecha y contenido) y, antes de entregar, revisa que no haya tablas `auth_`, `django_`, `axes_` ni `auditlog_` |
 | `csv_excel.py` | CSV para Excel (D-024, SEG-5): `csv_para_excel`, `celda_segura`, `numero_decimal` y `respuesta_csv`; lo usan la lista de compras y el inventario |
-| `inicio.py` | Pantalla de inicio (BUS-2): `resumen()` con las listas cortas del inicio, hasta `LIMITE` cada una, y las `cifras` del taller (R6, D-081), calculadas por `_cifras()` en una sola consulta |
+| `inicio.py` | Pantalla de inicio (BUS-2): `resumen()` con las listas cortas del inicio, hasta `LIMITE` cada una, y las `cifras` del taller (R6, D-081). Las cuentas salen de `_cifras()` en una sola consulta, salvo «por comprar», que es el largo de la lista de compras (D-085). La plantilla arma una tarjeta (`core/parciales/tarjeta_inicio.html`) solo para lo que tiene algo (D-086) |
 | `busqueda.py` | Búsqueda global (BUS-1, BUS-3): `buscar(texto)` devuelve los grupos con resultados, hasta `LIMITE` por grupo |
 | `listas.py` | `contiene(texto, *campos)` (búsqueda sin mayúsculas ni tildes con `unaccent`, D-033: la usan todas las listas), `valores_de_filtros` (lo inválido vale `None`), `paginar` (`?pagina=`, 25 por página, con `pagina.rango` abreviado) y `LARGO_BUSQUEDA` |
 
@@ -62,7 +62,7 @@ No hay contenedor `worker` (D-010). El servidor MCP (`mcp_bodega/`, D-069) no es
 
 | Ruta | Vista | Acceso | Métodos |
 |---|---|---|---|
-| `/` | `core.views.inicio`: proyectos en curso, los que se pueden armar, últimas entradas, pedidos por recibir y bajo su mínimo (BUS-2, `core/inicio.py`) | Con sesión | GET |
+| `/` | `core.views.inicio`: los números del taller, los proyectos, los que se pueden armar, últimas entradas, pedidos por recibir y bajo su mínimo (BUS-2, `core/inicio.py`) | Con sesión | GET |
 | `/entrar/` | `LoginView` de Django + `FormularioEntrar` | Pública | GET, POST |
 | `/salir/` | `LogoutView` de Django | Con sesión | POST |
 | `/salud/` | `core.views.salud` | Pública, sin caché | GET |
@@ -115,6 +115,7 @@ No hay contenedor `worker` (D-010). El servidor MCP (`mcp_bodega/`, D-069) no es
 | `/proyectos/<id>/materiales/<id>/instalar/` | `proyectos.views.instalar_material` → `proyectos.servicios.instalar` | Con sesión | GET, POST |
 | `/buscar/?q=` | `core.views.buscar`: búsqueda global sin tildes (BUS-1, BUS-3, D-033) en componentes, especificaciones, proyectos, bitácora, pedidos y archivos, agrupada por tipo (`core/busqueda.py`). Sección propia del menú | Con sesión | GET |
 | `/bitacora/` | `proyectos.views.todas_las_bitacoras`: las entradas de todos los proyectos (BIT-8, D-028), con búsqueda (título, texto, síntoma, causa y solución) y filtros por tipo, proyecto y publicable (`proyectos.filtros`). Sección propia del menú; vive en `proyectos` (`urls_bitacora.py`) | Con sesión | GET |
+| `/bitacora/nueva/` | `proyectos.views.elegir_bitacora`: elegir el proyecto para anotar; lleva a la entrada rápida de su pestaña (D-086) | Con sesión | GET |
 | `/proyectos/<id>/bitacora/` | `proyectos.views.bitacora`: pestaña Bitácora, con la entrada rápida (BIT-9: tipo, texto y foto, todo o nada) y las entradas paginadas (con HTMX, solo la lista) | Con sesión | GET, POST |
 | `/proyectos/<id>/bitacora/nueva/`, `<entrada>/editar/` | `proyectos.views.editar_entrada`: la entrada completa | Con sesión | GET, POST |
 | `/proyectos/<id>/bitacora/<entrada>/` | `proyectos.views.entrada`: la entrada con sus fotos y archivos | Con sesión | GET |

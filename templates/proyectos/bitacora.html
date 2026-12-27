@@ -7,7 +7,7 @@
   <div class="col-12 col-lg-4 order-lg-2">
     {# BIT-9: lo primero en el celular. multipart: puede llevar una foto. #}
     <section aria-labelledby="titulo-rapida" class="card card-body mb-2">
-      <h2 id="titulo-rapida" class="h5">Entrada rápida</h2>
+      <h2 id="titulo-rapida" class="h5" tabindex="-1">Entrada rápida</h2>
       <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         {% include 'parciales/resumen_errores.html' with formulario=formulario %}

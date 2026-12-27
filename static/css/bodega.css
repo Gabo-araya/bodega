@@ -513,10 +513,15 @@ a.etiqueta:focus-visible {
 }
 
 /* R6, D-081: el taller en números, en el inicio. Cada número es un enlace a su lista. */
+/* D-086: flexible, así la última fila se reparte el ancho y no queda un número suelto. */
 .cifras {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.cifras > li {
+  flex: 1 1 6.5rem;
 }
 
 .cifra {
@@ -551,4 +556,16 @@ a.etiqueta:focus-visible {
   display: block;
   font-size: 0.875em;
   color: var(--bs-secondary-color);
+}
+
+/* En el celular, tres por fila: los números dejan ver lo que viene abajo (D-086). */
+@media (max-width: 575.98px) {
+  .cifra {
+    padding: 0.5rem 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .cifra-numero {
+    font-size: 1.5rem;
+  }
 }

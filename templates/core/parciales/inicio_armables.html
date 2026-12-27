@@ -1,0 +1,12 @@
+{% load proyectos %}
+{% if armables.lista %}
+<p class="small text-body-secondary">Ideas y proyectos en planificación con todos sus materiales disponibles, cada uno por separado.</p>
+<ul class="list-unstyled mb-2">
+  {% for p in armables.lista %}
+  <li class="mb-2"><a class="enlace-tactil" href="{% url 'proyectos:materiales' p.pk %}">{{ p.nombre }}</a> <span class="badge {{ p.estado|clase_estado_proyecto }}">{{ p.get_estado_display }}</span></li>
+  {% endfor %}
+</ul>
+{% if armables.hay_mas %}<a class="small" href="{% url 'proyectos:lista' %}?armar=ahora">Ver todos los que se pueden armar</a>{% endif %}
+{% else %}
+<p class="text-body-secondary">A las ideas y proyectos en planificación que tienen materiales les falta alguno. Qué falta está en la <a href="{% url 'lista_de_compras:lista' %}">lista de compras</a>.</p>
+{% endif %}

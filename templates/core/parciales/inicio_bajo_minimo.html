@@ -1,0 +1,7 @@
+<ul class="list-unstyled mb-2">
+  {% for c in bajo_minimo.lista %}
+  <li class="mb-2"><a class="enlace-tactil" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>
+    <div class="small text-body-secondary">{{ c.disponible }} disponible{{ c.disponible|pluralize }}, mínimo {{ c.cantidad_minima }}</div></li>
+  {% endfor %}
+</ul>
+<a class="small" href="{% url 'inventario:lista' %}?stock=pocos">{% if bajo_minimo.hay_mas %}Ver todos los que están bajo su mínimo{% else %}Ver en el inventario{% endif %}</a>

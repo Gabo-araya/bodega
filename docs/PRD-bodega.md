@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-083) |
+| **Estado** | Aprobado por el usuario el 2026-12-05 (decisiones D-001 a D-086) |
 | **Fecha** | 2026-12-05 |
 | **Dueño del producto** | El usuario |
 | **Metodología** | [`docs/metodologia.md`](metodologia.md) |
@@ -411,6 +411,8 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | D-082 | «Ajustar» desde la lista del inventario |
 | D-083 | Ubicaciones en un solo lugar: el inventario; Config solo ordena |
 | D-084 | Estilo Material con la forma en relieve, claro y oscuro, sin selector (reemplaza a D-053 y a las paletas de D-034) |
+| D-085 | «Por comprar» del inicio cuenta la lista de compras |
+| D-086 | El inicio muestra lo que hay: sus proyectos, sin tarjetas vacías y la bitácora a un paso |
 
 ---
 
@@ -435,6 +437,7 @@ El usuario aceptó todas las recomendaciones el 2026-12-05. El detalle, con moti
 | **14** ✔ | Etiquetas navegables: su página, renombrar, fusionar y quitar (D-074), selector buscable y edición desde la ficha (D-075); además, guardar y paginador a la derecha (D-072), ficha por pregunta, acciones con ícono y búsqueda en todo (D-073) | CAT-4 |
 | **15** ✔ | Editar la ayuda: notas propias en cada tema y temas propios (D-078), con un editor de Markdown común a todo Bodega (D-076); además, cookies con nombre propio (D-077) y sesión de 30 días (D-079) | — |
 | **16** ✔ | Coherencia de la revisión de la iteración 13: fechas con un solo formato (D-080), números en el inicio (D-081), ajustar desde la lista (D-082) y ubicaciones en un solo lugar (D-083) | — |
+| **17** ✔ | El inicio con el uso real: la lista de compras en los números (D-085), los proyectos y la bitácora a un paso, sin tarjetas vacías (D-086) | — |
 
 Cada iteración cierra con sus tests en verde, `ruff` limpio y la revisión en navegador sin violaciones (metodología §10). ✔ = cerrada; el detalle está en [HISTORIAL.md](HISTORIAL.md).
 
@@ -521,7 +524,7 @@ Al 2026-12-07, tras la iteración 16. Los que no aparecen están **pendientes**;
 | DOC-5 | Hecho | 2 | |
 | DOC-6 | Hecho | 2 | También el código y los archivos de Fritzing y KiCad |
 | BUS-1 | Hecho | 7, 12 | `/buscar/`, sin tildes (D-033): componentes, proyectos, bitácora, pedidos, títulos de archivos y, desde la 12, la ayuda (D-068) |
-| BUS-2 | Hecho | 7 | Además, lo que está bajo su mínimo; los pedidos por recibir incluyen los «con problema» |
+| BUS-2 | Hecho | 7, 16, 17 | Además, lo que está bajo su mínimo y los números del taller; muestra todos los proyectos salvo los abandonados, los en curso primero (D-086); los pedidos por recibir incluyen los «con problema» |
 | BUS-3 | Hecho | 7 | En la búsqueda global: «3,3 V», «3,3v» o el nombre de la especificación |
 | INV-8 | Hecho | 7 | Solo CSV para Excel (D-029), una fila por componente (D-033) |
 | SEG-5 | Hecho | 4, 7 | `core/csv_excel.py`, en la lista de compras y el inventario |

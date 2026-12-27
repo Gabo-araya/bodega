@@ -15,3 +15,5 @@ Cada **proyecto** tiene pestañas:
 Una **entrada** es de un tipo (avance, error, acierto, aprendizaje, decisión o nota); un error puede llevar su síntoma, su causa y su solución. Puede citar componentes: así aparecen en la ficha de cada uno. La **entrada rápida** del proyecto permite anotar con una foto desde el celular en un solo paso.
 
 La sección **Bitácora** del menú muestra las entradas de todos los proyectos.
+
+Para anotar desde cualquier página, use **+ Nuevo › Entrada de bitácora** (o **Nueva entrada** en la sección Bitácora): se elige el proyecto y se llega a su entrada rápida.

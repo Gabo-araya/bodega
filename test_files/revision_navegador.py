@@ -182,6 +182,7 @@ PAGINAS_CON_SESION = (
     ('proyecto-articulo', '/proyectos/1/articulo/'),
     ('proyecto-minimo-articulo', '/proyectos/2/articulo/'),
     ('bitacora', '/bitacora/'),
+    ('bitacora-nueva', '/bitacora/nueva/'),  # D-086: elegir el proyecto
     ('buscar', '/buscar/'),
     ('buscar-esp32', '/buscar/?q=esp32'),
     ('buscar-sin-resultados', '/buscar/?q=zzzz'),

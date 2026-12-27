@@ -32,7 +32,7 @@ SECCIONES = (
         'General',
         'house',
         (
-            Pagina('Inicio', 'inicio', 'Lo que falta, lo que está por llegar y lo último anotado.'),
+            Pagina('Inicio', 'inicio', 'El taller en números, sus proyectos y lo pendiente.'),
             Pagina('Buscar en Bodega', 'buscar', 'En todo Bodega, también en la ayuda.'),
             Pagina('Ayuda', 'ayuda', 'Cómo funciona Bodega, por temas; con sus notas y temas.'),
             Pagina('Nuevo tema de la ayuda', 'ayuda_nuevo', 'Un tema escrito por usted.'),
@@ -63,6 +63,7 @@ SECCIONES = (
             Pagina('Proyectos', 'proyectos:lista', 'La lista, con su portada y su estado.'),
             Pagina('Nuevo proyecto', 'proyectos:nuevo', 'Su nombre, estado y descripción.'),
             Pagina('Bitácora', 'bitacora:lista', 'Las entradas de todos los proyectos.'),
+            Pagina('Nueva entrada de bitácora', 'bitacora:nueva', 'Elegir el proyecto y anotar.'),
         ),
     ),
     SeccionMapa(

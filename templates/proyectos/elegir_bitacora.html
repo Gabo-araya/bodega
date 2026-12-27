@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load proyectos %}
+{% block titulo %}Nueva entrada de bitácora{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1"><i class="bi bi-journal-plus" aria-hidden="true"></i> Nueva entrada de bitácora</h1>
+{% if proyectos %}
+<p class="text-body-secondary">¿En qué proyecto?</p>
+<ul class="list-group">
+  {% for p in proyectos %}
+  <li class="list-group-item"><a class="enlace-tactil" href="{% url 'proyectos:bitacora' p.pk %}#titulo-rapida">{{ p.nombre }}</a> <span class="badge {{ p.estado|clase_estado_proyecto }}">{{ p.get_estado_display }}</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Todavía no hay proyectos, y cada entrada es de uno. <a href="{% url 'proyectos:nuevo' %}">Agregue el primero</a>: basta una idea.</p>
+{% endif %}
+{% endblock %}

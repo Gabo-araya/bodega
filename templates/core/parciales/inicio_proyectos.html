@@ -1,0 +1,19 @@
+{% load proyectos %}
+<ul class="list-unstyled mb-2">
+  {% for p in proyectos.lista %}
+  <li class="d-flex gap-2 align-items-start mb-3">
+    {% include 'proyectos/parciales/miniatura.html' %}
+    <div class="min-w-0">
+      <a class="enlace-tactil" href="{{ p.get_absolute_url }}">{{ p.nombre }}</a> <span class="badge {{ p.estado|clase_estado_proyecto }}">{{ p.get_estado_display }}</span>
+      {% if p.resumen %}<div class="small text-body-secondary">{{ p.resumen }}</div>{% endif %}
+      <ul class="list-unstyled d-flex flex-wrap column-gap-3 small mb-0">
+        <li><a class="enlace-tactil" href="{% url 'proyectos:bitacora' p.pk %}#titulo-rapida">Anotar en la bitácora<span class="visually-hidden"> de {{ p.nombre }}</span></a></li>
+        {% if p.sin_materiales %}
+        <li><a class="enlace-tactil" href="{% url 'proyectos:editar_materiales' p.pk %}">Agregar materiales<span class="visually-hidden"> a {{ p.nombre }}</span></a> <span class="text-body-secondary">(todavía no tiene)</span></li>
+        {% endif %}
+      </ul>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+<a class="small" href="{% url 'proyectos:lista' %}">{% if proyectos.hay_mas %}Ver todos los proyectos{% else %}Ver los proyectos{% endif %}</a>

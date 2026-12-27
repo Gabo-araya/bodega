@@ -4,7 +4,7 @@ con los equivalentes de cada componente (FAC-4, D-044)."""
 from dataclasses import dataclass, field
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Case, Q, Value, When
 
 from compras.models import LineaPedido
 from core.pares import Pares
@@ -218,11 +218,23 @@ def cuanto_falta(proyectos):
     return resultado
 
 
-def armables(proyectos):
-    """BUS-2: los de `proyectos` que se pueden armar hoy (no les falta nada)."""
+def armables(proyectos, faltan=None):
+    """BUS-2: los de `proyectos` que se pueden armar hoy (no les falta nada). `faltan`: lo que
+    entregó cuanto_falta para ellos, si ya se calculó."""
     proyectos = list(proyectos)
-    faltan = cuanto_falta([p.pk for p in proyectos])
+    if faltan is None:
+        faltan = cuanto_falta([p.pk for p in proyectos])
     return [p for p in proyectos if faltan.get(p.pk) == 0]
+
+
+def por_actividad(proyectos):
+    """D-086: en curso primero y abandonados al final; entre iguales, los modificados hace poco."""
+    orden = Case(
+        When(estado=EstadoProyecto.EN_CURSO, then=Value(0)),
+        When(estado=EstadoProyecto.ABANDONADO, then=Value(2)),
+        default=Value(1),
+    )
+    return proyectos.order_by(orden, '-modificado', '-pk')
 
 
 def ultimas_compras(componentes):

@@ -21,13 +21,14 @@
         </div>
       </form>
       <div class="d-flex align-items-center gap-2 ms-auto ms-md-0 order-1 order-md-2">
-        {# D-052: crear lo más común desde cualquier página. #}
+        {# D-052, D-086: crear lo más común desde cualquier página. #}
         <details class="desplegable" data-desplegable>
           <summary class="btn btn-outline-secondary btn-sm"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo</summary>
           <ul class="desplegable-menu list-unstyled">
             <li><a href="{% url 'inventario:nuevo' %}"><i class="bi bi-box-seam" aria-hidden="true"></i> Componente</a></li>
             <li><a href="{% url 'compras:nuevo' %}"><i class="bi bi-cart" aria-hidden="true"></i> Pedido</a></li>
             <li><a href="{% url 'proyectos:nuevo' %}"><i class="bi bi-tools" aria-hidden="true"></i> Proyecto</a></li>
+            <li><a href="{% url 'bitacora:nueva' %}"><i class="bi bi-journal-plus" aria-hidden="true"></i> Entrada de bitácora</a></li>
           </ul>
         </details>
         <form method="post" action="{% url 'salir' %}">

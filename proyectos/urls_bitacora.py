@@ -8,4 +8,5 @@ app_name = 'bitacora'
 
 urlpatterns = [
     path('', views.todas_las_bitacoras, name='lista'),
+    path('nueva/', views.elegir_bitacora, name='nueva'),
 ]

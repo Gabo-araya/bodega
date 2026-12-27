@@ -32,7 +32,7 @@ def test_cifras(taller):
     assert resumen()['cifras'] == {
         'componentes': 2,
         'unidades': 1203,
-        'por_comprar': 1,
+        'por_comprar': 2,  # D-085: el ESP32 anotado y el LED bajo su mínimo
         'por_recibir': 1,
         'en_curso': 1,
         'bajo_minimo': 1,  # ESP32 no tiene mínimo
@@ -48,7 +48,7 @@ def test_numeros_con_enlace(cliente_admin, taller):
     assert 'aria-labelledby="titulo-cifras"' in html
     assert '<span class="cifra-numero">2</span> componentes' in html
     assert '1.203 unidades' in html  # Separador de miles chileno
-    assert 'href="/por-comprar/"><span class="cifra-numero">1</span> por comprar' in html
+    assert 'href="/por-comprar/lista/"><span class="cifra-numero">2</span> por comprar' in html
     assert '?estado=pendientes"><span class="cifra-numero">1</span> pedido por recibir' in html
     assert '?estado=en_curso"><span class="cifra-numero">1</span> proyecto en curso' in html
     assert '?stock=pocos"><span class="cifra-numero">1</span> bajo su mínimo' in html
